@@ -809,7 +809,11 @@ pub(crate) fn garage_load(state: State<'_, AppState>) -> Result<Vec<GarageCar>> 
 
 #[tauri::command]
 pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> Result<()> {
-    garage::save(&state.garage_path, &cars)
+    garage::save(&state.garage_path, &cars)?;
+    crate::worker::only_cars(&state.config_dir, |id| {
+        cars.iter().any(|c| c.id == id || c.vin == id)
+    });
+    Ok(())
 }
 
 /// The copy of a garage that was damaged when it was loaded, until the user

@@ -23,6 +23,10 @@ pub struct OwnValues {
     /// Not asked and not worked out, whatever page is open.
     pub off: HashSet<i32>,
     pub stand_ins: Vec<StandIn>,
+    /// What these hold over time goes on at the next measurement of `car`.
+    pub keep: HashSet<i32>,
+    /// The id of the car in the garage, empty for one that is not in it.
+    pub car: String,
 }
 
 /// The value `key` is delivered as the standard PID `pid`.
@@ -86,7 +90,9 @@ impl Worker {
             .filter(|s| !self.own.stand_ins.contains(s))
             .map(|s| s.pid)
             .collect();
-        self.own = own;
+        self.put_by();
+        let was = std::mem::replace(&mut self.own, own);
+        self.keep_others(&was);
         self.share_out();
         self.forget_unread(&before);
         if !self.obd_ready || self.truck_connected() {
@@ -237,6 +243,9 @@ impl Worker {
     /// Values over time start anew once they are not read any more.
     pub(super) fn forget_unread(&mut self, before: &[i32]) {
         let now = self.polled_with_sources();
+        if !self.own.keep.is_empty() && before.iter().any(|k| !now.contains(k)) {
+            self.put_by();
+        }
         if now.is_empty() {
             self.equation_state.reset_all();
         }

@@ -1,0 +1,16 @@
+{
+ "c-equations-1": "Falta «then»",
+ "c-equations-2": "Faltan las comillas de cierre",
+ "c-equations-3": "Sin valor en esta ronda",
+ "c-equations-4": "No es un número: ",
+ "c-equations-5": "La condición no se cumple y no hay else.",
+ "c-equations-6": "Dos comparaciones seguidas: únelas con and",
+ "c-equations-7": "Un número y un texto no se pueden comparar. STR o NUM convierte uno de ellos.",
+ "c-equations-8": "Un número donde hace falta un texto. STR lo convierte en texto.",
+ "c-equations-9": "Un texto donde hace falta un número.",
+ "c-equations-10": "División entre cero.",
+ "c-equations-11": "Número demasiado grande para una operación de bits.",
+ "c-equations-12": "Desplazamiento fuera de 0 a 62 bits.",
+ "c-equations-13": "Texto demasiado largo.",
+ "c-equations-14": "Operación desconocida."
+}

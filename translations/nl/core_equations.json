@@ -1,0 +1,16 @@
+{
+ "c-equations-1": "\"then\" ontbreekt",
+ "c-equations-2": "Sluitend aanhalingsteken ontbreekt",
+ "c-equations-3": "Geen waarde in deze ronde",
+ "c-equations-4": "Geen getal: ",
+ "c-equations-5": "Er is niet aan de voorwaarde voldaan en er is geen else.",
+ "c-equations-6": "Twee vergelijkingen achter elkaar: verbind ze met and",
+ "c-equations-7": "Een getal en een tekst kun je niet vergelijken. STR of NUM zet er een om.",
+ "c-equations-8": "Een getal waar een tekst nodig is. STR maakt er een tekst van.",
+ "c-equations-9": "Een tekst waar een getal nodig is.",
+ "c-equations-10": "Deling door nul.",
+ "c-equations-11": "Getal te groot voor een bitbewerking.",
+ "c-equations-12": "Verschuiving buiten 0 tot 62 bits.",
+ "c-equations-13": "Tekst te lang.",
+ "c-equations-14": "Onbekende bewerking."
+}

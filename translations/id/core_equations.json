@@ -1,0 +1,16 @@
+{
+ "c-equations-1": "\"then\" tidak ada",
+ "c-equations-2": "Tanda kutip penutup tidak ada",
+ "c-equations-3": "Tidak ada nilai di putaran ini",
+ "c-equations-4": "Bukan angka: ",
+ "c-equations-5": "Syarat tidak terpenuhi dan tidak ada else.",
+ "c-equations-6": "Dua perbandingan berurutan: hubungkan dengan and",
+ "c-equations-7": "Angka dan teks tidak bisa dibandingkan. STR atau NUM mengubah salah satunya.",
+ "c-equations-8": "Angka di tempat yang butuh teks. STR mengubahnya menjadi teks.",
+ "c-equations-9": "Teks di tempat yang butuh angka.",
+ "c-equations-10": "Pembagian dengan nol.",
+ "c-equations-11": "Angka terlalu besar untuk operasi bit.",
+ "c-equations-12": "Pergeseran di luar 0 sampai 62 bit.",
+ "c-equations-13": "Teks terlalu panjang.",
+ "c-equations-14": "Operasi tidak dikenal."
+}

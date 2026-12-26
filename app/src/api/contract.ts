@@ -249,9 +249,11 @@ export interface Commands {
   // With the generation of the car the ones that ask its alarm are marked.
   user_custom_pids: Cmd<{ generationId: number | null }, CustomRow[]>;
   // Values that are never asked, and values delivered as a standard PID
-  // (value * factor + offset). Answers with stand_ins.
+  // (value * factor + offset). Answers with stand_ins. What the ones in keep
+  // hold over time goes on at the next measurement of this car (its id in the
+  // garage, empty for one that is not in it).
   set_own_values: Cmd<
-    { values: { off: number[]; standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[] } },
+    { values: { off: number[]; standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string } },
     void
   >;
   remove_custom_pid: Cmd<{ key: number }, boolean>;

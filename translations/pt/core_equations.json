@@ -1,0 +1,16 @@
+{
+ "c-equations-1": "Falta \"then\"",
+ "c-equations-2": "Falta a aspa de fechamento",
+ "c-equations-3": "Sem valor nesta rodada",
+ "c-equations-4": "Não é um número: ",
+ "c-equations-5": "A condição não é atendida e não há else.",
+ "c-equations-6": "Duas comparações seguidas: una-as com and",
+ "c-equations-7": "Um número e um texto não podem ser comparados. STR ou NUM converte um deles.",
+ "c-equations-8": "Um número onde é preciso um texto. STR o transforma em texto.",
+ "c-equations-9": "Um texto onde é preciso um número.",
+ "c-equations-10": "Divisão por zero.",
+ "c-equations-11": "Número grande demais para uma operação de bits.",
+ "c-equations-12": "Deslocamento fora de 0 a 62 bits.",
+ "c-equations-13": "Texto longo demais.",
+ "c-equations-14": "Operação desconhecida."
+}

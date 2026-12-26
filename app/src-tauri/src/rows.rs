@@ -188,6 +188,9 @@ pub(crate) struct CustomRow {
     /// The scale the file gives an imported value; absent without one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub range: Option<[f64; 2]>,
+    /// Its equation goes on from reading to reading (a total, a mean).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub over_time: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

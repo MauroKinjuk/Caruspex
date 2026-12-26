@@ -1,0 +1,16 @@
+{
+ "c-equations-1": "Manca \"then\"",
+ "c-equations-2": "Manca la virgoletta di chiusura",
+ "c-equations-3": "Nessun valore in questo giro",
+ "c-equations-4": "Non è un numero: ",
+ "c-equations-5": "La condizione non è soddisfatta e non c'è un else.",
+ "c-equations-6": "Due confronti di seguito: uniscili con and",
+ "c-equations-7": "Un numero e un testo non si possono confrontare. STR o NUM converte uno dei due.",
+ "c-equations-8": "Un numero dove serve un testo. STR lo trasforma in testo.",
+ "c-equations-9": "Un testo dove serve un numero.",
+ "c-equations-10": "Divisione per zero.",
+ "c-equations-11": "Numero troppo grande per un'operazione sui bit.",
+ "c-equations-12": "Spostamento fuori da 0 a 62 bit.",
+ "c-equations-13": "Testo troppo lungo.",
+ "c-equations-14": "Operazione sconosciuta."
+}

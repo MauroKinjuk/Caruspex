@@ -1,4 +1,4 @@
-<!-- en: c2d55f37 -->
+<!-- en: 1523edb7 -->
 # Nilai langsung
 
 ## Halamannya
@@ -24,6 +24,10 @@ menandai nilai itu dengan **Sesi 03**, dan kembali lagi setelahnya. Ini bisa dim
 
 Kamu juga bisa memuat daftar dalam format CSV aplikasi Torque. Caruspex hanya mengirim baris yang **membaca**, dan hanya ke
 alamat diagnostik yang lazim. Baris lain dilewati dan ia menyebutkan alasannya.
+
+Daftar seperti itu bisa memuat rumus dengan syarat, teks, jumlah, dan rata-rata, lihat [Equations](../equations.md)
+(bahasa Inggris). Untuk nilai yang menjumlahkan atau menghaluskan seiring waktu, kamu memilih apakah nilai itu berlanjut dari
+sana pada pengukuran berikutnya untuk mobil ini.
 
 Tombol di samping nilai seperti itu mengaturnya untuk mobil ini: nonaktifkan sepenuhnya, baca di setiap pengukuran, atau
 gunakan sebagai nilai standar. Jika mobilmu tidak memberikan level bahan bakar dengan cara biasa, nilaimu sendiri

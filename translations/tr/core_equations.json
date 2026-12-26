@@ -1,0 +1,16 @@
+{
+ "c-equations-1": "\"then\" eksik",
+ "c-equations-2": "Kapanış tırnağı eksik",
+ "c-equations-3": "Bu turda değer yok",
+ "c-equations-4": "Sayı değil: ",
+ "c-equations-5": "Koşul sağlanmıyor ve else yok.",
+ "c-equations-6": "Arka arkaya iki karşılaştırma: and ile bağlayın",
+ "c-equations-7": "Bir sayı ile bir metin karşılaştırılamaz. STR veya NUM birini dönüştürür.",
+ "c-equations-8": "Metin gereken yerde sayı var. STR onu metne çevirir.",
+ "c-equations-9": "Sayı gereken yerde metin var.",
+ "c-equations-10": "Sıfıra bölme.",
+ "c-equations-11": "Sayı bit işlemi için çok büyük.",
+ "c-equations-12": "Kaydırma 0 ile 62 bit dışında.",
+ "c-equations-13": "Metin çok uzun.",
+ "c-equations-14": "Bilinmeyen işlem."
+}

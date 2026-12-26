@@ -20,6 +20,7 @@ import { outside, type Limit } from "../lib/limits";
 import { LiveStats } from "../lib/liveStats";
 import { pidListCsv } from "../lib/pidList";
 import { ReadingTime } from "../lib/readingTime";
+import { notANumber } from "../lib/ownText";
 import { SampleLog } from "../lib/sampleLog";
 import { fromShown, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
@@ -465,9 +466,14 @@ function CarLivePage() {
     for (const row of rows) {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
-      if (row.text || !measured || !chosen.current.has(row.pid)) continue; // status values do not belong in the chart
+      const wrong = notANumber(row);
+      if ((row.text && !wrong) || !measured || !chosen.current.has(row.pid)) continue; // status values do not belong in the chart
       const seconds = (takenAt(row) - clockStart.current!) / 1000;
       if (seconds < 0) continue; // read before this measurement
+      if (wrong) {
+        if (recordRef.current) recorded.push(seconds, row.pid, row.name, NaN, row.unit);
+        continue;
+      }
       if (!row.reason) readings.stats.add(row.pid, row.value);
       if (recordRef.current) {
         recorded.push(seconds, row.pid, row.name, row.value, row.unit);

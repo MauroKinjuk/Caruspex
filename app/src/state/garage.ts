@@ -496,7 +496,7 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
 export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
-    return values.off.length + values.along.length + values.standIns.length > 0 ? { ...rest, ownValues: values } : rest;
+    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 ? { ...rest, ownValues: values } : rest;
   });
 }
 
@@ -949,6 +949,7 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
   return {
     off: texts(v.off),
     along: texts(v.along),
+    keep: texts(v.keep),
     standIns: (Array.isArray(v.standIns) ? v.standIns : [])
       .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
       .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true })),

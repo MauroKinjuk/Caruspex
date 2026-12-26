@@ -9,6 +9,8 @@ use caruspex_i18n::l;
 
 use super::{is_space, parse_number, trim};
 
+mod kept;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Op {
     Number,
@@ -53,6 +55,33 @@ enum Op {
     Rmin,
     Rmax,
     Slew,
+    Tmed,
+    /// RESET(expr:cond); `index` is the first node of `expr`.
+    Reset,
+    Hold,
+    Latch,
+    /// A text in single quotes.
+    Text,
+    /// if, then, else: two or three children.
+    If,
+    Or,
+    And,
+    Not,
+    Less,
+    LessEqual,
+    Greater,
+    GreaterEqual,
+    Equal,
+    NotEqual,
+    Coalesce,
+    Has,
+    Str,
+    Num,
+    Concat,
+    Contains,
+    Len,
+    Lower,
+    Upper,
 }
 
 impl Op {
@@ -71,7 +100,63 @@ impl Op {
                 | Self::Rmin
                 | Self::Rmax
                 | Self::Slew
+                | Self::Tmed
+                | Self::Hold
+                | Self::Latch
         )
+    }
+}
+
+/// What an equation gives: a number or a text.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EquationValue {
+    Number(f64),
+    /// `number` is the input of a LOOKUP whose result is a quoted text. Torque
+    /// shows the text and goes on calculating with the input, and so does
+    /// every equation here that needs a number.
+    Text {
+        text: String,
+        number: Option<f64>,
+    },
+}
+
+impl EquationValue {
+    fn text(text: String) -> Self {
+        Self::Text { text, number: None }
+    }
+
+    /// The number to calculate with, if there is one.
+    pub fn number(&self) -> Option<f64> {
+        match self {
+            Self::Number(n) => Some(*n),
+            Self::Text { number, .. } => *number,
+        }
+    }
+}
+
+/// Why an equation gave nothing.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EquationFault {
+    /// Another value it needs is not there in this round, or the condition of
+    /// an `if` without `else` is false.
+    Missing(String),
+    /// The car did not answer, or with fewer bytes than the equation reads.
+    Short(String),
+    /// There is no such result: a division by zero, a text where a number is
+    /// needed, a number out of range.
+    Invalid(String),
+}
+
+impl EquationFault {
+    pub fn into_reason(self) -> String {
+        match self {
+            Self::Missing(why) | Self::Short(why) | Self::Invalid(why) => why,
+        }
+    }
+
+    /// What COALESCE and HAS catch.
+    pub(super) fn is_missing(&self) -> bool {
+        !matches!(self, Self::Invalid(_))
     }
 }
 
@@ -83,21 +168,26 @@ impl Op {
 /// available in this round.
 pub trait EquationValues {
     fn baro_psi(&self) -> Option<f64>;
-    fn named(&self, name: &str) -> Option<f64>;
-    fn by_pid(&self, pid: &str) -> Option<f64>;
+    fn named(&self, name: &str) -> Option<EquationValue>;
+    fn by_pid(&self, pid: &str) -> Option<EquationValue>;
+    /// Whether a value of this name or ModeAndPID exists at all, for the
+    /// message when it has nothing in this round.
+    fn knows(&self, _reference: &str) -> bool {
+        false
+    }
 }
 
 /// No other values: `BARO()`, `val{...}` and `[...]` cannot be evaluated.
-struct NoValues;
+pub(super) struct NoValues;
 
 impl EquationValues for NoValues {
     fn baro_psi(&self) -> Option<f64> {
         None
     }
-    fn named(&self, _name: &str) -> Option<f64> {
+    fn named(&self, _name: &str) -> Option<EquationValue> {
         None
     }
-    fn by_pid(&self, _pid: &str) -> Option<f64> {
+    fn by_pid(&self, _pid: &str) -> Option<EquationValue> {
         None
     }
 }
@@ -155,7 +245,34 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::range("RMIN", Op::Rmin, 1, 2),
     FunctionSpec::range("RMAX", Op::Rmax, 1, 2),
     FunctionSpec::fixed("SLEW", Op::Slew, 2),
+    FunctionSpec::fixed("TMED", Op::Tmed, 2),
+    FunctionSpec::fixed("HOLD", Op::Hold, 2),
+    FunctionSpec::fixed("LATCH", Op::Latch, 2),
+    FunctionSpec::fixed("RESET", Op::Reset, 2),
+    FunctionSpec::fixed("COALESCE", Op::Coalesce, 2),
+    FunctionSpec::fixed("HAS", Op::Has, 1),
+    FunctionSpec::fixed("STR", Op::Str, 1),
+    FunctionSpec::fixed("NUM", Op::Num, 1),
+    FunctionSpec::fixed("CONCAT", Op::Concat, 2),
+    FunctionSpec::fixed("CONTAINS", Op::Contains, 2),
+    FunctionSpec::fixed("LEN", Op::Len, 1),
+    FunctionSpec::fixed("LOWER", Op::Lower, 1),
+    FunctionSpec::fixed("UPPER", Op::Upper, 1),
 ];
+
+/// The words between two operands that compare them.
+const COMPARISONS: &[(&str, Op)] = &[
+    ("LT", Op::Less),
+    ("LE", Op::LessEqual),
+    ("GT", Op::Greater),
+    ("GE", Op::GreaterEqual),
+    ("EQ", Op::Equal),
+    ("NE", Op::NotEqual),
+];
+
+/// The longest text an equation may build, in bytes. Values that join each
+/// other could double it with every row.
+const MAX_TEXT: usize = 1024;
 
 /// Upper bound on sample-count ring buffers (`AVG`, `RDLY`) so a bad CSV
 /// cannot allocate unbounded memory.
@@ -165,7 +282,7 @@ const MAX_WINDOW_SAMPLES: usize = 1024;
 /// between zero and non-zero more often than this inside the window; then the
 /// oldest intervals are joined into coarser ones (see `TotSegment`).
 const MAX_TIME_QUEUE: usize = 1024;
-/// Upper bound on the timed samples of `TDLY`, `RMIN` and `RMAX`. At ten
+/// Upper bound on the timed samples of `TDLY`, `TMED`, `RMIN` and `RMAX`. At ten
 /// readings a second it holds almost two hours in one megabyte; a longer
 /// window than that loses its oldest samples instead of growing without end.
 const MAX_TIMED_SAMPLES: usize = 65_536;
@@ -219,6 +336,20 @@ fn push_sample(samples: &mut VecDeque<(f64, f64)>, now: f64, value: f64) {
     samples.push_back((now, value));
 }
 
+/// The middle one of these readings, between the two middle ones when their
+/// number is even.
+fn median(samples: &VecDeque<(f64, f64)>) -> f64 {
+    let mut values: Vec<f64> = samples.iter().map(|&(_, v)| v).collect();
+    let middle = values.len() / 2;
+    let even = values.len().is_multiple_of(2);
+    let (below, &mut upper, _) = values.select_nth_unstable_by(middle, f64::total_cmp);
+    if !even {
+        return upper;
+    }
+    let lower = below.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    lower + (upper - lower) / 2.0
+}
+
 #[derive(Clone, Debug)]
 enum SlotState {
     Avg(VecDeque<f64>),
@@ -265,11 +396,14 @@ enum SlotState {
         value: f64,
         last_time: f64,
     },
+    Tmed(VecDeque<(f64, f64)>),
+    /// The last output of HOLD, or what LATCH captured.
+    Kept(EquationValue),
 }
 
 /// Cross-round state for stateful equation functions (`AVG`, `RAVG`, `TAVG`,
 /// `EWMAF`, `RDLY`, `TDLY`, `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`,
-/// `SLEW`), keyed by `(pid_key, node_index)`.
+/// `SLEW`, `TMED`, `HOLD`, `LATCH`), keyed by `(pid_key, node_index)`.
 #[derive(Debug)]
 pub struct EquationState {
     origin: Instant,
@@ -307,6 +441,17 @@ impl EquationState {
         self.slots.retain(|&(key, _), _| key != pid_key);
     }
 
+    /// Clears the slots of these nodes, for RESET.
+    fn reset_nodes(&mut self, pid_key: i32, nodes: std::ops::RangeInclusive<usize>) {
+        self.slots
+            .retain(|&(key, node), _| key != pid_key || !nodes.contains(&node));
+    }
+
+    /// Whether anything is stored for this PID.
+    pub fn has(&self, pid_key: i32) -> bool {
+        self.slots.keys().any(|&(key, _)| key == pid_key)
+    }
+
     /// Whether no stateful slots are currently stored.
     pub fn is_empty(&self) -> bool {
         self.slots.is_empty()
@@ -332,23 +477,14 @@ fn byte_name(index: usize) -> String {
     )
 }
 
-/// What a LOOKUP entry or its default gives back.
-#[derive(Clone, Copy, Debug)]
-enum LookupValue {
-    /// A number, as the node at this index.
-    Number(usize),
-    /// A text in single quotes ('ON'). Torque shows the text and keeps the
-    /// looked-up input as the number, so the number is the input.
-    Label,
-}
-
 /// One `key=value` or `low~high=value` entry of LOOKUP.
 #[derive(Clone, Copy, Debug)]
 struct LookupEntry {
     low: usize,
     /// `Some(node)` for a `low~high` range, `None` for an exact `key` match.
     high: Option<usize>,
-    value: LookupValue,
+    /// The node of the result.
+    value: usize,
 }
 
 /// The table of a LOOKUP call.
@@ -356,7 +492,7 @@ struct LookupEntry {
 struct LookupTable {
     /// The default after the first colon; `None` when it is empty, and then
     /// the input itself is the default, as in Torque.
-    default: Option<LookupValue>,
+    default: Option<usize>,
     entries: Vec<LookupEntry>,
 }
 
@@ -365,7 +501,7 @@ struct Node {
     op: Op,
     /// Number
     number: f64,
-    /// Byte
+    /// Byte; Reset: the first node of what is wrapped.
     index: usize,
     /// Children, by position in the node list.
     args: Vec<usize>,
@@ -373,7 +509,7 @@ struct Node {
     height: usize,
     /// Lookup
     lookup: Option<Box<LookupTable>>,
-    /// Named, PidRef: the name or the ModeAndPID, as written.
+    /// Named, PidRef: the name or the ModeAndPID, as written. Text: the text.
     text: String,
 }
 
@@ -411,8 +547,15 @@ struct Program {
 /// public lists name no '|'; it is taken as bitwise OR, binding as tightly
 /// as '&'.
 ///
+/// The words are ours, Torque has none. They are only read as words where an
+/// operator is due (or an operand, for `not` and for an `if` that is followed
+/// by `then`), because LT, GT, OR and IF are byte names as well.
+///
 /// ```text
-///   expr    := power
+///   expr    := and ('or' and)*
+///   and     := not ('and' not)*
+///   not     := 'not' not | compare
+///   compare := power (('lt'|'le'|'gt'|'ge'|'eq'|'ne') power)?
 ///   power   := bitwise ('^' power)?
 ///   bitwise := shift (('&' | '|') shift)*
 ///   shift   := sum (('<' | '>') sum)*
@@ -420,11 +563,12 @@ struct Program {
 ///   product := unary (('*' | '/') unary)*
 ///   unary   := ('-' | '+') unary | primary
 ///   primary := number | byte | '(' expr ')' | '{' expr ':' expr '}'
-///            | function '(' expr (':' expr)* ')' | lookup
+///            | function '(' expr (':' expr)* ')' | lookup | quoted
+///            | 'if' expr 'then' expr ('else' expr)?
 ///   lookup  := 'LOOKUP' '(' expr ':' default (':' entry)* ')'
-///   default := empty | expr | quoted
+///   default := empty | expr
 ///   entry   := expr '=' value | expr '~' expr '=' value
-///   value   := expr | quoted
+///   value   := expr
 ///   quoted  := "'" text "'"
 /// ```
 struct Parser<'a> {
@@ -432,6 +576,8 @@ struct Parser<'a> {
     nodes: Vec<Node>,
     pos: usize,
     bytes_needed: usize,
+    /// The `if` at this level whose `then` is still to come.
+    open_ifs: usize,
     error: String,
 }
 
@@ -444,6 +590,7 @@ impl<'a> Parser<'a> {
             nodes: Vec::new(),
             pos: 0,
             bytes_needed: 0,
+            open_ifs: 0,
             error: String::new(),
         }
     }
@@ -513,8 +660,179 @@ impl<'a> Parser<'a> {
         self.add(n)
     }
 
+    /// The word at the current place, upper case, without taking it.
+    fn word(&mut self) -> String {
+        self.skip_space();
+        let rest = &self.s[self.pos..];
+        let end = rest
+            .iter()
+            .position(|c| !c.is_ascii_alphanumeric())
+            .unwrap_or(rest.len());
+        String::from_utf8_lossy(&rest[..end]).to_ascii_uppercase()
+    }
+
+    /// Takes this word if it is the next one.
+    fn take_word(&mut self, word: &str) -> bool {
+        let there = self.word() == word;
+        if there {
+            self.pos += word.len();
+        }
+        there
+    }
+
+    /// An expression of its own, in parentheses or as an argument.
     fn expression(&mut self, depth: i32) -> Parsed {
-        self.power(depth)
+        let open = std::mem::take(&mut self.open_ifs);
+        let parsed = self.disjunction(depth);
+        self.open_ifs = open;
+        parsed
+    }
+
+    fn disjunction(&mut self, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        let mut left = self.conjunction(depth)?;
+        while self.take_word("OR") {
+            let right = self.conjunction(depth)?;
+            left = self.binary(Op::Or, left, right)?;
+        }
+        Some(left)
+    }
+
+    fn conjunction(&mut self, depth: i32) -> Parsed {
+        let mut left = self.negation(depth)?;
+        while self.take_word("AND") {
+            let right = self.negation(depth)?;
+            left = self.binary(Op::And, left, right)?;
+        }
+        Some(left)
+    }
+
+    fn negation(&mut self, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        if !self.take_word("NOT") {
+            return self.comparison(depth);
+        }
+        let inner = self.negation(depth + 1)?;
+        let mut n = Node::new(Op::Not);
+        n.args = vec![inner];
+        self.add(n)
+    }
+
+    fn comparing_word(&mut self) -> Option<Op> {
+        let word = self.word();
+        let found = COMPARISONS.iter().find(|(name, _)| *name == word)?;
+        Some(found.1)
+    }
+
+    fn comparison(&mut self, depth: i32) -> Parsed {
+        let left = self.power(depth)?;
+        let Some(op) = self.comparing_word() else {
+            return Some(left);
+        };
+        self.pos += 2;
+        let right = self.power(depth)?;
+        if self.comparing_word().is_some() {
+            return self.fail(l(
+                "Zwei Vergleiche hintereinander: verbinde sie mit and",
+                "Two comparisons in a row: join them with and",
+            ));
+        }
+        self.binary(op, left, right)
+    }
+
+    /// Whether the IF just read starts a condition. IF is a byte name as well:
+    /// it is one when an operator follows, or when no `then` is left for it.
+    fn starts_condition(&mut self) -> bool {
+        let start = self.pos;
+        let next = self.peek();
+        let word = self.word();
+        self.pos += word.len();
+        let after = self.peek();
+        let second = self.word();
+        self.pos = start;
+        let between =
+            |w: &str| matches!(w, "AND" | "OR") || COMPARISONS.iter().any(|(name, _)| *name == w);
+        let operand = if second.is_empty() {
+            matches!(after, b'(' | b'\'' | b'{' | b'[' | b'-' | b'.')
+        } else {
+            !between(&second) && second != "THEN"
+        };
+        let operator = b"+*/<>&|^".contains(&next)
+            || matches!(word.as_str(), "THEN" | "ELSE")
+            || between(&word) && operand;
+        !operator && self.thens_ahead() > self.open_ifs
+    }
+
+    /// How many `then` follow at this level, so not inside parentheses and not
+    /// behind the end of the argument.
+    fn thens_ahead(&self) -> usize {
+        let mut found = 0;
+        let mut level = 0;
+        let mut i = self.pos;
+        while let Some(&c) = self.s.get(i) {
+            let rest = &self.s[i..];
+            match c {
+                b'\'' => {
+                    let Some(end) = rest[1..].iter().position(|&c| c == b'\'') else {
+                        break;
+                    };
+                    i += end + 2;
+                    continue;
+                }
+                b'(' | b'{' | b'[' => level += 1,
+                b')' | b'}' | b']' if level == 0 => break,
+                b')' | b'}' | b']' => level -= 1,
+                b':' | b',' | b'=' | b'~' if level == 0 => break,
+                _ if c.is_ascii_alphanumeric() => {
+                    let len = rest
+                        .iter()
+                        .position(|c| !c.is_ascii_alphanumeric())
+                        .unwrap_or(rest.len());
+                    let word = &rest[..len];
+                    if level == 0 && word.eq_ignore_ascii_case(b"then") {
+                        found += 1;
+                    }
+                    i += len;
+                    // The name in val{...} is free text.
+                    if word.eq_ignore_ascii_case(b"val") && self.s.get(i) == Some(&b'{') {
+                        let Some(end) = self.s[i..].iter().position(|&c| c == b'}') else {
+                            break;
+                        };
+                        i += end + 1;
+                    }
+                    continue;
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        found
+    }
+
+    /// `if cond then a else b`, behind the `if`.
+    fn condition(&mut self, depth: i32) -> Parsed {
+        let mut n = Node::new(Op::If);
+        self.open_ifs += 1;
+        n.args.push(self.disjunction(depth + 1)?);
+        self.open_ifs -= 1;
+        if !self.take_word("THEN") {
+            return self.fail(l("„then“ fehlt", "\"then\" is missing"));
+        }
+        n.args.push(self.disjunction(depth + 1)?);
+        if self.take_word("ELSE") {
+            n.args.push(self.disjunction(depth + 1)?);
+        }
+        self.add(n)
     }
 
     fn power(&mut self, depth: i32) -> Parsed {
@@ -632,33 +950,23 @@ impl<'a> Parser<'a> {
         self.add(n)
     }
 
-    /// The text of a quoted LOOKUP result, without the quotes.
-    fn quoted(&mut self) -> Option<String> {
+    /// A text in single quotes.
+    fn quoted(&mut self) -> Parsed {
         self.pos += 1; // opening quote
         let start = self.pos;
         while self.pos < self.s.len() && self.s[self.pos] != b'\'' {
             self.pos += 1;
         }
         if self.pos >= self.s.len() {
-            self.fail(l(
-                "Schließende Klammer fehlt",
-                "Missing closing parenthesis",
+            return self.fail(l(
+                "Schließendes Anführungszeichen fehlt",
+                "Missing closing quote",
             ));
-            return None;
         }
-        let text = String::from_utf8_lossy(&self.s[start..self.pos]).into_owned();
+        let mut n = Node::new(Op::Text);
+        n.text = String::from_utf8_lossy(&self.s[start..self.pos]).into_owned();
         self.pos += 1;
-        Some(text)
-    }
-
-    /// A LOOKUP result: a quoted text or an expression.
-    fn lookup_value(&mut self, depth: i32) -> Option<LookupValue> {
-        if self.peek() == b'\'' {
-            self.quoted()?;
-            return Some(LookupValue::Label);
-        }
-        let node = self.expression(depth + 1)?;
-        Some(LookupValue::Number(node))
+        self.add(n)
     }
 
     /// A LOOKUP key: an expression, or a range `low~high` of expressions.
@@ -695,7 +1003,7 @@ impl<'a> Parser<'a> {
         // The default: empty, a quoted text or an expression.
         let c = self.peek();
         if c != b':' && c != b')' {
-            table.default = Some(self.lookup_value(depth)?);
+            table.default = Some(self.expression(depth + 1)?);
         }
         loop {
             let sep = self.peek();
@@ -720,22 +1028,18 @@ impl<'a> Parser<'a> {
                 return self.fail(l("Unerwartetes Zeichen", "Unexpected character"));
             }
             self.pos += 1;
-            let value = self.lookup_value(depth)?;
+            let value = self.expression(depth + 1)?;
             table.entries.push(LookupEntry { low, high, value });
         }
         let mut call = Node::new(Op::Lookup);
         call.args = vec![input];
-        if let Some(LookupValue::Number(node)) = table.default {
-            call.args.push(node);
-        }
+        call.args.extend(table.default);
         for entry in &table.entries {
             call.args.push(entry.low);
             if let Some(high) = entry.high {
                 call.args.push(high);
             }
-            if let LookupValue::Number(node) = entry.value {
-                call.args.push(node);
-            }
+            call.args.push(entry.value);
         }
         call.lookup = Some(Box::new(table));
         self.add(call)
@@ -771,6 +1075,9 @@ impl<'a> Parser<'a> {
             let mut n = Node::new(Op::PidRef);
             n.text = text.to_ascii_uppercase();
             return self.add(n);
+        }
+        if c == b'\'' {
+            return self.quoted();
         }
         if c == b'(' {
             self.pos += 1;
@@ -818,7 +1125,13 @@ impl<'a> Parser<'a> {
         if c.is_ascii_alphabetic() {
             let start = self.pos;
             let name = self.identifier().to_ascii_uppercase();
+            if name == "IF" && self.starts_condition() {
+                return self.condition(depth);
+            }
             let next = self.peek();
+            if name == "IF" && (next == b'(' || next == b'\'') {
+                return self.fail(l("„then“ fehlt", "\"then\" is missing"));
+            }
             if next == b'{' {
                 if name != "VAL" {
                     self.pos = start;
@@ -873,6 +1186,8 @@ impl<'a> Parser<'a> {
             };
             self.pos += 1; // '('
             let mut call = Node::new(spec.op);
+            // The nodes of the first argument lie between here and itself.
+            call.index = self.nodes.len();
             loop {
                 let arg = self.expression(depth + 1)?;
                 call.args.push(arg);
@@ -921,13 +1236,72 @@ struct Evaluator<'a> {
     now_secs: f64,
 }
 
-type Evaluated = Result<f64, String>;
+type Evaluated = Result<EquationValue, EquationFault>;
+type Calculated = Result<f64, EquationFault>;
 
-fn fail(de: &'static str, en: &'static str) -> String {
-    l(de, en).to_string()
+fn fail(de: &'static str, en: &'static str) -> EquationFault {
+    EquationFault::Invalid(l(de, en).to_string())
 }
 
-fn integer(v: f64) -> Result<i64, String> {
+fn not_finite() -> EquationFault {
+    fail(
+        "Ergebnis ist keine endliche Zahl.",
+        "Result is not a finite number.",
+    )
+}
+
+/// The number to calculate with.
+fn as_number(v: &EquationValue) -> Calculated {
+    v.number().ok_or_else(|| {
+        fail(
+            "Text, wo eine Zahl gebraucht wird.",
+            "A text where a number is needed.",
+        )
+    })
+}
+
+fn as_text(v: EquationValue) -> Result<String, EquationFault> {
+    match v {
+        EquationValue::Text { text, .. } => Ok(text),
+        EquationValue::Number(_) => Err(fail(
+            "Zahl, wo ein Text gebraucht wird. STR macht einen daraus.",
+            "A number where a text is needed. STR turns it into one.",
+        )),
+    }
+}
+
+/// A value as text: the shortest form that reads back as the same number.
+fn written(v: EquationValue) -> String {
+    match v {
+        EquationValue::Text { text, .. } => text,
+        EquationValue::Number(n) => n.to_string(),
+    }
+}
+
+fn bounded(text: String) -> Evaluated {
+    if text.len() > MAX_TEXT {
+        return Err(fail("Text zu lang.", "Text too long."));
+    }
+    Ok(EquationValue::text(text))
+}
+
+/// Numbers with numbers, texts with texts in the order of their characters.
+fn compare(
+    a: &EquationValue,
+    b: &EquationValue,
+) -> Result<Option<std::cmp::Ordering>, EquationFault> {
+    use EquationValue::{Number, Text};
+    match (a, b) {
+        (Number(a), Number(b)) => Ok(a.partial_cmp(b)),
+        (Text { text: a, .. }, Text { text: b, .. }) => Ok(Some(a.cmp(b))),
+        _ => Err(fail(
+            "Zahl und Text lassen sich nicht vergleichen. STR oder NUM wandelt um.",
+            "A number and a text cannot be compared. STR or NUM converts one.",
+        )),
+    }
+}
+
+fn integer(v: f64) -> Result<i64, EquationFault> {
     to_integer(v).ok_or_else(|| {
         fail(
             "Zahl zu groß für eine Bitoperation.",
@@ -936,7 +1310,7 @@ fn integer(v: f64) -> Result<i64, String> {
     })
 }
 
-fn signed_bits(v: f64, bits: u32) -> Evaluated {
+fn signed_bits(v: f64, bits: u32) -> Calculated {
     let n = integer(v)?;
     let mask = (1u64 << bits) - 1;
     let raw = (n as u64) & mask;
@@ -948,7 +1322,7 @@ fn signed_bits(v: f64, bits: u32) -> Evaluated {
     })
 }
 
-fn shift_count(v: f64) -> Result<i32, String> {
+fn shift_count(v: f64) -> Result<i32, EquationFault> {
     let n = integer(v)?;
     if !(0..=62).contains(&n) {
         return Err(fail(
@@ -960,58 +1334,175 @@ fn shift_count(v: f64) -> Result<i32, String> {
 }
 
 impl Evaluator<'_> {
-    fn join_bytes(&mut self, node: &Node) -> Evaluated {
+    fn join_bytes(&mut self, node: &Node) -> Calculated {
         let mut total = 0.0;
         for &arg in &node.args {
-            let b = self.eval(arg)?;
-            let n = integer(b)?;
+            let n = integer(self.number(arg)?)?;
             total = total * 256.0 + ((n as u64) & 0xFF) as f64;
         }
         Ok(total)
     }
 
+    /// The number this node gives.
+    fn number(&mut self, index: usize) -> Calculated {
+        as_number(&self.eval(index)?)
+    }
+
+    fn is_true(&mut self, index: usize) -> Result<bool, EquationFault> {
+        Ok(self.number(index)? != 0.0)
+    }
+
     fn eval(&mut self, index: usize) -> Evaluated {
         let node = &self.program.nodes[index];
+        let truth = |yes: bool| Ok(EquationValue::Number(f64::from(u8::from(yes))));
         match node.op {
-            Op::Number => return Ok(node.number),
-            Op::Baro => {
-                return self.values.baro_psi().ok_or_else(|| {
-                    fail(
-                        "Ergebnis ist keine endliche Zahl.",
-                        "Result is not a finite number.",
-                    )
-                });
-            }
             Op::Named | Op::PidRef => {
                 let found = if node.op == Op::Named {
                     self.values.named(&node.text)
                 } else {
                     self.values.by_pid(&node.text)
                 };
-                return found.ok_or_else(|| {
-                    format!("{}{}", l("Unbekannter Name", "Unknown name"), {
-                        let mut t = String::from(": ");
-                        t.push_str(&node.text);
-                        t
-                    })
-                });
+                found.ok_or_else(|| {
+                    let why = if self.values.knows(&node.text) {
+                        l("Kein Wert in dieser Runde", "No value in this round")
+                    } else {
+                        l("Unbekannter Name", "Unknown name")
+                    };
+                    EquationFault::Missing(format!("{why}: {}", node.text))
+                })
             }
+            Op::Text => Ok(EquationValue::text(node.text.clone())),
+            Op::Lookup => self.lookup(node),
+            Op::If => {
+                if self.is_true(node.args[0])? {
+                    self.eval(node.args[1])
+                } else if let Some(&otherwise) = node.args.get(2) {
+                    self.eval(otherwise)
+                } else {
+                    Err(EquationFault::Missing(
+                        l(
+                            "Die Bedingung trifft nicht zu, und es gibt kein else.",
+                            "The condition is not met, and there is no else.",
+                        )
+                        .to_string(),
+                    ))
+                }
+            }
+            Op::Or => truth(self.is_true(node.args[0])? || self.is_true(node.args[1])?),
+            Op::And => truth(self.is_true(node.args[0])? && self.is_true(node.args[1])?),
+            Op::Not => truth(!self.is_true(node.args[0])?),
+            Op::Less
+            | Op::LessEqual
+            | Op::Greater
+            | Op::GreaterEqual
+            | Op::Equal
+            | Op::NotEqual => {
+                let a = self.eval(node.args[0])?;
+                let b = self.eval(node.args[1])?;
+                let order = compare(&a, &b)?;
+                truth(match node.op {
+                    Op::Less => order.is_some_and(std::cmp::Ordering::is_lt),
+                    Op::LessEqual => order.is_some_and(std::cmp::Ordering::is_le),
+                    Op::Greater => order.is_some_and(std::cmp::Ordering::is_gt),
+                    Op::GreaterEqual => order.is_some_and(std::cmp::Ordering::is_ge),
+                    Op::Equal => order.is_some_and(std::cmp::Ordering::is_eq),
+                    _ => !order.is_some_and(std::cmp::Ordering::is_eq),
+                })
+            }
+            Op::Coalesce => match self.eval(node.args[0]) {
+                Err(e) if e.is_missing() => self.eval(node.args[1]),
+                other => other,
+            },
+            Op::Has => match self.eval(node.args[0]) {
+                Err(e) if e.is_missing() => truth(false),
+                other => other.and_then(|_| truth(true)),
+            },
+            Op::Str => bounded(written(self.eval(node.args[0])?)),
+            Op::Num => match self.eval(node.args[0])? {
+                EquationValue::Text { text, .. } => parse_number(&text)
+                    .map(EquationValue::Number)
+                    .ok_or_else(|| {
+                        EquationFault::Invalid(format!(
+                            "{}{text}",
+                            l("Keine Zahl: ", "Not a number: ")
+                        ))
+                    }),
+                number => Ok(number),
+            },
+            Op::Concat => {
+                let mut text = written(self.eval(node.args[0])?);
+                text.push_str(&written(self.eval(node.args[1])?));
+                bounded(text)
+            }
+            Op::Contains => {
+                let text = as_text(self.eval(node.args[0])?)?;
+                let part = as_text(self.eval(node.args[1])?)?;
+                truth(text.contains(&part))
+            }
+            Op::Len => {
+                let text = as_text(self.eval(node.args[0])?)?;
+                Ok(EquationValue::Number(text.chars().count() as f64))
+            }
+            Op::Lower => bounded(as_text(self.eval(node.args[0])?)?.to_lowercase()),
+            Op::Upper => bounded(as_text(self.eval(node.args[0])?)?.to_uppercase()),
+            Op::Reset => {
+                let again = self.is_true(node.args[1])?;
+                if let Some(state) = self.state.as_deref_mut()
+                    && again
+                {
+                    state.reset_nodes(self.pid_key, node.index..=node.args[0]);
+                }
+                self.eval(node.args[0])
+            }
+            Op::Hold | Op::Latch => self.keep(index, node),
+            _ => self.calculate(index, node).map(EquationValue::Number),
+        }
+    }
+
+    /// HOLD(expr:freeze) stands still while `freeze` is not 0. LATCH(expr:take)
+    /// takes the value while `take` is not 0 and gives it back afterwards.
+    /// Before there is anything to give back, both give the value itself.
+    fn keep(&mut self, index: usize, node: &Node) -> Evaluated {
+        let condition = self.is_true(node.args[1])?;
+        let follow = condition == (node.op == Op::Latch);
+        let key = (self.pid_key, index);
+        if !follow
+            && let Some(state) = self.state.as_deref()
+            && let Some(SlotState::Kept(value)) = state.slots.get(&key)
+        {
+            return Ok(value.clone());
+        }
+        let value = self.eval(node.args[0])?;
+        if value.number().is_some_and(|n| !n.is_finite()) {
+            return Err(not_finite());
+        }
+        if follow && let Some(state) = self.state.as_deref_mut() {
+            state.slots.insert(key, SlotState::Kept(value.clone()));
+        }
+        Ok(value)
+    }
+
+    /// Everything that gives a number.
+    fn calculate(&mut self, index: usize, node: &Node) -> Calculated {
+        match node.op {
+            Op::Number => return Ok(node.number),
+            Op::Baro => return self.values.baro_psi().ok_or_else(not_finite),
             Op::Byte => {
                 return match self.data.get(node.index) {
                     Some(&b) => Ok(f64::from(b)),
-                    None => Err(format!(
+                    None => Err(EquationFault::Short(format!(
                         "{}{}{}{}{}",
                         l("Antwort zu kurz: Byte ", "Answer too short: byte "),
                         byte_name(node.index),
                         l(" fehlt (", " is missing ("),
                         self.data.len(),
                         l(" Datenbytes erhalten).", " data bytes received).")
-                    )),
+                    ))),
                 };
             }
-            Op::Negate => return Ok(-self.eval(node.args[0])?),
+            Op::Negate => return Ok(-self.number(node.args[0])?),
             Op::Signed8 | Op::Signed16 | Op::Signed24 | Op::Signed32 => {
-                let a = self.eval(node.args[0])?;
+                let a = self.number(node.args[0])?;
                 let bits = match node.op {
                     Op::Signed8 => 8,
                     Op::Signed16 => 16,
@@ -1021,15 +1512,14 @@ impl Evaluator<'_> {
                 return signed_bits(a, bits);
             }
             Op::Int16 | Op::Int24 | Op::Int32 => return self.join_bytes(node),
-            Op::Abs => return Ok(self.eval(node.args[0])?.abs()),
-            Op::Int => return Ok(self.eval(node.args[0])?.trunc()),
-            Op::Lookup => return self.lookup(node),
+            Op::Abs => return Ok(self.number(node.args[0])?.abs()),
+            Op::Int => return Ok(self.number(node.args[0])?.trunc()),
             op if op.is_stateful() => return self.eval_stateful(index, node),
             _ => {}
         }
         // Everything else takes two arguments.
-        let a = self.eval(node.args[0])?;
-        let b = self.eval(node.args[1])?;
+        let a = self.number(node.args[0])?;
+        let b = self.number(node.args[1])?;
         match node.op {
             Op::Add => Ok(a + b),
             Op::Subtract => Ok(a - b),
@@ -1072,24 +1562,18 @@ impl Evaluator<'_> {
         }
     }
 
-    fn eval_stateful(&mut self, index: usize, node: &Node) -> Evaluated {
-        let non_finite = || {
-            fail(
-                "Ergebnis ist keine endliche Zahl.",
-                "Result is not a finite number.",
-            )
-        };
+    fn eval_stateful(&mut self, index: usize, node: &Node) -> Calculated {
         let (param, val) = if node.args.len() == 1 {
-            let v = self.eval(node.args[0])?;
+            let v = self.number(node.args[0])?;
             if !v.is_finite() {
-                return Err(non_finite());
+                return Err(not_finite());
             }
             (0.0, v)
         } else {
-            let p = self.eval(node.args[0])?;
-            let v = self.eval(node.args[1])?;
+            let p = self.number(node.args[0])?;
+            let v = self.number(node.args[1])?;
             if !p.is_finite() || !v.is_finite() {
-                return Err(non_finite());
+                return Err(not_finite());
             }
             (p, v)
         };
@@ -1418,6 +1902,26 @@ impl Evaluator<'_> {
                     Ok(samples.front().map_or(val, |&(_, v)| v))
                 }
             }
+            Op::Tmed => {
+                // TMED(seconds:value): the median of the readings of the last
+                // `seconds`, of all of them with 0.
+                let window = param;
+                let slot = state
+                    .slots
+                    .entry(key)
+                    .or_insert_with(|| SlotState::Tmed(VecDeque::new()));
+                if !matches!(slot, SlotState::Tmed(_)) {
+                    *slot = SlotState::Tmed(VecDeque::new());
+                }
+                let SlotState::Tmed(samples) = slot else {
+                    unreachable!()
+                };
+                push_sample(samples, now, val);
+                if window > 0.0 {
+                    drop_expired(samples, now - window);
+                }
+                Ok(median(samples))
+            }
             Op::Slew => {
                 let max_per_sec = param;
                 match state.slots.get_mut(&key) {
@@ -1447,11 +1951,16 @@ impl Evaluator<'_> {
         }
     }
 
-    fn lookup_result(&mut self, value: LookupValue, input: f64) -> Evaluated {
-        match value {
-            LookupValue::Number(node) => self.eval(node),
-            LookupValue::Label => Ok(input),
+    /// The result of a LOOKUP. A quoted text keeps the number of the input.
+    fn lookup_result(&mut self, node: usize, input: &EquationValue) -> Evaluated {
+        let result = &self.program.nodes[node];
+        if result.op == Op::Text {
+            return Ok(EquationValue::Text {
+                text: result.text.clone(),
+                number: input.number(),
+            });
         }
+        self.eval(node)
     }
 
     /// LOOKUP: an exact key first, then a range (both ends included), then
@@ -1463,27 +1972,38 @@ impl Evaluator<'_> {
         let input = self.eval(node.args[0])?;
         for entry in &table.entries {
             if entry.high.is_none() {
-                let key = self.eval(entry.low)?;
-                if key == input {
-                    return self.lookup_result(entry.value, input);
+                let hit = match self.eval(entry.low)? {
+                    EquationValue::Number(key) => input.number() == Some(key),
+                    key => compare(&key, &input).is_ok_and(|o| o.is_some_and(|o| o.is_eq())),
+                };
+                if hit {
+                    return self.lookup_result(entry.value, &input);
                 }
             }
         }
-        for entry in &table.entries {
-            if let Some(high_node) = entry.high {
-                let a = self.eval(entry.low)?;
-                let b = self.eval(high_node)?;
-                let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
-                if input >= lo && input <= hi {
-                    return self.lookup_result(entry.value, input);
+        if let Some(number) = input.number() {
+            for entry in &table.entries {
+                if let Some(high_node) = entry.high {
+                    let a = self.number(entry.low)?;
+                    let b = self.number(high_node)?;
+                    let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+                    if number >= lo && number <= hi {
+                        return self.lookup_result(entry.value, &input);
+                    }
                 }
             }
         }
         match table.default {
-            Some(default) => self.lookup_result(default, input),
+            Some(default) => self.lookup_result(default, &input),
             None => Ok(input),
         }
     }
+}
+
+fn only_number(value: Evaluated) -> Result<f64, String> {
+    value
+        .and_then(|v| as_number(&v))
+        .map_err(EquationFault::into_reason)
 }
 
 /// A parsed equation. Parse once, evaluate for every answer.
@@ -1536,7 +2056,8 @@ impl TorqueEquation {
 
     /// Evaluates against the data bytes (A = data[0]). `Err` with a message if
     /// a byte is missing, a division by zero happens or the result is not a
-    /// finite number.
+    /// finite number. A text of LOOKUP counts as its input, any other text is
+    /// an error.
     pub fn evaluate(&self, data: &[u8]) -> Result<f64, String> {
         self.evaluate_with(data, &NoValues)
     }
@@ -1544,7 +2065,7 @@ impl TorqueEquation {
     /// [`Self::evaluate`], with the other values that `BARO()`, `val{Name}`
     /// and `[pid]` refer to.
     pub fn evaluate_with(&self, data: &[u8], values: &dyn EquationValues) -> Result<f64, String> {
-        self.run(data, values, None, 0, 0.0)
+        only_number(self.value(data, values, None, 0, 0.0))
     }
 
     /// [`Self::evaluate`], with persistent cross-round state and a caller-supplied
@@ -1556,32 +2077,22 @@ impl TorqueEquation {
         pid_key: i32,
         now_secs: f64,
     ) -> Result<f64, String> {
-        self.run(data, &NoValues, Some(state), pid_key, now_secs)
+        only_number(self.value(data, &NoValues, Some(state), pid_key, now_secs))
     }
 
-    /// [`Self::evaluate_with`], with persistent cross-round state and a
-    /// timestamp in seconds.
-    pub fn evaluate_with_state(
-        &self,
-        data: &[u8],
-        values: &dyn EquationValues,
-        state: &mut EquationState,
-        pid_key: i32,
-        now_secs: f64,
-    ) -> Result<f64, String> {
-        self.run(data, values, Some(state), pid_key, now_secs)
-    }
-
-    fn run(
+    /// The number or text the equation gives, or why it gives none. With
+    /// `state` the functions over time go on from the rounds before, at
+    /// `now_secs`.
+    pub fn value(
         &self,
         data: &[u8],
         values: &dyn EquationValues,
         state: Option<&mut EquationState>,
         pid_key: i32,
         now_secs: f64,
-    ) -> Result<f64, String> {
+    ) -> Result<EquationValue, EquationFault> {
         let Some(program) = &self.program else {
-            return Err(self.error.clone());
+            return Err(EquationFault::Invalid(self.error.clone()));
         };
         let mut ev = Evaluator {
             program,
@@ -1592,36 +2103,37 @@ impl TorqueEquation {
             now_secs,
         };
         let result = ev.eval(program.root)?;
-        if !result.is_finite() {
-            return Err(fail(
-                "Ergebnis ist keine endliche Zahl.",
-                "Result is not a finite number.",
-            ));
+        if result.number().is_some_and(|n| !n.is_finite()) {
+            return Err(not_finite());
         }
         Ok(result)
     }
 
-    /// Whether the equation uses any stateful over-time function.
-    pub fn uses_state(&self) -> bool {
+    fn uses(&self, wanted: impl Fn(Op) -> bool) -> bool {
         self.program
             .as_ref()
-            .is_some_and(|p| p.nodes.iter().any(|n| n.op.is_stateful()))
+            .is_some_and(|p| p.nodes.iter().any(|n| wanted(n.op)))
+    }
+
+    /// Whether the equation says what to do without a value (`COALESCE`,
+    /// `HAS`): then it is worked out also when the car did not answer.
+    pub fn catches_missing(&self) -> bool {
+        self.uses(|op| matches!(op, Op::Coalesce | Op::Has))
+    }
+
+    /// Whether the equation uses any stateful over-time function.
+    pub fn uses_state(&self) -> bool {
+        self.uses(Op::is_stateful)
     }
 
     /// Whether the equation uses `BARO()`.
     pub fn uses_baro(&self) -> bool {
-        self.program
-            .as_ref()
-            .is_some_and(|p| p.nodes.iter().any(|n| n.op == Op::Baro))
+        self.uses(|op| op == Op::Baro)
     }
 
     /// Whether the equation refers to other PIDs with `val{...}` or `[pid]`.
     pub fn uses_references(&self) -> bool {
-        self.program.as_ref().is_some_and(|p| {
-            p.nodes
-                .iter()
-                .any(|n| matches!(n.op, Op::Named | Op::PidRef))
-        })
+        self.uses(|op| matches!(op, Op::Named | Op::PidRef))
     }
 
     /// Index of a byte name: "A" -> 0, "Z" -> 25, "AA" -> 26. `None` if it is

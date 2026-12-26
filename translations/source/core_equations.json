@@ -1,0 +1,72 @@
+[
+ {
+  "id": "c-equations-1",
+  "de": "„then“ fehlt",
+  "en": "\"then\" is missing"
+ },
+ {
+  "id": "c-equations-2",
+  "de": "Schließendes Anführungszeichen fehlt",
+  "en": "Missing closing quote"
+ },
+ {
+  "id": "c-equations-3",
+  "de": "Kein Wert in dieser Runde",
+  "en": "No value in this round"
+ },
+ {
+  "id": "c-equations-4",
+  "de": "Keine Zahl: ",
+  "en": "Not a number: "
+ },
+ {
+  "id": "c-equations-5",
+  "de": "Die Bedingung trifft nicht zu, und es gibt kein else.",
+  "en": "The condition is not met, and there is no else."
+ },
+ {
+  "id": "c-equations-6",
+  "de": "Zwei Vergleiche hintereinander: verbinde sie mit and",
+  "en": "Two comparisons in a row: join them with and"
+ },
+ {
+  "id": "c-equations-7",
+  "de": "Zahl und Text lassen sich nicht vergleichen. STR oder NUM wandelt um.",
+  "en": "A number and a text cannot be compared. STR or NUM converts one."
+ },
+ {
+  "id": "c-equations-8",
+  "de": "Zahl, wo ein Text gebraucht wird. STR macht einen daraus.",
+  "en": "A number where a text is needed. STR turns it into one."
+ },
+ {
+  "id": "c-equations-9",
+  "de": "Text, wo eine Zahl gebraucht wird.",
+  "en": "A text where a number is needed."
+ },
+ {
+  "id": "c-equations-10",
+  "de": "Division durch null.",
+  "en": "Division by zero."
+ },
+ {
+  "id": "c-equations-11",
+  "de": "Zahl zu groß für eine Bitoperation.",
+  "en": "Number too large for a bit operation."
+ },
+ {
+  "id": "c-equations-12",
+  "de": "Verschiebung außerhalb von 0 bis 62 Bit.",
+  "en": "Shift outside 0 to 62 bits."
+ },
+ {
+  "id": "c-equations-13",
+  "de": "Text zu lang.",
+  "en": "Text too long."
+ },
+ {
+  "id": "c-equations-14",
+  "de": "Unbekannte Operation.",
+  "en": "Unknown operation."
+ }
+]

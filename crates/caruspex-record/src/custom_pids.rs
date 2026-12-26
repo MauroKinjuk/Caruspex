@@ -37,8 +37,12 @@
 //!   significant first, unsigned; MIN(a:b), MAX(a:b), ABS(x), INT(x) (drops
 //!   the fraction)
 //!
+//! - conditions, texts and missing values: `if .. then .. else ..`, `lt le gt
+//!   ge eq ne`, `and or not`, `COALESCE`, `HAS`, `STR`, `NUM`, `CONCAT` and
+//!   more. docs/equations.md lists all of it.
+//!
 //! Stateful functions (`AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`,
-//! `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`, `SLEW`) keep
+//! `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`, `SLEW`, `TMED`, `HOLD`, `LATCH`) keep
 //! per-PID history in an [`EquationState`] across live polling rounds.
 //! Not supported, and reported as an error: FLOAT32.
 //!
@@ -61,7 +65,7 @@ mod equation;
 mod reader;
 
 pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
-pub use equation::{EquationState, EquationValues, TorqueEquation};
+pub use equation::{EquationFault, EquationState, EquationValue, EquationValues, TorqueEquation};
 pub use reader::{
     CustomPidReader, CustomReading, UnitAnswer, equation_sources, read_custom, values_by_unit,
 };

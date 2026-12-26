@@ -6,6 +6,7 @@ import { Gauge } from "../../components/Gauge";
 import { localeNumber, translator } from "../../i18n";
 import { usePageActive } from "../../lib/hooks";
 import { outside, type Limit } from "../../lib/limits";
+import { NO_NUMBER, notANumber } from "../../lib/ownText";
 import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
 import { useLimits } from "../../state/liveLimits";
@@ -24,9 +25,9 @@ export function placesOf(value: number, range?: readonly [number, number]): numb
 
 // What is on the tile, as one string: the same picture is not drawn again.
 // The range is the one shown, the limit in the unit of the car.
-function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined): string {
+function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined, needsNumber: boolean): string {
   if (!row) return "";
-  if (row.text) return `t${row.text}`;
+  if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : row.text}`;
   const value = toShown(row.value, row.unit, row.name);
   const places = placesOf(value, range);
   const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);
@@ -92,7 +93,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
   useUnits();
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
-  const picture = useLive([value?.key ?? -1], (row) => pictureOf(row, range, limit))[0]!;
+  const picture = useLive([value?.key ?? -1], (row) => pictureOf(row, range, limit, tile.form !== "number"))[0]!;
   const name = value?.name ?? refName(tile.value);
   if (!value || missing) {
     return (

@@ -39,6 +39,7 @@ mod convert;
 mod faults;
 mod health;
 pub(crate) mod identify;
+mod kept;
 mod kkl;
 pub(crate) mod kkl_test;
 mod link;
@@ -51,6 +52,7 @@ mod uds;
 mod used_car;
 mod watch;
 pub(crate) mod writes;
+pub(crate) use kept::only_cars;
 pub(crate) use own_values::OwnValues;
 use own_values::StandIn;
 use truck::TruckLink;
@@ -324,6 +326,9 @@ pub(crate) fn spawn_with_user_pids(
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
     worker.writes.keep_in(writes);
     worker.user_pids = user_pids;
+    worker
+        .kept
+        .keep_in(user_pids_path.as_deref().and_then(std::path::Path::parent));
     worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     start(worker)
@@ -466,6 +471,8 @@ pub struct Worker {
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
     equation_state: EquationState,
+    /// What it holds for the values the owner wants to go on.
+    kept: kept::Kept,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -616,6 +623,7 @@ impl Worker {
             user_pids_path: None,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
+            kept: kept::Kept::default(),
             kwp: None,
             kkl_on_can: false,
             can_link: None,

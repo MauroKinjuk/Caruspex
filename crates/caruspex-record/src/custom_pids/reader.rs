@@ -4,7 +4,9 @@
 use std::collections::{BTreeMap, HashMap};
 
 use super::csv::parse_request_hex;
-use super::equation::{EquationState, EquationValues, TorqueEquation};
+use super::equation::{
+    EquationFault, EquationState, EquationValue, EquationValues, NoValues, TorqueEquation,
+};
 use caruspex_i18n::l;
 use caruspex_link::{Elm327, ElmStatus};
 use caruspex_net::can_signals::{
@@ -71,6 +73,16 @@ pub struct CustomReading {
     /// ([`CustomPid::no_value`]). `ok` is false, `value` holds no number
     /// (NaN) and its text says "no value".
     pub no_value: bool,
+    /// The equation has no result, because a value it needs is not there or
+    /// its condition is not met: `ok` is false and the text "-". `error` says
+    /// why.
+    pub missing: bool,
+    /// The equation has no valid result, such as a division by zero: `ok` is
+    /// false and the text "#". `error` says why.
+    pub invalid: bool,
+    /// The car answered in this round. A value can be there without that,
+    /// when its equation says what to take instead.
+    pub answered: bool,
     /// Not worked out on purpose, because one of its sources must not be
     /// read. Set by the caller, who knows which; `error` says why.
     pub withheld: bool,
@@ -94,6 +106,65 @@ pub enum UnitAnswer {
 enum Decoded {
     Value,
     NoValue,
+}
+
+/// Puts what an equation gave into the value: a text beside its number, no
+/// data as "-" and what is no result as "#", never as 0.
+fn take(
+    result: Result<EquationValue, EquationFault>,
+    pid: &CustomPid,
+    out: &mut LiveValue,
+) -> Result<Decoded, EquationFault> {
+    let mark = |out: &mut LiveValue, text: &str| {
+        out.value = f64::NAN;
+        out.text = text.to_string();
+    };
+    match result {
+        Ok(EquationValue::Number(v)) if v.is_nan() || pid.no_value.covers(v) => {
+            mark(out, l("kein Wert", "no value"));
+            Ok(Decoded::NoValue)
+        }
+        Ok(EquationValue::Text {
+            number: Some(v), ..
+        }) if pid.no_value.covers(v) => {
+            mark(out, l("kein Wert", "no value"));
+            Ok(Decoded::NoValue)
+        }
+        Ok(EquationValue::Number(v)) => {
+            out.value = v;
+            Ok(Decoded::Value)
+        }
+        Ok(EquationValue::Text { text, number }) => {
+            out.value = number.unwrap_or(f64::NAN);
+            out.text = text;
+            Ok(Decoded::Value)
+        }
+        Err(fault) => {
+            match fault {
+                EquationFault::Missing(_) => mark(out, "-"),
+                EquationFault::Invalid(_) => mark(out, "#"),
+                EquationFault::Short(_) => {}
+            }
+            Err(fault)
+        }
+    }
+}
+
+impl CustomReading {
+    fn settle(&mut self, result: Result<Decoded, EquationFault>) {
+        match result {
+            Ok(Decoded::Value) => self.ok = true,
+            Ok(Decoded::NoValue) => {
+                self.no_value = true;
+                self.error = no_value_reason();
+            }
+            Err(fault) => {
+                self.missing = matches!(fault, EquationFault::Missing(_));
+                self.invalid = matches!(fault, EquationFault::Invalid(_));
+                self.error = fault.into_reason();
+            }
+        }
+    }
 }
 
 /// An answer of eight bytes or more with every bit set says nothing at all.
@@ -622,7 +693,7 @@ impl<'a> CustomPidReader<'a> {
         pid: &CustomPid,
         answer: &Answer,
         out: &mut LiveValue,
-    ) -> Result<Decoded, String> {
+    ) -> Result<Decoded, EquationFault> {
         self.decode_with(pid, answer, out, &NoValues, None, 0.0)
     }
 
@@ -634,7 +705,7 @@ impl<'a> CustomPidReader<'a> {
         values: &dyn EquationValues,
         state: Option<&mut EquationState>,
         now_secs: f64,
-    ) -> Result<Decoded, String> {
+    ) -> Result<Decoded, EquationFault> {
         let resolved = self.resolved(pid);
         let pid = &resolved;
         *out = Self::base_value(pid);
@@ -646,22 +717,24 @@ impl<'a> CustomPidReader<'a> {
             };
             out.ecu = ecu_display_name(&out.ecu_source);
         }
-        let data = answer.as_ref().map_err(Clone::clone)?;
-        let value = if says_nothing(data) {
-            f64::NAN
-        } else if let Some(state) = state {
-            self.equation(&pid.equation)
-                .evaluate_with_state(data, values, state, pid.key, now_secs)?
-        } else {
-            self.equation(&pid.equation).evaluate_with(data, values)?
+        let eq = self.equation(&pid.equation);
+        let result = match answer {
+            Ok(data) if says_nothing(data) => Ok(EquationValue::Number(f64::NAN)),
+            Ok(data) => eq.value(data, values, state, pid.key, now_secs),
+            // Without an answer only an equation that says what to take then
+            // has a value.
+            Err(why) => {
+                let silent = || EquationFault::Short(why.clone());
+                if !eq.catches_missing() {
+                    return Err(silent());
+                }
+                match eq.value(&[], values, state, pid.key, now_secs) {
+                    Err(fault) if fault.is_missing() => Err(silent()),
+                    result => result,
+                }
+            }
         };
-        if value.is_nan() || pid.no_value.covers(value) {
-            out.value = f64::NAN;
-            out.text = l("kein Wert", "no value").to_string();
-            return Ok(Decoded::NoValue);
-        }
-        out.value = value;
-        Ok(Decoded::Value)
+        take(result, pid, out)
     }
 
     /// One value, the simple way. A value that needs the extended session
@@ -696,9 +769,10 @@ impl<'a> CustomPidReader<'a> {
             };
         }
         let answer = self.ask(pid);
-        match self.decode(pid, &answer, &mut out)? {
-            Decoded::Value => Ok(out),
-            Decoded::NoValue => Err(no_value_reason()),
+        match self.decode(pid, &answer, &mut out) {
+            Ok(Decoded::Value) => Ok(out),
+            Ok(Decoded::NoValue) => Err(no_value_reason()),
+            Err(fault) => Err(fault.into_reason()),
         }
     }
 
@@ -833,14 +907,9 @@ impl<'a> CustomPidReader<'a> {
                 continue;
             }
             let reading = &mut out[i];
-            match self.decode_monitored(pid, &frames, &mut reading.value) {
-                Ok(Decoded::Value) => reading.ok = true,
-                Ok(Decoded::NoValue) => {
-                    reading.no_value = true;
-                    reading.error = no_value_reason();
-                }
-                Err(e) => reading.error = e,
-            }
+            let result = self.decode_monitored(pid, &frames, &mut reading.value);
+            reading.answered = result.is_ok();
+            reading.settle(result.map_err(EquationFault::Short));
         }
 
         for unit in &order {
@@ -905,25 +974,17 @@ impl<'a> CustomPidReader<'a> {
                     continue;
                 }
                 let reading = &mut out[i];
-                match self.decode_with(
+                let result = self.decode_with(
                     pid,
                     answer,
                     &mut reading.value,
                     &NoValues,
                     state.as_deref_mut(),
                     now_secs,
-                ) {
-                    Ok(Decoded::Value) => {
-                        reading.ok = true;
-                        reading.session = in_session && pid.session != 0;
-                    }
-                    Ok(Decoded::NoValue) => {
-                        reading.no_value = true;
-                        reading.error = no_value_reason();
-                        reading.session = in_session && pid.session != 0;
-                    }
-                    Err(e) => reading.error = e,
-                }
+                );
+                reading.answered = answer.is_ok();
+                reading.session = result.is_ok() && in_session && pid.session != 0;
+                reading.settle(result);
             }
         }
         if later.iter().any(Option::is_some) {
@@ -943,37 +1004,30 @@ enum Later {
     Derived,
 }
 
-/// No other values, for equations that use none.
-struct NoValues;
-
-impl EquationValues for NoValues {
-    fn baro_psi(&self) -> Option<f64> {
-        None
-    }
-    fn named(&self, _name: &str) -> Option<f64> {
-        None
-    }
-    fn by_pid(&self, _pid: &str) -> Option<f64> {
-        None
-    }
-}
-
 /// Whether value `i` of a round is still to be computed.
-fn pending(i: usize, out: &[CustomReading], done: &[Option<f64>], later: &[Option<Later>]) -> bool {
+fn pending(i: usize, out: &[CustomReading], later: &[Option<Later>]) -> bool {
     later[i].is_some()
-        && done[i].is_none()
         && !out[i].ok
         && !out[i].no_value
+        && !out[i].missing
+        && !out[i].invalid
         && out[i].error.is_empty()
 }
 
-/// The value of this round for PID `i`, if it was read or computed.
-fn value_of(i: usize, out: &[CustomReading], done: &[Option<f64>]) -> Option<f64> {
-    if let Some(v) = done[i] {
-        return Some(v);
-    }
+/// What PID `i` gave in this round, if it was read or computed.
+fn value_of(i: usize, out: &[CustomReading]) -> Option<EquationValue> {
     let r = &out[i];
-    (r.ok && r.value.value.is_finite()).then_some(r.value.value)
+    let number = Some(r.value.value).filter(|v| v.is_finite());
+    if !r.ok {
+        None
+    } else if r.value.text.is_empty() {
+        number.map(EquationValue::Number)
+    } else {
+        Some(EquationValue::Text {
+            text: r.value.text.clone(),
+            number,
+        })
+    }
 }
 
 /// The index of the value with this request (ModeAndPID), if any.
@@ -1012,7 +1066,6 @@ fn standard_pid(reference: &str) -> Option<u8> {
 struct RoundValues<'a> {
     pids: &'a [CustomPid],
     out: &'a [CustomReading],
-    done: &'a [Option<f64>],
     baro: Option<f64>,
     /// Standard Mode 01 PIDs asked for [pid] references that no value of the
     /// round has, by PID number, with the raw first data byte.
@@ -1024,17 +1077,23 @@ impl EquationValues for RoundValues<'_> {
         self.baro
     }
 
-    fn named(&self, name: &str) -> Option<f64> {
-        let index = index_of_name(self.pids, name)?;
-        value_of(index, self.out, self.done)
+    fn named(&self, name: &str) -> Option<EquationValue> {
+        value_of(index_of_name(self.pids, name)?, self.out)
     }
 
-    fn by_pid(&self, pid: &str) -> Option<f64> {
+    fn by_pid(&self, pid: &str) -> Option<EquationValue> {
         if let Some(i) = index_of_request(self.pids, pid) {
-            return value_of(i, self.out, self.done);
+            return value_of(i, self.out);
         }
         let number = standard_pid(pid)?;
-        self.standard.get(&number).copied().flatten()
+        let value = self.standard.get(&number).copied().flatten();
+        value.map(EquationValue::Number)
+    }
+
+    fn knows(&self, reference: &str) -> bool {
+        index_of_name(self.pids, reference).is_some()
+            || index_of_request(self.pids, reference).is_some()
+            || standard_pid(reference).is_some()
     }
 }
 
@@ -1075,7 +1134,6 @@ impl CustomPidReader<'_> {
         mut state: Option<&mut EquationState>,
         now_secs: f64,
     ) {
-        let mut done: Vec<Option<f64>> = vec![None; pids.len()];
         let needs_baro = later
             .iter()
             .enumerate()
@@ -1092,7 +1150,7 @@ impl CustomPidReader<'_> {
             if l.is_none() {
                 continue;
             }
-            for reference in bracket_references(&pids[i].equation) {
+            for reference in references(&pids[i].equation).pids {
                 let Some(number) = standard_pid(&reference) else {
                     continue;
                 };
@@ -1126,84 +1184,64 @@ impl CustomPidReader<'_> {
                 let Some(kind) = &later[i] else {
                     continue;
                 };
-                if !pending(i, out, &done, &later) {
+                if !pending(i, out, &later) {
                     continue;
                 }
                 let eq = self.equation(&pids[i].equation);
-                if references_pending(&eq, pids, out, &done, &later) {
+                if references_pending(&eq, pids, out, &later) {
                     continue;
                 }
                 let values = RoundValues {
                     pids,
                     out,
-                    done: &done,
                     baro,
                     standard: &standard,
                 };
                 // Decode into a value of its own: `values` reads `out`.
                 let mut value = Self::base_value(&pids[i]);
                 let mut in_session = false;
+                // The sources in the list say themselves whether they answered.
+                let mut answered = references(&pids[i].equation).pids.iter().any(|r| {
+                    index_of_request(pids, r).is_none()
+                        && standard_pid(r)
+                            .is_some_and(|n| standard.get(&n).copied().flatten().is_some())
+                });
                 let result = match kind {
-                    Later::Monitored(frames) => self.decode_monitored(&pids[i], frames, &mut value),
+                    Later::Monitored(frames) => {
+                        let r = self.decode_monitored(&pids[i], frames, &mut value);
+                        answered |= r.is_ok();
+                        r.map_err(EquationFault::Short)
+                    }
                     Later::Answer(answer, session) => {
-                        let r = self.decode_with(
+                        answered |= answer.is_ok();
+                        in_session = *session && pids[i].session != 0;
+                        self.decode_with(
                             &pids[i],
                             answer,
                             &mut value,
                             &values,
                             state.as_deref_mut(),
                             now_secs,
-                        );
-                        in_session = *session && pids[i].session != 0;
-                        r
+                        )
                     }
-                    Later::Derived => {
-                        let eval = if let Some(st) = state.as_deref_mut() {
-                            eq.evaluate_with_state(&[], &values, st, pids[i].key, now_secs)
-                        } else {
-                            eq.evaluate_with(&[], &values)
-                        };
-                        eval.and_then(|v| {
-                            if v.is_nan() || pids[i].no_value.covers(v) {
-                                value.value = f64::NAN;
-                                value.text = l("kein Wert", "no value").to_string();
-                                Ok(Decoded::NoValue)
-                            } else if !v.is_finite() {
-                                Err(l(
-                                    "Ergebnis ist keine endliche Zahl.",
-                                    "Result is not a finite number.",
-                                )
-                                .to_string())
-                            } else {
-                                value.value = v;
-                                Ok(Decoded::Value)
-                            }
-                        })
-                    }
+                    Later::Derived => take(
+                        eq.value(&[], &values, state.as_deref_mut(), pids[i].key, now_secs),
+                        &pids[i],
+                        &mut value,
+                    ),
                 };
                 let reading = &mut out[i];
                 reading.value = value;
-                if result.is_ok() {
-                    reading.session = in_session;
-                }
-                match result {
-                    Ok(Decoded::Value) => {
-                        reading.ok = true;
-                        done[i] = Some(reading.value.value);
-                    }
-                    Ok(Decoded::NoValue) => {
-                        reading.no_value = true;
-                        reading.error = no_value_reason();
-                    }
-                    Err(e) => reading.error = e,
-                }
+                reading.answered = answered;
+                reading.session = result.is_ok() && in_session;
+                reading.settle(result);
                 progress = true;
             }
         }
         // Whatever is left refers to a value that is not available, or the
         // references form a circle.
         for i in 0..pids.len() {
-            if later[i].is_some() && !out[i].ok && !out[i].no_value && out[i].error.is_empty() {
+            if pending(i, out, &later) {
                 out[i].value = Self::base_value(&pids[i]);
                 out[i].error = if refers_to_missing(&pids[i].equation, pids, &standard) {
                     l("Unbekannter Name", "Unknown name").to_string()
@@ -1224,43 +1262,59 @@ impl CustomPidReader<'_> {
 /// The standard PIDs of [0C] or [010C] are not among them, the reader asks
 /// those by itself.
 pub fn equation_sources<'a>(equation: &str, pool: &'a [CustomPid]) -> Vec<&'a CustomPid> {
-    let by_request = bracket_references(equation)
-        .into_iter()
+    let found = references(equation);
+    let by_request = found
+        .pids
+        .iter()
         .filter(|r| standard_pid(r).is_none())
-        .filter_map(|r| index_of_request(pool, &r));
-    let by_name = named_references(equation)
-        .into_iter()
-        .filter_map(|name| index_of_name(pool, &name));
+        .filter_map(|r| index_of_request(pool, r));
+    let by_name = found
+        .names
+        .iter()
+        .filter_map(|name| index_of_name(pool, name));
     by_request.chain(by_name).map(|i| &pool[i]).collect()
 }
 
-/// The [..] references of an equation, upper case.
-fn bracket_references(equation: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut rest = equation;
-    while let Some(start) = rest.find('[') {
-        let after = &rest[start + 1..];
-        let Some(end) = after.find(']') else {
-            break;
-        };
-        out.push(after[..end].trim().to_ascii_uppercase());
-        rest = &after[end + 1..];
-    }
-    out
+/// The other values an equation names.
+#[derive(Default)]
+struct References {
+    /// From [..], upper case.
+    pids: Vec<String>,
+    /// From val{...}.
+    names: Vec<String>,
 }
 
-/// The val{...} references of an equation.
-fn named_references(equation: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let upper = equation.to_ascii_uppercase();
-    let mut from = 0;
-    while let Some(start) = upper[from..].find("VAL{") {
-        let name_start = from + start + 4;
-        let Some(end) = equation[name_start..].find('}') else {
+/// What stands inside a text in single quotes is no reference.
+fn references(equation: &str) -> References {
+    let mut out = References::default();
+    let bytes = equation.as_bytes();
+    let mut i = 0;
+    while i < bytes.len() {
+        let rest = &equation[i..];
+        let (open, close) = match bytes[i] {
+            b'\'' => (1, '\''),
+            b'[' => (1, ']'),
+            _ if bytes[i..]
+                .get(..4)
+                .is_some_and(|b| b.eq_ignore_ascii_case(b"val{")) =>
+            {
+                (4, '}')
+            }
+            _ => {
+                i += rest.chars().next().map_or(1, char::len_utf8);
+                continue;
+            }
+        };
+        let Some(end) = rest[open..].find(close) else {
             break;
         };
-        out.push(equation[name_start..name_start + end].trim().to_string());
-        from = name_start + end + 1;
+        let text = rest[open..open + end].trim();
+        match close {
+            ']' => out.pids.push(text.to_ascii_uppercase()),
+            '}' => out.names.push(text.to_string()),
+            _ => {}
+        }
+        i += open + end + 1;
     }
     out
 }
@@ -1272,7 +1326,8 @@ fn refers_to_missing(
     pids: &[CustomPid],
     standard: &HashMap<u8, Option<f64>>,
 ) -> bool {
-    for reference in bracket_references(equation) {
+    let found = references(equation);
+    for reference in found.pids {
         if index_of_request(pids, &reference).is_some() {
             continue;
         }
@@ -1281,7 +1336,8 @@ fn refers_to_missing(
         }
         return true;
     }
-    named_references(equation)
+    found
+        .names
         .iter()
         .any(|name| index_of_name(pids, name).is_none())
 }
@@ -1292,28 +1348,15 @@ fn references_pending(
     eq: &TorqueEquation,
     pids: &[CustomPid],
     out: &[CustomReading],
-    done: &[Option<f64>],
     later: &[Option<Later>],
 ) -> bool {
     if !eq.uses_references() {
         return false;
     }
-    let text = eq.text();
-    for reference in bracket_references(text) {
-        if let Some(i) = index_of_request(pids, &reference)
-            && pending(i, out, done, later)
-        {
-            return true;
-        }
-    }
-    for name in named_references(text) {
-        if let Some(i) = index_of_name(pids, &name)
-            && pending(i, out, done, later)
-        {
-            return true;
-        }
-    }
-    false
+    let found = references(eq.text());
+    let by_request = found.pids.iter().filter_map(|r| index_of_request(pids, r));
+    let by_name = found.names.iter().filter_map(|n| index_of_name(pids, n));
+    by_request.chain(by_name).any(|i| pending(i, out, later))
 }
 
 impl CustomPidReader<'_> {

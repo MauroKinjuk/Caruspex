@@ -7,7 +7,7 @@ import { Modal } from "../../components/Modal";
 import { Button, Check, Segmented, Select } from "../../components/ui";
 import { translator } from "../../i18n";
 import { conversion } from "../../lib/convertUnit";
-import { isOff, refOf, switchValue, type OwnValues } from "../../state/ownValues";
+import { isOff, refOf, switchValue, useKeeps, type OwnValues } from "../../state/ownValues";
 
 const tr = translator("caruspex::LivePage");
 
@@ -29,6 +29,7 @@ export default function ValueDialog({
 }) {
   const ref = refOf(row);
   const on = !isOff(values, row);
+  const keeps = useKeeps();
   const mine = values.standIns.find((s) => s.value === ref);
   // Only the first value of a PID, and only where the units go together.
   const standard = useMemo(
@@ -63,6 +64,22 @@ export default function ValueDialog({
           {tr("Diesen Wert abfragen")}
         </Check>
         <p className="hint">{tr("Ausgeschaltet wird er nie gefragt und nie berechnet, egal welche Seite offen ist.")}</p>
+        {row.overTime ? (
+          <>
+            <Check
+              checked={keeps && values.keep.includes(ref)}
+              disabled={!on || !keeps}
+              onChange={(v) => onChange({ ...values, keep: v ? [...values.keep, ref] : values.keep.filter((r) => r !== ref) })}
+            >
+              {tr("Beim nächsten Mal weiterrechnen")}
+            </Check>
+            <p className="hint">
+              {keeps
+                ? tr("Summe, Mittel oder gehaltener Wert bleiben für dieses Auto gespeichert, auch wenn du die App schließt.")
+                : tr("Das geht, sobald das Auto in der Garage steht.")}
+            </p>
+          </>
+        ) : null}
         {row.alarm ? null : (
           <>
             <Check

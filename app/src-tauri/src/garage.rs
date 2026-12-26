@@ -179,6 +179,9 @@ pub(crate) struct GarageOwnValues {
     pub off: Vec<String>,
     pub along: Vec<String>,
     pub stand_ins: Vec<GarageStandIn>,
+    /// What they hold over time goes on at the next measurement.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub keep: Vec<String>,
 }
 
 /// `value` is read for the standard PID `pid`.

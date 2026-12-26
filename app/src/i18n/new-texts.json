@@ -1486,5 +1486,77 @@
    "id": "Ini mobil yang terhubung",
    "he": "זה הרכב המחובר"
   }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Beim nächsten Mal weiterrechnen",
+  "en": "Go on from here next time",
+  "tr": {
+   "es": "Seguir desde aquí la próxima vez",
+   "fr": "Reprendre d'ici la prochaine fois",
+   "pt": "Continuar daqui na próxima vez",
+   "it": "Riprendi da qui la prossima volta",
+   "nl": "De volgende keer hiervandaan verder",
+   "pl": "Następnym razem licz dalej",
+   "cs": "Příště pokračovat odsud",
+   "ru": "В следующий раз продолжить отсюда",
+   "uk": "Наступного разу продовжити звідси",
+   "tr": "Bir dahaki sefere buradan devam et",
+   "ar": "المتابعة من هنا في المرة القادمة",
+   "zh": "下次从这里继续",
+   "ja": "次回はここから続ける",
+   "ko": "다음에 여기서 이어 가기",
+   "hi": "अगली बार यहीं से आगे बढ़ें",
+   "id": "Lanjutkan dari sini lain kali",
+   "he": "להמשיך מכאן בפעם הבאה"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Summe, Mittel oder gehaltener Wert bleiben für dieses Auto gespeichert, auch wenn du die App schließt.",
+  "en": "The total, mean or held value stays saved for this car, even when you close the app.",
+  "tr": {
+   "es": "La suma, la media o el valor retenido se guardan para este coche, aunque cierres la app.",
+   "fr": "La somme, la moyenne ou la valeur retenue reste enregistrée pour cette voiture, même si vous fermez l'application.",
+   "pt": "A soma, a média ou o valor retido fica salvo para este carro, mesmo se você fechar o app.",
+   "it": "La somma, la media o il valore trattenuto restano salvati per questa auto, anche se chiudi l'app.",
+   "nl": "De som, het gemiddelde of de vastgehouden waarde blijft voor deze auto bewaard, ook als je de app sluit.",
+   "pl": "Suma, średnia lub zatrzymana wartość pozostaje zapisana dla tego auta, także po zamknięciu aplikacji.",
+   "cs": "Součet, průměr nebo podržená hodnota zůstane pro toto auto uložená, i když aplikaci zavřete.",
+   "ru": "Сумма, среднее или удержанное значение сохраняется для этой машины, даже если закрыть приложение.",
+   "uk": "Сума, середнє або утримане значення зберігається для цього авто, навіть якщо закрити застосунок.",
+   "tr": "Toplam, ortalama veya tutulan değer, uygulamayı kapatsanız bile bu araç için saklanır.",
+   "ar": "يبقى المجموع أو المتوسط أو القيمة المثبتة محفوظاً لهذه السيارة، حتى عند إغلاق التطبيق.",
+   "zh": "总和、平均值或保持的值会为这辆车保存，即使关闭应用也不会丢失。",
+   "ja": "合計、平均、保持した値は、アプリを閉じてもこの車用に保存されます。",
+   "ko": "합계, 평균 또는 유지된 값은 앱을 닫아도 이 차에 저장됩니다.",
+   "hi": "जोड़, औसत या रोका गया मान इस कार के लिए सहेजा रहता है, ऐप बंद करने पर भी।",
+   "id": "Jumlah, rata-rata, atau nilai yang ditahan tetap tersimpan untuk mobil ini, meski aplikasi ditutup.",
+   "he": "הסכום, הממוצע או הערך המוחזק נשמרים לרכב הזה, גם אם סוגרים את האפליקציה."
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Das geht, sobald das Auto in der Garage steht.",
+  "en": "This works once the car is in the garage.",
+  "tr": {
+   "es": "Funciona en cuanto el coche esté en el garaje.",
+   "fr": "Cela fonctionne dès que la voiture est dans le garage.",
+   "pt": "Funciona assim que o carro estiver na garagem.",
+   "it": "Funziona appena l'auto è nel garage.",
+   "nl": "Dit werkt zodra de auto in de garage staat.",
+   "pl": "Działa, gdy auto jest już w garażu.",
+   "cs": "Funguje, jakmile je auto v garáži.",
+   "ru": "Это работает, когда машина уже в гараже.",
+   "uk": "Це працює, щойно авто є в гаражі.",
+   "tr": "Araç garaja eklendiğinde çalışır.",
+   "ar": "يعمل ذلك بمجرد أن تكون السيارة في المرآب.",
+   "zh": "车辆进入车库后即可使用。",
+   "ja": "車がガレージに入ると使えます。",
+   "ko": "차가 차고에 있으면 사용할 수 있습니다.",
+   "hi": "कार गैराज में होने पर यह काम करता है।",
+   "id": "Ini berfungsi setelah mobil ada di garasi.",
+   "he": "זה עובד ברגע שהרכב נמצא במוסך."
+  }
  }
 ]

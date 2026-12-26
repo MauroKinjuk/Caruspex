@@ -422,7 +422,7 @@ If this is too much, open an issue with the code, the car, what it means and whe
 
 1. A CSV in `data/pids/` in the Torque Pro format with three extra columns and `#@` lines for id, titles and
    category; the format is in the docstring of `tools/gen_pids.py`, the supported equations in
-   `crates/caruspex-record/src/custom_pids.rs`.
+   [docs/equations.md](docs/equations.md).
 2. Name at least one source for every value in the comment at the top, like `data/pids/hyundai-kona-niro-ev.csv`.
 3. Run `python tools/gen_pids.py` and `cargo test -p caruspex-record`. Try your pack with
    `cargo run -p caruspex-cli -- custom --replay <recording.jsonl> --pack <id>` on a recording of the real car;
