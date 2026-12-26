@@ -1,4 +1,4 @@
-<!-- en: 185c0e02 -->
+<!-- en: c2d55f37 -->
 # Wartości na żywo
 
 ## Strona
@@ -24,6 +24,10 @@ oznacza te wartości napisem **Sesja 03** i potem wraca. Można to wyłączyć w
 
 Możesz też wczytać listę w formacie CSV aplikacji Torque. Caruspex wysyła z niej tylko wiersze, które **odczytują**, i tylko pod
 zwykłe adresy diagnostyczne. Inne wiersze pomija i mówi dlaczego.
+
+Przycisk obok takiej wartości ustawia ją dla tego auta: wyłącz ją na stałe, odczytuj przy każdym pomiarze albo użyj jako
+wartości standardowej. Jeśli auto nie podaje poziomu paliwa w zwykły sposób, twoja własna wartość wypełni kafelek,
+tablice i komputer pokładowy. Wartość obliczana z innych sama je odczytuje.
 
 ## Tablice
 

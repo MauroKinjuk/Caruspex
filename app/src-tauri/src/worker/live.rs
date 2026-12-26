@@ -19,8 +19,9 @@ impl Worker {
         self.voltage_timer.stop();
         #[cfg(desktop)]
         self.measured.clear();
-        if !self.custom_poll_keys.is_empty() {
+        if !self.custom_poll_keys.is_empty() || !self.standing.is_empty() {
             self.custom_poll_keys.clear();
+            self.standing.clear();
             self.sessions.leave_all(&mut self.elm);
             self.equation_state.reset_all();
         }
@@ -36,7 +37,8 @@ impl Worker {
             self.live_state();
             return;
         }
-        self.poll_pids = pids;
+        self.asked_pids = pids;
+        self.share_out();
         if !self.obd_ready {
             if self.poll_timer.active {
                 self.poll_timer.stop();
@@ -44,7 +46,7 @@ impl Worker {
             }
             return;
         }
-        if self.poll_pids.is_empty() {
+        if self.asked_pids.is_empty() {
             self.poll_timer.stop();
             return;
         }
@@ -61,7 +63,7 @@ impl Worker {
                 "Messung gestartet, %1 Werte im Umlauf.",
                 "Measurement started, cycling through %1 values.",
             ),
-            &[&self.poll_pids.len()],
+            &[&self.asked_pids.len()],
         ));
         self.live_state();
     }
@@ -131,15 +133,11 @@ impl Worker {
         }
         // Every other tick belongs to the manufacturer values when some are
         // selected. They change slowly and cost an addressing round each time.
-        if !self.custom_poll_keys.is_empty() {
+        let keys = self.polled_custom();
+        if !keys.is_empty() {
             self.custom_turn = !self.custom_turn;
             if self.custom_turn || self.poll_pids.is_empty() {
-                let keys = self.custom_poll_keys.clone();
-                let (list, readings) = self.ask_custom(&keys);
-                let answered = Self::readings_answered(&readings);
-                let rows = Self::reading_rows(&list, readings).0;
-                self.send_polled(rows);
-                self.note_car_answers(answered, true);
+                self.custom_round(&keys);
                 return;
             }
         }
@@ -179,16 +177,30 @@ impl Worker {
             let answered = rows.len();
             self.send_polled(rows);
             self.note_car_answers(answered, true);
-        } else if !self.custom_poll_keys.is_empty() {
-            let n = self.custom_poll_keys.len();
-            let key = self.custom_poll_keys[self.car_quiet.next % n];
-            self.car_quiet.next = (self.car_quiet.next + 1) % n;
-            let (list, readings) = self.ask_custom(&[key]);
-            let answered = Self::readings_answered(&readings);
-            let rows = Self::reading_rows(&list, readings).0;
-            self.send_polled(rows);
-            self.note_car_answers(answered, true);
+            return;
         }
+        let keys = self.polled_custom();
+        if !keys.is_empty() {
+            let key = keys[self.car_quiet.next % keys.len()];
+            self.car_quiet.next = (self.car_quiet.next + 1) % keys.len();
+            self.custom_round(&[key]);
+        }
+    }
+
+    /// One turn of the manufacturer and own values: under their own keys
+    /// where a page asked for them, and under the key of the standard PID
+    /// where they stand in for one.
+    fn custom_round(&mut self, keys: &[i32]) {
+        let (list, readings, answered) = self.ask_custom(keys);
+        let mut rows = self.stand_in_rows(&list, &readings);
+        let (list, readings): (Vec<_>, Vec<_>) = list
+            .into_iter()
+            .zip(readings)
+            .filter(|(pid, _)| self.custom_poll_keys.contains(&pid.key))
+            .unzip();
+        rows.append(&mut Self::reading_rows(&list, readings).0);
+        self.send_polled(rows);
+        self.note_car_answers(answered, true);
     }
 
     // --- Manufacturer and user values (CustomPids) ------------------------------
@@ -226,21 +238,25 @@ impl Worker {
     }
 
     /// Whether one of these values needs the extended session.
-    fn needs_session(&self, keys: &[i32]) -> bool {
-        keys.iter()
-            .filter_map(|&k| self.find_custom(k))
-            .any(|p| p.session != 0)
+    pub(super) fn needs_session(&self, keys: &[i32]) -> bool {
+        self.with_sources(keys).0.iter().any(|p| p.session != 0)
     }
 
     /// Reads custom values and emits them; returns (ok, failed, first error).
     fn read_custom_now(&mut self, keys: &[i32]) -> (usize, usize, String) {
-        let (list, readings) = self.ask_custom(keys);
+        let (list, readings, _) = self.ask_custom(keys);
         self.emit_readings(&list, readings)
     }
 
-    fn ask_custom(&mut self, keys: &[i32]) -> (Vec<CustomPid>, Vec<CustomReading>) {
-        let list: Vec<CustomPid> = keys.iter().filter_map(|&k| self.find_custom(k)).collect();
-        let readings = {
+    /// Asks these values, without the ones that are switched off, and in the
+    /// same round the ones they are worked out from. The last number says how
+    /// many of all of them were answered.
+    pub(super) fn ask_custom(
+        &mut self,
+        keys: &[i32],
+    ) -> (Vec<CustomPid>, Vec<CustomReading>, usize) {
+        let (mut list, asked, held) = self.with_sources(keys);
+        let mut readings = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
@@ -251,7 +267,20 @@ impl Worker {
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.read_all_with_state(&list, Some(sessions), Some(equation_state))
         };
-        (list, readings)
+        let answered = Self::readings_answered(&readings);
+        list.truncate(asked);
+        readings.truncate(asked);
+        for (key, reason) in held {
+            let at = list.iter().position(|p| p.key == key);
+            if let Some(r) = at.map(|i| &mut readings[i])
+                && !r.ok
+                && !r.no_value
+            {
+                r.error = reason;
+                r.withheld = true;
+            }
+        }
+        (list, readings, answered)
     }
 
     /// Emits what was read of these values, in the same order; returns
@@ -300,7 +329,7 @@ impl Worker {
                 rows.push(row);
             } else {
                 bad += 1;
-                if pid.session != 0 {
+                if pid.session != 0 || r.withheld {
                     // Shown as missing, with the reason, instead of silently.
                     let mut row = to_row(&r.value);
                     row.text = l("nicht verfügbar", "unavailable").to_string();
@@ -326,10 +355,7 @@ impl Worker {
         self.busy(true);
         let (ok, failed, error) = self.read_custom_now(keys);
         // Read once, not polled: the session is not needed any more.
-        let polled = self.custom_poll_keys.clone();
-        if !self.needs_session(&polled) {
-            self.sessions.leave_all(&mut self.elm);
-        }
+        self.leave_unused_sessions();
         self.emit(
             "custom_read",
             json!({ "ok": ok, "failed": failed, "firstError": error }),
@@ -341,19 +367,10 @@ impl Worker {
         if !self.obd_ready {
             return;
         }
-        for &old_key in &self.custom_poll_keys {
-            if !keys.contains(&old_key) {
-                self.equation_state.reset_pid(old_key);
-            }
-        }
-        if keys.is_empty() {
-            self.equation_state.reset_all();
-        }
+        let before = self.polled_with_sources();
         self.custom_poll_keys = keys;
-        let polled = self.custom_poll_keys.clone();
-        if !self.needs_session(&polled) {
-            self.sessions.leave_all(&mut self.elm);
-        }
+        self.forget_unread(&before);
+        self.leave_unused_sessions();
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {
@@ -362,7 +379,7 @@ impl Worker {
                 self.poll_timer.start();
             }
             self.live_state();
-        } else if self.poll_pids.is_empty() && !self.truck_connected() {
+        } else if self.asked_pids.is_empty() && !self.truck_connected() {
             if self.poll_timer.active {
                 self.poll_timer.stop();
             }

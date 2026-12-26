@@ -1446,12 +1446,25 @@ pub(crate) fn import_custom_csv(state: State<'_, AppState>, path: String) {
     job(&state, Job::ImportCustomCsv(path));
 }
 
+/// Which own and manufacturer values of the car are switched off, and which
+/// stand in for a standard PID.
 #[tauri::command]
-pub(crate) fn user_custom_pids(state: State<'_, AppState>) -> Vec<crate::rows::CustomRow> {
+pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::OwnValues) {
+    job(&state, Job::SetOwnValues(values));
+}
+
+/// The imported values. With the car (catalog id of its generation) the ones
+/// that ask a unit of its alarm are marked.
+#[tauri::command]
+pub(crate) fn user_custom_pids(
+    state: State<'_, AppState>,
+    generation_id: Option<usize>,
+) -> Vec<crate::rows::CustomRow> {
+    let family = generation_id.and_then(crate::knowledge::family_of_generation);
     state
         .user_pids
         .lock()
-        .map(|list| crate::custom_pids::to_rows(&list, None))
+        .map(|list| crate::custom_pids::to_rows(&list, family.as_deref()))
         .unwrap_or_default()
 }
 

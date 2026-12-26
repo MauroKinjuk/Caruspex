@@ -79,6 +79,11 @@
 .live-remove:hover:not(:disabled) { background: var(--surface-high); color: var(--bad); }
 .live-remove:disabled { opacity: 0.45; cursor: default; }
 .live-list-head:first-child { padding-top: 6px; }
+.live-list-head.clearable > span { flex: 1 1 auto; min-width: 0; }
+.live-tag { color: var(--text-faint); font-size: var(--text-tiny); margin-inline-start: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-value-dialog { display: flex; flex-direction: column; gap: 8px; }
+.live-value-dialog .hint { margin: 0 0 8px; }
+.live-value-standard { display: flex; flex-direction: column; gap: 6px; }
 .live-list-note {
   color: var(--text-faint);
   font-size: var(--text-tiny);

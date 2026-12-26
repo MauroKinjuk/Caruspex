@@ -531,6 +531,7 @@ pub fn run() {
             commands::read_car_values,
             commands::start_custom_poll,
             commands::import_custom_csv,
+            commands::set_own_values,
             commands::user_custom_pids,
             commands::remove_custom_pid,
             commands::clear_custom_pids,

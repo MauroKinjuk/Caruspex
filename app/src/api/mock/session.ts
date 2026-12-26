@@ -146,6 +146,7 @@ export function refreshStatusAndFaults(): void {
   link.lastFaultLook = performance.now();
   log(rows.length === 0 ? t(W, "Fehlerspeicher gelesen: kein Eintrag.") : t(W, "Fehlerspeicher gelesen: %1 Einträge.", rows.length));
   emit("supported_pids", { pids: SUPPORTED_PIDS });
+  tellStandIns();
   emit("readiness_detail", { cycle: SUPPORTED_PIDS.includes(0x41) ? cycleRows() : [], ...driveCycleHelp() });
   emit("busy", { active: false });
 }
@@ -211,6 +212,16 @@ export function setCustomTick(fn: (keys: number[]) => void): void {
   customTick = fn;
 }
 
+// The value that stands in for a standard PID, like worker/own_values.rs. Set
+// by the same module.
+let standInRow: ((s: (typeof link.standIns)[number]) => LiveRow | null) | null = null;
+export function setStandInRow(fn: NonNullable<typeof standInRow>): void {
+  standInRow = fn;
+}
+export function tellStandIns(): void {
+  if (link.connected) emit("stand_ins", { pids: link.standIns.map((s) => s.pid).filter((pid) => !SUPPORTED_PIDS.includes(pid)) });
+}
+
 // Every 30 seconds one tick asks for new pending codes, like
 // Worker::look_for_new_faults.
 function lookForNewFaults(): boolean {
@@ -257,6 +268,12 @@ function pollTick(): void {
   for (let i = 0; i < 6 && i < link.livePids.length; i++) {
     const pid = link.livePids[link.liveIndex % link.livePids.length]!;
     link.liveIndex = (link.liveIndex + 1) % link.livePids.length;
+    const own = link.standIns.find((s) => s.pid === pid && (s.always || !SUPPORTED_PIDS.includes(pid)));
+    const row = own && standInRow?.(own);
+    if (row) {
+      rows.push(row);
+      continue;
+    }
     asked.push(pid);
     // A PID answers with all its values (0x01 lamp and count, 0x14 voltage and trim).
     const keys = pid > 0xff ? [pid] : keysOfPid(pid);

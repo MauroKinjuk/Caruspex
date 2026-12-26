@@ -1,4 +1,4 @@
-<!-- en: 185c0e02 -->
+<!-- en: c2d55f37 -->
 # Valores en vivo
 
 ## La página
@@ -24,6 +24,10 @@ marca esos valores con **Sesión 03** y después vuelve a la normal. Se puede de
 
 También puedes cargar una lista en el formato CSV de la app Torque. Caruspex solo envía las líneas que **leen**, y solo a
 las direcciones de diagnosis habituales. Las demás las deja fuera y dice por qué.
+
+El botón junto a un valor así lo ajusta para este coche: desactivarlo del todo, leerlo en cada medición o usarlo como
+valor estándar. Si tu coche no da el nivel de combustible por la vía habitual, tu propio valor llena entonces el
+mosaico, los paneles y el ordenador de a bordo. Un valor calculado a partir de otros lee esos otros por sí solo.
 
 ## Paneles
 

@@ -185,6 +185,9 @@ pub(crate) struct CustomRow {
     /// unless the user picks the value.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub alarm: bool,
+    /// The scale the file gives an imported value; absent without one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub range: Option<[f64; 2]>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

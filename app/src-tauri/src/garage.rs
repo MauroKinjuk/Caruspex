@@ -171,6 +171,25 @@ pub(crate) struct GarageBoardTile {
     pub size: String,
 }
 
+/// What the owner set for the imported values and the ones of the packs
+/// (state/ownValues.ts knows the words).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct GarageOwnValues {
+    pub off: Vec<String>,
+    pub along: Vec<String>,
+    pub stand_ins: Vec<GarageStandIn>,
+}
+
+/// `value` is read for the standard PID `pid`.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct GarageStandIn {
+    pub pid: i32,
+    pub value: String,
+    pub always: bool,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub(crate) struct GarageBoard {
@@ -305,6 +324,8 @@ pub(crate) struct GarageCar {
     /// The owner's own boards of live values.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub boards: Vec<GarageBoard>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub own_values: Option<GarageOwnValues>,
     /// The last way the connection to this car worked (adapter, port, baud,
     /// protocol, bit rate); the next connect tries it first.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -866,6 +887,20 @@ mod tests {
         }];
         let text = serialise(&with_model);
         assert!(text.contains("\"value\": \"pid:13\""));
+        assert_eq!(parse(&text).0, with_model);
+        // And the switches for the imported values.
+        assert!(!text.contains("ownValues"));
+        with_model[0].own_values = Some(GarageOwnValues {
+            off: vec!["own|C410F1|2216C2|Oil".into()],
+            stand_ins: vec![GarageStandIn {
+                pid: 0x2F,
+                value: "own|C410F1|2216C1|Fuel".into(),
+                always: false,
+            }],
+            ..GarageOwnValues::default()
+        });
+        let text = serialise(&with_model);
+        assert!(text.contains("\"standIns\""));
         assert_eq!(parse(&text).0, with_model);
     }
 

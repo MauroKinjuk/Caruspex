@@ -290,6 +290,7 @@ fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
                 request: v.pid.request,
                 header: v.pid.header,
                 short_name_en: v.short_en,
+                range: None,
             })
             .collect();
         // The electric car packs are named after the brand ("Hyundai Kona
@@ -314,6 +315,11 @@ fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
             "listen": listen,
         })
     }
+}
+
+/// The brand family of a car of the catalog, for the units of its alarm.
+pub(crate) fn family_of_generation(id: usize) -> Option<String> {
+    catalog::all().get(id).map(|g| family_of_brand(g.brand))
 }
 
 /// The built-in packs with the battery of the detected car. The used car
@@ -371,6 +377,7 @@ pub(crate) fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
                         source: p.source,
                         request: p.request,
                         header: p.header,
+                        range: None,
                     })
                     .collect();
                 json!({

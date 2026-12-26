@@ -71,6 +71,9 @@ pub struct CustomReading {
     /// ([`CustomPid::no_value`]). `ok` is false, `value` holds no number
     /// (NaN) and its text says "no value".
     pub no_value: bool,
+    /// Not worked out on purpose, because one of its sources must not be
+    /// read. Set by the caller, who knows which; `error` says why.
+    pub withheld: bool,
 }
 
 /// What became of the control unit in [`CustomPidReader::read_unit`].
@@ -1214,6 +1217,21 @@ impl CustomPidReader<'_> {
             }
         }
     }
+}
+
+/// The values of `pool` an equation works with: by their name in val{Name}, or
+/// by their request in [pid]. Read in the same round, they are there for it.
+/// The standard PIDs of [0C] or [010C] are not among them, the reader asks
+/// those by itself.
+pub fn equation_sources<'a>(equation: &str, pool: &'a [CustomPid]) -> Vec<&'a CustomPid> {
+    let by_request = bracket_references(equation)
+        .into_iter()
+        .filter(|r| standard_pid(r).is_none())
+        .filter_map(|r| index_of_request(pool, &r));
+    let by_name = named_references(equation)
+        .into_iter()
+        .filter_map(|name| index_of_name(pool, &name));
+    by_request.chain(by_name).map(|i| &pool[i]).collect()
 }
 
 /// The [..] references of an equation, upper case.

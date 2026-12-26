@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-own-values-1",
+  "de": "Die Quelle „%1“ fragt ein Steuergerät, das die Alarmanlage auslösen kann. Sie wird nur gelesen, wenn du sie selbst ankreuzt.",
+  "en": "The source \"%1\" asks a control unit that can set off the alarm. It is only read when you tick it yourself."
+ },
+ {
+  "id": "c-own-values-2",
+  "de": "Die Quelle „%1“ ist ausgeschaltet.",
+  "en": "The source \"%1\" is switched off."
+ }
+]

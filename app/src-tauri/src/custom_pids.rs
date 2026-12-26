@@ -141,6 +141,7 @@ pub(crate) fn to_rows(pids: &[CustomPid], car_family: Option<&str>) -> Vec<Custo
             header: p.header.clone(),
             short_name_en: String::new(),
             alarm: p.asks_one_of(&alarm),
+            range: (p.max_value > p.min_value).then_some([p.min_value, p.max_value]),
         })
         .collect()
 }

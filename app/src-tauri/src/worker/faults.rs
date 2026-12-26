@@ -104,8 +104,9 @@ impl Worker {
             self.report_new_faults(&new);
         }
 
-        let supported: Vec<i32> = self.with_obd(|o| o.supported_pids()).into_iter().collect();
+        let supported = self.with_obd(|o| o.supported_pids());
         self.emit("supported_pids", json!({ "pids": supported }));
+        self.learn_supported(&supported);
         if st.valid {
             self.emit_readiness_detail(&st, supported.contains(&0x41));
         }
@@ -294,14 +295,8 @@ impl Worker {
         } else {
             supported_from_id
         };
-        for pid in [0x05, 0x2F, 0x42, 0xA6] {
-            if !supported.is_empty() && !supported.contains(&pid) {
-                continue;
-            }
-            if let Some(value) = self.with_obd(|o| o.read_live(pid)) {
-                self.emit_live(&[to_row(&value)]);
-            }
-        }
+        self.learn_supported(&supported);
+        self.read_tiles();
         self.busy(false);
     }
 

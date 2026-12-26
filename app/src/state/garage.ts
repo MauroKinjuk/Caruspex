@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageOwnValues, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
@@ -492,6 +492,14 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
   });
 }
 
+// The owner's switches for imported and pack values (state/ownValues.ts).
+export function setOwnValues(vin: string, values: GarageOwnValues): void {
+  changeCar(vin, (car) => {
+    const { ownValues: _values, ...rest } = car;
+    return values.off.length + values.along.length + values.standIns.length > 0 ? { ...rest, ownValues: values } : rest;
+  });
+}
+
 // The owner's boards of live values (state/boards.ts); none removes them.
 export function setBoards(vin: string, boards: GarageBoard[]): void {
   changeCar(vin, (car) => {
@@ -934,6 +942,19 @@ function joinScans(mine: GarageScan[], more: GarageScan[]): GarageScan[] {
     .slice(-MAX_SCANS);
 }
 
+// The backend reads the garage file strictly, so nothing of another kind may
+// get into it from a backup.
+function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
+  const texts = (list: unknown): string[] => (Array.isArray(list) ? list.filter((x) => typeof x === "string") : []);
+  return {
+    off: texts(v.off),
+    along: texts(v.along),
+    standIns: (Array.isArray(v.standIns) ? v.standIns : [])
+      .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
+      .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true })),
+  };
+}
+
 // What the owner said about a car and how it was connected, out of a backup.
 // The file may come from anywhere: a wrong type would make the backend refuse
 // the whole garage, and a path on another computer would be asked for.
@@ -1044,6 +1065,7 @@ export function importGarage(text: string): number {
         services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
         ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
         ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
+        ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
         ...ownWords(c),
         ...clearing(c.cleared),
@@ -1091,6 +1113,7 @@ export function importGarage(text: string): number {
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.boards) mine.boards ??= car.boards;
+    if (car.ownValues) mine.ownValues ??= car.ownValues;
     if (car.model) mine.model ||= car.model;
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);

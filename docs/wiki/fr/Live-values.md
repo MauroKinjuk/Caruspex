@@ -1,4 +1,4 @@
-<!-- en: 185c0e02 -->
+<!-- en: c2d55f37 -->
 # Valeurs en direct
 
 ## La page
@@ -20,6 +20,8 @@ En plus des valeurs standard, il existe des packs pour certaines marques et cert
 Certains moteurs ne donnent quelques valeurs que dans leur *session de diagnostic étendue*. En mode Expert, Caruspex l'ouvre uniquement pour les lire, marque ces valeurs avec **Session 03** et revient ensuite à la session normale. Cela peut être désactivé dans les réglages.
 
 Vous pouvez aussi charger une liste au format CSV de l'application Torque. Caruspex n'envoie que les lignes qui **lisent**, et seulement aux adresses de diagnostic habituelles. Il écarte les autres lignes et dit pourquoi.
+
+Le bouton à côté d'une telle valeur la règle pour cette voiture : la désactiver complètement, la lire à chaque mesure ou l'utiliser comme valeur standard. Si votre voiture ne donne pas le niveau de carburant par la voie habituelle, votre propre valeur remplit alors la tuile, les tableaux et l'ordinateur de bord. Une valeur calculée à partir d'autres lit celles-ci d'elle-même.
 
 ## Tableaux
 

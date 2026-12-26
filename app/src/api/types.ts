@@ -154,6 +154,8 @@ export interface CustomRow {
   // Asks a control unit that can set off the alarm of this car: never read
   // unless the user picks it.
   alarm?: boolean;
+  // The scale the file gives an imported value.
+  range?: readonly [number, number];
 }
 
 // analysis::Level: 0 good, 1 info, 2 warning, 3 critical.
@@ -628,6 +630,14 @@ export interface GarageBoard {
   tiles: GarageBoardTile[];
 }
 
+// state/ownValues.ts: which of the imported and pack values are off, which are
+// read along with every measurement, and which stand in for a standard PID.
+export interface GarageOwnValues {
+  off: string[];
+  along: string[];
+  standIns: { pid: number; value: string; always: boolean }[];
+}
+
 // The codes of the last clearing. back: when a code came back, absent while
 // it has not.
 export interface GarageCleared {
@@ -711,6 +721,8 @@ export interface GarageCar {
   xrayModelTurned?: boolean;
   // The owner's own boards of live values (state/boards.ts); absent without any.
   boards?: GarageBoard[];
+  // What the owner set for imported and pack values; absent without any.
+  ownValues?: GarageOwnValues;
   // The last way the connection to this car worked; the next connect
   // tries it first.
   connection?: ConnectRoute;

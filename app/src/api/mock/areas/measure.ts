@@ -21,7 +21,8 @@ import type {
 import { ENGINE_START_SECONDS, simulate } from "../car";
 import { L } from "../core";
 import packData from "../data/pid-packs.json";
-import { readLive, sessionHandlers, setCustomTick, startLoop, stopLiveLoop } from "../session";
+import { pidTable } from "../pids";
+import { readLive, sessionHandlers, setCustomTick, setStandInRow, startLoop, stopLiveLoop, tellStandIns } from "../session";
 import { appSeconds, busy, car, emit, link, subscribe, wait, type PartialHandlers } from "../runtime";
 
 const W = "caruspex::Worker";
@@ -1191,6 +1192,7 @@ function rowOf(key: number, k: Known): CustomRow {
     unit: k.value.unit,
     pack: k.pack,
     source: k.value.source,
+    range: k.pack === "" && k.value.max > k.value.min ? [k.value.min, k.value.max] : undefined,
     request: k.value.request,
     header: k.value.header,
   };
@@ -1289,7 +1291,25 @@ function readCustomNow(keys: number[]): { ok: number; failed: number; firstError
 }
 
 setCustomTick((keys) => {
-  readCustomNow(keys);
+  readCustomNow(keys.filter((key) => !link.offKeys.includes(key)));
+});
+
+setStandInRow(({ pid, key, factor, offset }) => {
+  const k = known.get(key);
+  const spec = pidTable().find((p) => p.key === pid);
+  const a = k && answer(k.value);
+  if (!spec || !a || !("value" in a)) return null;
+  return {
+    pid,
+    name: spec.name,
+    unit: spec.unit,
+    text: "",
+    value: a.value * factor + offset,
+    warn: false,
+    time: appSeconds(),
+    displayMin: spec.displayMin,
+    displayMax: spec.displayMax,
+  };
 });
 
 // --- Handlers ------------------------------------------------------------------------------
@@ -1376,6 +1396,12 @@ export const measureHandlers: PartialHandlers = {
   },
 
   user_custom_pids: () => userRows,
+
+  set_own_values: ({ values }) => {
+    link.offKeys = values.off;
+    link.standIns = values.standIns;
+    tellStandIns();
+  },
 
   remove_custom_pid: ({ key }) => {
     const before = userRows.length;
