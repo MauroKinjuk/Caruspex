@@ -302,10 +302,12 @@ Lo que de verdad se ha probado con Caruspex hasta ahora, contado con honestidad.
 
 | Coche | Interfaz | Funciona | Pendiente | Versión, informe |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | valores en vivo, monitores de preparación y averías por OBD (el coche no informa del VIN) | cambiado en 0.34.1, aún sin confirmar en el coche | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, monitores de preparación y averías por OBD | unidades de control por separado | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Cable KKL, VAG 409.1, FTDI FT232R | • averías leídas: motor, ABS, airbag, cuadro de instrumentos<br>• responde: inmovilizador<br>• bloques de medición | • no encontrado: climatizador<br>• cambiado en 0.30.0, aún sin confirmar en el coche | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Cable KKL, FTDI FT232R | • averías leídas: motor, ABS, airbag, cuadro de instrumentos<br>• responde: inmovilizador<br>• bloques de medición | • solo responde a veces: ABS<br>• no encontrado: climatizador<br>• cambiado en 0.30.0, aún sin confirmar en el coche | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), con registro |
 | BMW i4 G26 | Cable de red ENET | • 28 unidades de control con sus averías<br>• batería de alto voltaje y cuentakilómetros | valores OBD por este cable | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), con registro |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | valores en vivo, monitores de preparación y averías por OBD (el coche no informa del VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | ninguno, prueba del adaptador sin coche | OBDLink con el chip STN2232 | chip, firmware y comandos reconocidos |  |  |
 |  | todos los demás adaptadores e interfaces |  | todavía no probados en un coche real |  |
 

@@ -302,10 +302,12 @@ Ciò che finora è stato davvero provato con Caruspex, elencato onestamente. Tut
 
 | Auto | Interfaccia | Funziona | Ancora aperto | Versione, rapporto |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) | modificato in 0.34.1, non ancora confermato sull'auto | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, prontezza e guasti via OBD | singole centraline | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Cavo KKL, VAG 409.1, FTDI FT232R | • guasti letti: motore, ABS, airbag, quadro strumenti<br>• risponde: immobilizzatore<br>• blocchi di misura | • non trovato: climatizzatore<br>• modificato in 0.30.0, non ancora confermato sull'auto | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Cavo KKL, FTDI FT232R | • guasti letti: motore, ABS, airbag, quadro strumenti<br>• risponde: immobilizzatore<br>• blocchi di misura | • risponde solo a volte: ABS<br>• non trovato: climatizzatore<br>• modificato in 0.30.0, non ancora confermato sull'auto | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), con registro |
 | BMW i4 G26 | Cavo di rete ENET | • 28 centraline con i loro guasti<br>• batteria ad alta tensione e contachilometri | valori OBD con questo cavo | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), con registro |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | nessuna, test dell'adattatore senza auto | OBDLink con il chip STN2232 | chip, firmware e comandi riconosciuti |  |  |
 |  | tutti gli altri adattatori e interfacce |  | non ancora provati su un'auto vera |  |
 

@@ -302,10 +302,12 @@ Caruspex ile şimdiye kadar gerçekten denenenler, dürüstçe listelendi. Geri 
 
 | Araç | Arayüz | Çalışıyor | Henüz açık | Sürüm, rapor |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) | 0.34.1 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD üzerinden VIN, hazırlık durumu ve arızalar | tek tek kontrol üniteleri | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL kablosu, VAG 409.1, FTDI FT232R | • okunan arızalar: motor, ABS, hava yastığı, gösterge paneli<br>• yanıt veriyor: immobilizer<br>• ölçüm blokları | • bulunamadı: klima<br>• 0.30.0 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL kablosu, FTDI FT232R | • okunan arızalar: motor, ABS, hava yastığı, gösterge paneli<br>• yanıt veriyor: immobilizer<br>• ölçüm blokları | • yalnızca bazen yanıt veriyor: ABS<br>• bulunamadı: klima<br>• 0.30.0 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), günlükle |
 | BMW i4 G26 | ENET ağ kablosu | • arızalarıyla birlikte 28 kontrol ünitesi<br>• yüksek voltaj bataryası ve kilometre sayacı | bu kablo üzerinden OBD değerleri | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), günlükle |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | yok, araçsız adaptör testi | STN2232 çipli OBDLink | çip, yazılım ve komutlar tanındı |  |  |
 |  | diğer tüm adaptörler ve arayüzler |  | henüz gerçek bir araçta test edilmedi |  |
 

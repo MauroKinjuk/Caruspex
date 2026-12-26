@@ -35,7 +35,7 @@ REPO = "https://github.com/SenseiIssei/Caruspex"
 UNITS = {"engine", "abs", "airbag", "cluster", "immobilizer", "climate"}
 WITH_UNITS = {"faults", "answers", "not_found", "sometimes"}
 WITH_VALUE = {"count": r"\d+", "fixed": r"\d+\.\d+\.\d+"}
-WORKS = {"faults", "answers", "count", "groups", "battery", "obd"}
+WORKS = {"faults", "answers", "count", "groups", "battery", "obd", "obd_no_vin"}
 OPEN = {"not_found", "sometimes", "fixed", "single", "no_obd"}
 FIELDS = {"car", "interface", "adapter", "version", "commit", "date", "works", "open", "issues", "log", "note"}
 

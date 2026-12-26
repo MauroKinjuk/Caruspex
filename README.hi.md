@@ -302,10 +302,12 @@ KKL केबल K-Line को कच्चा ही आगे पहुँच�
 
 | कार | इंटरफ़ेस | काम करता है | अभी बाकी | वर्शन, रिपोर्ट |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | OBD से लाइव मान, रेडीनेस और खराबियाँ (कार VIN नहीं बताती) | 0.34.1 में बदला गया, कार पर अभी पक्का नहीं | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD से VIN, रेडीनेस और खराबियाँ | अलग-अलग कंट्रोल यूनिट | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL केबल, VAG 409.1, FTDI FT232R | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर<br>• जवाब देता है: इमोबिलाइज़र<br>• मेज़रिंग ब्लॉक | • नहीं मिला: एयर कंडीशनिंग<br>• 0.30.0 में बदला गया, कार पर अभी पक्का नहीं | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL केबल, FTDI FT232R | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर<br>• जवाब देता है: इमोबिलाइज़र<br>• मेज़रिंग ब्लॉक | • कभी-कभी ही जवाब देता है: ABS<br>• नहीं मिला: एयर कंडीशनिंग<br>• 0.30.0 में बदला गया, कार पर अभी पक्का नहीं | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), लॉग के साथ |
 | BMW i4 G26 | ENET नेटवर्क केबल | • 28 कंट्रोल यूनिट, उनकी खराबियों के साथ<br>• हाई वोल्टेज बैटरी और ओडोमीटर | इस केबल से OBD मान | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), लॉग के साथ |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD से लाइव मान, रेडीनेस और खराबियाँ (कार VIN नहीं बताती) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | कोई नहीं, बिना कार के एडैप्टर टेस्ट | STN2232 चिप वाला OBDLink | चिप, फ़र्मवेयर और कमांड पहचाने गए |  |  |
 |  | बाकी सभी एडैप्टर और इंटरफ़ेस |  | अभी असली कार पर नहीं परखे गए |  |
 

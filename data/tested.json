@@ -1,5 +1,17 @@
 [
  {
+  "car": "Acura TL II, 2000, V6",
+  "interface": "adapter",
+  "adapter": "ELM327 v1.5, Bluetooth",
+  "version": "0.34.0",
+  "date": "2026-12-26",
+  "works": [["obd_no_vin"]],
+  "open": [["fixed", "0.34.1"]],
+  "issues": [414],
+  "log": false,
+  "note": "Android app, own build between 0.33.0 and 0.34.0. ISO 9141-2. The headers after own values were wrong (#410), fixed in 0.34.1 and not run on this car since."
+ },
+ {
   "car": "Audi A4 B8, 2010, 2.0 TDI (CAHB)",
   "interface": "adapter",
   "adapter": "OBD-Diag AGV4000B v1.3",
@@ -47,5 +59,17 @@
   "issues": [117, 119],
   "log": true,
   "note": "Linux on ARM64, command line, car in its diagnostic mode. The car does not answer OBD over ENET."
+ },
+ {
+  "car": "Ford E-350, 1999, V10",
+  "interface": "adapter",
+  "adapter": "ELM327 v1.5, Bluetooth",
+  "version": "0.34.0",
+  "date": "2026-12-26",
+  "works": [["obd_no_vin"]],
+  "open": [],
+  "issues": [366],
+  "log": false,
+  "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well."
  }
 ]

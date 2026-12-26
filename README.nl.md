@@ -302,10 +302,12 @@ Wat tot nu toe echt met Caruspex is uitgeprobeerd, eerlijk opgesomd. Al het ande
 
 | Auto | Interface | Werkt | Nog open | Versie, rapport |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) | gewijzigd in 0.34.1, nog niet bevestigd op de auto | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, gereedheid en fouten via OBD | afzonderlijke regeleenheden | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL-kabel, VAG 409.1, FTDI FT232R | • fouten gelezen: motor, ABS, airbag, instrumentenpaneel<br>• antwoordt: startonderbreker<br>• meetwaardeblokken | • niet gevonden: airco<br>• gewijzigd in 0.30.0, nog niet bevestigd op de auto | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL-kabel, FTDI FT232R | • fouten gelezen: motor, ABS, airbag, instrumentenpaneel<br>• antwoordt: startonderbreker<br>• meetwaardeblokken | • antwoordt maar soms: ABS<br>• niet gevonden: airco<br>• gewijzigd in 0.30.0, nog niet bevestigd op de auto | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), met logboek |
 | BMW i4 G26 | ENET-netwerkkabel | • 28 regeleenheden met hun fouten<br>• hoogspanningsbatterij en kilometerstand | OBD-waarden via deze kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), met logboek |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | geen, adaptertest zonder auto | OBDLink met de STN2232-chip | chip, firmware en commando's herkend |  |  |
 |  | alle andere adapters en interfaces |  | nog niet in een echte auto getest |  |
 
