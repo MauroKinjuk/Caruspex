@@ -23,11 +23,12 @@ use caruspex_net::can_signals::{
 };
 use caruspex_protocols::Obd2;
 use caruspex_record::{
-    CustomPid, CustomPidReader, EquationState, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE,
-    UnitAnswer, built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars,
-    listen_packs_for, odometer_values, pack_category, pack_listens, pack_names, pack_names_cars,
-    pack_pids, pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv,
-    read_custom, values_by_unit, write_torque_csv,
+    CustomPid, CustomPidReader, EquationState, EquationValue, EquationValues, PACK_KEY_BASE,
+    TorqueEquation, USER_KEY_BASE, UnitAnswer, built_in_packs, built_in_pid, car_packs_for,
+    is_custom_key, listen_pack_cars, listen_packs_for, odometer_values, pack_category,
+    pack_listens, pack_names, pack_names_cars, pack_pids, pack_title, pack_values_en,
+    packs_for_model, parse_request_hex, parse_torque_csv, read_custom, values_by_unit,
+    write_torque_csv,
 };
 
 use common::{
@@ -403,13 +404,39 @@ fn equations_lookup_tables_as_torque_reads_them() {
         1.0
     );
     assert_eq!(eval("LOOKUP(A-(A>5)*32: :6=1:3=2)", &[6]), 1.0); // blank default
-    // Text results: Torque shows the text and keeps the input as the number.
-    assert_eq!(eval("LOOKUP(A::0='OFF':1='ON')", &[1]), 1.0);
-    assert_eq!(eval("LOOKUP(A::0='OFF':1='ON')", &[0]), 0.0);
-    assert_eq!(eval("LOOKUP(B:B:249='1':43='2')", &[0, 249]), 249.0);
-    assert_eq!(eval("LOOKUP(A:'???':66='A00')", &[66]), 66.0);
-    assert_eq!(eval("LOOKUP(A:'???':66='A00')", &[67]), 67.0);
-    assert_eq!(eval("LOOKUP(A::0='OFF':1~1000='ON')+1", &[5]), 6.0);
+    // Text results: quoted LOOKUP labels return real text values.
+    let eval_val = |eq: &str, data: &[u8]| {
+        TorqueEquation::new(eq)
+            .evaluate_value(data)
+            .unwrap()
+            .unwrap()
+    };
+    assert_eq!(
+        eval_val("LOOKUP(A::0='OFF':1='ON')", &[1]),
+        EquationValue::Text("ON".into())
+    );
+    assert_eq!(
+        eval_val("LOOKUP(A::0='OFF':1='ON')", &[0]),
+        EquationValue::Text("OFF".into())
+    );
+    assert_eq!(
+        eval_val("LOOKUP(B:B:249='1':43='2')", &[0, 249]),
+        EquationValue::Text("1".into())
+    );
+    assert_eq!(
+        eval_val("LOOKUP(A:'???':66='A00')", &[66]),
+        EquationValue::Text("A00".into())
+    );
+    assert_eq!(
+        eval_val("LOOKUP(A:'???':66='A00')", &[67]),
+        EquationValue::Text("???".into())
+    );
+    // Arithmetic on a text LOOKUP result is a type error, not silent coercion.
+    assert!(
+        TorqueEquation::new("LOOKUP(A::0='OFF':1~1000='ON')+1")
+            .evaluate_value(&[5])
+            .is_err()
+    );
     // Dynamic expression keys and range bounds.
     let dyn_range = "LOOKUP(A:1:(B*0.5)~(C+10)=0)";
     assert_eq!(eval(dyn_range, &[25, 40, 20]), 0.0); // 25 in 20..=30
@@ -3054,4 +3081,377 @@ fn protocol4_that_speaks_kwp2000_keeps_the_kwp_headers() {
         *sent.lock().unwrap(),
         vec!["ATSH8110F1", "2216C1", "ATSHC233F1"]
     );
+}
+
+// ---------------------------------------------------------------------------
+// Conditionals, comparisons, text values, and missing values (#421)
+// ---------------------------------------------------------------------------
+
+struct MapValues(std::collections::HashMap<String, EquationValue>);
+
+impl EquationValues for MapValues {
+    fn baro_psi(&self) -> Option<f64> {
+        self.0.get("BARO").and_then(EquationValue::as_number)
+    }
+    fn named(&self, name: &str) -> Option<f64> {
+        self.0.get(name).and_then(EquationValue::as_number)
+    }
+    fn by_pid(&self, pid: &str) -> Option<f64> {
+        self.0.get(pid).and_then(EquationValue::as_number)
+    }
+    fn named_value(&self, name: &str) -> Option<EquationValue> {
+        self.0.get(name).cloned()
+    }
+    fn by_pid_value(&self, pid: &str) -> Option<EquationValue> {
+        self.0.get(pid).cloned()
+    }
+}
+
+#[test]
+fn equations_conditionals_precedence_and_short_circuit() {
+    let _lang = language(Language::English);
+    let eval_v = |eq: &str, data: &[u8]| {
+        let parsed = TorqueEquation::new(eq);
+        assert!(parsed.ok(), "{eq}: {}", parsed.error());
+        parsed.evaluate_value(data)
+    };
+
+    // Basic if/then/else, case-insensitive keywords, nested else if, and parens.
+    let state_eq = "if A lt 1 then 'Off' else if B lt 5 then 'Idle' else 'Moving'";
+    assert_eq!(
+        eval_v(state_eq, &[0, 0]),
+        Ok(Some(EquationValue::Text("Off".into())))
+    );
+    assert_eq!(
+        eval_v(state_eq, &[10, 3]),
+        Ok(Some(EquationValue::Text("Idle".into())))
+    );
+    assert_eq!(
+        eval_v(state_eq, &[10, 20]),
+        Ok(Some(EquationValue::Text("Moving".into())))
+    );
+
+    // Uppercase keywords and parenthesized if inside arithmetic.
+    assert_eq!(
+        eval_v("10 + (IF A GT 5 THEN 2 ELSE 3)", &[6]),
+        Ok(Some(EquationValue::Number(12.0)))
+    );
+    assert_eq!(
+        eval_v("10 + (IF A GT 5 THEN 2 ELSE 3)", &[4]),
+        Ok(Some(EquationValue::Number(13.0)))
+    );
+
+    // Omitted else evaluates to missing (None), not empty string ''.
+    assert_eq!(eval_v("if A gt 0 then B / A", &[0, 10]), Ok(None));
+    assert_eq!(
+        eval_v("if A gt 0 then B / A", &[2, 10]),
+        Ok(Some(EquationValue::Number(5.0)))
+    );
+    // Explicit else '' returns empty text.
+    assert_eq!(
+        eval_v("if A gt 0 then 'On' else ''", &[0]),
+        Ok(Some(EquationValue::Text(String::new())))
+    );
+
+    // Short-circuiting: untaken branch / RHS does not trigger division by zero.
+    assert_eq!(
+        eval_v("if A ne 0 then B / A else 0", &[0, 10]),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert_eq!(
+        eval_v("(A ne 0) and ((B / A) gt 1)", &[0, 10]),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert_eq!(
+        eval_v("(A eq 0) or ((B / A) gt 1)", &[0, 10]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+
+    // Precedence: if < or < and < not < comparisons < ^ < &/| < </> < +/- < *//
+    assert_eq!(
+        eval_v("A eq 1 or B eq 2 and C eq 3", &[1, 0, 0]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("not A lt B", &[5, 3]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("not A lt B", &[2, 3]),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert_eq!(
+        eval_v("2 ^ 3 eq 8", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("((A < 8) + B) gt 256", &[1, 1]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+
+    // Chained comparisons are a parse error.
+    assert!(!parses("A lt B lt C"));
+    assert!(!parses("A lt B eq C"));
+    assert!(parses("(A lt B) and (B lt C)"));
+    assert_eq!(
+        eval_v("if (A lt B) and (B lt C) then 1 else 0", &[1, 2, 3]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("if (A lt B) and (B lt C) then 1 else 0", &[1, 5, 3]),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+
+    // Zero collision with 2-letter byte variables (LT, GT, OR, EQ, IF, etc.).
+    let lt_idx = TorqueEquation::byte_index("LT").unwrap();
+    let gt_idx = TorqueEquation::byte_index("GT").unwrap();
+    let if_idx = TorqueEquation::byte_index("IF").unwrap();
+    let mut big = vec![0u8; gt_idx.max(lt_idx).max(if_idx) + 1];
+    big[lt_idx] = 4;
+    big[gt_idx] = 9;
+    big[if_idx] = 3;
+    assert_eq!(
+        eval_v("LT lt GT", &big),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("LT gt GT", &big),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    // Byte IF in real EV BMS answers (e.g. INT16(IE:IF)) and inside if expressions.
+    assert_eq!(
+        eval_v("if IF lt 5 then IF else 0", &big),
+        Ok(Some(EquationValue::Number(3.0)))
+    );
+    assert_eq!(
+        eval_v("MIN(INT16(IE:IF)/1000:65.53)", &big),
+        Ok(Some(EquationValue::Number(0.003)))
+    );
+
+    // Broken if syntax is rejected.
+    assert!(!parses("if A gt 0"));
+    assert!(!parses("if A gt 0 then"));
+    assert!(!parses("if A gt 0 then 1 else"));
+    assert!(!parses("-if A gt 0 then 1 else 2"));
+}
+
+#[test]
+fn equations_typed_comparisons_and_string_functions() {
+    let _lang = language(Language::English);
+    let eval_v = |eq: &str, data: &[u8]| {
+        let parsed = TorqueEquation::new(eq);
+        assert!(parsed.ok(), "{eq}: {}", parsed.error());
+        parsed.evaluate_value(data)
+    };
+
+    // Numeric vs lexical string comparison: 2 lt 10, but '2' gt '10'.
+    assert_eq!(eval_v("2 lt 10", &[]), Ok(Some(EquationValue::Number(1.0))));
+    assert_eq!(
+        eval_v("'2' gt '10'", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("'2' lt '10'", &[]),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+
+    // Exact f64 equality and tolerance idiom.
+    assert_eq!(
+        eval_v("1.5 eq 1.5", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("1.5 ne 1.6", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("if ABS(A - B) lt 0.01 then 1 else 0", &[5, 5]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+
+    // Case-sensitive Unicode code-point comparison + LOWER / UPPER.
+    assert_eq!(
+        eval_v("'a' gt 'A'", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("LOWER('Park') eq 'park'", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("UPPER('park') eq 'PARK'", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+
+    // Mixed number/string comparison is an explicit evaluation error.
+    assert!(eval_v("'2' lt 10", &[]).is_err());
+    assert!(eval_v("2 eq '2'", &[]).is_err());
+    assert!(eval_v("if 'yes' then 1 else 0", &[]).is_err());
+
+    // STR, NUM, CONCAT, CONTAINS, LEN.
+    assert_eq!(
+        eval_v("STR(42)", &[]),
+        Ok(Some(EquationValue::Text("42".into())))
+    );
+    assert_eq!(
+        eval_v("STR(3.5)", &[]),
+        Ok(Some(EquationValue::Text("3.5".into())))
+    );
+    assert_eq!(
+        eval_v("STR('ok')", &[]),
+        Ok(Some(EquationValue::Text("ok".into())))
+    );
+    assert_eq!(
+        eval_v("NUM('42.5')", &[]),
+        Ok(Some(EquationValue::Number(42.5)))
+    );
+    assert_eq!(
+        eval_v("NUM(' -3.5 ')", &[]),
+        Ok(Some(EquationValue::Number(-3.5)))
+    );
+    assert_eq!(eval_v("NUM(7)", &[]), Ok(Some(EquationValue::Number(7.0))));
+    assert!(eval_v("NUM('abc')", &[]).is_err());
+    assert!(eval_v("NUM('NaN')", &[]).is_err());
+    assert!(eval_v("NUM('')", &[]).is_err());
+
+    assert_eq!(
+        eval_v("CONCAT('Gear ':STR(A):'!')", &[3]),
+        Ok(Some(EquationValue::Text("Gear 3!".into())))
+    );
+    assert!(eval_v("CONCAT('Gear ':A)", &[3]).is_err()); // requires explicit STR()
+    assert_eq!(
+        eval_v("CONTAINS('Closed loop':'loop')", &[]),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_v("CONTAINS('Closed loop':'Loop')", &[]),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert_eq!(
+        eval_v("LEN('abc')", &[]),
+        Ok(Some(EquationValue::Number(3.0)))
+    );
+    assert_eq!(
+        eval_v("LEN('äöü')", &[]),
+        Ok(Some(EquationValue::Number(3.0)))
+    );
+}
+
+#[test]
+fn equations_missing_values_has_coalesce_and_stateful() {
+    let _lang = language(Language::English);
+    let mut map = std::collections::HashMap::new();
+    map.insert("A".to_string(), EquationValue::Number(10.0));
+    map.insert("Gear".to_string(), EquationValue::Text("Park".into()));
+    let values = MapValues(map);
+
+    let eval_with = |eq: &str| {
+        let parsed = TorqueEquation::new(eq);
+        assert!(parsed.ok(), "{eq}: {}", parsed.error());
+        parsed.evaluate_value_with(&[], &values)
+    };
+
+    // HAS returns 1 when present, 0 when missing, and propagates errors.
+    assert_eq!(
+        eval_with("HAS(val{A})"),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+    assert_eq!(
+        eval_with("HAS(val{B})"),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert_eq!(
+        eval_with("if HAS(val{A}) and HAS(val{B}) then val{A} - val{B} else 0"),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert!(eval_with("HAS(1 / 0)").is_err());
+
+    // COALESCE picks first present argument, short-circuits, or returns None.
+    assert_eq!(
+        eval_with("COALESCE(val{B}:val{A}:0)"),
+        Ok(Some(EquationValue::Number(10.0)))
+    );
+    assert_eq!(
+        eval_with("COALESCE(val{B}:0)"),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert_eq!(eval_with("COALESCE(val{B}:val{C})"), Ok(None));
+    assert_eq!(
+        eval_with("COALESCE(val{A}:1 / 0)"),
+        Ok(Some(EquationValue::Number(10.0)))
+    );
+
+    // Missing condition in if propagates missing.
+    assert_eq!(eval_with("if val{B} gt 0 then 1 else 2"), Ok(None));
+
+    // Text value from EquationValues can be used in LOWER / comparisons.
+    assert_eq!(
+        eval_with("if LOWER(val{Gear}) eq 'park' then 1 else 0"),
+        Ok(Some(EquationValue::Number(1.0)))
+    );
+
+    // Stateful function skips updating state when its input is missing.
+    let mut state = EquationState::new();
+    let avg = TorqueEquation::new("AVG(2:val{A})");
+    assert_eq!(
+        avg.evaluate_value_with_state(&[], &values, &mut state, 77, 1.0),
+        Ok(Some(EquationValue::Number(10.0)))
+    );
+    let empty = MapValues(std::collections::HashMap::new());
+    assert_eq!(
+        avg.evaluate_value_with_state(&[], &empty, &mut state, 77, 2.0),
+        Ok(None)
+    );
+    // Next real sample averages with 10.0 (not with 0.0).
+    let mut map2 = std::collections::HashMap::new();
+    map2.insert("A".to_string(), EquationValue::Number(20.0));
+    let values2 = MapValues(map2);
+    assert_eq!(
+        avg.evaluate_value_with_state(&[], &values2, &mut state, 77, 3.0),
+        Ok(Some(EquationValue::Number(15.0)))
+    );
+}
+
+#[test]
+fn reader_handles_text_missing_and_invalid_derived_equations() {
+    let _lang = language(Language::English);
+    let csv = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Gear,GR,220101,LOOKUP(A:'?':0='P':1='R':2='N':3='D'),0,3,,7E4\n\
+        In Park,PK,,if LOWER(val{Gear}) eq 'p' then 1 else 0,0,1,,\n\
+        Speed,SP,220102,A,0,255,km/h,7E4\n\
+        Rate Per Speed,RS,,if val{Speed} gt 0 then 100 / val{Speed},0,100,,\n\
+        Safe Fallback,SF,,COALESCE(val{Rate Per Speed}:0),0,100,,\n\
+        Type Error,TE,,val{Gear} + 1,0,10,,\n";
+    let (pids, errors) = parse_torque_csv(csv, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 6);
+
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010100"]); // Gear = 0 -> 'P'
+    car.set_frames("7E4|220102", &["7EC0462010200"]); // Speed = 0
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+
+    // Gear: valid text 'P', value is NaN (never 0).
+    assert!(readings[0].ok, "{}", readings[0].error);
+    assert_eq!(readings[0].value.text, "P");
+    assert!(readings[0].value.value.is_nan());
+
+    // In Park: derived from text Gear -> 1.0.
+    assert!(readings[1].ok, "{}", readings[1].error);
+    assert_eq!(readings[1].value.value, 1.0);
+
+    // Rate Per Speed: omitted else when Speed == 0 -> missing (no_value, not invalid).
+    assert!(!readings[3].ok);
+    assert!(readings[3].no_value);
+    assert!(!readings[3].invalid);
+
+    // Safe Fallback: COALESCE over missing Rate Per Speed -> 0.0.
+    assert!(readings[4].ok, "{}", readings[4].error);
+    assert_eq!(readings[4].value.value, 0.0);
+
+    // Type Error: adding 1 to text Gear -> invalid (not no_value).
+    assert!(!readings[5].ok);
+    assert!(!readings[5].no_value);
+    assert!(readings[5].invalid);
+    assert!(!readings[5].error.is_empty());
 }

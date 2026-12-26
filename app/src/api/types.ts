@@ -83,8 +83,13 @@ export interface LiveRow {
   displayMax: number;
   // Read with the control unit in the extended diagnostic session.
   session?: boolean;
-  // Why the value is missing (its text then says "unavailable" or "no value").
+  // Why the value is missing (its text then says "unavailable" or "no value")
+  // or invalid (its text then says "#").
   reason?: string;
+  // True when this row carries a text result (including an empty string '').
+  isText?: boolean;
+  // True when the reading is invalid (e.g. formula type/evaluation error).
+  invalid?: boolean;
 }
 
 export interface FreezeFrameRow {

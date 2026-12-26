@@ -36,6 +36,30 @@
 //!   INT16(a:b), INT24(a:b:c), INT32(a:b:c:d): bytes joined, most
 //!   significant first, unsigned; MIN(a:b), MAX(a:b), ABS(x), INT(x) (drops
 //!   the fraction)
+//! - conditionals, comparisons and logic (loosest to tightest, `()` overrides):
+//!   `if <cond> then <expr> [else <expr>]` (nestable; omitted `else` yields
+//!   missing data, not `''`), `or`, `and`, `not`, comparisons `lt`, `le`,
+//!   `gt`, `ge`, `eq`, `ne` (exact on numbers, case-sensitive Unicode
+//!   code-point order on text; mixed number/text is an error; chained
+//!   comparisons like `a lt b lt c` are a parse error).
+//! - text literals and functions: single-quoted `'...'` (including in
+//!   `LOOKUP`, which returns text for quoted labels), `STR(x)`, `NUM(x)`,
+//!   `CONCAT(a:b[:...])`, `CONTAINS(s:sub)`, `LEN(s)`, `LOWER(s)`,
+//!   `UPPER(s)`.
+//! - missing values: `HAS(x)` (1 when present, 0 when missing) and
+//!   `COALESCE(a:b[:...])` (first present argument, or missing when all are
+//!   missing). A missing condition in `if` propagates missing.
+//!
+//! Worked examples:
+//!
+//! ```text
+//! if val{RPM} lt 1 then 'Off' else if val{Speed} lt 5 then 'Idle' else 'Moving'
+//! if val{Speed} gt 0 then val{Fuel rate}/val{Speed}
+//! if LOWER(val{Gear}) eq 'p' then 1 else 0
+//! COALESCE(val{Sensor}:0)
+//! if HAS(val{A}) and HAS(val{B}) then val{A} - val{B} else 0
+//! LOOKUP(A:'Unknown':0='Off':1='On')
+//! ```
 //!
 //! Stateful functions (`AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`,
 //! `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`, `SLEW`) keep
@@ -61,7 +85,7 @@ mod equation;
 mod reader;
 
 pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
-pub use equation::{EquationState, EquationValues, TorqueEquation};
+pub use equation::{EquationState, EquationValue, EquationValues, TorqueEquation};
 pub use reader::{
     CustomPidReader, CustomReading, UnitAnswer, equation_sources, read_custom, values_by_unit,
 };

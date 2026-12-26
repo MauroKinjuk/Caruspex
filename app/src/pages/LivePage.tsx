@@ -105,7 +105,8 @@ const LiveTableRow = memo(function LiveTableRow({
 }) {
   useUnits();
   const term = trimTerm(row.pid);
-  const over = !!limit && !row.text && outside(row.value, limit) !== null;
+  const nonNumeric = Boolean(row.invalid || row.isText || row.text);
+  const over = !!limit && !nonNumeric && outside(row.value, limit) !== null;
   return (
     <tr className="fade-in">
       <td>
@@ -120,15 +121,17 @@ const LiveTableRow = memo(function LiveTableRow({
         ) : null}
         {row.reason ? <div className="live-reason muted">{row.reason}</div> : null}
       </td>
-      <td className={cx("num", (row.warn || over) && "warn")} title={row.reason || row.text || undefined}>
-        <span className="ltr live-value">{row.text ? row.text : toShown(row.value, row.unit, row.name).toFixed(2)}</span>
+      <td className={cx("num", (row.warn || over || row.invalid) && "warn")} title={row.reason || row.text || undefined}>
+        <span className="ltr live-value">
+          {row.invalid ? "#" : nonNumeric ? row.text : toShown(row.value, row.unit, row.name).toFixed(2)}
+        </span>
       </td>
       <td className="muted">{shownUnit(row.unit, row.name)}</td>
       <td className="num muted">{shown(min, row)}</td>
       <td className="num muted">{shown(mean, row)}</td>
       <td className="num muted">{shown(max, row)}</td>
       <td className="live-limit-cell">
-        {row.text ? null : (
+        {nonNumeric ? null : (
           <button
             type="button"
             className={cx("live-limit", limit && "on")}
@@ -465,7 +468,7 @@ function CarLivePage() {
     for (const row of rows) {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
-      if (row.text || !measured || !chosen.current.has(row.pid)) continue; // status values do not belong in the chart
+      if (row.invalid || row.isText || row.text || !measured || !chosen.current.has(row.pid)) continue; // status/text/invalid values do not belong in numeric charts or logs
       const seconds = (takenAt(row) - clockStart.current!) / 1000;
       if (seconds < 0) continue; // read before this measurement
       if (!row.reason) readings.stats.add(row.pid, row.value);

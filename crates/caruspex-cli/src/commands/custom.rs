@@ -203,12 +203,16 @@ pub(crate) fn custom(
                 .field("response", &r.value.ecu_source)
                 .field("ok", &r.ok);
             json.key("value");
-            if r.ok {
+            if r.ok && r.value.value.is_finite() {
                 json.value(&r.value.value);
             } else {
                 json.null();
             }
+            if r.ok && !r.value.value.is_finite() {
+                json.field("text", &r.value.text);
+            }
             json.field("noValue", &r.no_value)
+                .field("invalid", &r.invalid)
                 .field("unit", &p.unit)
                 .field("error", &r.error)
                 .field("source", &p.source)
@@ -235,17 +239,26 @@ pub(crate) fn custom(
         say(&format!("{title}\n"));
         for (p, r) in pids.iter().zip(&readings) {
             if r.ok {
-                say(&format!(
-                    "  {} {} {}\n",
-                    ljust(&p.name, 48),
-                    rjust(&value_text(r.value.value), 12),
-                    p.unit
-                ));
+                if r.value.value.is_finite() {
+                    say(&format!(
+                        "  {} {} {}\n",
+                        ljust(&p.name, 48),
+                        rjust(&value_text(r.value.value), 12),
+                        p.unit
+                    ));
+                } else {
+                    say(&format!(
+                        "  {} {}\n",
+                        ljust(&p.name, 48),
+                        rjust(&r.value.text, 12),
+                    ));
+                }
             } else {
+                let mark = if r.invalid { "#" } else { "-" };
                 say(&format!(
                     "  {} {} ({})\n",
                     ljust(&p.name, 48),
-                    rjust("-", 12),
+                    rjust(mark, 12),
                     r.error
                 ));
             }

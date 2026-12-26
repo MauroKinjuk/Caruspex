@@ -274,8 +274,9 @@ impl Worker {
             let at = list.iter().position(|p| p.key == key);
             if let Some(r) = at.map(|i| &mut readings[i])
                 && !r.ok
-                && !r.no_value
             {
+                r.no_value = false;
+                r.invalid = false;
                 r.error = reason;
                 r.withheld = true;
             }
@@ -317,6 +318,11 @@ impl Worker {
             if r.ok {
                 ok += 1;
                 let mut row = to_row(&r.value);
+                if !row.value.is_finite() {
+                    // Text result: never serialized as null/NaN or mistaken for 0.
+                    row.value = 0.0;
+                    row.is_text = true;
+                }
                 row.session = r.session;
                 rows.push(row);
             } else if r.no_value {
@@ -327,11 +333,26 @@ impl Worker {
                 row.session = r.session;
                 row.reason = r.error;
                 rows.push(row);
+            } else if r.invalid {
+                // Formula evaluation error: shown as '#' with the reason,
+                // distinct from missing / no data.
+                bad += 1;
+                let mut row = to_row(&r.value);
+                row.value = 0.0;
+                row.text = "#".to_string();
+                row.invalid = true;
+                row.session = r.session;
+                row.reason = r.error.clone();
+                rows.push(row);
+                if first_error.is_empty() {
+                    first_error = r.error;
+                }
             } else {
                 bad += 1;
                 if pid.session != 0 || r.withheld {
                     // Shown as missing, with the reason, instead of silently.
                     let mut row = to_row(&r.value);
+                    row.value = 0.0;
                     row.text = l("nicht verfügbar", "unavailable").to_string();
                     row.reason = r.error.clone();
                     rows.push(row);

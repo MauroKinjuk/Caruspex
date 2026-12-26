@@ -12,8 +12,19 @@ use super::{is_space, parse_number, trim};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Op {
     Number,
+    Text,
     Byte,
     Negate,
+    If,
+    Or,
+    And,
+    Not,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+    Eq,
+    Ne,
     Add,
     Subtract,
     Multiply,
@@ -53,6 +64,15 @@ enum Op {
     Rmin,
     Rmax,
     Slew,
+    Str,
+    Num,
+    Concat,
+    Contains,
+    Len,
+    Lower,
+    Upper,
+    Has,
+    Coalesce,
 }
 
 impl Op {
@@ -75,6 +95,47 @@ impl Op {
     }
 }
 
+/// A typed result of evaluating a custom PID equation.
+#[derive(Clone, Debug, PartialEq)]
+pub enum EquationValue {
+    /// A finite numeric value.
+    Number(f64),
+    /// A text value (for example from `if ... then 'Idle'` or `LOOKUP`).
+    Text(String),
+}
+
+impl EquationValue {
+    pub fn as_number(&self) -> Option<f64> {
+        match self {
+            Self::Number(v) => Some(*v),
+            Self::Text(_) => None,
+        }
+    }
+
+    pub fn as_text(&self) -> Option<&str> {
+        match self {
+            Self::Number(_) => None,
+            Self::Text(s) => Some(s),
+        }
+    }
+
+    pub fn is_number(&self) -> bool {
+        matches!(self, Self::Number(_))
+    }
+
+    pub fn is_text(&self) -> bool {
+        matches!(self, Self::Text(_))
+    }
+}
+
+/// Internal evaluation outcome distinguishing a present value from missing data
+/// (and recording an unresolved reference name, if that caused the missingness).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum EvalOutcome {
+    Value(EquationValue),
+    Missing(Option<String>),
+}
+
 /// Other values an equation can use besides the bytes of its own answer.
 ///
 /// `BARO()` is the barometric pressure in psi. `val{Name}` is the current
@@ -85,6 +146,16 @@ pub trait EquationValues {
     fn baro_psi(&self) -> Option<f64>;
     fn named(&self, name: &str) -> Option<f64>;
     fn by_pid(&self, pid: &str) -> Option<f64>;
+
+    /// Typed lookup for `val{Name}`. Defaults to wrapping [`Self::named`].
+    fn named_value(&self, name: &str) -> Option<EquationValue> {
+        self.named(name).map(EquationValue::Number)
+    }
+
+    /// Typed lookup for `[pid]`. Defaults to wrapping [`Self::by_pid`].
+    fn by_pid_value(&self, pid: &str) -> Option<EquationValue> {
+        self.by_pid(pid).map(EquationValue::Number)
+    }
 }
 
 /// No other values: `BARO()`, `val{...}` and `[...]` cannot be evaluated.
@@ -155,6 +226,15 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::range("RMIN", Op::Rmin, 1, 2),
     FunctionSpec::range("RMAX", Op::Rmax, 1, 2),
     FunctionSpec::fixed("SLEW", Op::Slew, 2),
+    FunctionSpec::fixed("STR", Op::Str, 1),
+    FunctionSpec::fixed("NUM", Op::Num, 1),
+    FunctionSpec::range("CONCAT", Op::Concat, 2, usize::MAX),
+    FunctionSpec::fixed("CONTAINS", Op::Contains, 2),
+    FunctionSpec::fixed("LEN", Op::Len, 1),
+    FunctionSpec::fixed("LOWER", Op::Lower, 1),
+    FunctionSpec::fixed("UPPER", Op::Upper, 1),
+    FunctionSpec::fixed("HAS", Op::Has, 1),
+    FunctionSpec::range("COALESCE", Op::Coalesce, 2, usize::MAX),
 ];
 
 /// Upper bound on sample-count ring buffers (`AVG`, `RDLY`) so a bad CSV
@@ -332,23 +412,14 @@ fn byte_name(index: usize) -> String {
     )
 }
 
-/// What a LOOKUP entry or its default gives back.
-#[derive(Clone, Copy, Debug)]
-enum LookupValue {
-    /// A number, as the node at this index.
-    Number(usize),
-    /// A text in single quotes ('ON'). Torque shows the text and keeps the
-    /// looked-up input as the number, so the number is the input.
-    Label,
-}
-
 /// One `key=value` or `low~high=value` entry of LOOKUP.
 #[derive(Clone, Copy, Debug)]
 struct LookupEntry {
     low: usize,
     /// `Some(node)` for a `low~high` range, `None` for an exact `key` match.
     high: Option<usize>,
-    value: LookupValue,
+    /// The result expression node (number or text).
+    value: usize,
 }
 
 /// The table of a LOOKUP call.
@@ -356,7 +427,7 @@ struct LookupEntry {
 struct LookupTable {
     /// The default after the first colon; `None` when it is empty, and then
     /// the input itself is the default, as in Torque.
-    default: Option<LookupValue>,
+    default: Option<usize>,
     entries: Vec<LookupEntry>,
 }
 
@@ -513,8 +584,237 @@ impl<'a> Parser<'a> {
         self.add(n)
     }
 
+    /// Consumes ASCII keyword `kw` (case-insensitive) at a word boundary.
+    fn eat_keyword(&mut self, kw: &str) -> bool {
+        self.skip_space();
+        let rest = &self.s[self.pos..];
+        if rest.len() < kw.len() {
+            return false;
+        }
+        if !rest[..kw.len()].eq_ignore_ascii_case(kw.as_bytes()) {
+            return false;
+        }
+        if rest
+            .get(kw.len())
+            .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'{')
+        {
+            return false;
+        }
+        self.pos += kw.len();
+        true
+    }
+
+    fn peek_comparison(&mut self) -> Option<(Op, usize)> {
+        self.skip_space();
+        let rest = &self.s[self.pos..];
+        if rest.len() < 2 {
+            return None;
+        }
+        if rest
+            .get(2)
+            .is_some_and(|c| c.is_ascii_alphanumeric() || *c == b'{')
+        {
+            return None;
+        }
+        let op = match [rest[0].to_ascii_uppercase(), rest[1].to_ascii_uppercase()] {
+            [b'L', b'T'] => Op::Lt,
+            [b'L', b'E'] => Op::Le,
+            [b'G', b'T'] => Op::Gt,
+            [b'G', b'E'] => Op::Ge,
+            [b'E', b'Q'] => Op::Eq,
+            [b'N', b'E'] => Op::Ne,
+            _ => return None,
+        };
+        Some((op, 2))
+    }
+
     fn expression(&mut self, depth: i32) -> Parsed {
-        self.power(depth)
+        self.if_expr(depth)
+    }
+
+    /// Whether a `THEN` keyword appears ahead at the current parenthesis depth
+    /// (outside single-quoted strings). Used only to disambiguate `IF + ...`
+    /// or `IF - ...` between byte variable `IF` (index 239) and `if -A ... then`.
+    fn has_then_ahead(&self, from: usize) -> bool {
+        let mut i = from;
+        let mut paren = 0usize;
+        while i < self.s.len() {
+            let b = self.s[i];
+            if b == b'\'' {
+                i += 1;
+                while i < self.s.len() && self.s[i] != b'\'' {
+                    i += 1;
+                }
+                i = (i + 1).min(self.s.len());
+                continue;
+            }
+            match b {
+                b'(' | b'{' | b'[' => paren += 1,
+                b')' | b'}' | b']' => {
+                    if paren == 0 {
+                        return false;
+                    }
+                    paren -= 1;
+                }
+                _ if paren == 0 && b.is_ascii_alphabetic() => {
+                    let start = i;
+                    while i < self.s.len() && self.s[i].is_ascii_alphanumeric() {
+                        i += 1;
+                    }
+                    if self.s[start..i].eq_ignore_ascii_case(b"THEN") {
+                        return true;
+                    }
+                    continue;
+                }
+                _ => {}
+            }
+            i += 1;
+        }
+        false
+    }
+
+    /// Consumes the `if` keyword only when it starts a conditional expression,
+    /// leaving byte variable `IF` (index 239, used in long EV BMS answers such
+    /// as `INT16(IE:IF)`) untouched.
+    fn eat_if_keyword(&mut self) -> bool {
+        let saved = self.pos;
+        if !self.eat_keyword("IF") {
+            return false;
+        }
+        let after = self.pos;
+        self.skip_space();
+        let next = self.s.get(self.pos).copied().unwrap_or(0);
+        // Delimiters and binary-only operators mean `IF` is a byte variable.
+        if matches!(
+            next,
+            0 | b')'
+                | b':'
+                | b','
+                | b'}'
+                | b']'
+                | b'='
+                | b'~'
+                | b'*'
+                | b'/'
+                | b'<'
+                | b'>'
+                | b'&'
+                | b'|'
+                | b'^'
+        ) {
+            self.pos = saved;
+            return false;
+        }
+        // `+` / `-` can be binary (`IF - 40`) or unary (`if -A lt 0 then ...`).
+        if (next == b'+' || next == b'-') && !self.has_then_ahead(self.pos + 1) {
+            self.pos = saved;
+            return false;
+        }
+        // An infix keyword right after `IF` (`IF lt 5`, `IF else 0`) means
+        // `IF` is the byte variable, not a nested `if`.
+        if next.is_ascii_alphabetic() {
+            let start = self.pos;
+            let mut end = start;
+            while end < self.s.len() && self.s[end].is_ascii_alphanumeric() {
+                end += 1;
+            }
+            let word = &self.s[start..end];
+            if [
+                &b"LT"[..],
+                b"LE",
+                b"GT",
+                b"GE",
+                b"EQ",
+                b"NE",
+                b"AND",
+                b"OR",
+                b"THEN",
+                b"ELSE",
+            ]
+            .iter()
+            .any(|kw| word.eq_ignore_ascii_case(kw))
+            {
+                self.pos = saved;
+                return false;
+            }
+        }
+        self.pos = after;
+        true
+    }
+
+    fn if_expr(&mut self, depth: i32) -> Parsed {
+        if self.eat_if_keyword() {
+            if depth > MAX_DEPTH {
+                return self.fail(l(
+                    "Gleichung zu tief verschachtelt",
+                    "Equation nested too deeply",
+                ));
+            }
+            let cond = self.expression(depth + 1)?;
+            if !self.eat_keyword("THEN") {
+                return self.fail(l("THEN erwartet", "THEN expected"));
+            }
+            let then_branch = self.expression(depth + 1)?;
+            let mut n = Node::new(Op::If);
+            if self.eat_keyword("ELSE") {
+                let else_branch = self.expression(depth + 1)?;
+                n.args = vec![cond, then_branch, else_branch];
+            } else {
+                n.args = vec![cond, then_branch];
+            }
+            return self.add(n);
+        }
+        self.logical_or(depth)
+    }
+
+    fn logical_or(&mut self, depth: i32) -> Parsed {
+        let mut left = self.logical_and(depth)?;
+        while self.eat_keyword("OR") {
+            let right = self.logical_and(depth)?;
+            left = self.binary(Op::Or, left, right)?;
+        }
+        Some(left)
+    }
+
+    fn logical_and(&mut self, depth: i32) -> Parsed {
+        let mut left = self.logical_not(depth)?;
+        while self.eat_keyword("AND") {
+            let right = self.logical_not(depth)?;
+            left = self.binary(Op::And, left, right)?;
+        }
+        Some(left)
+    }
+
+    fn logical_not(&mut self, depth: i32) -> Parsed {
+        if self.eat_keyword("NOT") {
+            if depth > MAX_DEPTH {
+                return self.fail(l(
+                    "Gleichung zu tief verschachtelt",
+                    "Equation nested too deeply",
+                ));
+            }
+            let inner = self.logical_not(depth + 1)?;
+            let mut n = Node::new(Op::Not);
+            n.args = vec![inner];
+            return self.add(n);
+        }
+        self.comparison(depth)
+    }
+
+    fn comparison(&mut self, depth: i32) -> Parsed {
+        let left = self.power(depth)?;
+        let Some((op, len)) = self.peek_comparison() else {
+            return Some(left);
+        };
+        self.pos += len;
+        let right = self.power(depth)?;
+        if self.peek_comparison().is_some() {
+            return self.fail(l(
+                "Verkettete Vergleiche sind nicht erlaubt (nutze 'and')",
+                "Chained comparisons are not allowed (use 'and')",
+            ));
+        }
+        self.binary(op, left, right)
     }
 
     fn power(&mut self, depth: i32) -> Parsed {
@@ -632,7 +932,7 @@ impl<'a> Parser<'a> {
         self.add(n)
     }
 
-    /// The text of a quoted LOOKUP result, without the quotes.
+    /// A single-quoted text literal `'...'`, without the quotes.
     fn quoted(&mut self) -> Option<String> {
         self.pos += 1; // opening quote
         let start = self.pos;
@@ -641,8 +941,8 @@ impl<'a> Parser<'a> {
         }
         if self.pos >= self.s.len() {
             self.fail(l(
-                "Schließende Klammer fehlt",
-                "Missing closing parenthesis",
+                "Schließendes Anführungszeichen fehlt",
+                "Missing closing quote",
             ));
             return None;
         }
@@ -651,14 +951,9 @@ impl<'a> Parser<'a> {
         Some(text)
     }
 
-    /// A LOOKUP result: a quoted text or an expression.
-    fn lookup_value(&mut self, depth: i32) -> Option<LookupValue> {
-        if self.peek() == b'\'' {
-            self.quoted()?;
-            return Some(LookupValue::Label);
-        }
-        let node = self.expression(depth + 1)?;
-        Some(LookupValue::Number(node))
+    /// A LOOKUP result: any expression (including a single-quoted text literal).
+    fn lookup_value(&mut self, depth: i32) -> Parsed {
+        self.expression(depth + 1)
     }
 
     /// A LOOKUP key: an expression, or a range `low~high` of expressions.
@@ -725,7 +1020,7 @@ impl<'a> Parser<'a> {
         }
         let mut call = Node::new(Op::Lookup);
         call.args = vec![input];
-        if let Some(LookupValue::Number(node)) = table.default {
+        if let Some(node) = table.default {
             call.args.push(node);
         }
         for entry in &table.entries {
@@ -733,9 +1028,7 @@ impl<'a> Parser<'a> {
             if let Some(high) = entry.high {
                 call.args.push(high);
             }
-            if let LookupValue::Number(node) = entry.value {
-                call.args.push(node);
-            }
+            call.args.push(entry.value);
         }
         call.lookup = Some(Box::new(table));
         self.add(call)
@@ -753,6 +1046,12 @@ impl<'a> Parser<'a> {
         let c = self.peek();
         if c == 0 {
             return self.fail(l("Gleichung endet zu früh", "Equation ends too early"));
+        }
+        if c == b'\'' {
+            let text = self.quoted()?;
+            let mut n = Node::new(Op::Text);
+            n.text = text;
+            return self.add(n);
         }
         if c == b'[' {
             // [22C218]: the value of the PID with this ModeAndPID.
@@ -921,10 +1220,27 @@ struct Evaluator<'a> {
     now_secs: f64,
 }
 
-type Evaluated = Result<f64, String>;
+type Evaluated = Result<EvalOutcome, String>;
 
 fn fail(de: &'static str, en: &'static str) -> String {
     l(de, en).to_string()
+}
+
+fn format_number(v: f64) -> String {
+    if v == 0.0 {
+        "0".to_string()
+    } else {
+        v.to_string()
+    }
+}
+
+fn parse_text_number(s: &str) -> Option<f64> {
+    let trimmed = s.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let v = trimmed.parse::<f64>().ok()?;
+    v.is_finite().then_some(v)
 }
 
 fn integer(v: f64) -> Result<i64, String> {
@@ -936,7 +1252,7 @@ fn integer(v: f64) -> Result<i64, String> {
     })
 }
 
-fn signed_bits(v: f64, bits: u32) -> Evaluated {
+fn signed_bits(v: f64, bits: u32) -> Result<f64, String> {
     let n = integer(v)?;
     let mask = (1u64 << bits) - 1;
     let raw = (n as u64) & mask;
@@ -959,46 +1275,85 @@ fn shift_count(v: f64) -> Result<i32, String> {
     Ok(n as i32)
 }
 
+enum EvalNum {
+    Value(f64),
+    Missing(Option<String>),
+}
+
+enum EvalText {
+    Value(String),
+    Missing(Option<String>),
+}
+
+fn ok_num(v: f64) -> Evaluated {
+    Ok(EvalOutcome::Value(EquationValue::Number(v)))
+}
+
+fn ok_text(s: String) -> Evaluated {
+    Ok(EvalOutcome::Value(EquationValue::Text(s)))
+}
+
 impl Evaluator<'_> {
+    fn eval_number(&mut self, index: usize) -> Result<EvalNum, String> {
+        match self.eval(index)? {
+            EvalOutcome::Missing(r) => Ok(EvalNum::Missing(r)),
+            EvalOutcome::Value(EquationValue::Number(v)) => Ok(EvalNum::Value(v)),
+            EvalOutcome::Value(EquationValue::Text(_)) => Err(fail(
+                "Zahl erwartet, Text erhalten.",
+                "Number expected, got text.",
+            )),
+        }
+    }
+
+    fn eval_text(&mut self, index: usize) -> Result<EvalText, String> {
+        match self.eval(index)? {
+            EvalOutcome::Missing(r) => Ok(EvalText::Missing(r)),
+            EvalOutcome::Value(EquationValue::Text(s)) => Ok(EvalText::Value(s)),
+            EvalOutcome::Value(EquationValue::Number(_)) => Err(fail(
+                "Text erwartet (nutze STR(...)).",
+                "Text expected (use STR(...)).",
+            )),
+        }
+    }
+
     fn join_bytes(&mut self, node: &Node) -> Evaluated {
         let mut total = 0.0;
         for &arg in &node.args {
-            let b = self.eval(arg)?;
+            let b = match self.eval_number(arg)? {
+                EvalNum::Value(v) => v,
+                EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+            };
             let n = integer(b)?;
             total = total * 256.0 + ((n as u64) & 0xFF) as f64;
         }
-        Ok(total)
+        ok_num(total)
     }
 
     fn eval(&mut self, index: usize) -> Evaluated {
         let node = &self.program.nodes[index];
         match node.op {
-            Op::Number => return Ok(node.number),
+            Op::Number => return ok_num(node.number),
+            Op::Text => return ok_text(node.text.clone()),
             Op::Baro => {
-                return self.values.baro_psi().ok_or_else(|| {
-                    fail(
-                        "Ergebnis ist keine endliche Zahl.",
-                        "Result is not a finite number.",
-                    )
+                return Ok(match self.values.baro_psi() {
+                    Some(v) => EvalOutcome::Value(EquationValue::Number(v)),
+                    None => EvalOutcome::Missing(None),
                 });
             }
             Op::Named | Op::PidRef => {
                 let found = if node.op == Op::Named {
-                    self.values.named(&node.text)
+                    self.values.named_value(&node.text)
                 } else {
-                    self.values.by_pid(&node.text)
+                    self.values.by_pid_value(&node.text)
                 };
-                return found.ok_or_else(|| {
-                    format!("{}{}", l("Unbekannter Name", "Unknown name"), {
-                        let mut t = String::from(": ");
-                        t.push_str(&node.text);
-                        t
-                    })
+                return Ok(match found {
+                    Some(v) => EvalOutcome::Value(v),
+                    None => EvalOutcome::Missing(Some(node.text.clone())),
                 });
             }
             Op::Byte => {
                 return match self.data.get(node.index) {
-                    Some(&b) => Ok(f64::from(b)),
+                    Some(&b) => ok_num(f64::from(b)),
                     None => Err(format!(
                         "{}{}{}{}{}",
                         l("Antwort zu kurz: Byte ", "Answer too short: byte "),
@@ -1009,36 +1364,238 @@ impl Evaluator<'_> {
                     )),
                 };
             }
-            Op::Negate => return Ok(-self.eval(node.args[0])?),
+            Op::If => {
+                let cond = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                if cond != 0.0 {
+                    return self.eval(node.args[1]);
+                }
+                if node.args.len() >= 3 {
+                    return self.eval(node.args[2]);
+                }
+                return Ok(EvalOutcome::Missing(None));
+            }
+            Op::Or => {
+                let a = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                if a != 0.0 {
+                    return ok_num(1.0);
+                }
+                let b = match self.eval_number(node.args[1])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(if b != 0.0 { 1.0 } else { 0.0 });
+            }
+            Op::And => {
+                let a = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                if a == 0.0 {
+                    return ok_num(0.0);
+                }
+                let b = match self.eval_number(node.args[1])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(if b != 0.0 { 1.0 } else { 0.0 });
+            }
+            Op::Not => {
+                let a = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(if a == 0.0 { 1.0 } else { 0.0 });
+            }
+            Op::Lt | Op::Le | Op::Gt | Op::Ge | Op::Eq | Op::Ne => {
+                let a = match self.eval(node.args[0])? {
+                    EvalOutcome::Value(v) => v,
+                    EvalOutcome::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                let b = match self.eval(node.args[1])? {
+                    EvalOutcome::Value(v) => v,
+                    EvalOutcome::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                let matched = match (a, b) {
+                    (EquationValue::Number(x), EquationValue::Number(y)) => match node.op {
+                        Op::Lt => x < y,
+                        Op::Le => x <= y,
+                        Op::Gt => x > y,
+                        Op::Ge => x >= y,
+                        Op::Eq => x == y,
+                        Op::Ne => x != y,
+                        _ => unreachable!(),
+                    },
+                    (EquationValue::Text(x), EquationValue::Text(y)) => match node.op {
+                        Op::Lt => x < y,
+                        Op::Le => x <= y,
+                        Op::Gt => x > y,
+                        Op::Ge => x >= y,
+                        Op::Eq => x == y,
+                        Op::Ne => x != y,
+                        _ => unreachable!(),
+                    },
+                    _ => {
+                        return Err(fail(
+                            "Zahl und Text können nicht verglichen werden.",
+                            "Cannot compare a number and text.",
+                        ));
+                    }
+                };
+                return ok_num(if matched { 1.0 } else { 0.0 });
+            }
+            Op::Has => {
+                return match self.eval(node.args[0])? {
+                    EvalOutcome::Value(_) => ok_num(1.0),
+                    EvalOutcome::Missing(_) => ok_num(0.0),
+                };
+            }
+            Op::Coalesce => {
+                let mut first_missing = None;
+                for &arg in &node.args {
+                    match self.eval(arg)? {
+                        EvalOutcome::Value(v) => return Ok(EvalOutcome::Value(v)),
+                        EvalOutcome::Missing(r) => {
+                            if first_missing.is_none() {
+                                first_missing = r;
+                            }
+                        }
+                    }
+                }
+                return Ok(EvalOutcome::Missing(first_missing));
+            }
+            Op::Str => {
+                return match self.eval(node.args[0])? {
+                    EvalOutcome::Missing(r) => Ok(EvalOutcome::Missing(r)),
+                    EvalOutcome::Value(EquationValue::Text(s)) => ok_text(s),
+                    EvalOutcome::Value(EquationValue::Number(n)) => {
+                        if !n.is_finite() {
+                            return Err(fail(
+                                "Ergebnis ist keine endliche Zahl.",
+                                "Result is not a finite number.",
+                            ));
+                        }
+                        ok_text(format_number(n))
+                    }
+                };
+            }
+            Op::Num => {
+                return match self.eval(node.args[0])? {
+                    EvalOutcome::Missing(r) => Ok(EvalOutcome::Missing(r)),
+                    EvalOutcome::Value(EquationValue::Number(n)) => ok_num(n),
+                    EvalOutcome::Value(EquationValue::Text(s)) => match parse_text_number(&s) {
+                        Some(n) => ok_num(n),
+                        None => Err(fail(
+                            "Text ist keine gültige Zahl.",
+                            "Text is not a valid number.",
+                        )),
+                    },
+                };
+            }
+            Op::Concat => {
+                let mut joined = String::new();
+                for &arg in &node.args {
+                    match self.eval_text(arg)? {
+                        EvalText::Value(s) => joined.push_str(&s),
+                        EvalText::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                    }
+                }
+                return ok_text(joined);
+            }
+            Op::Contains => {
+                let haystack = match self.eval_text(node.args[0])? {
+                    EvalText::Value(s) => s,
+                    EvalText::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                let needle = match self.eval_text(node.args[1])? {
+                    EvalText::Value(s) => s,
+                    EvalText::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(if haystack.contains(&needle) { 1.0 } else { 0.0 });
+            }
+            Op::Len => {
+                let s = match self.eval_text(node.args[0])? {
+                    EvalText::Value(s) => s,
+                    EvalText::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(s.chars().count() as f64);
+            }
+            Op::Lower => {
+                let s = match self.eval_text(node.args[0])? {
+                    EvalText::Value(s) => s,
+                    EvalText::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_text(s.to_lowercase());
+            }
+            Op::Upper => {
+                let s = match self.eval_text(node.args[0])? {
+                    EvalText::Value(s) => s,
+                    EvalText::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_text(s.to_uppercase());
+            }
+            Op::Negate => {
+                let a = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(-a);
+            }
             Op::Signed8 | Op::Signed16 | Op::Signed24 | Op::Signed32 => {
-                let a = self.eval(node.args[0])?;
+                let a = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
                 let bits = match node.op {
                     Op::Signed8 => 8,
                     Op::Signed16 => 16,
                     Op::Signed24 => 24,
                     _ => 32,
                 };
-                return signed_bits(a, bits);
+                return ok_num(signed_bits(a, bits)?);
             }
             Op::Int16 | Op::Int24 | Op::Int32 => return self.join_bytes(node),
-            Op::Abs => return Ok(self.eval(node.args[0])?.abs()),
-            Op::Int => return Ok(self.eval(node.args[0])?.trunc()),
+            Op::Abs => {
+                let a = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(a.abs());
+            }
+            Op::Int => {
+                let a = match self.eval_number(node.args[0])? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                return ok_num(a.trunc());
+            }
             Op::Lookup => return self.lookup(node),
             op if op.is_stateful() => return self.eval_stateful(index, node),
             _ => {}
         }
-        // Everything else takes two arguments.
-        let a = self.eval(node.args[0])?;
-        let b = self.eval(node.args[1])?;
-        match node.op {
-            Op::Add => Ok(a + b),
-            Op::Subtract => Ok(a - b),
-            Op::Multiply => Ok(a * b),
+        // Everything else takes two numeric arguments.
+        let a = match self.eval_number(node.args[0])? {
+            EvalNum::Value(v) => v,
+            EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+        };
+        let b = match self.eval_number(node.args[1])? {
+            EvalNum::Value(v) => v,
+            EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+        };
+        let out = match node.op {
+            Op::Add => a + b,
+            Op::Subtract => a - b,
+            Op::Multiply => a * b,
             Op::Divide => {
                 if b == 0.0 {
                     return Err(fail("Division durch null.", "Division by zero."));
                 }
-                Ok(a / b)
+                a / b
             }
             Op::ShiftLeft | Op::ShiftRight => {
                 let n = integer(a)?;
@@ -1047,29 +1604,30 @@ impl Evaluator<'_> {
                 // avoids the undefined behaviour of shifting negative numbers;
                 // floor makes the right shift arithmetic, as on two's
                 // complement integers.
-                Ok(if node.op == Op::ShiftLeft {
+                if node.op == Op::ShiftLeft {
                     n as f64 * 2.0_f64.powi(count)
                 } else {
                     (n as f64 * 2.0_f64.powi(-count)).floor()
-                })
+                }
             }
-            Op::Min => Ok(a.min(b)),
-            Op::Max => Ok(a.max(b)),
+            Op::Min => a.min(b),
+            Op::Max => a.max(b),
             Op::Bit => {
                 let n = integer(a)?;
                 let count = shift_count(b)?;
-                Ok((((n as u64) >> count) & 1) as f64)
+                (((n as u64) >> count) & 1) as f64
             }
             Op::BitAnd | Op::BitOr => {
                 // Bitwise AND and OR work on whole numbers, so both operands are
                 // truncated toward zero first.
                 let x = integer(a)?;
                 let y = integer(b)?;
-                Ok(if node.op == Op::BitAnd { x & y } else { x | y } as f64)
+                (if node.op == Op::BitAnd { x & y } else { x | y }) as f64
             }
-            Op::Power => Ok(a.powf(b)),
-            _ => Err(fail("Unbekannte Operation.", "Unknown operation.")),
-        }
+            Op::Power => a.powf(b),
+            _ => return Err(fail("Unbekannte Operation.", "Unknown operation.")),
+        };
+        ok_num(out)
     }
 
     fn eval_stateful(&mut self, index: usize, node: &Node) -> Evaluated {
@@ -1080,14 +1638,23 @@ impl Evaluator<'_> {
             )
         };
         let (param, val) = if node.args.len() == 1 {
-            let v = self.eval(node.args[0])?;
+            let v = match self.eval_number(node.args[0])? {
+                EvalNum::Value(v) => v,
+                EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+            };
             if !v.is_finite() {
                 return Err(non_finite());
             }
             (0.0, v)
         } else {
-            let p = self.eval(node.args[0])?;
-            let v = self.eval(node.args[1])?;
+            let p = match self.eval_number(node.args[0])? {
+                EvalNum::Value(v) => v,
+                EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+            };
+            let v = match self.eval_number(node.args[1])? {
+                EvalNum::Value(v) => v,
+                EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+            };
             if !p.is_finite() || !v.is_finite() {
                 return Err(non_finite());
             }
@@ -1096,7 +1663,7 @@ impl Evaluator<'_> {
 
         let Some(state) = self.state.as_deref_mut() else {
             // Stateless fallback (e.g. one-shot scan): first-sample semantics.
-            return Ok(match node.op {
+            return ok_num(match node.op {
                 Op::Tot | Op::Integral | Op::Rate | Op::Tdly => 0.0,
                 _ => val,
             });
@@ -1105,7 +1672,7 @@ impl Evaluator<'_> {
         let key = (self.pid_key, index);
         let now = self.now_secs;
 
-        match node.op {
+        let out = match node.op {
             Op::Avg => {
                 let cap = param.clamp(1.0, MAX_WINDOW_SAMPLES as f64).trunc() as usize;
                 let slot = state
@@ -1123,7 +1690,7 @@ impl Evaluator<'_> {
                     buf.pop_front();
                 }
                 let sum: f64 = buf.iter().sum();
-                Ok(sum / buf.len() as f64)
+                sum / buf.len() as f64
             }
             Op::Ravg => {
                 let slot = state.slots.entry(key).or_insert(SlotState::Ravg {
@@ -1141,7 +1708,7 @@ impl Evaluator<'_> {
                 };
                 *count = count.saturating_add(1);
                 *mean += (val - *mean) / (*count as f64);
-                Ok(*mean)
+                *mean
             }
             Op::Tavg => {
                 let tau = param;
@@ -1153,7 +1720,7 @@ impl Evaluator<'_> {
                             *value += alpha * (val - *value);
                         }
                         *last_time = now;
-                        Ok(*value)
+                        *value
                     }
                     _ => {
                         state.slots.insert(
@@ -1163,7 +1730,7 @@ impl Evaluator<'_> {
                                 last_time: now,
                             },
                         );
-                        Ok(val)
+                        val
                     }
                 }
             }
@@ -1172,11 +1739,11 @@ impl Evaluator<'_> {
                 match state.slots.get_mut(&key) {
                     Some(SlotState::Ewmaf { value }) => {
                         *value = w * val + (1.0 - w) * *value;
-                        Ok(*value)
+                        *value
                     }
                     _ => {
                         state.slots.insert(key, SlotState::Ewmaf { value: val });
-                        Ok(val)
+                        val
                     }
                 }
             }
@@ -1186,7 +1753,7 @@ impl Evaluator<'_> {
                     state
                         .slots
                         .insert(key, SlotState::Rdly(VecDeque::from([val])));
-                    return Ok(val);
+                    return ok_num(val);
                 }
                 let slot = state
                     .slots
@@ -1202,7 +1769,7 @@ impl Evaluator<'_> {
                 while buf.len() > delay + 1 {
                     buf.pop_front();
                 }
-                Ok(buf.front().copied().unwrap_or(val))
+                buf.front().copied().unwrap_or(val)
             }
             Op::Tdly => {
                 // TDLY(seconds:value): the value as it was `seconds` ago.
@@ -1236,15 +1803,15 @@ impl Evaluator<'_> {
                     samples.pop_front();
                 }
                 if delay <= 0.0 {
-                    Ok(val)
+                    val
                 } else if now - *first_time < delay {
-                    Ok(0.0)
+                    0.0
                 } else {
-                    Ok(samples
+                    samples
                         .iter()
                         .rev()
                         .find(|&&(t, _)| t <= cutoff)
-                        .map_or(0.0, |&(_, v)| v))
+                        .map_or(0.0, |&(_, v)| v)
                 }
             }
             Op::Tot => {
@@ -1283,13 +1850,13 @@ impl Evaluator<'_> {
                         }
                         *last_time = now;
                         if window <= 0.0 {
-                            Ok(*total)
+                            *total
                         } else {
                             let cutoff = now - window;
                             while segments.front().is_some_and(|s| s.end <= cutoff) {
                                 segments.pop_front();
                             }
-                            Ok(segments.iter().map(|s| s.inside(cutoff)).sum())
+                            segments.iter().map(|s| s.inside(cutoff)).sum()
                         }
                     }
                     _ => {
@@ -1301,7 +1868,7 @@ impl Evaluator<'_> {
                                 segments: VecDeque::new(),
                             },
                         );
-                        Ok(0.0)
+                        0.0
                     }
                 }
             }
@@ -1317,7 +1884,7 @@ impl Evaluator<'_> {
                     }
                     *prev = val;
                     *last_time = now;
-                    Ok(*acc)
+                    *acc
                 }
                 _ => {
                     state.slots.insert(
@@ -1328,7 +1895,7 @@ impl Evaluator<'_> {
                             last_time: now,
                         },
                     );
-                    Ok(0.0)
+                    0.0
                 }
             },
             Op::Rate => match state.slots.get_mut(&key) {
@@ -1337,7 +1904,7 @@ impl Evaluator<'_> {
                     let rate = if dt > 0.0 { (val - *prev) / dt } else { 0.0 };
                     *prev = val;
                     *last_time = now;
-                    Ok(rate)
+                    rate
                 }
                 _ => {
                     state.slots.insert(
@@ -1347,7 +1914,7 @@ impl Evaluator<'_> {
                             last_time: now,
                         },
                     );
-                    Ok(0.0)
+                    0.0
                 }
             },
             Op::Rmin => {
@@ -1369,7 +1936,7 @@ impl Evaluator<'_> {
                     if val < *best {
                         *best = val;
                     }
-                    Ok(*best)
+                    *best
                 } else {
                     let cutoff = now - window;
                     drop_expired(samples, cutoff);
@@ -1381,7 +1948,7 @@ impl Evaluator<'_> {
                     }
                     push_sample(samples, now, val);
                     drop_expired(samples, cutoff);
-                    Ok(samples.front().map_or(val, |&(_, v)| v))
+                    samples.front().map_or(val, |&(_, v)| v)
                 }
             }
             Op::Rmax => {
@@ -1403,7 +1970,7 @@ impl Evaluator<'_> {
                     if val > *best {
                         *best = val;
                     }
-                    Ok(*best)
+                    *best
                 } else {
                     let cutoff = now - window;
                     drop_expired(samples, cutoff);
@@ -1415,7 +1982,7 @@ impl Evaluator<'_> {
                     }
                     push_sample(samples, now, val);
                     drop_expired(samples, cutoff);
-                    Ok(samples.front().map_or(val, |&(_, v)| v))
+                    samples.front().map_or(val, |&(_, v)| v)
                 }
             }
             Op::Slew => {
@@ -1429,7 +1996,7 @@ impl Evaluator<'_> {
                             *value += step;
                         }
                         *last_time = now;
-                        Ok(*value)
+                        *value
                     }
                     _ => {
                         state.slots.insert(
@@ -1439,19 +2006,13 @@ impl Evaluator<'_> {
                                 last_time: now,
                             },
                         );
-                        Ok(val)
+                        val
                     }
                 }
             }
-            _ => Err(fail("Unbekannte Operation.", "Unknown operation.")),
-        }
-    }
-
-    fn lookup_result(&mut self, value: LookupValue, input: f64) -> Evaluated {
-        match value {
-            LookupValue::Number(node) => self.eval(node),
-            LookupValue::Label => Ok(input),
-        }
+            _ => return Err(fail("Unbekannte Operation.", "Unknown operation.")),
+        };
+        ok_num(out)
     }
 
     /// LOOKUP: an exact key first, then a range (both ends included), then
@@ -1460,28 +2021,56 @@ impl Evaluator<'_> {
         let Some(table) = &node.lookup else {
             return Err(fail("Unbekannte Operation.", "Unknown operation."));
         };
-        let input = self.eval(node.args[0])?;
+        let input = match self.eval(node.args[0])? {
+            EvalOutcome::Value(v) => v,
+            EvalOutcome::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+        };
         for entry in &table.entries {
             if entry.high.is_none() {
-                let key = self.eval(entry.low)?;
-                if key == input {
-                    return self.lookup_result(entry.value, input);
+                let key = match self.eval(entry.low)? {
+                    EvalOutcome::Value(v) => v,
+                    EvalOutcome::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                let matched = match (&input, &key) {
+                    (EquationValue::Number(a), EquationValue::Number(b)) => a == b,
+                    (EquationValue::Text(a), EquationValue::Text(b)) => a == b,
+                    _ => {
+                        return Err(fail(
+                            "Zahl und Text können nicht verglichen werden.",
+                            "Cannot compare a number and text.",
+                        ));
+                    }
+                };
+                if matched {
+                    return self.eval(entry.value);
                 }
             }
         }
         for entry in &table.entries {
             if let Some(high_node) = entry.high {
-                let a = self.eval(entry.low)?;
-                let b = self.eval(high_node)?;
+                let EquationValue::Number(input_num) = input else {
+                    return Err(fail(
+                        "Zahl erwartet, Text erhalten.",
+                        "Number expected, got text.",
+                    ));
+                };
+                let a = match self.eval_number(entry.low)? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
+                let b = match self.eval_number(high_node)? {
+                    EvalNum::Value(v) => v,
+                    EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+                };
                 let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
-                if input >= lo && input <= hi {
-                    return self.lookup_result(entry.value, input);
+                if input_num >= lo && input_num <= hi {
+                    return self.eval(entry.value);
                 }
             }
         }
         match table.default {
-            Some(default) => self.lookup_result(default, input),
-            None => Ok(input),
+            Some(default) => self.eval(default),
+            None => Ok(EvalOutcome::Value(input)),
         }
     }
 }
@@ -1534,9 +2123,9 @@ impl TorqueEquation {
         self.bytes_needed
     }
 
-    /// Evaluates against the data bytes (A = data[0]). `Err` with a message if
-    /// a byte is missing, a division by zero happens or the result is not a
-    /// finite number.
+    /// Evaluates against the data bytes (A = data[0]) expecting a finite
+    /// number. `Err` if a byte is missing, a division by zero happens, the
+    /// result is text or missing, or the number is not finite.
     pub fn evaluate(&self, data: &[u8]) -> Result<f64, String> {
         self.evaluate_with(data, &NoValues)
     }
@@ -1544,7 +2133,7 @@ impl TorqueEquation {
     /// [`Self::evaluate`], with the other values that `BARO()`, `val{Name}`
     /// and `[pid]` refer to.
     pub fn evaluate_with(&self, data: &[u8], values: &dyn EquationValues) -> Result<f64, String> {
-        self.run(data, values, None, 0, 0.0)
+        self.run_number(data, values, None, 0, 0.0)
     }
 
     /// [`Self::evaluate`], with persistent cross-round state and a caller-supplied
@@ -1556,7 +2145,7 @@ impl TorqueEquation {
         pid_key: i32,
         now_secs: f64,
     ) -> Result<f64, String> {
-        self.run(data, &NoValues, Some(state), pid_key, now_secs)
+        self.run_number(data, &NoValues, Some(state), pid_key, now_secs)
     }
 
     /// [`Self::evaluate_with`], with persistent cross-round state and a
@@ -1569,17 +2158,58 @@ impl TorqueEquation {
         pid_key: i32,
         now_secs: f64,
     ) -> Result<f64, String> {
-        self.run(data, values, Some(state), pid_key, now_secs)
+        self.run_number(data, values, Some(state), pid_key, now_secs)
     }
 
-    fn run(
+    /// Evaluates to a typed [`EquationValue`] (number or text), or `Ok(None)`
+    /// when the result is missing (for example an omitted `else` or a missing
+    /// referenced value).
+    pub fn evaluate_value(&self, data: &[u8]) -> Result<Option<EquationValue>, String> {
+        self.evaluate_value_with(data, &NoValues)
+    }
+
+    /// [`Self::evaluate_value`], with other values from `values`.
+    pub fn evaluate_value_with(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+    ) -> Result<Option<EquationValue>, String> {
+        self.run_value(data, values, None, 0, 0.0)
+    }
+
+    /// [`Self::evaluate_value`], with persistent cross-round state and a
+    /// timestamp in seconds.
+    pub fn evaluate_value_at(
+        &self,
+        data: &[u8],
+        state: &mut EquationState,
+        pid_key: i32,
+        now_secs: f64,
+    ) -> Result<Option<EquationValue>, String> {
+        self.run_value(data, &NoValues, Some(state), pid_key, now_secs)
+    }
+
+    /// [`Self::evaluate_value_with`], with persistent cross-round state and a
+    /// timestamp in seconds.
+    pub fn evaluate_value_with_state(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: &mut EquationState,
+        pid_key: i32,
+        now_secs: f64,
+    ) -> Result<Option<EquationValue>, String> {
+        self.run_value(data, values, Some(state), pid_key, now_secs)
+    }
+
+    pub(crate) fn evaluate_outcome(
         &self,
         data: &[u8],
         values: &dyn EquationValues,
         state: Option<&mut EquationState>,
         pid_key: i32,
         now_secs: f64,
-    ) -> Result<f64, String> {
+    ) -> Result<EvalOutcome, String> {
         let Some(program) = &self.program else {
             return Err(self.error.clone());
         };
@@ -1591,14 +2221,51 @@ impl TorqueEquation {
             pid_key,
             now_secs,
         };
-        let result = ev.eval(program.root)?;
-        if !result.is_finite() {
+        let outcome = ev.eval(program.root)?;
+        if let EvalOutcome::Value(EquationValue::Number(n)) = outcome
+            && !n.is_finite()
+        {
             return Err(fail(
                 "Ergebnis ist keine endliche Zahl.",
                 "Result is not a finite number.",
             ));
         }
-        Ok(result)
+        Ok(outcome)
+    }
+
+    fn run_value(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+    ) -> Result<Option<EquationValue>, String> {
+        match self.evaluate_outcome(data, values, state, pid_key, now_secs)? {
+            EvalOutcome::Value(v) => Ok(Some(v)),
+            EvalOutcome::Missing(_) => Ok(None),
+        }
+    }
+
+    fn run_number(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+    ) -> Result<f64, String> {
+        match self.evaluate_outcome(data, values, state, pid_key, now_secs)? {
+            EvalOutcome::Value(EquationValue::Number(v)) => Ok(v),
+            EvalOutcome::Value(EquationValue::Text(_)) => Err(fail(
+                "Ergebnis ist Text, keine Zahl.",
+                "Result is text, not a number.",
+            )),
+            EvalOutcome::Missing(Some(name)) => {
+                Err(format!("{}: {name}", l("Unbekannter Name", "Unknown name")))
+            }
+            EvalOutcome::Missing(None) => Err(fail("Kein Wert.", "No value.")),
+        }
     }
 
     /// Whether the equation uses any stateful over-time function.

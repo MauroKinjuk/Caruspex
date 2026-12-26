@@ -178,3 +178,64 @@ fn always_falls_back_to_the_car_and_converts_the_unit() {
     // The value did not answer, the car has the PID.
     assert!(of(&seen, 0x0C).unwrap().1 > 100.0, "{seen:?}");
 }
+
+#[test]
+fn text_missing_and_invalid_equations_produce_distinct_live_rows_and_skip_stand_ins() {
+    let (mut worker, sink) = worker();
+    const GEAR: i32 = USER_KEY_BASE + 10;
+    const BLANK: i32 = USER_KEY_BASE + 11;
+    const OMITTED: i32 = USER_KEY_BASE + 12;
+    const BAD: i32 = USER_KEY_BASE + 13;
+    *worker.user_pids.lock().unwrap() = vec![
+        pid(OIL, "Oil level", "221001", "A*100/255"),
+        pid(
+            GEAR,
+            "Gear",
+            "",
+            "if val{Oil level} ge 0 then 'Drive' else 'Park'",
+        ),
+        pid(
+            BLANK,
+            "Blank",
+            "",
+            "if val{Oil level} lt 0 then 'X' else ''",
+        ),
+        pid(OMITTED, "Omitted", "", "if val{Oil level} lt 0 then 1"),
+        pid(BAD, "Bad", "", "val{Gear} + 1"),
+    ];
+    // Stand-in backed by a text PID must never turn into 0 for the standard PID.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        stand_ins: vec![stand_in(0x0D, GEAR, true)],
+        ..OwnValues::default()
+    }));
+    worker.handle(Job::StartCustomPoll(vec![GEAR, BLANK, OMITTED, BAD]));
+    sink.take();
+    worker.poll_tick();
+    worker.send_waiting();
+    let got = Collect::live_rows(&sink.take());
+    let find = |k: i32| got.iter().find(|r| r["pid"].as_i64() == Some(i64::from(k)));
+
+    let gear = find(GEAR).expect("text row emitted");
+    assert_eq!(gear["text"], "Drive");
+    assert_eq!(gear["isText"], true);
+    assert!(gear.get("invalid").is_none());
+
+    let blank = find(BLANK).expect("empty text row emitted");
+    assert_eq!(blank["text"], "");
+    assert_eq!(blank["isText"], true);
+    assert!(blank.get("invalid").is_none());
+
+    let omitted = find(OMITTED).expect("missing row emitted");
+    assert!(omitted["reason"].as_str().is_some_and(|s| !s.is_empty()));
+    assert!(omitted.get("invalid").is_none());
+
+    let bad = find(BAD).expect("invalid row emitted");
+    assert_eq!(bad["text"], "#");
+    assert_eq!(bad["invalid"], true);
+    assert!(bad["reason"].as_str().is_some_and(|s| !s.is_empty()));
+
+    // Standard PID 0x0D fell back to the car's own speed rather than using 0 from the text PID.
+    if let Some(speed) = find(0x0D) {
+        assert!(speed.get("isText").is_none());
+    }
+}

@@ -105,10 +105,18 @@ pub struct LiveRow {
     /// out of the JSON when false, so ordinary rows stay as small as before.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub session: bool,
-    /// Why the value is missing (with text "unavailable" or "no value"),
-    /// else empty.
+    /// Why the value is missing (with text "unavailable" or "no value") or
+    /// invalid (with text "#"), else empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub reason: String,
+    /// True when this row carries a text result (including an empty string
+    /// `''`), so numeric consumers never treat `value = 0.0` as a number.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub is_text: bool,
+    /// True when the reading is invalid (for example a formula type error or
+    /// division by zero), shown as `#` instead of `-`/`--`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub invalid: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

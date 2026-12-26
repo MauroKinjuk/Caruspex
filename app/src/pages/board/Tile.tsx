@@ -23,11 +23,17 @@ export function placesOf(value: number, range?: readonly [number, number]): numb
 }
 
 // What is on the tile, as one string: the same picture is not drawn again.
+// Prefixes: "" = no row yet, "m" = missing/no data, "i" = invalid data (#),
+// "t" = text value, "n"/"w" = numeric value (normal / warn).
 // The range is the one shown, the limit in the unit of the car.
-function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined): string {
+export function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined): string {
   if (!row) return "";
-  if (row.text) return `t${row.text}`;
+  if (row.invalid) return "i";
+  if (row.reason) return "m";
+  if (row.isText || row.text) return `t${row.text}`;
+  if (!Number.isFinite(row.value)) return "i";
   const value = toShown(row.value, row.unit, row.name);
+  if (!Number.isFinite(value)) return "i";
   const places = placesOf(value, range);
   const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);
   return `${warn ? "w" : "n"}${places}${value.toFixed(places)}`;
@@ -49,7 +55,9 @@ function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly
     if (!active) return;
     const take = () => {
       const row = live.get(liveKey);
-      if (row && !row.text && history.add(row.time, row.value)) draw((n) => n + 1);
+      if (row && !row.invalid && !row.reason && !row.isText && !row.text && Number.isFinite(row.value) && history.add(row.time, row.value)) {
+        draw((n) => n + 1);
+      }
     };
     take();
     return liveFrames.subscribe([liveKey], take);
@@ -102,34 +110,39 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
       </>
     );
   }
-  const text = picture.startsWith("t") ? picture.slice(1) : null;
-  const read = picture !== "" && text === null;
+  const kind = picture[0] ?? "";
+  const text = kind === "t" ? picture.slice(1) : null;
+  const read = kind === "n" || kind === "w";
   const places = read ? Number(picture[1]) : 0;
   const number = read ? Number(picture.slice(2)) : null;
   const unit = shownUnit(value.unit, value.name);
   const warn = value.warn?.map((v) => toShown(v, value.unit, value.name));
   const form = tile.form === "round" || tile.form === "bar" ? (range ? tile.form : "number") : tile.form;
+  // Text on a numeric-only tile (gauge, bar, history) is invalid data (#),
+  // distinct from missing / no data (--).
+  const invalid = kind === "i" || (text !== null && form !== "number");
 
-  if (form === "round" && text === null) {
+  if (form === "round" && !invalid) {
     return (
       <>
-        <div className={read && picture[0] === "w" ? "board-name warn" : "board-name"} aria-hidden>
+        <div className={read && kind === "w" ? "board-name warn" : "board-name"} aria-hidden>
           {name}
         </div>
         <Gauge title={name} unit={unit} min={range![0]} max={range![1]} value={number} decimals={places} warnFrom={warn?.[0]} warnTo={warn?.[1]} size={200} />
       </>
     );
   }
+  const shownText = invalid ? "#" : text;
   return (
     <>
       <div className="board-name">{name}</div>
-      <div className={`board-number num${text !== null ? " text" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
-        <span>{text ?? (number === null ? "--" : localeNumber(number, places))}</span>
-        {text === null ? <small className="ltr">{unit}</small> : null}
+      <div className={`board-number num${!invalid && text !== null ? " text" : ""}${invalid || (read && kind === "w") ? " warn" : ""}`}>
+        <span>{shownText !== null ? shownText : number === null ? "--" : localeNumber(number, places)}</span>
+        {shownText === null ? <small className="ltr">{unit}</small> : null}
       </div>
       {form === "bar" && range ? (
         <div aria-hidden>
-          <div className={`board-bar${read && picture[0] === "w" ? " warn" : ""}`}>
+          <div className={`board-bar${read && kind === "w" ? " warn" : ""}`}>
             <i style={{ width: `${number === null ? 0 : Math.max(0, Math.min(100, ((number - range[0]) / (range[1] - range[0])) * 100))}%` }} />
           </div>
           <div className="board-ends num">
@@ -138,7 +151,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
           </div>
         </div>
       ) : null}
-      {form === "history" && text === null ? <Line liveKey={value.key} range={value.range} histories={histories} /> : null}
+      {form === "history" && !invalid ? <Line liveKey={value.key} range={value.range} histories={histories} /> : null}
     </>
   );
 });
