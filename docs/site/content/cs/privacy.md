@@ -42,6 +42,8 @@ Když něco nefunguje nebo Caruspex spadne, **Nahlásit problém** vytvoří zpr
 
 Sám Caruspex zprávy zatím odesílat neumí, protože pro ně ještě není server. Jakmile bude, objeví se v okně i **Odeslat anonymně**. Předtím tato stránka uvede, kdo server provozuje, kde stojí a jak dlouho se zprávy uchovávají.
 
+Po opravě se Caruspex zeptá, co to bylo. Odpověď zůstává ve vašem zařízení. Když stisknete **Sdílet**, okno ukáže text dřív, než něco odejde: kód závady, typ auta, díl a větu, kterou jste napsali. Sdílení otevře GitHub v prohlížeči nebo e-mail; samo se nic neodesílá.
+
 ## Programy s umělou inteligencí (server MCP)
 
 Od verze 0.33 může nástroj příkazového řádku `caruspex_cli` sloužit jako server MCP pro programy s umělou inteligencí, například Claude Desktop. Běží jen tehdy, když ho tam sami zapíšete. Caruspex ani při tom nic neposílá na internet, své odpovědi ale předává programu s umělou inteligencí a většina těchto programů je posílá dál poskytovateli umělé inteligence.

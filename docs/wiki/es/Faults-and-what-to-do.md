@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Averías y qué hacer
 
 ## La memoria de averías
@@ -50,6 +50,11 @@ Caruspex pregunta antes de borrar y después vuelve a leer la memoria.
 - El **borrado persistente** lo intenta varias veces. El número de intentos está en los ajustes.
 
 Una sola unidad de control solo se puede borrar cuando la ha encontrado la última búsqueda, consulta [Unidades de control](Control-units.md).
+
+Más tarde, la página de fallos muestra si la reparación aguanta y pregunta **¿Qué era al final?** Eliges la pieza y la
+respuesta queda con el coche. Si el código vuelve, ves qué fue la última vez. Si quieres, compartes la respuesta: solo salen
+el código, el tipo de coche, la pieza y tu frase. Cuando lo haya contado suficiente gente, Caruspex muestra qué solía ser un
+código.
 
 ## Camiones
 

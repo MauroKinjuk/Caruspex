@@ -504,7 +504,7 @@ fn fold_latin(lead: u8, trail: u8) -> Option<char> {
 }
 
 /// "Mercedes-Benz" -> "mercedesbenz", "Škoda" -> "skoda".
-fn normalize_brand(brand: &str) -> String {
+pub(crate) fn normalize_brand(brand: &str) -> String {
     let mut out = String::new();
     let mut buf = [0u8; 4];
     for ch in brand.chars() {

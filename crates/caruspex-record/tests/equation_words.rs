@@ -421,3 +421,68 @@ fn a_derived_value_may_be_a_status() {
     assert_eq!(pids.len(), 1, "{errors:?}");
     assert_eq!(errors.len(), 1);
 }
+
+/// The examples of the wish itself (issue 421), as they are written there.
+#[test]
+fn the_examples_of_the_wish() {
+    struct Moving(f64);
+    impl EquationValues for Moving {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, name: &str) -> Option<EquationValue> {
+            let value = match name {
+                "Oil pressure" => 0.3,
+                "Fuel rate" => 6.0,
+                "Speed" => self.0,
+                _ => return None,
+            };
+            Some(EquationValue::Number(value))
+        }
+        fn by_pid(&self, pid: &str) -> Option<EquationValue> {
+            let value = match pid {
+                "0C" => 900.0,
+                "0D" => self.0,
+                "2F" => 40.0,
+                _ => return None,
+            };
+            Some(EquationValue::Number(value))
+        }
+        fn knows(&self, reference: &str) -> bool {
+            reference == "Fuel level"
+        }
+    }
+    let at = |speed: f64, equation: &str| {
+        let eq = TorqueEquation::new(equation);
+        assert!(eq.ok(), "{equation}: {}", eq.error());
+        eq.value(&[], &Moving(speed), None, 1, 0.0).unwrap()
+    };
+    let number = EquationValue::Number;
+    let low = "if val{Oil pressure} lt 0.5 and [0C] gt 500 then";
+    assert_eq!(at(0.0, &format!("{low} 1 else 0")), number(1.0));
+    assert!(matches!(
+        at(0.0, &format!("{low} 'LOW' else 'OK'")),
+        EquationValue::Text { text, .. } if text == "LOW"
+    ));
+    let guard = "if [0D] gt 0 then val{Fuel rate}/[0D] else 0";
+    assert_eq!(at(0.0, guard), number(0.0));
+    assert_eq!(at(3.0, guard), number(2.0));
+    assert_eq!(at(0.0, "COALESCE(val{Fuel level}:[2F])"), number(40.0));
+
+    let rate = TorqueEquation::new("SLEW(if val{Speed} lt 1 then 0 else 0.05:A)");
+    assert!(rate.ok(), "{}", rate.error());
+    let mut state = EquationState::new();
+    let mut reading = |level: u8, speed: f64, now: f64| match rate.value(
+        &[level],
+        &Moving(speed),
+        Some(&mut state),
+        1,
+        now,
+    ) {
+        Ok(EquationValue::Number(n)) => n,
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(reading(50, 0.0, 0.0), 50.0);
+    assert_eq!(reading(60, 0.0, 10.0), 50.0); // standing: it stays
+    assert!((reading(60, 30.0, 20.0) - 50.5).abs() < 1e-9);
+}

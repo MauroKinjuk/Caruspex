@@ -41,6 +41,27 @@ Rules that must stay true:
 - Wherever the way leads to a public issue (this window, a crash, sharing a recording) stands the link to the private
   page for security holes. An anonymous report has no such choice: nobody could ask back.
 
+## What it was in the end
+
+After a repair the fault page asks which part it was. The answer is kept with the car in the garage. Sharing it is a second
+step of its own and uses the way of the reports: `problem_draft` with the kind `repair`, which leaves out the system,
+Bluetooth and the exchanges.
+
+| Part | Where |
+|---|---|
+| The parts to choose from, which of them the known causes speak of, counting | `crates/caruspex-data/src/repairs.rs` |
+| The answers of a car | `app/src/state/repairs.ts` |
+| Question, sharing | `app/src/pages/faults/RepairAnswer.tsx` |
+| What was shared so far | `data/repairs.csv` |
+
+- The ids of the parts never change: they are what was shared.
+- `py -I tools/repairs.py <number of the issue> < issue.txt` reads a shared text and adds its line. The sentence of the owner
+  is not taken over.
+- Shares are shown from three cars on: of the same brand, else of all cars if the code means the same everywhere.
+- A code that came back is not offered for sharing, and "nothing repaired" is not counted.
+
+As long as nobody receives reports, sharing goes over GitHub or a mail and is not anonymous. The window says so.
+
 ## Trying it
 
 `CARUSPEX_REPORT_URL=http://127.0.0.1:<port>` sends to a receiver on the own computer; any other address is

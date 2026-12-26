@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Arızalar ve yapılacaklar
 
 ## Arıza belleği
@@ -51,6 +51,10 @@ Caruspex silmeden önce sorar, sonra belleği yeniden okur.
 - **Kalıcı silme** birkaç kez dener. Deneme sayısı ayarlardadır.
 
 Tek bir kontrol ünitesi yalnızca son taramada bulunmuşsa silinebilir, bkz. [Kontrol üniteleri](Control-units.md).
+
+Daha sonra arıza sayfası onarımın tutup tutmadığını gösterir ve **Sonunda neydi?** diye sorar. Parçayı seçersiniz ve cevap
+aracın yanında kalır. Kod geri gelirse geçen sefer ne olduğunu görürsünüz. İsterseniz cevabı paylaşırsınız: yalnızca kod, araç
+türü, parça ve kendi cümleniz gönderilir. Yeterince kişi anlattığında Caruspex bir kodun çoğunlukla ne olduğunu gösterir.
 
 ## Kamyonlar
 

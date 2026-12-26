@@ -1752,6 +1752,12 @@ pub(crate) fn lookup_dtc(code: String, brand: String) -> Value {
     knowledge::lookup_dtc(&code, &brand)
 }
 
+/// What to choose from when a repair is done, and what it was on other cars.
+#[tauri::command]
+pub(crate) fn repair_parts(code: String, brand: String) -> Value {
+    knowledge::repair_parts(&code, &brand)
+}
+
 #[tauri::command]
 pub(crate) fn locate_dtc(code: String, brand: String) -> Value {
     knowledge::locate_dtc(&code, &brand)

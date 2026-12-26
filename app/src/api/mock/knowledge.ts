@@ -8,6 +8,22 @@ import type { PartialHandlers } from "./runtime";
 
 export const knowledgeHandlers: PartialHandlers = {
   lookup_dtc: ({ code }) => lookupDtc(code),
+  // A few parts are enough to look at; ?shared shows counts of other cars.
+  repair_parts: ({ code }) => ({
+    parts: [
+      { id: "wiring", name: L("Kabel oder Stecker", "Wiring or connector") },
+      { id: "hose", name: L("Schlauch oder Undichtigkeit", "Hose or leak") },
+      { id: "sensor", name: L("Sensor", "Sensor") },
+      { id: "spark_plug", name: L("Zündkerze", "Spark plug") },
+      { id: "catalyst", name: L("Katalysator", "Catalytic converter") },
+      { id: "other", name: L("Etwas anderes", "Something else") },
+      { id: "nothing", name: L("Nichts repariert, nur gelöscht", "Nothing repaired, only cleared") },
+    ],
+    likely: code === "P0420" ? ["catalyst", "sensor", "hose"] : ["hose", "sensor"],
+    shared: new URLSearchParams(location.search).has("shared")
+      ? { cars: 15, sameBrand: true, parts: [{ id: "hose", cars: 12 }, { id: "sensor", cars: 3 }] }
+      : null,
+  }),
   locate_dtc: ({ code }) => locateDtc(code),
   what_to_do: ({ input }) => whatToDo(input),
   dtc_lexicon: () => lexicon(),

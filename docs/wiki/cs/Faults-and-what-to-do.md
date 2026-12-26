@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Závady a co dělat
 
 ## Paměť závad
@@ -50,6 +50,10 @@ Caruspex se před mazáním zeptá a potom paměť znovu přečte.
 - **Smazat důsledně** to zkouší několikrát. Počet pokusů je v nastavení.
 
 Jednu řídicí jednotku lze smazat jen tehdy, když ji našel poslední sken, viz [Řídicí jednotky](Control-units.md).
+
+Později stránka závad ukáže, zda oprava drží, a zeptá se **Co to nakonec bylo?** Vyberete díl a odpověď zůstane u auta. Když
+se kód vrátí, uvidíte, co to bylo minule. Pokud chcete, odpověď sdílíte: odejde jen kód, typ auta, díl a vaše věta. Až to poví
+dost lidí, Caruspex ukáže, co daný kód většinou byl.
 
 ## Nákladní vozy
 

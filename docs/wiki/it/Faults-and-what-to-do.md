@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Errori e cosa fare
 
 ## La memoria errori
@@ -50,6 +50,11 @@ Caruspex chiede prima di cancellare e poi rilegge la memoria.
 - La **Cancellazione persistente** prova più volte. Il numero di tentativi è nelle impostazioni.
 
 Una singola centralina si può cancellare solo se l'ultima scansione l'ha trovata, vedi [Centraline](Control-units.md).
+
+Più tardi la pagina dei guasti mostra se la riparazione tiene e chiede **Che cos'era alla fine?** Scegli il pezzo e la
+risposta resta con l'auto. Se il codice torna, vedi che cos'era l'ultima volta. Se vuoi, condividi la risposta: escono solo il
+codice, il tipo di auto, il pezzo e la tua frase. Quando l'avranno raccontato abbastanza persone, Caruspex mostra che cos'era
+di solito un codice.
 
 ## Camion
 

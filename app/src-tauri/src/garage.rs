@@ -138,6 +138,32 @@ pub(crate) struct GarageCleared {
     pub codes: Vec<GarageClearedCode>,
 }
 
+/// What a fault was in the end, as the owner answered (state/repairs.ts).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct GarageRepair {
+    pub when: String,
+    pub code: String,
+    /// An id of `caruspex_data::repairs::PARTS`.
+    pub part: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub note: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub brand: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub model: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub year: Option<i32>,
+    /// The car's own tests found nothing afterwards.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub holds: bool,
+    /// When the code came back all the same.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub back: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub shared: bool,
+}
+
 /// One component test (mode 06) over the stored readings: its limits and a
 /// value per time, none where it had no result (state/limitHistory.ts).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -314,6 +340,8 @@ pub(crate) struct GarageCar {
     pub limits: Option<GarageLimits>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cleared: Option<GarageCleared>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub repairs: Vec<GarageRepair>,
     /// The model the owner picked where the VIN fits several
     /// ("brand|model|generation").
     #[serde(default, skip_serializing_if = "String::is_empty")]

@@ -1,11 +1,13 @@
 // The history tab: every check with its score trend.
-import type { ReactNode } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow } from "../../components/Tiles";
 import { translator } from "../../i18n";
 import { distance, useUnits } from "../../lib/units";
 import { odometerJumps } from "../../state/garage";
 import { shortDate, shortDateTime } from "./shared";
+
+const CarRepairs = lazy(() => import("../faults/CarRepairs"));
 
 const tr = translator("caruspex::GaragePage");
 
@@ -114,6 +116,11 @@ export function HistoryTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <ScoreTrend car={car} />
+      {car.repairs?.length ? (
+        <Suspense>
+          <CarRepairs car={car} />
+        </Suspense>
+      ) : null}
       <div className="garage-rows">{rows}</div>
     </div>
   );

@@ -42,6 +42,8 @@ If something does not work or Caruspex crashes, **Report a problem** makes a rep
 
 Caruspex cannot send reports itself yet, because there is no server for them. Once there is one, the window also shows **Send anonymously**. Before that, this page will name who runs the server, where it stands and how long reports are kept.
 
+After a repair Caruspex asks what it was. The answer stays on your device. If you press **Share**, the window shows the text before anything goes out: the fault code, the kind of car, the part and the sentence you wrote. Sharing opens GitHub in your browser or a mail; nothing is sent by itself.
+
 ## AI programs (MCP server)
 
 From version 0.33 on, the command-line tool `caruspex_cli` can serve AI programs such as Claude Desktop as an MCP server. It runs only when you enter it there yourself. Caruspex still sends nothing to the internet for this, but it hands its answers to the AI program, and most of these pass them on to the maker of the AI.

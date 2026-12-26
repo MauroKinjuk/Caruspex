@@ -42,6 +42,8 @@ Als iets niet lukt of Caruspex crasht, maakt **Probleem melden** een rapport op 
 
 Zelf versturen kan Caruspex rapporten nog niet, want er is nog geen server voor. Zodra die er is, staat in het venster ook **Anoniem versturen**. Daarvoor noemt deze pagina wie de server beheert, waar hij staat en hoelang rapporten worden bewaard.
 
+Na een reparatie vraagt Caruspex wat het was. Het antwoord blijft op je apparaat. Druk je op **Delen**, dan toont het venster de tekst voordat er iets uitgaat: de foutcode, het soort auto, het onderdeel en de zin die je schreef. Delen opent GitHub in je browser of een e-mail; er wordt niets vanzelf verstuurd.
+
 ## AI-programma's (MCP-server)
 
 Vanaf versie 0.33 kan het opdrachtregelprogramma `caruspex_cli` als MCP-server dienen voor AI-programma's zoals Claude Desktop. Die draait alleen als je hem daar zelf invult. Caruspex stuurt ook dan niets naar het internet, maar geeft zijn antwoorden aan het AI-programma, en de meeste van die programma's geven ze door aan de aanbieder van de AI.

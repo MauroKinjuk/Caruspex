@@ -649,6 +649,30 @@ export interface GarageCleared {
   codes: { code: string; text: string; back?: string }[];
 }
 
+// What a fault was in the end, as the owner answered. part: an id of
+// RepairParts. holds: the car's own tests found nothing afterwards. back:
+// when the code came back all the same. shared: the answer was passed on.
+export interface GarageRepair {
+  when: string;
+  code: string;
+  part: string;
+  note?: string;
+  brand?: string;
+  model?: string;
+  year?: number;
+  holds?: boolean;
+  back?: string;
+  shared?: boolean;
+}
+
+// All parts to choose from, the ids the known causes of a code speak of, and
+// what it was on other cars; null while too few told.
+export interface RepairParts {
+  parts: { id: string; name: string }[];
+  likely: string[];
+  shared: { cars: number; sameBrand: boolean; parts: { id: string; cars: number }[] } | null;
+}
+
 export interface AdapterKey {
   kind: string;
   device: string;
@@ -716,6 +740,8 @@ export interface GarageCar {
   limits?: GarageLimits;
   // The last clearing of the fault memory; absent without one.
   cleared?: GarageCleared;
+  // What faults were in the end, oldest first; absent without an answer.
+  repairs?: GarageRepair[];
   // The model the owner picked where the VIN fits several ("brand|model|
   // generation"); absent without a choice.
   model?: string;
