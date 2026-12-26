@@ -61,6 +61,18 @@
   "note": "Linux on ARM64, command line, car in its diagnostic mode. The car does not answer OBD over ENET."
  },
  {
+  "car": "Fiat Doblo, 2013, 1.6 Multijet",
+  "interface": "adapter",
+  "adapter": "Vgate iCar Pro 2S, Bluetooth",
+  "version": "0.34.0",
+  "date": "2026-12-26",
+  "works": [["obd_no_vin"]],
+  "open": [["single"]],
+  "issues": [427],
+  "log": false,
+  "note": "Android app. CAN with 29 bit, the VIN is only spaces. The scan of the control units found none, because it asked 11-bit addresses only; not run on the car since that was changed."
+ },
+ {
   "car": "Ford E-350, 1999, V10",
   "interface": "adapter",
   "adapter": "ELM327 v1.5, Bluetooth",

@@ -317,6 +317,7 @@ What has really been tried with Caruspex so far, listed honestly. Everything els
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL cable, VAG 409.1, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL cable, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • answers only sometimes: ABS<br>• not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), with log |
 | BMW i4 G26 | ENET network cable | • 28 control units with their faults<br>• high-voltage battery and odometer | OBD values over this cable | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), with log |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | live values, readiness and faults over OBD (the car reports no VIN) | single control units | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | live values, readiness and faults over OBD (the car reports no VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | none, adapter test without a car | OBDLink with the STN2232 chip | chip, firmware and commands recognised |  |  |
 |  | every other adapter and interface |  | not yet tested on a real car |  |
@@ -594,7 +595,7 @@ Code, data and translations by:
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-Reports from real cars and computers that led to a fix: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+Reports from real cars and computers that led to a fix: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

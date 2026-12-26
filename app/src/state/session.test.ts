@@ -2,7 +2,7 @@
 // backend of the browser preview.
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, CarZone, on } from "../api";
-import type { FaultRow, LiveRow } from "../api";
+import type { FaultRow, LiveRow, VehicleIdentifiedEvent } from "../api";
 import { emit } from "../api/mock/runtime";
 import { searchText } from "../pages/LexiconPage";
 import { onApp } from "../lib/store";
@@ -10,7 +10,7 @@ import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
 import { garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
-import { live, liveFrames, recordCheck, session, startSession } from "./session";
+import { chooseModel, live, liveFrames, recordCheck, session, startSession } from "./session";
 
 function row(pid: number, value: number): LiveRow {
   return { pid, name: "", unit: "", text: "", value, warn: false, time: 0, displayMin: 0, displayMax: 0 };
@@ -410,5 +410,27 @@ describe("connect-time vehicle_identified handling", () => {
     expect(session.get().carId).toBe("");
     expect(session.get().adapterMismatch).toBe(true);
     expect(session.get().pendingIdPrompt?.outcome).toBe("chooseNewOrLink");
+  });
+
+  // Issue 427: a Doblò that answers the question for its VIN with spaces.
+  it("takes the brand of a car without a VIN from the model its owner picked", async () => {
+    const blank: VehicleIdentifiedEvent = { outcome: "selected", carId: "doblo", vin: "", fingerprint: { protocol: "7" }, candidates: ["doblo"], adapterMismatch: false };
+    const connect = () => {
+      emit("connected", { adapter: "ELM327", transport: "Bluetooth", protocol: "ISO 15765-4 (CAN 29/500)" });
+      emit("vehicle_identified", { ...blank });
+    };
+    garageStore.set({
+      cars: [{ id: "doblo", vin: "", name: "Doblò", description: "", bodyStyle: 0, note: "", firstSeen: "", lastSeen: "", checks: [], trips: [], fuel: [], services: [] }],
+      loaded: true,
+    });
+    connect();
+    expect(session.get().identity).toBeNull();
+    const second = (await call("catalog_generations", { brand: "Fiat", model: "Doblò" })).find((g) => g.generation === "II")!;
+    await chooseModel(second);
+    expect(session.get()).toMatchObject({ vin: "", identity: { known: true, codeBrand: "Fiat" } });
+    expect(garageStore.get().cars[0]!.model).toBe("Fiat|Doblò|II");
+    // The next time the garage knows it.
+    connect();
+    await vi.waitFor(() => expect(session.get().identity?.generation?.id).toBe(second.id));
   });
 });

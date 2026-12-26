@@ -307,6 +307,7 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己说这个协议�
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL 线、VAG 409.1, FTDI FT232R | • 已读取故障：发动机、ABS、安全气囊、仪表盘<br>• 有应答：防盗系统<br>• 测量数据块 | • 未找到：空调<br>• 已在 0.30.0 中修改，尚未在车上确认 | 0.29.0、[#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL 线、FTDI FT232R | • 已读取故障：发动机、ABS、安全气囊、仪表盘<br>• 有应答：防盗系统<br>• 测量数据块 | • 只是偶尔应答：ABS<br>• 未找到：空调<br>• 已在 0.30.0 中修改，尚未在车上确认 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))、[#72](https://github.com/SenseiIssei/Caruspex/issues/72)、[#110](https://github.com/SenseiIssei/Caruspex/issues/110)、[#133](https://github.com/SenseiIssei/Caruspex/issues/133)、附日志 |
 | BMW i4 G26 | ENET 网线 | • 28 个控制单元及其故障<br>• 高压电池和里程表 | 通过这根线读取 OBD 数值 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、附日志 |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | 通过 OBD 读取实时数值、就绪状态和故障（车辆不报告车架号） | 逐个控制单元 | 0.34.0、[#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | 通过 OBD 读取实时数值、就绪状态和故障（车辆不报告车架号） |  | 0.34.0、[#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | 无，未接车的适配器测试 | 带 STN2232 芯片的 OBDLink | 芯片、固件和命令识别正确 |  |  |
 |  | 其他所有适配器和接口 |  | 尚未在真车上测试 |  |
@@ -577,7 +578,7 @@ OBD 模式 04 会清除故障存储器、冻结帧和准备就绪监测项。紧
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-来自真实车辆和电脑、并促成修复的反馈： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+来自真实车辆和电脑、并促成修复的反馈： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

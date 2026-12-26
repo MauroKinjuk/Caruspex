@@ -1078,7 +1078,7 @@ impl Worker {
             Job::ReadLifetime => self.read_lifetime(),
             Job::CheckRepairs(codes) => self.check_repairs(&codes),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
-            Job::PickedModel { vin, model } => self.picked_model = Some((vin, model)),
+            Job::PickedModel { vin, model } => self.pick_model(vin, model),
             Job::GarageSnapshot { cars } => self.garage_snapshot = cars,
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),

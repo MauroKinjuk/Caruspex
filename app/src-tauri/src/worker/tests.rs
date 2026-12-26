@@ -581,6 +581,90 @@ fn used_car_check_on_the_demo_car() {
     assert_eq!(progress.last().unwrap()["percent"], 100);
 }
 
+/// A Fiat Doblo as in issue 427: 29-bit addresses, a VIN of spaces, and an
+/// engine that lets the first two questions of a scan pass.
+#[derive(Default)]
+struct BlankVin {
+    answer: Vec<u8>,
+    header: String,
+    senders: bool,
+    asked: usize,
+}
+
+impl Transport for BlankVin {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        }
+        let engine = self.header == "DA10F1";
+        self.asked += usize::from(engine && !line.starts_with("AT"));
+        self.senders |= line == "ATH1";
+        let answer = match line.as_str() {
+            "ATZ" | "ATI" => "ELM327 v2.3".to_string(),
+            "ATDPN" => "7".to_string(),
+            "ATDP" => "ISO 15765-4 (CAN 29/500)".to_string(),
+            l if l.starts_with("AT") => "OK".to_string(),
+            "0100" if !self.senders => "4100983B0011".to_string(),
+            "0100" if !engine => "18DAF110064100983B0011".to_string(),
+            "0902" if !engine => [
+                "18DAF1101014490201202020",
+                "18DAF1102120202020202020",
+                "18DAF1102220202020202020",
+            ]
+            .join("\r"),
+            "3E00" if engine && self.asked > 2 => "18DAF110027E00".to_string(),
+            l if l.starts_with("19") && engine => "18DAF1100759020D05046709".to_string(),
+            _ => "NO DATA".to_string(),
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "blank vin".into()
+    }
+}
+
+#[test]
+fn a_car_with_a_blank_vin_and_29_bit_is_still_scanned() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(BlankVin::default()),
+        protocol_order: "7".into(),
+    });
+    sink.take();
+    worker.handle(Job::ScanUds(String::new()));
+    let events = sink.take();
+    let found = Collect::named(&events, "uds_ecu_result");
+    assert_eq!(found.len(), 1, "{found:?}");
+    let row = &found[0]["row"];
+    assert_eq!(row["request"], 0x18DA_10F1, "{row}");
+    assert_eq!(row["dtcs"][0]["code"], "P0504", "{row}");
+    let asked = Collect::named(&events, "uds_scan_progress");
+    assert_eq!(asked[0]["request"], 0x18DA_10F1);
+    // The usual addresses still follow.
+    assert!(asked.iter().any(|p| p["request"] == 0x7E0));
+
+    // The owner says which car it is, and that ends with the connection.
+    worker.handle(Job::PickedModel {
+        vin: String::new(),
+        model: "Fiat|Doblò|II".into(),
+    });
+    assert_eq!(worker.car_family.as_deref(), Some("FIAT"));
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(BlankVin::default()),
+        protocol_order: "7".into(),
+    });
+    assert_eq!(worker.car_family, None);
+    assert_eq!(worker.picked_for(""), "");
+}
+
 /// The word of the owner counts for the car it was said about.
 #[test]
 fn a_picked_model_belongs_to_one_vin() {

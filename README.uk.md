@@ -307,6 +307,7 @@ VW, Audi, Seat і Skoda приблизно з 2004 до 2012 року викор
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Кабель KKL, VAG 409.1, FTDI FT232R | • помилки прочитано: двигун, ABS, подушки безпеки, панель приладів<br>• відповідає: імобілайзер<br>• блоки вимірювань | • не знайдено: клімат-контроль<br>• змінено у 0.30.0, на авто ще не підтверджено | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Кабель KKL, FTDI FT232R | • помилки прочитано: двигун, ABS, подушки безпеки, панель приладів<br>• відповідає: імобілайзер<br>• блоки вимірювань | • відповідає лише іноді: ABS<br>• не знайдено: клімат-контроль<br>• змінено у 0.30.0, на авто ще не підтверджено | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), з журналом |
 | BMW i4 G26 | Мережевий кабель ENET | • блоки керування з їхніми помилками: 28<br>• високовольтна батарея і пробіг | значення OBD через цей кабель | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), з журналом |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | поточні значення, готовність і помилки через OBD (авто не повідомляє VIN) | окремі блоки керування | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | поточні значення, готовність і помилки через OBD (авто не повідомляє VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | немає, тест адаптера без автомобіля | OBDLink з чипом STN2232 | чип, прошивку й команди розпізнано |  |  |
 |  | усі інші адаптери та інтерфейси |  | ще не перевірено на справжньому автомобілі |  |
@@ -577,7 +578,7 @@ python tools/gen_vehicles.py
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-Повідомлення з реальних авто й комп'ютерів, які привели до виправлення: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+Повідомлення з реальних авто й комп'ютерів, які привели до виправлення: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

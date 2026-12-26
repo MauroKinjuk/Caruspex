@@ -32,7 +32,7 @@ import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
-import { RENAMED, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
+import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
@@ -428,10 +428,35 @@ async function onVin(vin: string): Promise<void> {
   recordCheck();
 }
 
-// The owner says which of the models that fit the VIN it is. The garage keeps
-// it, so the question comes once per car.
+// A car that tells no VIN is what the garage knows of it: the number its owner
+// typed, or the model its owner picked.
+async function identifySaved(id: string): Promise<void> {
+  const saved = findCar(id);
+  if (!saved) return;
+  const picked = saved.vin ? null : await generationOf(saved.model ?? "").catch(() => null);
+  const car = saved.vin ? await identifyVin(saved.vin, saved.model) : picked && (await identifyGeneration(picked, 0));
+  const { vin, carId } = session.get();
+  if (!car?.known || vin || carId !== id) return;
+  session.set({ identity: car });
+  if (car.generation) tellModel("", modelKey(car.generation));
+  void sayAlarmNotice(car.codeBrand || car.brand);
+}
+
+// The owner says which model it is: one of those that fit the VIN, or any for
+// a car that tells none. The garage keeps it, so the question comes once per
+// car.
 export async function chooseModel(g: VehicleGenerationInfo): Promise<void> {
-  const { vin } = session.get();
+  const { vin, carId } = session.get();
+  if (!vin) {
+    const car = await identifyGeneration(g, 0);
+    const now = session.get();
+    if (!now.connected || now.vin || now.carId !== carId) return;
+    session.set({ identity: car });
+    if (carId) setModel(carId, modelKey(g));
+    tellModel("", modelKey(g));
+    void sayAlarmNotice(car.codeBrand || car.brand);
+    return;
+  }
   const car = await identifyVin(vin, modelKey(g));
   if (session.get().vin !== vin) return;
   session.set({ identity: car });
@@ -470,7 +495,10 @@ export function selectGarageCar(
   if (!id) return;
   afterBreak(id);
   const car = findCar(id);
-  session.set({ carId: id, pendingIdPrompt: null });
+  const { vin, carId } = session.get();
+  // Without a VIN the model hangs on the garage car.
+  session.set({ carId: id, pendingIdPrompt: null, ...(vin || carId === id ? {} : { identity: null }) });
+  if (!vin) void identifySaved(id);
   if (fingerprint) updateCarFingerprint(id, fingerprint);
   if (dedicatedAdapter && dedicatedAdapter.kind && dedicatedAdapter.device) {
     setDedicatedAdapter(id, dedicatedAdapter);

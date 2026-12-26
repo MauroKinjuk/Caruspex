@@ -68,6 +68,7 @@
 .vehicles-line { margin: 0; }
 .vehicles-detail .btn.primary { min-height: 42px; max-width: 100%; }
 /* The way to the BMW page next to "connect", below it when narrow. */
+.vehicles-detail .vehicles-mine { min-height: 42px; max-width: 100%; margin: 0 0 8px; margin-inline-end: 8px; }
 .vehicles-detail .vehicles-bmw { min-height: 42px; max-width: 100%; margin: 8px 0 0; margin-inline-start: 8px; }
 
 @media (pointer: coarse) {

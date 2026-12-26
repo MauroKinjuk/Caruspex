@@ -949,6 +949,19 @@ impl<'a> Obd2<'a> {
         self.elm
     }
 
+    /// The answer ids of the control units that take part in OBD ("18DAF110"),
+    /// each once. Empty while headers are off.
+    pub fn answering_units(&mut self) -> Vec<String> {
+        let result = self.elm.request("0100", 0x01, DEFAULT_REQUEST_TIMEOUT_MS);
+        let mut out: Vec<String> = Vec::new();
+        for source in result.sources {
+            if !source.is_empty() && !out.contains(&source) {
+                out.push(source);
+            }
+        }
+        out
+    }
+
     /// The codes of one service. `cut` is raised when a part of an answer
     /// got lost, also when asked again.
     fn read_codes(

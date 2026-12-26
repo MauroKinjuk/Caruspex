@@ -309,6 +309,7 @@
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | كابل KKL، VAG 409.1, FTDI FT232R | • أعطال مقروءة: المحرك، ABS، الوسائد الهوائية، لوحة العدادات<br>• يستجيب: مانع التشغيل<br>• مجموعات القياس | • لم يُعثر عليه: مكيّف الهواء<br>• تغيّر في 0.30.0، ولم يُؤكَّد بعد على السيارة | 0.29.0، [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | كابل KKL، FTDI FT232R | • أعطال مقروءة: المحرك، ABS، الوسائد الهوائية، لوحة العدادات<br>• يستجيب: مانع التشغيل<br>• مجموعات القياس | • يستجيب أحيانًا فقط: ABS<br>• لم يُعثر عليه: مكيّف الهواء<br>• تغيّر في 0.30.0، ولم يُؤكَّد بعد على السيارة | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))، [#72](https://github.com/SenseiIssei/Caruspex/issues/72)، [#110](https://github.com/SenseiIssei/Caruspex/issues/110)، [#133](https://github.com/SenseiIssei/Caruspex/issues/133)، مع سجل |
 | BMW i4 G26 | كابل شبكة ENET | • وحدات تحكم مع أعطالها: 28<br>• بطارية الجهد العالي وعدّاد المسافة | قيم OBD عبر هذا الكابل | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))، [#117](https://github.com/SenseiIssei/Caruspex/issues/117)، [#119](https://github.com/SenseiIssei/Caruspex/issues/119)، مع سجل |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | القيم المباشرة والجاهزية والأعطال عبر OBD (السيارة لا ترسل رقم الهيكل) | وحدات التحكم كل على حدة | 0.34.0، [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | القيم المباشرة والجاهزية والأعطال عبر OBD (السيارة لا ترسل رقم الهيكل) |  | 0.34.0، [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | لا توجد، اختبار المحوّل بلا سيارة | OBDLink بشريحة STN2232 | تم التعرف على الشريحة والبرنامج الثابت والأوامر |  |  |
 |  | كل المحوّلات والواجهات الأخرى |  | لم تُختبر بعد على سيارة حقيقية |  |
@@ -579,7 +580,7 @@ python tools/gen_vehicles.py
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->
