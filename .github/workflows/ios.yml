@@ -105,7 +105,7 @@ jobs:
           test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::The privacy manifest is missing." >&2; exit 1; }
 
       # Starts, stays alive and says what it needs while nothing happens. About
-      # 3 minutes. A limit of its own and every command in the log, because a
+      # 5 minutes. A limit of its own and every command in the log, because a
       # job that runs into its limit loses the log.
       - name: First start in the simulator
         timeout-minutes: 15
