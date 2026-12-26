@@ -302,10 +302,12 @@ VW, Audi, Seat и Skoda примерно с 2004 по 2012 год использ
 
 | Автомобиль | Интерфейс | Работает | Пока открыто | Версия, отчёт |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | текущие значения, готовность и ошибки по OBD (машина не сообщает VIN) | изменено в 0.34.1, на машине ещё не подтверждено | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, готовность и ошибки по OBD | отдельные блоки управления | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Кабель KKL, VAG 409.1, FTDI FT232R | • ошибки прочитаны: двигатель, ABS, подушки безопасности, панель приборов<br>• отвечает: иммобилайзер<br>• блоки измерений | • не найдено: климат-контроль<br>• изменено в 0.30.0, на машине ещё не подтверждено | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Кабель KKL, FTDI FT232R | • ошибки прочитаны: двигатель, ABS, подушки безопасности, панель приборов<br>• отвечает: иммобилайзер<br>• блоки измерений | • отвечает лишь иногда: ABS<br>• не найдено: климат-контроль<br>• изменено в 0.30.0, на машине ещё не подтверждено | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), с журналом |
 | BMW i4 G26 | Сетевой кабель ENET | • блоки управления с их ошибками: 28<br>• высоковольтная батарея и пробег | значения OBD по этому кабелю | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), с журналом |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | текущие значения, готовность и ошибки по OBD (машина не сообщает VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | нет, тест адаптера без автомобиля | OBDLink с чипом STN2232 | чип, прошивка и команды распознаны |  |  |
 |  | все остальные адаптеры и интерфейсы |  | ещё не проверены на настоящем автомобиле |  |
 

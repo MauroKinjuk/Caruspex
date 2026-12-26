@@ -302,10 +302,12 @@ Co se s Caruspexem zatím opravdu vyzkoušelo, poctivě vypsáno. Vše ostatní 
 
 | Auto | Rozhraní | Funguje | Zatím otevřené | Verze, zpráva |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | živé hodnoty, připravenost a závady přes OBD (auto nehlásí VIN) | změněno ve verzi 0.34.1, na autě zatím nepotvrzeno | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, připravenost a závady přes OBD | jednotlivé řídicí jednotky | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Kabel KKL, VAG 409.1, FTDI FT232R | • přečtené závady: motor, ABS, airbag, přístrojová deska<br>• odpovídá: imobilizér<br>• bloky měřených hodnot | • nenalezeno: klimatizace<br>• změněno ve verzi 0.30.0, na autě zatím nepotvrzeno | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Kabel KKL, FTDI FT232R | • přečtené závady: motor, ABS, airbag, přístrojová deska<br>• odpovídá: imobilizér<br>• bloky měřených hodnot | • odpovídá jen někdy: ABS<br>• nenalezeno: klimatizace<br>• změněno ve verzi 0.30.0, na autě zatím nepotvrzeno | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), se záznamem |
 | BMW i4 G26 | Síťový kabel ENET | • řídicí jednotky s jejich závadami: 28<br>• vysokonapěťová baterie a stav kilometrů | hodnoty OBD přes tento kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), se záznamem |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | živé hodnoty, připravenost a závady přes OBD (auto nehlásí VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | žádné, test adaptéru bez auta | OBDLink s čipem STN2232 | čip, firmware a příkazy rozpoznány |  |  |
 |  | všechny ostatní adaptéry a rozhraní |  | zatím nevyzkoušeno na skutečném autě |  |
 

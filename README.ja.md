@@ -302,10 +302,12 @@ KKL ケーブルは K-Line をそのまま通すので、Caruspex 自身がプ�
 
 | 車両 | インターフェース | 動作したもの | 未解決 | バージョンとレポート |
 | --- | --- | --- | --- | --- |
+| Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | OBD でのライブ値、レディネス、故障（車は車台番号を返さない） | 0.34.1 で変更済み、実車ではまだ未確認 | 0.34.0、[#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD での車台番号、レディネス、故障 | 個別のコントロールユニット | 0.29.0、[#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL ケーブル、VAG 409.1, FTDI FT232R | • 故障を読み取り：エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり：イモビライザー<br>• 測定ブロック | • 見つからず：エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0、[#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL ケーブル、FTDI FT232R | • 故障を読み取り：エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり：イモビライザー<br>• 測定ブロック | • ときどきしか応答しない：ABS<br>• 見つからず：エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))、[#72](https://github.com/SenseiIssei/Caruspex/issues/72)、[#110](https://github.com/SenseiIssei/Caruspex/issues/110)、[#133](https://github.com/SenseiIssei/Caruspex/issues/133)、ログあり |
 | BMW i4 G26 | ENET ネットワークケーブル | • 28 個のコントロールユニットとその故障<br>• 高電圧バッテリーと走行距離 | このケーブルでの OBD の値 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、ログあり |
+| Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD でのライブ値、レディネス、故障（車は車台番号を返さない） |  | 0.34.0、[#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | なし、車なしでのアダプターのテスト | STN2232 チップ搭載の OBDLink | チップ、ファームウェア、コマンドを正しく認識 |  |  |
 |  | その他すべてのアダプターとインターフェース |  | まだ実車では未テスト |  |
 
