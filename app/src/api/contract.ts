@@ -62,6 +62,7 @@ import type {
   UpdateOutcome,
   LifetimeRow,
   RepairCheckRow,
+  RepairParts,
   UsedCarRow,
   VendorCanRow,
   VehicleDiagnosisInfo,
@@ -346,6 +347,8 @@ export interface Commands {
 
   // --- Knowledge (core data, answered directly) --------------------------------
   lookup_dtc: Cmd<{ code: string; brand: string }, DtcInfo>;
+  // What a fault can have been, and what it was on other cars.
+  repair_parts: Cmd<{ code: string; brand: string }, RepairParts>;
   locate_dtc: Cmd<{ code: string; brand: string }, ZoneInfo>;
   // "Was soll ich jetzt tun?" (crate caruspex-advice): everything the
   // interface knows about the car in, one list in three steps out.

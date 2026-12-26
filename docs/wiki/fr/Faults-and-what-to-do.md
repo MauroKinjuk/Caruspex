@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Défauts et que faire
 
 ## La mémoire de défauts
@@ -48,6 +48,8 @@ Caruspex demande avant d'effacer et relit la mémoire ensuite.
 - L'**effacement persistant** essaie plusieurs fois. Le nombre de tentatives est dans les réglages.
 
 Un calculateur seul ne peut être effacé que si la dernière recherche l'a trouvé, voir [Calculateurs](Control-units.md).
+
+Plus tard, la page des défauts montre si la réparation tient et demande **Qu'est-ce que c'était finalement ?** Vous choisissez la pièce, et la réponse reste avec la voiture. Si le code revient, vous voyez ce que c'était la dernière fois. Si vous le souhaitez, vous partagez la réponse : seuls le code, le type de voiture, la pièce et votre phrase sont envoyés. Quand assez de personnes auront répondu, Caruspex montrera ce qu'un code était le plus souvent.
 
 ## Camions
 

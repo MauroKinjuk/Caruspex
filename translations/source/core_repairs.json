@@ -1,0 +1,122 @@
+[
+ {
+  "id": "c-repairs-1",
+  "de": "AdBlue-Anlage",
+  "en": "AdBlue system"
+ },
+ {
+  "id": "c-repairs-2",
+  "de": "Lichtmaschine",
+  "en": "Alternator"
+ },
+ {
+  "id": "c-repairs-3",
+  "de": "Katalysator",
+  "en": "Catalytic converter"
+ },
+ {
+  "id": "c-repairs-4",
+  "de": "Abgasrückführung (AGR)",
+  "en": "Exhaust gas recirculation (EGR)"
+ },
+ {
+  "id": "c-repairs-5",
+  "de": "Tankdeckel",
+  "en": "Fuel cap"
+ },
+ {
+  "id": "c-repairs-6",
+  "de": "Kraftstoffpumpe oder Kraftstofffilter",
+  "en": "Fuel pump or fuel filter"
+ },
+ {
+  "id": "c-repairs-7",
+  "de": "Sicherung oder Relais",
+  "en": "Fuse or relay"
+ },
+ {
+  "id": "c-repairs-8",
+  "de": "Glühkerze oder ihr Steuergerät",
+  "en": "Glow plug or its control module"
+ },
+ {
+  "id": "c-repairs-9",
+  "de": "Hochvoltbatterie oder Antrieb",
+  "en": "High-voltage battery or drive"
+ },
+ {
+  "id": "c-repairs-10",
+  "de": "Schlauch oder Undichtigkeit",
+  "en": "Hose or leak"
+ },
+ {
+  "id": "c-repairs-11",
+  "de": "Zündspule",
+  "en": "Ignition coil"
+ },
+ {
+  "id": "c-repairs-12",
+  "de": "Einspritzventil",
+  "en": "Injector"
+ },
+ {
+  "id": "c-repairs-13",
+  "de": "Motor innen, etwa Dichtung oder Kompression",
+  "en": "Inside the engine, such as a gasket or compression"
+ },
+ {
+  "id": "c-repairs-14",
+  "de": "Luftmassenmesser",
+  "en": "Mass air flow sensor"
+ },
+ {
+  "id": "c-repairs-15",
+  "de": "Nichts repariert, nur gelöscht",
+  "en": "Nothing repaired, only cleared"
+ },
+ {
+  "id": "c-repairs-16",
+  "de": "Öl oder andere Flüssigkeit",
+  "en": "Oil or another fluid"
+ },
+ {
+  "id": "c-repairs-17",
+  "de": "Sensor",
+  "en": "Sensor"
+ },
+ {
+  "id": "c-repairs-18",
+  "de": "Software oder Anlernen",
+  "en": "Software or adaptation"
+ },
+ {
+  "id": "c-repairs-19",
+  "de": "Etwas anderes",
+  "en": "Something else"
+ },
+ {
+  "id": "c-repairs-20",
+  "de": "Zündkerze",
+  "en": "Spark plug"
+ },
+ {
+  "id": "c-repairs-21",
+  "de": "Thermostat oder Kühlung",
+  "en": "Thermostat or cooling"
+ },
+ {
+  "id": "c-repairs-22",
+  "de": "Steuerkette, Zahnriemen oder Nockenwelle",
+  "en": "Timing chain, belt or camshaft"
+ },
+ {
+  "id": "c-repairs-23",
+  "de": "Ventil oder Stellmotor",
+  "en": "Valve or actuator"
+ },
+ {
+  "id": "c-repairs-24",
+  "de": "Kabel oder Stecker",
+  "en": "Wiring or connector"
+ }
+]

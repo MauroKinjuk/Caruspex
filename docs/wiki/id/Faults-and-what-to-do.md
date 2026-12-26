@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Kesalahan dan apa yang harus dilakukan
 
 ## Memori kesalahan
@@ -50,6 +50,11 @@ Caruspex bertanya sebelum menghapus dan membaca memorinya lagi setelahnya.
 - **Hapus persisten** mencoba beberapa kali. Jumlah percobaannya ada di pengaturan.
 
 Satu unit kontrol hanya bisa dihapus kalau pemindaian terakhir menemukannya, lihat [Unit kontrol](Control-units.md).
+
+Nanti halaman kerusakan menunjukkan apakah perbaikannya bertahan dan bertanya **Akhirnya apa penyebabnya?** Kamu memilih
+komponennya, dan jawabannya tetap bersama mobil. Jika kode kembali, kamu melihat apa penyebabnya terakhir kali. Kalau mau, kamu
+membagikan jawabannya: hanya kode, jenis mobil, komponen, dan kalimatmu yang dikirim. Setelah cukup banyak orang bercerita,
+Caruspex menampilkan apa penyebab suatu kode biasanya.
 
 ## Truk
 

@@ -146,6 +146,19 @@ pub(crate) fn lookup_dtc(code: &str, brand: &str) -> Value {
     })
 }
 
+pub(crate) fn repair_parts(code: &str, brand: &str) -> Value {
+    use caruspex_data::repairs::{PARTS, likely_parts, shared};
+    json!({
+        "parts": PARTS.iter().map(|p| json!({ "id": p.id, "name": p.name.get() })).collect::<Vec<_>>(),
+        "likely": likely_parts(code, brand).iter().map(|p| p.id).collect::<Vec<_>>(),
+        "shared": shared(code, brand).map(|s| json!({
+            "cars": s.cars,
+            "sameBrand": s.same_brand,
+            "parts": s.parts.iter().map(|(id, n)| json!({ "id": id, "cars": n })).collect::<Vec<_>>(),
+        })),
+    })
+}
+
 pub(crate) fn locate_dtc(code: &str, brand: &str) -> Value {
     let z = locate(code, brand);
     json!({ "zone": z.zone as i32, "name": z.name, "hint": z.hint })

@@ -4,7 +4,7 @@
 // a workshop. The most urgent one comes first, in the words of "what to do".
 // Clearing sits below the faults, with what it does; the Profi mode has all
 // buttons at the top.
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { call } from "../api";
 import type { DtcInfo, FaultRow, FreezeFrameRow, ZoneInfo } from "../api";
 import { CarZone } from "../api";
@@ -29,9 +29,12 @@ import { faultUrgency, isPending } from "../state/advice";
 import type { DashboardFinding } from "../state/session";
 import { useProMode, useSession, useSettings } from "../state/session";
 import { ClearCard } from "./faults/ClearCard";
-import { RepairHoldsCard } from "./faults/RepairHoldsCard";
 import { tierTitle } from "./WhatToDoPage";
 import "./FaultsPage.css";
+
+// Only a car with a cleared or repaired fault needs them.
+const RepairHoldsCard = lazy(() => import("./faults/RepairHoldsCard"));
+const PastRepairs = lazy(() => import("./faults/PastRepairs"));
 
 const tr = translator("caruspex::FaultsPage");
 const tw = translator("caruspex::WhatToDoPage");
@@ -442,7 +445,9 @@ export default function FaultsPage() {
         </ClearCard>
       ) : null}
 
-      <RepairHoldsCard />
+      <Suspense>
+        <RepairHoldsCard />
+      </Suspense>
 
       <TermStrip end ids={["dtc", "dtc-stored", "dtc-pending", "dtc-permanent", "mil", "freeze-frame"]} />
     </Page>
@@ -537,6 +542,10 @@ function FaultDetail({
             ))}
           </section>
         ) : null}
+
+        <Suspense>
+          <PastRepairs code={info.code} />
+        </Suspense>
 
         {info.checks.length > 0 ? (
           <section className="faults-section">

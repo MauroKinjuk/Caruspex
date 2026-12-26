@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageOwnValues, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
@@ -994,6 +994,40 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   return out;
 }
 
+// What faults were in the end, out of a backup.
+function answers(list: Partial<GarageRepair>[] | undefined): Pick<GarageCar, "repairs"> {
+  const text = (v: unknown): v is string => typeof v === "string" && v !== "";
+  if (!Array.isArray(list)) return {};
+  const repairs = list.flatMap((r): GarageRepair[] => {
+    if (!r || !text(r.when) || !text(r.code) || !text(r.part)) return [];
+    const { when, code, part, note, brand, model, year, back } = r;
+    return [
+      {
+        when,
+        code,
+        part,
+        ...(text(note) ? { note } : {}),
+        ...(text(brand) ? { brand } : {}),
+        ...(text(model) ? { model } : {}),
+        ...(Number.isInteger(year) ? { year } : {}),
+        ...(r.holds === true ? { holds: true } : {}),
+        ...(text(back) ? { back } : {}),
+        ...(r.shared === true ? { shared: true } : {}),
+      },
+    ];
+  });
+  return repairs.length > 0 ? { repairs: joinRepairs([], repairs) } : {};
+}
+
+const MAX_REPAIRS = 100;
+
+// Oldest first, each once, never more than a file should hold.
+export function joinRepairs(mine: GarageRepair[] = [], more: GarageRepair[] = []): GarageRepair[] {
+  const all = [...mine];
+  for (const r of more) if (!all.some((m) => m.when === r.when && m.code === r.code)) all.push(r);
+  return all.sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0)).slice(-MAX_REPAIRS);
+}
+
 // The last clearing out of a backup, with the same care.
 function clearing(c: Partial<GarageCleared> | undefined): Pick<GarageCar, "cleared"> {
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";
@@ -1070,6 +1104,7 @@ export function importGarage(text: string): number {
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
         ...ownWords(c),
         ...clearing(c.cleared),
+        ...answers(c.repairs),
       };
     });
   const assigned = assignIds(incoming);
@@ -1113,6 +1148,7 @@ export function importGarage(text: string): number {
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
+    if (car.repairs) mine.repairs = joinRepairs(mine.repairs, car.repairs);
     if (car.boards) mine.boards ??= car.boards;
     if (car.ownValues) mine.ownValues ??= car.ownValues;
     if (car.model) mine.model ||= car.model;

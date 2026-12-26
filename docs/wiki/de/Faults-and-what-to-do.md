@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Fehler und was zu tun ist
 
 ## Der Fehlerspeicher
@@ -53,6 +53,11 @@ Caruspex fragt vor dem Löschen nach und liest den Speicher danach erneut.
 
 Ein einzelnes Steuergerät lässt sich nur löschen, wenn der letzte Suchlauf es gefunden hat, siehe
 [Steuergeräte](Control-units.md).
+
+Später zeigt die Fehlerseite, ob die Reparatur hält, und fragt **Was war es am Ende?** Du wählst das Teil, und die Antwort
+bleibt beim Auto. Kommt der Code zurück, siehst du, was es beim letzten Mal war. Wenn du magst, teilst du die Antwort: Nur der
+Code, die Art des Autos, das Teil und dein Satz dazu gehen raus. Haben genug Leute geantwortet, zeigt Caruspex, was ein Code
+meistens war.
 
 ## Lastwagen
 

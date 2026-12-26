@@ -1,8 +1,8 @@
 // "Does the repair hold?": the codes of the last clearing stay with the car
 // in the garage. Later reads show whether a code came back, and the car says
 // which of its self tests ran since then. Nothing here talks to the car.
-import type { FaultRow, GarageCar, GarageCleared, RepairCheckRow } from "../api";
-import { changeCar, isoNow } from "./garage";
+import type { FaultRow, GarageCar, GarageCleared, GarageRepair, RepairCheckRow } from "../api";
+import { changeCar, isoNow, joinRepairs } from "./garage";
 
 // More codes than that at once point to the battery, not to single repairs.
 const MAX_CODES = 30;
@@ -24,11 +24,55 @@ export function noteCleared(carId: string, faults: FaultRow[], when = isoNow()):
 export function noteReturned(carId: string, faults: FaultRow[], when = isoNow()): void {
   changeCar(carId, (car) => {
     const now = present(faults);
-    if (!car.cleared?.codes.some((c) => !c.back && now.has(c.code))) return null;
-    const codes = car.cleared.codes.map((c) => (!c.back && now.has(c.code) ? { ...c, back: when } : c));
-    return { ...car, cleared: { ...car.cleared, codes } };
+    const returned = (x: { code: string; back?: string }) => !x.back && now.has(x.code);
+    if (!car.cleared?.codes.some(returned) && !car.repairs?.some(returned)) return null;
+    const note = <T extends { code: string; back?: string }>(list: T[]) => list.map((x) => (returned(x) ? { ...x, back: when } : x));
+    return {
+      ...car,
+      ...(car.cleared ? { cleared: { ...car.cleared, codes: note(car.cleared.codes) } } : {}),
+      ...(car.repairs ? { repairs: note(car.repairs) } : {}),
+    };
   });
 }
+
+// --- What was it in the end? -------------------------------------------------
+
+// The answer for a code since the last clearing.
+export function answerFor(car: GarageCar | undefined, code: string): GarageRepair | undefined {
+  const since = car?.cleared?.when ?? "";
+  return car?.repairs?.filter((r) => r.code === code && r.when >= since).at(-1);
+}
+
+// One answer per code and clearing: a new one takes the place of the old.
+export function noteRepair(carId: string, repair: Omit<GarageRepair, "when">, when = isoNow()): void {
+  changeCar(carId, (car) => {
+    const old = answerFor(car, repair.code);
+    return { ...car, repairs: joinRepairs(car.repairs?.filter((r) => r !== old), [{ ...repair, when }]) };
+  });
+}
+
+// The car has confirmed the repair of these codes.
+export function noteHolds(carId: string, codes: string[]): void {
+  changeCar(carId, (car) => {
+    const now = codes.flatMap((c) => answerFor(car, c) ?? []).filter((r) => !r.holds && !r.back);
+    return now.length === 0 ? null : { ...car, repairs: car.repairs!.map((r) => (now.includes(r) ? { ...r, holds: true } : r)) };
+  });
+}
+
+const same = (a: GarageRepair, b: GarageRepair) => a.when === b.when && a.code === b.code;
+
+export function noteShared(carId: string, repair: GarageRepair): void {
+  changeCar(carId, (car) => ({ ...car, repairs: car.repairs?.map((r) => (same(r, repair) ? { ...r, shared: true } : r)) }));
+}
+
+export function forgetRepair(carId: string, repair: GarageRepair): void {
+  changeCar(carId, ({ repairs, ...car }) => {
+    const rest = repairs?.filter((r) => !same(r, repair)) ?? [];
+    return rest.length > 0 ? { ...car, repairs: rest } : car;
+  });
+}
+
+// --- Does it hold? -----------------------------------------------------------
 
 export function forgetCleared(carId: string): void {
   changeCar(carId, ({ cleared: _cleared, ...car }: GarageCar) => car);

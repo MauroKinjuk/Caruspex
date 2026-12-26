@@ -42,6 +42,8 @@ Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınız
 
 Caruspex raporları henüz kendisi gönderemez, çünkü bunun için henüz bir sunucu yok. Sunucu olduğunda pencerede **Anonim gönder** de görünür. Bundan önce bu sayfa sunucuyu kimin işlettiğini, nerede olduğunu ve raporların ne kadar saklandığını belirtir.
 
+Bir onarımdan sonra Caruspex ne olduğunu sorar. Cevap cihazınızda kalır. **Paylaş** düğmesine basarsanız pencere, bir şey gönderilmeden önce metni gösterir: arıza kodu, araç türü, parça ve yazdığınız cümle. Paylaşmak tarayıcınızda GitHub'ı veya bir e-posta açar; kendiliğinden hiçbir şey gönderilmez.
+
 ## Yapay zekâ programları (MCP sunucusu)
 
 0.33 sürümünden itibaren komut satırı aracı `caruspex_cli`, Claude Desktop gibi yapay zekâ programları için MCP sunucusu olarak çalışabilir. Yalnızca onu oraya kendiniz eklerseniz çalışır. Caruspex bu sırada da internete hiçbir şey göndermez, ancak yanıtlarını yapay zekâ programına verir ve bu programların çoğu yanıtları yapay zekânın sağlayıcısına iletir.

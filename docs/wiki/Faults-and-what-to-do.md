@@ -50,6 +50,11 @@ Caruspex asks before it clears and reads the memory again afterwards.
 
 A single control unit can only be cleared when the last scan found it, see [Control units](Control-units.md).
 
+Later the fault page shows whether the repair holds and asks **What was it in the end?** You pick the part, and the answer
+stays with the car. If the code comes back, you see what it was the last time. If you like, you share the answer: only the
+code, the kind of car, the part and your own sentence go out. Once enough people have told, Caruspex shows what a code
+mostly was.
+
 ## Trucks
 
 On trucks and buses Caruspex reads the active and the previous faults over SAE J1939, with the lamps that go with them.

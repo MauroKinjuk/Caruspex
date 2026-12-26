@@ -1,0 +1,5 @@
+# What it was in the end: one line for each answer somebody shared after a repair.
+# source: number of the GitHub issue or of the report. code, brand, model, year: as the app wrote them.
+# part: an id of PARTS in crates/caruspex-data/src/repairs.rs. holds: yes when the car had confirmed the repair.
+# Lines are added with tools/repairs.py, which reads the shared text. Nobody's name, no VIN, no free text.
+source,code,brand,model,year,part,holds

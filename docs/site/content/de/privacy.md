@@ -42,6 +42,8 @@ Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Beri
 
 Selbst senden kann Caruspex Berichte noch nicht, denn es gibt noch keinen Server dafür. Sobald es einen gibt, steht im Fenster auch **Anonym senden**. Vorher nennt diese Seite, wer den Server betreibt, wo er steht und wie lange Berichte aufbewahrt werden.
 
+Nach einer Reparatur fragt Caruspex, was es war. Die Antwort bleibt auf deinem Gerät. Drückst du auf **Teilen**, zeigt das Fenster den Text, bevor etwas rausgeht: den Fehlercode, die Art des Autos, das Teil und den Satz, den du geschrieben hast. Teilen öffnet GitHub im Browser oder eine Mail, von selbst wird nichts gesendet.
+
 ## KI-Programme (MCP-Server)
 
 Ab Version 0.33 kann das Kommandozeilenprogramm `caruspex_cli` als MCP-Server für KI-Programme wie Claude Desktop arbeiten. Er läuft nur, wenn man ihn dort selbst einträgt. Caruspex sendet auch dabei nichts ins Internet, gibt seine Antworten aber an das KI-Programm, und die meisten dieser Programme reichen sie an den Anbieter der KI weiter.

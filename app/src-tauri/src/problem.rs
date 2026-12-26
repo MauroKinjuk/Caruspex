@@ -347,12 +347,19 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
             home: &home,
         };
         let problems = &state.problems;
+        // What a repair was is about the car alone.
+        let repair = input.kind == "repair";
+        let unless_repair = |of: fn() -> String| if repair { String::new() } else { of() };
         let body = ProblemReport {
-            trace: problems.exchanges(input.failed, &known),
+            trace: if repair {
+                Vec::new()
+            } else {
+                problems.exchanges(input.failed, &known)
+            },
             kind: input.kind,
             app: env!("CARGO_PKG_VERSION").to_string(),
-            system: device::system(),
-            bluetooth: device::bluetooth(),
+            system: unless_repair(device::system),
+            bluetooth: unless_repair(device::bluetooth),
             language: input.language,
             page: input.page,
             error: input.error,

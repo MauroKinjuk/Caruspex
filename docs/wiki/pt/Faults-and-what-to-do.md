@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Falhas e o que fazer
 
 ## A memória de falhas
@@ -50,6 +50,11 @@ O Caruspex pergunta antes de apagar e lê a memória de novo depois.
 - **Apagar de forma persistente** tenta várias vezes. O número de tentativas está nas configurações.
 
 Uma central individual só pode ser apagada quando a última busca a encontrou, veja [Centrais](Control-units.md).
+
+Mais tarde, a página de falhas mostra se o conserto aguenta e pergunta **O que era no final?** Você escolhe a peça, e a
+resposta fica com o carro. Se o código voltar, você vê o que foi da última vez. Se quiser, compartilhe a resposta: só saem o
+código, o tipo de carro, a peça e a sua frase. Quando bastante gente tiver contado, o Caruspex mostra o que um código
+costumava ser.
 
 ## Caminhões
 

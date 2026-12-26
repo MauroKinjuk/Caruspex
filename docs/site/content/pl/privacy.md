@@ -42,6 +42,8 @@ Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy ra
 
 Caruspex nie potrafi jeszcze sam wysyłać raportów, bo nie ma jeszcze dla nich serwera. Gdy się pojawi, w oknie będzie też **Wyślij anonimowo**. Wcześniej ta strona poda, kto prowadzi serwer, gdzie on stoi i jak długo raporty są przechowywane.
 
+Po naprawie Caruspex pyta, co to było. Odpowiedź zostaje na twoim urządzeniu. Gdy naciśniesz **Udostępnij**, okno pokazuje tekst, zanim cokolwiek wyjdzie: kod usterki, rodzaj auta, część i własne zdanie. Udostępnianie otwiera GitHub w przeglądarce albo e-mail; nic nie wysyła się samo.
+
 ## Programy AI (serwer MCP)
 
 Od wersji 0.33 narzędzie wiersza poleceń `caruspex_cli` może działać jako serwer MCP dla programów AI, takich jak Claude Desktop. Działa tylko wtedy, gdy samodzielnie je tam wpiszesz. Caruspex nadal niczego nie wysyła do internetu, ale przekazuje swoje odpowiedzi programowi AI, a większość takich programów przesyła je dalej do dostawcy AI.

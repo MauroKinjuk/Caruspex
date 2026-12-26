@@ -574,6 +574,7 @@ pub fn run() {
             commands::kkl_test_reveal,
             commands::lookup_dtc,
             commands::locate_dtc,
+            commands::repair_parts,
             commands::what_to_do,
             commands::dtc_lexicon,
             commands::brand_families,

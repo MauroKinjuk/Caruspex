@@ -1,4 +1,4 @@
-<!-- en: c82049dd -->
+<!-- en: e8a3481d -->
 # Fouten en wat te doen
 
 ## Het foutgeheugen
@@ -53,6 +53,11 @@ Caruspex vraagt het voordat het wist en leest het geheugen daarna opnieuw uit.
 - **Hardnekkig wissen** probeert het meerdere keren. Het aantal pogingen staat in de instellingen.
 
 Een losse regeleenheid kun je alleen wissen als de laatste scan haar gevonden heeft, zie [Regeleenheden](Control-units.md).
+
+Later toont de storingspagina of de reparatie houdt en vraagt **Wat was het uiteindelijk?** Je kiest het onderdeel en het
+antwoord blijft bij de auto. Komt de code terug, dan zie je wat het de vorige keer was. Als je wilt, deel je het antwoord:
+alleen de code, het soort auto, het onderdeel en je eigen zin gaan eruit. Als genoeg mensen het verteld hebben, toont Caruspex
+wat een code meestal was.
 
 ## Vrachtwagens
 

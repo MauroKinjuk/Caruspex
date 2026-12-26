@@ -6,10 +6,11 @@ import { Button, Card, Pill } from "../../components/ui";
 import { localeNumber, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { distance, useUnits } from "../../lib/units";
-import { forgetCleared, repairRows, type RepairRow, type RepairState } from "../../state/repairs";
+import { forgetCleared, noteHolds, repairRows, type RepairRow, type RepairState } from "../../state/repairs";
 import { findCar, useGarage } from "../../state/garage";
 import { useSession } from "../../state/session";
 import { shortDate } from "../garage/shared";
+import { RepairAnswer } from "./RepairAnswer";
 import "./RepairHoldsCard.css";
 
 const tr = translator("caruspex::RepairHolds");
@@ -58,7 +59,7 @@ function explain(row: RepairRow, warmUps: number | null): string {
   }
 }
 
-export function RepairHoldsCard() {
+export default function RepairHoldsCard() {
   useUnits();
   const connected = useSession((s) => s.connected);
   const carId = useSession((s) => s.carId || s.vin);
@@ -82,9 +83,14 @@ export function RepairHoldsCard() {
     return () => clearTimeout(timer);
   }, [connected, carId, when, status]);
 
-  if (!connected || !cleared || !answer || answer.when !== when) return null;
-  const check = answer.row;
-  const rows = repairRows(cleared, faults, check);
+  const check = connected && cleared && answer?.when === when ? answer?.row : undefined;
+  const rows = cleared && check ? repairRows(cleared, faults, check) : [];
+  const holding = rows.filter((r) => r.state === "holds").map((r) => r.code).join(" ");
+  useEffect(() => {
+    if (holding) noteHolds(carId, holding.split(" "));
+  }, [carId, holding]);
+
+  if (!cleared || !check) return null;
   const since = shortDate(cleared.when);
   return (
     <Card
@@ -110,6 +116,7 @@ export function RepairHoldsCard() {
               <Pill tone={TONE[row.state]}>{caption(row.state)}</Pill>
             </div>
             <div className="subtle">{explain(row, check.warmUps)}</div>
+            {row.state === "back" ? null : <RepairAnswer carId={carId} code={row.code} text={row.text} sure={row.state === "holds"} />}
           </li>
         ))}
       </ul>

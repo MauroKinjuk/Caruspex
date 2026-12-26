@@ -42,6 +42,8 @@ Kalau ada yang tidak berfungsi atau Caruspex crash, **Laporkan masalah** membuat
 
 Caruspex belum bisa mengirim laporan sendiri, karena servernya belum ada. Setelah ada, jendela itu juga menampilkan **Kirim secara anonim**. Sebelum itu, halaman ini akan menyebutkan siapa yang mengelola server, di mana letaknya, dan berapa lama laporan disimpan.
 
+Setelah perbaikan, Caruspex bertanya apa penyebabnya. Jawabannya tetap di perangkatmu. Jika kamu menekan **Bagikan**, jendela menampilkan teksnya sebelum ada yang dikirim: kode kerusakan, jenis mobil, komponen, dan kalimat yang kamu tulis. Membagikan membuka GitHub di browser atau sebuah email; tidak ada yang terkirim dengan sendirinya.
+
 ## Program AI (server MCP)
 
 Mulai versi 0.33, alat baris perintah `caruspex_cli` bisa menjadi server MCP untuk program AI seperti Claude Desktop. Server ini hanya berjalan kalau kamu sendiri yang memasukkannya di sana. Caruspex tetap tidak mengirim apa pun ke internet, tetapi menyerahkan jawabannya ke program AI, dan kebanyakan program itu meneruskannya ke penyedia AI.
