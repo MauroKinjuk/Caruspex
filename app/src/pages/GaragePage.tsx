@@ -10,11 +10,11 @@ import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
-import { carKey, importGarage, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
+import { canSaveConnectedAsNewCar, cannotConfirmAutomatically, carKey, importGarage, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
 import { useLiveValues } from "../state/liveView";
 import { selectGarageCar, useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
-import { ManualCarDialog } from "./garage/dialogs";
+import { ManualCarDialog, UNCONFIRMABLE_TEXT } from "./garage/dialogs";
 import { FuelTab } from "./garage/FuelTab";
 import { HistoryTab } from "./garage/HistoryTab";
 import { LimitsTab } from "./garage/LimitsTab";
@@ -38,11 +38,13 @@ export default function GaragePage() {
   const route = useSession((s) => s.route);
   const lastFingerprint = useSession((s) => s.lastFingerprint);
   const sessionCarId = useSession((s) => s.carId || s.vin);
+  const detectedVin = useSession((s) => s.vin);
   const identity = useSession((s) => s.identity);
   const [selected, setSelected] = useState("");
   const [current, setCurrent] = useState("");
   const [tab, setTab] = useState(0);
   const [adding, setAdding] = useState(false);
+  const [savingAsNew, setSavingAsNew] = useState(false);
 
   // The connected car is marked and picked once it is recognised and in the
   // garage (MainWindow called setCurrentVin right after Garage::touch).
@@ -131,6 +133,7 @@ export default function GaragePage() {
   if (car) {
     if (car.description) meta.push(car.description);
     meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne VIN"));
+    if (cannotConfirmAutomatically(car)) meta.push(tr("nicht automatisch bestätigbar"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
   }
   const isCurrent = !!car && selectedKey === current;
@@ -235,6 +238,27 @@ export default function GaragePage() {
                     </Check>
                   </div>
                 ) : null}
+                {canSaveConnectedAsNewCar(connected, isCurrent, detectedVin) ? (
+                  <div className="garage-actions">
+                    <Button small icon="car" onClick={() => setSavingAsNew(true)}>
+                      {tr("Nicht dieses Fahrzeug: als neues Auto speichern")}
+                    </Button>
+                  </div>
+                ) : null}
+                {cannotConfirmAutomatically(car) ? (
+                  <Note icon="alert" tone="var(--warn)">
+                    {tr(UNCONFIRMABLE_TEXT)}
+                  </Note>
+                ) : null}
+                {currentAdapter &&
+                (car.dedicatedAdapters ?? []).length > 0 &&
+                !isDedicatedHere ? (
+                  <div className="garage-actions">
+                    <Button small icon="refresh" onClick={() => replaceDedicatedAdapters(selectedKey, currentAdapter)}>
+                      {tr("Festen Adapter durch den verbundenen Adapter ersetzen")}
+                    </Button>
+                  </div>
+                ) : null}
                 {(car.dedicatedAdapters ?? []).length > 0 ? (
                   <div className="row wrap-row small subtle garage-actions">
                     <span>{tr("Feste Adapter")}:</span>
@@ -297,6 +321,19 @@ export default function GaragePage() {
           onCreated={(id) => {
             setSelected(id);
             setAdding(false);
+          }}
+        />
+      ) : null}
+      {savingAsNew ? (
+        <ManualCarDialog
+          fingerprint={lastFingerprint ?? undefined}
+          onClose={() => setSavingAsNew(false)}
+          onCreated={(id) => {
+            // The new car becomes the car of this connection, so later checks
+            // and sessions are stored under it.
+            selectGarageCar(id);
+            setSelected(id);
+            setSavingAsNew(false);
           }}
         />
       ) : null}

@@ -700,6 +700,44 @@ export function removeDedicatedAdapter(id: string, adapter: AdapterKey): void {
   });
 }
 
+// Replaces the dedicated adapters of a car with the given adapter, for when a
+// dedicated adapter failed and a new one takes its place. The car and its
+// history stay; the adapter is removed from any other car.
+export function replaceDedicatedAdapters(id: string, adapter: AdapterKey): void {
+  if (!id || !adapter.kind || !adapter.device) return;
+  const cars = garageStore.get().cars;
+  if (indexOfCar(cars, id) < 0) return;
+  commit(
+    cars.map((car) => {
+      if (carKey(car) === id) {
+        return { ...car, dedicatedAdapters: [{ kind: adapter.kind, device: adapter.device }] };
+      }
+      const others = (car.dedicatedAdapters ?? []).filter(
+        (a) => !(a.kind === adapter.kind && a.device === adapter.device),
+      );
+      if (others.length === (car.dedicatedAdapters ?? []).length) return car;
+      const { dedicatedAdapters: _old, ...rest } = car;
+      return others.length > 0 ? { ...rest, dedicatedAdapters: others } : rest;
+    }),
+  );
+}
+
+// Whether the Garage offers "Not this vehicle, save as new car" for the car
+// shown: the app is connected, the shown car is the one the session stores
+// under, and the connected vehicle reported no VIN. A car confirmed by a VIN
+// the ECU reported needs no such correction; a car without a VIN was picked by
+// its fingerprint, its dedicated adapter, the one-saved-car rule or the owner.
+export function canSaveConnectedAsNewCar(connected: boolean, isCurrent: boolean, detectedVin: string): boolean {
+  return connected && isCurrent && detectedVin.trim() === "";
+}
+
+// A car that reports no VIN and has no fingerprint cannot be recognised again
+// from what the vehicle answers. Only a dedicated adapter can then point to it.
+export function cannotConfirmAutomatically(car: Pick<GarageCar, "vin" | "vinSource" | "fingerprint">): boolean {
+  if (car.vin && car.vinSource !== "manual") return false;
+  return identitySeed("", "manual", car.fingerprint) === null;
+}
+
 export function findDedicatedCar(adapter: AdapterKey | null | undefined): GarageCar | undefined {
   if (!adapter || !adapter.kind || !adapter.device) return undefined;
   return garageStore
@@ -1014,8 +1052,25 @@ export function importGarage(text: string): number {
   const assigned = assignIds(incoming);
   const cars = assignIds(structuredClone(garageStore.get().cars));
   let count = 0;
+  const claimed = new Set<GarageCar>();
   for (const car of assigned) {
-    const mine = cars.find((c) => (carKey(c) === carKey(car) || sameObdVin(c, car)) && !contradicts(c, car));
+    let mine = cars.find((c) => (carKey(c) === carKey(car) || sameObdVin(c, car)) && !contradicts(c, car));
+    if (!mine) {
+      // Two devices can give the same car different ids: a car created blank
+      // gets a random id, and keeps it after it learns its fingerprint. When
+      // the car has a deterministic identity (a detected VIN or a fingerprint),
+      // merge it with the one local car of that identity, unless either side
+      // holds two cars of that identity (then the ids tell them apart).
+      const seed = identitySeed(car.vin, car.vinSource, car.fingerprint);
+      if (seed) {
+        const sameIdentity = (c: GarageCar) =>
+          identitySeed(c.vin, c.vinSource, c.fingerprint) === seed && !contradicts(c, car);
+        const local = cars.filter((c) => !claimed.has(c) && sameIdentity(c));
+        const incomingSame = assigned.filter(sameIdentity);
+        if (local.length === 1 && incomingSame.length === 1) mine = local[0];
+      }
+    }
+    if (mine) claimed.add(mine);
     if (!mine) {
       const used = new Set(cars.map((c) => carKey(c)));
       if (used.has(carKey(car))) {

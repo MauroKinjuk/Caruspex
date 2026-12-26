@@ -625,13 +625,15 @@ proptest! {
             sent.lock().unwrap().clear();
             elm.send(&line, 100);
             let lines = sent.lock().unwrap().clone();
-            let understood = line.split('|').all(|part| {
+            // "At" comes up by chance: a command of the adapter, for no car.
+            let adapter = line.replace(' ', "").to_uppercase().starts_with("AT");
+            let understood = adapter || line.split('|').all(|part| {
                 let part = part.replace(' ', "");
                 let hex = part.bytes().all(|b| b.is_ascii_hexdigit());
                 part.starts_with("STPX") || part.len() >= 2 && hex
             });
             prop_assert!(understood || lines.is_empty(), "{:?}: {:?}", line, lines);
-            for part in lines.iter().flat_map(|l| l.split('|')) {
+            for part in lines.iter().filter(|_| !adapter).flat_map(|l| l.split('|')) {
                 let request = match part.strip_prefix("STPX") {
                     Some(rest) => rest.split("D:").nth(1).unwrap_or("").split(',').next().unwrap_or(""),
                     None => part,

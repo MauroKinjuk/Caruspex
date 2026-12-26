@@ -4,20 +4,11 @@ name: Pages
 # runs; it is published only when the repository variable PAGES_ENABLED is
 # 'true' (Settings > Secrets and variables > Actions > Variables) and Pages is
 # switched on with "GitHub Actions" as the source (Settings > Pages).
+# Every push to main builds it: the site and Caruspex Web take texts, codes and
+# the version from all over the repository, and a list of paths missed some.
 on:
   push:
     branches: [main]
-    paths:
-      - "docs/**"
-      - "crates/caruspex-data/**"
-      - "crates/caruspex-dtc/**"
-      - "crates/caruspex-web/**"
-      - "resources/fonts/**"
-      - "tools/readme_languages.py"
-      - "tools/readme_blocks.json"
-      - "tools/tested.py"
-      - "data/tested.json"
-      - ".github/workflows/pages.yml"
   # Once a day, so new sponsors show up (docs/site/sponsors.py) and the
   # Expires date of /.well-known/security.txt (docs/site/build.py) never runs
   # out while the site stays unchanged.

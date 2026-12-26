@@ -1,11 +1,11 @@
 // The dialogs of the garage: a service item, a service done, a fill-up.
 import { useId, useMemo, useState, type ReactNode } from "react";
-import type { GarageService } from "../../api";
+import type { CarFingerprint, GarageService } from "../../api";
 import { Modal } from "../../components/Modal";
 import { Button, Check, FieldLabel, Note, NumberInput, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { fromShown, MAX_PRICE, priceFromShown, priceToShown, priceUnit, shownUnit, toShown, usualPrice } from "../../lib/units";
-import { addFuel, carKey, createManualCar, isoDate, markServiceDone, serviceTemplates, setDedicatedAdapter, setService, updateCarFingerprint, useGarage } from "../../state/garage";
+import { addFuel, cannotConfirmAutomatically, carKey, createManualCar, isoDate, markServiceDone, serviceTemplates, setDedicatedAdapter, setService, updateCarFingerprint, useGarage } from "../../state/garage";
 import { dismissIdPrompt, selectGarageCar, useSession } from "../../state/session";
 import { cancelText } from "./shared";
 
@@ -216,14 +216,25 @@ export function FuelDialog({ vin, odometer, onClose }: { vin: string; odometer: 
 const NEW_CAR_SENTINEL = "__new__";
 
 // Create a garage car without a VIN.
-export function ManualCarDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+// `fingerprint` is the fingerprint of the connected car, when the new car is
+// created for it ("Not this vehicle, save as new car"). The connected adapter
+// is not passed on, so a dedicated binding of another car stays where it is.
+export function ManualCarDialog({
+  onClose,
+  onCreated,
+  fingerprint,
+}: {
+  onClose: () => void;
+  onCreated: (id: string) => void;
+  fingerprint?: CarFingerprint;
+}) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [vin, setVin] = useState("");
 
   const accept = () => {
     if (!name.trim()) return;
-    const id = createManualCar(name, description, undefined, undefined, vin);
+    const id = createManualCar(name, description, fingerprint, undefined, vin);
     onCreated(id);
     onClose();
   };
@@ -247,9 +258,17 @@ export function ManualCarDialog({ onClose, onCreated }: { onClose: () => void; o
           <TextInput value={vin} onChange={setVin} />
         </FormRow>
       </div>
+      <Note icon="alert" tone="var(--warn)">
+        {tr(UNCONFIRMABLE_TEXT)}
+      </Note>
     </Modal>
   );
 }
+
+// Shown when a car has no VIN and no fingerprint, so it cannot be recognised
+// again from what the vehicle answers.
+export const UNCONFIRMABLE_TEXT =
+  "Dieses Fahrzeug kann nicht automatisch bestätigt werden: Es meldet keine VIN, und es gibt keinen Fingerabdruck. Ordne ihm am besten einen Adapter fest zu. Geht dieser Adapter kaputt, kannst du ihn später durch einen anderen ersetzen.";
 
 // Connect-time vehicle identification prompt driven by session.pendingIdPrompt.
 export function VehicleIdPromptHost() {
@@ -368,6 +387,11 @@ export function VehicleIdPromptHost() {
             </>
           ) : null}
         </div>
+        {creatingNew && cannotConfirmAutomatically({ vin: "", fingerprint: prompt.fingerprint }) ? (
+          <Note icon="alert" tone="var(--warn)">
+            {tr(UNCONFIRMABLE_TEXT)}
+          </Note>
+        ) : null}
         {prompt.adapter ? (
           <Check checked={dedicated} onChange={setDedicated}>
             {prompt.outcome === "confirmMovedAdapter"
