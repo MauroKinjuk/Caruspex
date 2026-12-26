@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Ponsel dan tablet
 
 Aplikasi ponsel adalah program yang sama seperti di komputer, dengan tata letak untuk layar kecil. **Baik aplikasi Android maupun iPhone
@@ -24,7 +24,7 @@ Memerlukan Android 7 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti d
 
 ## iPhone dan iPad
 
-Aplikasinya sedang diuji lewat TestFlight dan **belum ada di App Store**.
+Aplikasinya sedang diuji lewat [TestFlight](https://testflight.apple.com/join/R3R5avF2) dan **belum ada di App Store**.
 
 | Jalan | Tidak jalan |
 |---|---|

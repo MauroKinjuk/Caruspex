@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # Встановлення
 
 Усі версії є на [сторінці випусків](https://github.com/SenseiIssei/Caruspex/releases/latest). Посилання нижче завжди
@@ -11,7 +11,7 @@
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | працює майже в кожному дистрибутиві |
 | Debian, Ubuntu | [Пакет .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 і новіші | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-бітний ARM, тобто майже кожен телефон |
-| iPhone, iPad | поки немає | тестується через TestFlight, в App Store ще немає |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | тестується через TestFlight, в App Store ще немає |
 
 Пакети для Windows і macOS **не підписані платним сертифікатом**, тому система один раз запитає перед першим запуском. Як
 переконатися, що файл справжній, описано на сторінці
@@ -62,8 +62,8 @@ Google Play. Що працює на телефоні, а що ні, описан
 
 ## iPhone та iPad
 
-Застосунок існує й тестується через TestFlight від Apple. Його **ще немає в App Store**, тому публічного завантаження
-немає. Що він зможе й чого не зможе, описано на сторінці [Телефони та планшети](Phones-and-tablets.md#iphone-and-ipad).
+Застосунок існує й тестується через [TestFlight](https://testflight.apple.com/join/R3R5avF2) від Apple. Його **ще немає в App Store**.
+Що він уміє й чого не вміє, описано на сторінці [Телефони та планшети](Phones-and-tablets.md#iphone-and-ipad).
 
 ## Лише інструмент командного рядка
 

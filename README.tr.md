@@ -31,13 +31,13 @@ Henüz adaptörünüz yok mu? Yerleşik demo araç her şeyi adaptörsüz de gö
 
 **2. İndirin, ücretsiz ve hesapsız**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [tüm dosyalar](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [tüm dosyalar](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç". Android: dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar.
 
 **3. Takın, kontağı açın, "Adaptörleri ara"**
 
-Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları silmeyi veya bir parçayı hareket ettirmeyi yalnızca size sorduktan sonra yapar. iPhone uygulaması TestFlight üzerinden test ediliyor ve henüz App Store'da değil. Şimdiye kadar yalnızca birkaç gerçek araçta denendi, bu yüzden bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) herkese yardımcı olur.
+Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları silmeyi veya bir parçayı hareket ettirmeyi yalnızca size sorduktan sonra yapar. iPhone uygulaması [TestFlight](https://testflight.apple.com/join/R3R5avF2) üzerinden test ediliyor ve henüz App Store'da değil. Şimdiye kadar yalnızca birkaç gerçek araçta denendi, bu yüzden bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) herkese yardımcı olur.
 <!-- /start -->
 
 <!-- docs -->

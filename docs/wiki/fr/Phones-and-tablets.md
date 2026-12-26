@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Téléphones et tablettes
 
 L'application pour téléphone est le même programme que sur l'ordinateur, avec une présentation adaptée aux petits écrans. **Ni l'application Android ni l'application iPhone n'a encore été confirmée avec un vrai adaptateur dans une vraie voiture**, chaque rapport aide donc.
@@ -21,7 +21,7 @@ Il faut Android 7 ou plus récent sur un appareil ARM 64 bits. Installez-la comm
 
 ## iPhone et iPad
 
-L'application est en test via TestFlight et **pas encore sur l'App Store**.
+L'application est en test via [TestFlight](https://testflight.apple.com/join/R3R5avF2) et **pas encore sur l'App Store**.
 
 | Ce qui marche | Ce qui ne marche pas |
 |---|---|

@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # 휴대폰과 태블릿
 
 휴대폰 앱은 컴퓨터와 같은 프로그램이고, 작은 화면에 맞춘 배치예요. **Android 앱도 iPhone 앱도 아직 실제 차에서 실제 어댑터로 확인되지 않았어요**. 그래서 모든 보고가 도움이 돼요.
@@ -21,7 +21,7 @@ Android 7 이상의 64비트 ARM 기기가 필요해요. [설치](Installation.m
 
 ## iPhone과 iPad
 
-앱은 TestFlight로 테스트 중이며 **아직 App Store에는 없어요**.
+앱은 [TestFlight](https://testflight.apple.com/join/R3R5avF2)로 테스트 중이며 **아직 App Store에는 없어요**.
 
 | 되는 것 | 안 되는 것 |
 |---|---|

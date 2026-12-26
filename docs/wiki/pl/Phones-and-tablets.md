@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Telefony i tablety
 
 Aplikacja na telefon to ten sam program co na komputerze, z układem dla małych ekranów. **Ani aplikacja na Androida, ani na iPhone'a
@@ -24,7 +24,7 @@ Wymaga Androida 7 lub nowszego na 64-bitowym urządzeniu ARM. Zainstaluj ją tak
 
 ## iPhone i iPad
 
-Aplikacja jest testowana przez TestFlight i **nie ma jej jeszcze w App Store**.
+Aplikacja jest testowana przez [TestFlight](https://testflight.apple.com/join/R3R5avF2) i **nie ma jej jeszcze w App Store**.
 
 | Działa | Nie działa |
 |---|---|

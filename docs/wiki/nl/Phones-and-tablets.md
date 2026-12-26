@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Telefoons en tablets
 
 De telefoonapp is hetzelfde programma als op de computer, met een indeling voor kleine schermen. **Noch de Android- noch de
@@ -25,7 +25,7 @@ Heeft Android 7 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zo
 
 ## iPhone en iPad
 
-De app is in test via TestFlight en staat **nog niet in de App Store**.
+De app is in test via [TestFlight](https://testflight.apple.com/join/R3R5avF2) en staat **nog niet in de App Store**.
 
 | Werkt | Werkt niet |
 |---|---|

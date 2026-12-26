@@ -31,13 +31,13 @@ Ještě nemáte adaptér? Vestavěné demo auto ukáže vše i bez něj. Všechn
 
 **2. Stažení, zdarma a bez účtu**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [všechny soubory](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [všechny soubory](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 Balíčky zatím nejsou podepsané, proto se systém jednou zeptá. Windows: "Další informace", pak "Přesto spustit". macOS: po prvním pokusu Nastavení systému, Soukromí a zabezpečení, "Přesto otevřít". Android: otevřete soubor a jednou povolte prohlížeči instalovat neznámé aplikace. Android se ptá, protože aplikace nepochází z Obchodu Play.
 
 **3. Zapojit, zapnout zapalování, "Hledat adaptéry"**
 
-Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže nebo pohne dílem až poté, co se vás zeptá. Aplikace pro iPhone se testuje přes TestFlight a v App Storu zatím není. Zatím je vyzkoušený jen na několika skutečných autech, proto [zpráva o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem.
+Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže nebo pohne dílem až poté, co se vás zeptá. Aplikace pro iPhone se testuje přes [TestFlight](https://testflight.apple.com/join/R3R5avF2) a v App Storu zatím není. Zatím je vyzkoušený jen na několika skutečných autech, proto [zpráva o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem.
 <!-- /start -->
 
 <!-- docs -->

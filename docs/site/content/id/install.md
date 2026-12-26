@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone dan iPad
 
-Aplikasi iPhone sedang diuji lewat TestFlight dan belum ada di App Store.
+Aplikasi iPhone sedang diuji lewat [TestFlight](iphone.md) dan belum ada di App Store.
 
 ## Hanya alat baris perintah
 

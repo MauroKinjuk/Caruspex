@@ -31,13 +31,13 @@
 
 **2. Скачать, бесплатно и без учётной записи**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [все файлы](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [все файлы](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 Пакеты пока не подписаны, поэтому система один раз спросит. Windows: "Подробнее", затем "Выполнить в любом случае". macOS: после первой попытки Системные настройки, Конфиденциальность и безопасность, "Все равно открыть". Android: откройте файл и один раз разрешите браузеру устанавливать неизвестные приложения. Android спрашивает, потому что приложение не из Google Play.
 
 **3. Подключить, включить зажигание, "Найти адаптеры"**
 
-Caruspex покажет, что нашёл, одно нажатие соединяет. Он читает; стирает ошибки или приводит деталь в движение только после вашего согласия. Приложение для iPhone проходит проверку через TestFlight, в App Store его пока нет. Пока он опробован лишь на немногих настоящих автомобилях, поэтому [отчёт о проверке](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) поможет всем.
+Caruspex покажет, что нашёл, одно нажатие соединяет. Он читает; стирает ошибки или приводит деталь в движение только после вашего согласия. Приложение для iPhone проходит проверку через [TestFlight](https://testflight.apple.com/join/R3R5avF2), в App Store его пока нет. Пока он опробован лишь на немногих настоящих автомобилях, поэтому [отчёт о проверке](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) поможет всем.
 <!-- /start -->
 
 <!-- docs -->

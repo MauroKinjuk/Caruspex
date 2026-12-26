@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Móviles y tabletas
 
 La app del móvil es el mismo programa que en el ordenador, con un diseño para pantallas pequeñas. **Ni la app de Android ni la de
@@ -24,7 +24,7 @@ Necesita Android 7 o posterior en un aparato ARM de 64 bits. Instálala como se 
 
 ## iPhone y iPad
 
-La app está en pruebas mediante TestFlight y **todavía no está en la App Store**.
+La app está en pruebas mediante [TestFlight](https://testflight.apple.com/join/R3R5avF2) y **todavía no está en la App Store**.
 
 | Funciona | No funciona |
 |---|---|

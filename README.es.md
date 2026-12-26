@@ -31,13 +31,13 @@ comprobar la disponibilidad para las emisiones y hablar con las unidades de cont
 
 **2. Descargar, gratis y sin cuenta**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [todos los archivos](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [todos los archivos](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 Los paquetes todavía no están firmados, por eso el sistema pregunta una vez. Windows: "Más información" y luego "Ejecutar de todas formas". macOS: tras el primer intento, Ajustes del Sistema, Privacidad y seguridad, "Abrir igualmente". Android: abre el archivo y permite una vez que el navegador instale aplicaciones desconocidas. Android pregunta porque la app no viene de Play Store.
 
 **3. Conectar, dar el contacto, "Buscar adaptadores"**
 
-Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra averías o mueve una pieza únicamente después de preguntarte. La app para iPhone está en pruebas con TestFlight y todavía no está en el App Store. Hasta ahora se ha probado en pocos coches reales, así que un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ayuda a todos.
+Caruspex muestra lo que ha encontrado y un clic conecta. Solo lee; borra averías o mueve una pieza únicamente después de preguntarte. La app para iPhone está en pruebas con [TestFlight](https://testflight.apple.com/join/R3R5avF2) y todavía no está en el App Store. Hasta ahora se ha probado en pocos coches reales, así que un [informe de prueba](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ayuda a todos.
 <!-- /start -->
 
 <!-- docs -->

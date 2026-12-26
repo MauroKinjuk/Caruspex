@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone en iPad
 
-De iPhone-app wordt getest via TestFlight en staat nog niet in de App Store.
+De iPhone-app wordt getest via [TestFlight](iphone.md) en staat nog niet in de App Store.
 
 ## Alleen het opdrachtregelprogramma
 

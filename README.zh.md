@@ -31,13 +31,13 @@
 
 **2. 下载，免费且无需账号**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [全部文件](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [全部文件](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 安装包还没有签名，所以系统会询问一次。Windows："更多信息"，然后"仍要运行"。macOS：第一次尝试打开后，进入系统设置、隐私与安全性，点"仍要打开"。Android：打开文件，并允许浏览器安装未知应用一次。Android 会询问，因为该应用不是来自 Play 商店。
 
 **3. 插上适配器，打开点火开关，点"查找适配器"**
 
-Caruspex 会列出找到的设备，点一下即可连接。它只读取；清除故障码或驱动部件之前一定会先问您。iPhone 应用正在通过 TestFlight 测试，尚未上架 App Store。目前只在少数真实车辆上试过，所以一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助。
+Caruspex 会列出找到的设备，点一下即可连接。它只读取；清除故障码或驱动部件之前一定会先问您。iPhone 应用正在通过 [TestFlight](https://testflight.apple.com/join/R3R5avF2) 测试，尚未上架 App Store。目前只在少数真实车辆上试过，所以一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助。
 <!-- /start -->
 
 <!-- docs -->

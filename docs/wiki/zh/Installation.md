@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # 安装
 
 所有版本都在[发布页面](https://github.com/SenseiIssei/Caruspex/releases/latest)上。下面的链接总是获取最新版。请只从那里下载 Caruspex：别处的副本可能被改动过。
@@ -10,7 +10,7 @@
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | 几乎能在任何发行版上运行 |
 | Debian、Ubuntu | [.deb 软件包](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 及更新版本 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 位 ARM，几乎所有手机都是 |
-| iPhone、iPad | 暂无 | 通过 TestFlight 测试中，未上架 App Store |
+| iPhone、iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | 通过 TestFlight 测试中，未上架 App Store |
 
 Windows 和 macOS 安装包**没有用付费证书签名**，所以系统在第一次启动前会询问一次。如何确认文件是正版，见[更新与验证下载](Updates-and-verifying-downloads.md)。
 
@@ -55,7 +55,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone 和 iPad
 
-应用已经做好，正通过 Apple 的 TestFlight 测试。它**还没有上架 App Store**，所以没有公开下载。它将来能做什么、不能做什么，见[手机和平板](Phones-and-tablets.md#iphone-and-ipad)。
+应用已经做好，正通过 Apple 的 [TestFlight](https://testflight.apple.com/join/R3R5avF2) 测试。它**还没有上架 App Store**。它能做什么、不能做什么，见[手机和平板](Phones-and-tablets.md#iphone-and-ipad)。
 
 ## 只要命令行工具
 

@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Celulares e tablets
 
 O app de celular é o mesmo programa do computador, com um layout para telas pequenas. **Nem o app para Android nem o para iPhone
@@ -24,7 +24,7 @@ Precisa de Android 7 ou mais novo em um aparelho ARM de 64 bits. Instale como de
 
 ## iPhone e iPad
 
-O app está em teste pelo TestFlight e **ainda não está na App Store**.
+O app está em teste pelo [TestFlight](https://testflight.apple.com/join/R3R5avF2) e **ainda não está na App Store**.
 
 | Funciona | Não funciona |
 |---|---|

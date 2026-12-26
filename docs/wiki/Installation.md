@@ -10,7 +10,7 @@ fetch the newest one. Download Caruspex only from there: copies from elsewhere m
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | runs on almost every distribution |
 | Debian, Ubuntu | [.deb package](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 and newer | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bit ARM, which is almost every phone |
-| iPhone, iPad | none yet | in test through TestFlight, not in the App Store |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | in test through TestFlight, not in the App Store |
 
 The Windows and macOS packages are **not signed with a paid certificate**, so the system asks once before the first
 start. How to make sure that a file is the real one is on
@@ -61,8 +61,7 @@ Play Store. What works on a phone and what does not is on [Phones and tablets](P
 
 ## iPhone and iPad
 
-The app exists and is in test through Apple's TestFlight. It is **not in the App Store yet**, so there is no public
-download. What it will and will not be able to do is on [Phones and tablets](Phones-and-tablets.md#iphone-and-ipad).
+The app exists and is in test through Apple's [TestFlight](https://testflight.apple.com/join/R3R5avF2). It is **not in the App Store yet**. What it can and cannot do is on [Phones and tablets](Phones-and-tablets.md#iphone-and-ipad).
 
 ## Only the command line tool
 

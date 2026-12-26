@@ -31,13 +31,13 @@ Windows, Linux, macOS, Android용 오픈 소스 차량 진단 프로그램입니
 
 **2. 다운로드, 무료이며 계정 불필요**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [모든 파일](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [모든 파일](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기". Android: 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다.
 
 **3. 꽂고, 시동 스위치를 켜고, "어댑터 찾기"**
 
-Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽기만 하며, 고장 코드 삭제나 부품 작동은 반드시 물어본 뒤에만 합니다. iPhone 앱은 TestFlight로 시험 중이며 아직 App Store에는 없습니다. 지금까지 실제 차 몇 대에서만 시험했으므로 [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)가 모두에게 도움이 됩니다.
+Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽기만 하며, 고장 코드 삭제나 부품 작동은 반드시 물어본 뒤에만 합니다. iPhone 앱은 [TestFlight](https://testflight.apple.com/join/R3R5avF2)로 시험 중이며 아직 App Store에는 없습니다. 지금까지 실제 차 몇 대에서만 시험했으므로 [시험 보고서](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)가 모두에게 도움이 됩니다.
 <!-- /start -->
 
 <!-- docs -->

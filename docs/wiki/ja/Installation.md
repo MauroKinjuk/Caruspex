@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # インストール
 
 すべてのバージョンは[リリースページ](https://github.com/SenseiIssei/Caruspex/releases/latest)にあります。下のリンクは常に最新版を取得します。Caruspex はここからだけダウンロードしてください。他の場所のコピーは改変されているおそれがあります。
@@ -10,7 +10,7 @@
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | ほぼすべてのディストリビューションで動作 |
 | Debian、Ubuntu | [.deb パッケージ](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 以降 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 ビット ARM（ほぼすべてのスマートフォン） |
-| iPhone、iPad | まだありません | TestFlight でテスト中で、App Store にはありません |
+| iPhone、iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight でテスト中で、App Store にはありません |
 
 Windows と macOS のパッケージは **有料の証明書で署名していない** ため、初回起動の前にシステムが一度確認してきます。ファイルが本物かを確かめる方法は[アップデートとダウンロードの確認](Updates-and-verifying-downloads.md)にあります。
 
@@ -55,7 +55,7 @@ APK を開き、ブラウザーに不明なアプリのインストールを一�
 
 ## iPhone と iPad
 
-アプリは存在し、Apple の TestFlight でテスト中です。**まだ App Store にはない**ので、一般向けのダウンロードはありません。何ができて何ができないかは[スマートフォンとタブレット](Phones-and-tablets.md#iphone-and-ipad)をご覧ください。
+アプリは存在し、Apple の [TestFlight](https://testflight.apple.com/join/R3R5avF2) でテスト中です。**まだ App Store にはありません**。何ができて何ができないかは[スマートフォンとタブレット](Phones-and-tablets.md#iphone-and-ipad)をご覧ください。
 
 ## コマンドラインツールだけ
 

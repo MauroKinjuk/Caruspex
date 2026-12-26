@@ -188,3 +188,8 @@
 @keyframes settle { from { opacity: 0; transform: translateY(10%); } }
 @keyframes rise { from { transform: translateY(64px); } }
 @keyframes turn-in { from { transform: perspective(1600px) translateY(56px) rotateY(var(--from, 7deg)) rotateX(5deg) scale(.95); } to { transform: perspective(1600px); } }
+
+/* --- iPhone and iPad --- */
+.apple { display: grid; justify-items: center; text-align: center; }
+.apple > p { margin: 0 0 1.6em; font-size: 1.2rem; color: var(--muted); }
+.apple .go { justify-content: center; margin: 0; }

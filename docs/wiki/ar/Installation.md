@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # التثبيت
 
 كل الإصدارات موجودة في [صفحة الإصدارات](https://github.com/SenseiIssei/Caruspex/releases/latest). الروابط أدناه تجلب
@@ -11,7 +11,7 @@
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | يعمل على كل التوزيعات تقريباً |
 | Debian وUbuntu | [حزمة .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 وأحدث | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM بمعمارية 64 بت، أي كل هاتف تقريباً |
-| iPhone وiPad | لا يوجد بعد | قيد التجربة عبر TestFlight، وليس في App Store |
+| iPhone وiPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | قيد التجربة عبر TestFlight، وليس في App Store |
 
 حزمتا Windows وmacOS **غير موقّعتين بشهادة مدفوعة**، لذلك يسألك النظام مرة واحدة قبل التشغيل الأول. طريقة التأكد من أن
 الملف هو الأصلي مشروحة في [التحديثات والتحقق من التنزيلات](Updates-and-verifying-downloads.md).
@@ -61,8 +61,8 @@ sudo usermod -aG dialout $USER
 
 ## iPhone وiPad
 
-التطبيق موجود وقيد التجربة عبر TestFlight من Apple. وهو **ليس في App Store بعد**، لذا لا يوجد تنزيل عام. ما سيقدر على
-فعله وما لن يقدر مذكور في [الهواتف والأجهزة اللوحية](Phones-and-tablets.md#iphone-and-ipad).
+التطبيق موجود وقيد التجربة عبر [TestFlight](https://testflight.apple.com/join/R3R5avF2) من Apple. وهو **ليس في App Store بعد**.
+ما يقدر على فعله وما لا يقدر مذكور في [الهواتف والأجهزة اللوحية](Phones-and-tablets.md#iphone-and-ipad).
 
 ## أداة سطر الأوامر فقط
 
