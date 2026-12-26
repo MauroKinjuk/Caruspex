@@ -7,13 +7,13 @@ use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
-    name_swept_units,
+    name_swept_units, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
-use caruspex_vehicles::catalog::{code_brand, match_vin, vin_never_over_can};
+use caruspex_vehicles::catalog::{self, code_brand, match_vin, vin_never_over_can};
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
@@ -95,6 +95,33 @@ impl Worker {
             .is_some_and(|g| code_brand(g).is_empty());
         self.never_over_can |= vin_never_over_can(vin);
         self.car_vin = vin.to_string();
+    }
+
+    /// The model the owner says the connected car is. At a car that tells no
+    /// VIN (the empty one) nothing else says the brand.
+    pub(super) fn pick_model(&mut self, vin: String, model: String) {
+        if vin.trim().is_empty() && self.car_vin.is_empty() {
+            let picked = catalog::all().iter().find(|g| {
+                [g.brand, g.model, g.generation]
+                    .iter()
+                    .eq(model.split('|').collect::<Vec<_>>().iter())
+            });
+            self.car_family = picked.map(|g| brand_family(g.brand));
+            self.built_by_another = picked.is_some_and(|g| code_brand(g).is_empty());
+        }
+        self.picked_model = Some((vin, model));
+    }
+
+    /// The units that took part in OBD, on a car that talks with 29 bit: they
+    /// are there for certain, whatever the list of the brand says.
+    fn units_heard(&mut self) -> Vec<EcuDefinition> {
+        if !self.elm.can_29bit() || self.elm.without_obd() || self.elm.listen_only() {
+            return Vec::new();
+        }
+        let ids = self.with_obd(|o| o.answering_units());
+        ids.iter()
+            .filter_map(|id| wide_unit(u32::from_str_radix(id, 16).ok()?))
+            .collect()
     }
 
     /// The model the owner picked for the car with this VIN, "" without one.
@@ -206,7 +233,23 @@ impl Worker {
         if list.is_empty() {
             list = generic_ecu_sweep();
         }
+        let mut heard = Vec::new();
         if bus == StnBus::HighSpeed {
+            heard = self.units_heard();
+            let mut wide = heard.clone();
+            if generic && self.elm.can_29bit() {
+                wide.append(&mut wide_ecu_sweep());
+            }
+            let mut first: Vec<EcuDefinition> = Vec::new();
+            for unit in wide {
+                let there = |d: &EcuDefinition| d.request == unit.request;
+                if !first.iter().any(there) && !list.iter().any(there) {
+                    first.push(unit);
+                }
+            }
+            // A list of the brand begins with its own units.
+            let at = if family.is_empty() { 0 } else { list.len() };
+            list.splice(at..at, first);
             self.leave_out(&mut list, family);
             if let Some(own) = self.car_family.as_deref() {
                 name_swept_units(&mut list, own);
@@ -284,20 +327,33 @@ impl Worker {
                     "kind": def.kind as i32,
                 }),
             );
-            if presence.as_ref().is_some_and(|found| !found[index]) {
+            // This one has answered OBD. Some let the first question of a
+            // diagnostic session pass and answer the next one (issue 427).
+            let certain = heard.iter().any(|d| d.request == def.request);
+            if !certain && presence.as_ref().is_some_and(|found| !found[index]) {
                 continue;
             }
             let cancel = self.cancel.clone();
             let is_cancelled = move || cancel.load(Ordering::SeqCst);
             // The units the survey heard are read straight away, the
             // others get one short question.
-            let result = scan_ecus_after_survey(
-                &mut self.elm,
-                std::slice::from_ref(def),
-                &surveyed,
-                None,
-                Some(&is_cancelled),
-            );
+            let mut ask = || {
+                scan_ecus_after_survey(
+                    &mut self.elm,
+                    std::slice::from_ref(def),
+                    &surveyed,
+                    None,
+                    Some(&is_cancelled),
+                )
+            };
+            let mut result = ask();
+            if certain
+                && result
+                    .first()
+                    .is_some_and(|e| !e.present && !e.refused_by_adapter)
+            {
+                result = ask();
+            }
             let Some(ecu) = result.first().filter(|e| e.present) else {
                 if let Some(ecu) = result.first().filter(|e| e.refused_by_adapter) {
                     not_asked += 1;

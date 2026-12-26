@@ -324,6 +324,44 @@ pub fn generic_ecu_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// The unit behind a 29-bit answer 18DAF1xx (ISO 15765-4), asked at 18DAxxF1.
+/// None for any other id and for the tester's own address F1.
+pub fn wide_unit(response: u32) -> Option<EcuDefinition> {
+    let unit = response & 0xFF;
+    if response & 0x1FFF_FF00 != 0x18DA_F100 || unit == 0xF1 {
+        return None;
+    }
+    let request = 0x18DA_00F1 | (unit << 8);
+    // The addresses the standard gives to engine and gearbox (SAE J2178).
+    let kind = match unit {
+        0x10..=0x17 => EcuKind::Engine,
+        0x18..=0x1F => EcuKind::Gearbox,
+        _ => EcuKind::Other,
+    };
+    let mut out = sweep_entry(request, kind);
+    out.response = response;
+    out.extended29 = true;
+    Some(out)
+}
+
+/// The sweep for a car that talks with 29 bit: every address 18DAxxF1 that the
+/// list of some brand holds, engine and gearbox first. The names stay open,
+/// because the brand is not known.
+pub fn wide_ecu_sweep() -> Vec<EcuDefinition> {
+    let mut answers: Vec<u32> = ECU_ROWS
+        .iter()
+        .filter(|row| row.extended29)
+        .filter(|row| !NAMED_ONLY.contains(&(row.family, row.response)))
+        .filter(|row| !ALARM_UNITS.contains(&(row.family, row.request)))
+        .map(|row| row.response)
+        .collect();
+    answers.sort_unstable();
+    answers.dedup();
+    let mut out: Vec<EcuDefinition> = answers.into_iter().filter_map(wide_unit).collect();
+    out.sort_by_key(|d| d.kind);
+    out
+}
+
 /// BMW and Mini from the F series on (about 2007): every diagnostic address
 /// 0x00 to 0x7F over the gateway, with the names of the known units. Slower
 /// than the list, finds units the list does not know.
@@ -551,6 +589,37 @@ mod tests {
         let mut list = plain.clone();
         name_swept_units(&mut list, "");
         assert_eq!(list, plain);
+    }
+
+    /// Issue 427: a car with 29-bit addresses and no known brand.
+    #[test]
+    fn the_wide_sweep_asks_where_some_brand_has_a_unit() {
+        let _lang = english();
+        let list = wide_ecu_sweep();
+        assert_eq!(
+            (list[0].request, list[0].response),
+            (0x18DA_10F1, 0x18DA_F110)
+        );
+        assert_eq!(list[0].kind, EcuKind::Engine);
+        for unit in ecu_definitions("FIAT").iter().filter(|d| d.extended29) {
+            assert!(list.iter().any(|d| d.request == unit.request), "{unit:?}");
+        }
+        let mut seen = HashSet::new();
+        for unit in &list {
+            assert!(unit.extended29 && unit.family.is_empty(), "{unit:?}");
+            assert!(seen.insert(unit.request), "{unit:?}");
+            assert_eq!(wide_unit(unit.response).as_ref(), Some(unit));
+        }
+        assert!(list.len() < 60, "{}", list.len());
+        // The names come with the brand.
+        let mut named = list.clone();
+        name_swept_units(&mut named, "FIAT");
+        let body = named.iter().find(|d| d.request == 0x18DA_40F1).unwrap();
+        assert_eq!(body.name, "Body control (BCM) (18DA40F1)");
+        // The tester itself, an 11-bit answer, another scheme.
+        for other in [0x18DA_F1F1, 0x7E8, 0x142A_F111] {
+            assert_eq!(wide_unit(other), None);
+        }
     }
 
     #[test]

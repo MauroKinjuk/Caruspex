@@ -1,7 +1,9 @@
-// "Which model is it?" on the start page, when the VIN fits several.
-import { Select } from "../../components/ui";
+// "Which model is it?" on the start page, when the VIN fits several or the car
+// tells none.
+import { Button, Select } from "../../components/ui";
 import { translator } from "../../i18n";
 import { currentKey, modelKey } from "../../lib/vehicleIdentity";
+import { navigate } from "../../shell/nav";
 import { chooseModel, useSession } from "../../state/session";
 import { findCar, useGarage } from "../../state/garage";
 
@@ -11,6 +13,19 @@ export function ModelChoice() {
   const carId = useSession((s) => s.carId || s.vin);
   const choices = useSession((s) => s.identity?.choices);
   const saved = useGarage(() => currentKey(findCar(carId)?.model ?? ""));
+  const known = useSession((s) => s.identity?.known === true);
+  // Only once the car was asked and the garage has had its say.
+  const noVin = useSession((s) => !s.vin && s.lastFingerprint !== null && s.pendingIdPrompt === null && !s.j1939);
+  if (noVin) {
+    return (
+      <div className="dash-model">
+        {known ? null : <span className="subtle">{tr("Dieses Auto nennt keine Fahrgestellnummer. Mit dem Modell findet Caruspex mehr Steuergeräte und Werte.")}</span>}
+        <Button icon="car" onClick={() => navigate("vehicles")}>
+          {known ? tr("Modell ändern") : tr("Modell wählen")}
+        </Button>
+      </div>
+    );
+  }
   if (!choices || choices.length === 0) return null;
   const chosen = choices.some((g) => modelKey(g) === saved) ? saved : "";
   const options = choices.map((g) => ({ value: modelKey(g), label: g.displayName }));

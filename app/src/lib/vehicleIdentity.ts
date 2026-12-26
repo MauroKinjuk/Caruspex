@@ -111,6 +111,15 @@ export function currentKey(saved: string): string {
   return RENAMED[saved] ?? saved;
 }
 
+// The catalog entry a garage remembers, null when the catalog has it no more.
+export async function generationOf(saved: string): Promise<VehicleGenerationInfo | null> {
+  const key = currentKey(saved);
+  const [brand = "", model = ""] = key.split("|");
+  if (!model) return null;
+  const list = await call("catalog_generations", { brand, model });
+  return list.find((g) => modelKey(g) === key) ?? null;
+}
+
 // What the vehicle page lists for a VIN. `pick` is null when the VIN only
 // narrows it down: none of them is shown as if it were the car. Null when the
 // VIN says too little for a list.

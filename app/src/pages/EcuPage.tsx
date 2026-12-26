@@ -142,7 +142,7 @@ export default function EcuPage() {
   // setBrand(): every recognised car preselects its address list, or the
   // generic sweep when its brand has none.
   useEffect(() => {
-    if (!vin) return;
+    if (!vin && !brand) return;
     let stale = false;
     void call("brand_family", { brand }).then(
       (key) => !stale && setBrandFamily(key),

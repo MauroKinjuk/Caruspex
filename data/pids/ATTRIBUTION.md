@@ -56,7 +56,8 @@ sources below were added.
 - GiuliaAndStelvioDPFMonitor by dixtone,
   https://github.com/dixtone/GiuliaAndStelvioDPFMonitor at commit
   2214237a03719d8721851451f9f43841db5aebea: src/myApplication.cpp
-  (`alfa-giulia-stelvio-diesel.csv`, `alfa-giulia-stelvio-petrol.csv`).
+  (`alfa-giulia-stelvio-diesel.csv`, `alfa-giulia-stelvio-petrol.csv`,
+  `fiat-doblo-diesel.csv`).
   Licence: `LICENSE-GiuliaAndStelvioDPFMonitor`.
 - evDash, https://github.com/nickn17/evDash at commit
   0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f: src/CarRenaultZoe.cpp,

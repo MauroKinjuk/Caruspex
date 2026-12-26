@@ -307,6 +307,7 @@ Ciò che finora è stato davvero provato con Caruspex, elencato onestamente. Tut
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Cavo KKL, VAG 409.1, FTDI FT232R | • guasti letti: motore, ABS, airbag, quadro strumenti<br>• risponde: immobilizzatore<br>• blocchi di misura | • non trovato: climatizzatore<br>• modificato in 0.30.0, non ancora confermato sull'auto | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Cavo KKL, FTDI FT232R | • guasti letti: motore, ABS, airbag, quadro strumenti<br>• risponde: immobilizzatore<br>• blocchi di misura | • risponde solo a volte: ABS<br>• non trovato: climatizzatore<br>• modificato in 0.30.0, non ancora confermato sull'auto | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), con registro |
 | BMW i4 G26 | Cavo di rete ENET | • 28 centraline con i loro guasti<br>• batteria ad alta tensione e contachilometri | valori OBD con questo cavo | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), con registro |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) | singole centraline | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | nessuna, test dell'adattatore senza auto | OBDLink con il chip STN2232 | chip, firmware e comandi riconosciuti |  |  |
 |  | tutti gli altri adattatori e interfacce |  | non ancora provati su un'auto vera |  |
@@ -577,7 +578,7 @@ Codice, dati e traduzioni di:
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-Segnalazioni da auto e computer reali che hanno portato a una correzione: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+Segnalazioni da auto e computer reali che hanno portato a una correzione: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

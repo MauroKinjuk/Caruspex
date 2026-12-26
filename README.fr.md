@@ -307,6 +307,7 @@ Ce qui a vraiment été essayé avec Caruspex jusqu'ici, en toute honnêteté. T
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Câble KKL, VAG 409.1, FTDI FT232R | • défauts lus : moteur, ABS, airbag, combiné d'instruments<br>• répond : antidémarrage<br>• blocs de mesure | • non trouvé : climatisation<br>• modifié en 0.30.0, pas encore confirmé sur la voiture | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Câble KKL, FTDI FT232R | • défauts lus : moteur, ABS, airbag, combiné d'instruments<br>• répond : antidémarrage<br>• blocs de mesure | • ne répond que parfois : ABS<br>• non trouvé : climatisation<br>• modifié en 0.30.0, pas encore confirmé sur la voiture | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), avec journal |
 | BMW i4 G26 | Câble réseau ENET | • 28 calculateurs avec leurs défauts<br>• batterie haute tension et compteur kilométrique | valeurs OBD par ce câble | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), avec journal |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | valeurs en direct, moniteurs de préparation et défauts par OBD (la voiture ne donne pas de VIN) | calculateurs un par un | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | valeurs en direct, moniteurs de préparation et défauts par OBD (la voiture ne donne pas de VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | aucune, test de l'adaptateur sans voiture | OBDLink avec la puce STN2232 | puce, firmware et commandes reconnus |  |  |
 |  | tous les autres adaptateurs et interfaces |  | pas encore testés sur une vraie voiture |  |
@@ -577,7 +578,7 @@ Code, données et traductions par :
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-Signalements de vraies voitures et de vrais ordinateurs qui ont mené à une correction : [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+Signalements de vraies voitures et de vrais ordinateurs qui ont mené à une correction : [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

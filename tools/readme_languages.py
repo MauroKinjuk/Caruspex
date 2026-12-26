@@ -80,7 +80,7 @@ SPONSORS = "[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](h
 # GitHub names in the order of their first commit.
 CONTRIBUTORS = ["SenseiIssei", "lkusinski", "davidelang", "a0548499477", "iceyy-y"]
 # Whose report led to a fix, in the order of the issues.
-REPORTERS = ["harrifi", "FranzBranntvino", "rb9b45n62s-spec", "San0M", "tolgakurtuluss", "matt2005"]
+REPORTERS = ["harrifi", "FranzBranntvino", "rb9b45n62s-spec", "San0M", "tolgakurtuluss", "matt2005", "janokary"]
 # Caruspex Web and the fault code database (docs/site/dtc_build.py), in the reader's language.
 WEB_URL = "https://senseiissei.github.io/Caruspex/web/index.html?lang={code}"
 DTC_URL = "https://senseiissei.github.io/Caruspex/{code}/dtc/index.html"

@@ -307,6 +307,7 @@ Apa yang sungguh sudah dicoba dengan Caruspex sejauh ini, dicatat dengan jujur. 
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Kabel KKL, VAG 409.1, FTDI FT232R | • gangguan terbaca: mesin, ABS, airbag, panel instrumen<br>• menjawab: imobilizer<br>• blok pengukuran | • tidak ditemukan: AC<br>• diubah di 0.30.0, belum dipastikan di mobil | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Kabel KKL, FTDI FT232R | • gangguan terbaca: mesin, ABS, airbag, panel instrumen<br>• menjawab: imobilizer<br>• blok pengukuran | • hanya kadang menjawab: ABS<br>• tidak ditemukan: AC<br>• diubah di 0.30.0, belum dipastikan di mobil | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), dengan log |
 | BMW i4 G26 | Kabel jaringan ENET | • 28 unit kontrol beserta gangguannya<br>• baterai tegangan tinggi dan odometer | nilai OBD lewat kabel ini | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), dengan log |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | nilai langsung, kesiapan, dan gangguan lewat OBD (mobil tidak melaporkan VIN) | unit kontrol satu per satu | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | nilai langsung, kesiapan, dan gangguan lewat OBD (mobil tidak melaporkan VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | tidak ada, tes adaptor tanpa mobil | OBDLink dengan chip STN2232 | chip, firmware, dan perintah dikenali |  |  |
 |  | semua adaptor dan antarmuka lain |  | belum diuji di mobil sungguhan |  |
@@ -577,7 +578,7 @@ Kode, data, dan terjemahan oleh:
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-Laporan dari mobil dan komputer nyata yang menghasilkan perbaikan: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+Laporan dari mobil dan komputer nyata yang menghasilkan perbaikan: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

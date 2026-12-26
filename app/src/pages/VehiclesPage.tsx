@@ -19,7 +19,7 @@ import { bodyStyleFor, identifyGeneration, vinHits } from "../lib/vehicleIdentit
 import { navigate } from "../shell/nav";
 import { startYear } from "./connect/shared";
 import { cableNote } from "../state/kLine";
-import { setProMode, useSession } from "../state/session";
+import { chooseModel, setProMode, useSession } from "../state/session";
 import "./VehiclesPage.css";
 
 const tr = translator("caruspex::VehiclesPage");
@@ -85,6 +85,8 @@ export default function VehiclesPage() {
   const detailTurn = useRef(0);
 
   const sessionVin = useSession((s) => s.vin);
+  // A connected car without a VIN: its owner says here which one it is.
+  const unnamed = useSession((s) => s.connected && !s.vin && !s.j1939 && s.lastFingerprint !== null);
 
   useEffect(() => {
     void call("catalog_size").then(setSize).catch(() => setSize(0));
@@ -481,8 +483,20 @@ export default function VehiclesPage() {
             ) : null}
             {detail.generation.note ? <p className="hint vehicles-line">{detail.generation.note}</p> : null}
             <div>
+              {unnamed ? (
+                <Button
+                  variant="primary"
+                  icon="check"
+                  className="vehicles-mine"
+                  onClick={() => {
+                    void chooseModel(detail.generation).then(() => navigate("start"));
+                  }}
+                >
+                  {tr("Das ist das verbundene Auto")}
+                </Button>
+              ) : null}
               <Button
-                variant="primary"
+                variant={unnamed ? undefined : "primary"}
                 icon="plug"
                 disabled={support === 0}
                 onClick={() => {

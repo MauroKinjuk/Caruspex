@@ -1390,5 +1390,101 @@
    "id": "Disimpan untuk mobil ini.",
    "he": "נשמר עבור הרכב הזה."
   }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Dieses Auto nennt keine Fahrgestellnummer. Mit dem Modell findet Caruspex mehr Steuergeräte und Werte.",
+  "en": "This car does not tell its VIN. With the model Caruspex finds more control units and values.",
+  "tr": {
+   "es": "Este coche no indica su número de bastidor. Con el modelo, Caruspex encuentra más centralitas y valores.",
+   "fr": "Cette voiture ne donne pas son numéro de châssis. Avec le modèle, Caruspex trouve plus de calculateurs et de valeurs.",
+   "pt": "Este carro não informa o número do chassi. Com o modelo, o Caruspex encontra mais unidades de controle e valores.",
+   "it": "Questa auto non comunica il numero di telaio. Con il modello Caruspex trova più centraline e valori.",
+   "nl": "Deze auto geeft geen chassisnummer. Met het model vindt Caruspex meer regeleenheden en waarden.",
+   "pl": "To auto nie podaje numeru VIN. Znając model, Caruspex znajdzie więcej sterowników i wartości.",
+   "cs": "Toto auto neudává VIN. S modelem najde Caruspex více řídicích jednotek a hodnot.",
+   "ru": "Эта машина не сообщает VIN. Зная модель, Caruspex найдёт больше блоков управления и значений.",
+   "uk": "Це авто не повідомляє VIN. Знаючи модель, Caruspex знайде більше блоків керування та значень.",
+   "tr": "Bu araç şasi numarasını bildirmiyor. Model bilinirse Caruspex daha çok kontrol ünitesi ve değer bulur.",
+   "ar": "هذه السيارة لا تعطي رقم الهيكل. بمعرفة الطراز يجد Caruspex وحدات تحكم وقيماً أكثر.",
+   "zh": "这辆车不提供车架号。选定车型后，Caruspex 能找到更多控制单元和数值。",
+   "ja": "この車は車台番号を返しません。車種を選ぶと、Caruspex はより多くの制御ユニットと値を見つけられます。",
+   "ko": "이 차는 차대번호를 알려 주지 않습니다. 모델을 고르면 Caruspex가 더 많은 제어 장치와 값을 찾습니다.",
+   "hi": "यह कार अपना VIN नहीं बताती। मॉडल पता होने पर Caruspex ज़्यादा कंट्रोल यूनिट और मान ढूँढता है।",
+   "id": "Mobil ini tidak memberikan nomor rangka. Dengan modelnya, Caruspex menemukan lebih banyak unit kontrol dan nilai.",
+   "he": "הרכב הזה לא מוסר מספר שלדה. עם הדגם Caruspex מוצא יותר יחידות בקרה וערכים."
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Modell wählen",
+  "en": "Choose the model",
+  "tr": {
+   "es": "Elegir el modelo",
+   "fr": "Choisir le modèle",
+   "pt": "Escolher o modelo",
+   "it": "Scegli il modello",
+   "nl": "Model kiezen",
+   "pl": "Wybierz model",
+   "cs": "Vybrat model",
+   "ru": "Выбрать модель",
+   "uk": "Вибрати модель",
+   "tr": "Modeli seç",
+   "ar": "اختيار الطراز",
+   "zh": "选择车型",
+   "ja": "車種を選ぶ",
+   "ko": "모델 선택",
+   "hi": "मॉडल चुनें",
+   "id": "Pilih model",
+   "he": "בחירת דגם"
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Modell ändern",
+  "en": "Change the model",
+  "tr": {
+   "es": "Cambiar el modelo",
+   "fr": "Changer le modèle",
+   "pt": "Alterar o modelo",
+   "it": "Cambia modello",
+   "nl": "Model wijzigen",
+   "pl": "Zmień model",
+   "cs": "Změnit model",
+   "ru": "Изменить модель",
+   "uk": "Змінити модель",
+   "tr": "Modeli değiştir",
+   "ar": "تغيير الطراز",
+   "zh": "更改车型",
+   "ja": "車種を変更",
+   "ko": "모델 변경",
+   "hi": "मॉडल बदलें",
+   "id": "Ubah model",
+   "he": "שינוי דגם"
+  }
+ },
+ {
+  "context": "caruspex::VehiclesPage",
+  "de": "Das ist das verbundene Auto",
+  "en": "This is the connected car",
+  "tr": {
+   "es": "Este es el coche conectado",
+   "fr": "C'est la voiture connectée",
+   "pt": "Este é o carro conectado",
+   "it": "Questa è l'auto collegata",
+   "nl": "Dit is de verbonden auto",
+   "pl": "To jest połączone auto",
+   "cs": "Toto je připojené auto",
+   "ru": "Это подключённая машина",
+   "uk": "Це підключене авто",
+   "tr": "Bağlı araç bu",
+   "ar": "هذه هي السيارة المتصلة",
+   "zh": "这就是已连接的车",
+   "ja": "接続中の車はこれです",
+   "ko": "연결된 차가 이 차예요",
+   "hi": "यही जुड़ी हुई कार है",
+   "id": "Ini mobil yang terhubung",
+   "he": "זה הרכב המחובר"
+  }
  }
 ]

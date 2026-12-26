@@ -1,0 +1,28 @@
+# Fiat Doblò (263) with the 1.6 Multijet diesel engine: particulate filter and
+# oil from the engine (18DA10F1).
+#
+# Sources:
+#   GiuliaAndStelvioDPFMonitor   github.com/dixtone/GiuliaAndStelvioDPFMonitor
+#             at commit 2214237a03719d8721851451f9f43841db5aebea (MIT, see
+#             LICENSE-GiuliaAndStelvioDPFMonitor): identifiers and equations,
+#             written for the diesel Giulia and Stelvio
+#   issue 427 github.com/SenseiIssei/Caruspex/issues/427: the owner of a Doblò
+#             1.6 Multijet of 2013 read the same identifiers with a script of
+#             their own, before and after a regeneration, and the values fit
+#             the car (20.8 km since the last one, then 0; 44, then 45 of them)
+# Tried on that one car. Not listed: the filter temperature 22 18DE, which
+# answered with 15 to 29 °C behind a hot engine, so the sensor or the equation
+# is wrong there.
+#
+#@ id: fiat-doblo-diesel
+#@ title_de: Fiat Doblò, Diesel
+#@ title_en: Fiat Doblò, diesel
+#@ category: custom
+#@ match: Fiat|Doblò|2010-2021
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: GiuliaAndStelvioDPFMonitor src/myApplication.cpp, pidList (diesel); issue 427
+Particulate filter soot load,DPF soot,2218E4,INT16(A:B)*1000/65535,0,1000,%,18DA10F1,18DAF110,Rußbeladung Partikelfilter,Rußbeladung
+Distance since last regeneration,DPF km,223807,INT24(A:B:C)/10,0,5000,km,18DA10F1,18DAF110,Strecke seit letzter Regeneration,DPF km
+Number of regenerations,DPF count,2218A4,INT16(A:B),0,65535,,18DA10F1,18DAF110,Anzahl der Regenerationen,DPF Anzahl
+Particulate filter differential pressure,DPF dP,2218E2,INT16(A:B)-32767,-100,1000,mbar,18DA10F1,18DAF110,Differenzdruck Partikelfilter,DPF dP
+Engine oil deterioration,Oil age,223813,INT16(A:B)*100/65535,0,100,%,18DA10F1,18DAF110,Alterung des Motoröls,Ölalter

@@ -307,6 +307,7 @@ KKL 케이블은 K-Line을 그대로 통과시키므로 Caruspex가 프로토콜
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL 케이블, VAG 409.1, FTDI FT232R | • 고장 읽음: 엔진, ABS, 에어백, 계기판<br>• 응답함: 이모빌라이저<br>• 측정 블록 | • 찾지 못함: 에어컨<br>• 0.30.0에서 변경, 차에서는 아직 확인되지 않음 | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL 케이블, FTDI FT232R | • 고장 읽음: 엔진, ABS, 에어백, 계기판<br>• 응답함: 이모빌라이저<br>• 측정 블록 | • 가끔만 응답함: ABS<br>• 찾지 못함: 에어컨<br>• 0.30.0에서 변경, 차에서는 아직 확인되지 않음 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), 로그 포함 |
 | BMW i4 G26 | ENET 네트워크 케이블 | • 제어 장치 28개와 그 고장<br>• 고전압 배터리와 주행거리 | 이 케이블로 읽는 OBD 값 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), 로그 포함 |
+| Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD로 실시간 값, 준비 상태, 고장 (차가 차대번호를 알려 주지 않음) | 개별 제어 장치 | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD로 실시간 값, 준비 상태, 고장 (차가 차대번호를 알려 주지 않음) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
 | 없음, 차 없이 한 어댑터 시험 | STN2232 칩이 든 OBDLink | 칩, 펌웨어, 명령을 제대로 인식 |  |  |
 |  | 그 밖의 모든 어댑터와 인터페이스 |  | 아직 실제 차에서 시험하지 않음 |  |
@@ -577,7 +578,7 @@ OBD 모드 04는 고장 메모리, 프리즈 프레임, 준비 상태 모니터�
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
 
-실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->
