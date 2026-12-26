@@ -130,7 +130,10 @@ jobs:
           path: ${{ runner.temp }}/first-start.png
           if-no-files-found: ignore
 
+      # About 7 minutes. A limit of its own, because a job that runs into its
+      # limit loses the log.
       - name: App for the phone, unsigned
+        timeout-minutes: 20
         env:
           VERSION: ${{ steps.app.outputs.version }}
         run: |
