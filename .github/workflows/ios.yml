@@ -104,11 +104,15 @@ jobs:
           [ "$languages" = 18 ] || { echo "::error::Permission texts in $languages instead of 18 languages." >&2; exit 1; }
           test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::The privacy manifest is missing." >&2; exit 1; }
 
-      # Starts, stays alive and says what it needs while nothing happens.
+      # Starts, stays alive and says what it needs while nothing happens. About
+      # 3 minutes. A limit of its own and every command in the log, because a
+      # job that runs into its limit loses the log.
       - name: First start in the simulator
+        timeout-minutes: 15
         env:
           APP: ${{ steps.app.outputs.path }}
         run: |
+          set -x
           udid=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next(d["udid"] for r, l in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in l if d["name"].startswith("iPhone")))')
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" "$APP"
@@ -123,6 +127,8 @@ jobs:
           footprint "$pid" | head -n 5 || true
           xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/first-start.png"
           kill -0 "$pid" || { echo "::error::The app did not stay open." >&2; exit 1; }
+          # The next step needs the memory.
+          xcrun simctl shutdown "$udid"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -130,8 +136,7 @@ jobs:
           path: ${{ runner.temp }}/first-start.png
           if-no-files-found: ignore
 
-      # About 7 minutes. A limit of its own, because a job that runs into its
-      # limit loses the log.
+      # About 7 minutes, with a limit of its own as above.
       - name: App for the phone, unsigned
         timeout-minutes: 20
         env:
