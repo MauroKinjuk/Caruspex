@@ -39,8 +39,9 @@ jobs:
   # the code of all the packages it builds.
   ios:
     name: iOS
-    # Xcode 26: App Store Connect takes nothing older since April 2026.
-    runs-on: macos-26
+    # Xcode 27: App Store Connect takes nothing older from April 2027 on and
+    # writes a mail about every older build until then.
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -103,33 +104,21 @@ jobs:
           [ "$languages" = 18 ] || { echo "::error::Permission texts in $languages instead of 18 languages." >&2; exit 1; }
           test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::The privacy manifest is missing." >&2; exit 1; }
 
-      # Starts, stays alive and says what it needs while nothing happens.
-      - name: First start in the simulator
+      # A tar, because the artifact alone would lose the right to run.
+      - name: Keep it for the first start
         env:
           APP: ${{ steps.app.outputs.path }}
-        run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next(d["udid"] for r, l in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in l if d["name"].startswith("iPhone")))')
-          xcrun simctl bootstatus "$udid" -b
-          xcrun simctl install "$udid" "$APP"
-          pid=$(xcrun simctl launch "$udid" dev.senseiissei.caruspex | awk '{print $2}')
-          sleep 30
-          usage() { ps -axo pid=,rss=,time=,comm= | grep -E "^ *$pid |WebKit\.(WebContent|GPU|Networking)" | sed 's#/.*/##' || true; }
-          echo "pid, memory (KB), CPU time, process"
-          usage
-          sleep 30
-          echo "30 seconds later"
-          usage
-          footprint "$pid" | head -n 5 || true
-          xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/first-start.png"
-          kill -0 "$pid" || { echo "::error::The app did not stay open." >&2; exit 1; }
+        run: tar -czf "$RUNNER_TEMP/simulator-app.tgz" -C "$(dirname "$APP")" "$(basename "$APP")"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
         with:
-          name: ios-first-start
-          path: ${{ runner.temp }}/first-start.png
-          if-no-files-found: ignore
+          name: ios-simulator-app
+          path: ${{ runner.temp }}/simulator-app.tgz
+          retention-days: 1
 
+      # About 7 minutes. A limit of its own, because a job that runs into its
+      # limit loses the log.
       - name: App for the phone, unsigned
+        timeout-minutes: 20
         env:
           VERSION: ${{ steps.app.outputs.version }}
         run: |
@@ -140,6 +129,9 @@ jobs:
           have="$(read_plist CFBundleShortVersionString) $(read_plist CFBundleVersion) $(read_plist DTPlatformName)"
           want="$VERSION $VERSION iphoneos"
           [ "$have" = "$want" ] || { echo "::error::The archive is $have instead of $want." >&2; exit 1; }
+          sdk=$(read_plist DTSDKName)
+          echo "Built with $sdk"
+          [[ "$sdk" =~ ^iphoneos([0-9]+) && "${BASH_REMATCH[1]}" -ge 27 ]] || { echo "::error::Built with $sdk, Apple wants iOS 27 or later." >&2; exit 1; }
           app=$(dirname "$plist")
           # Apple reads the app after the upload and refuses one that knows a
           # protected part of the phone without a text for it, or UIWebView.
@@ -172,6 +164,50 @@ jobs:
           path: ${{ runner.temp }}/ios-archive.tgz
           retention-days: 7
 
+  # The app of the job above on an iPhone of iOS 26. On the runner with Xcode 27
+  # a started simulator takes the whole machine and never settles
+  # (actions/runner-images#15553), and nothing is built here.
+  first-start:
+    name: iOS first start
+    needs: ios
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-simulator-app
+          path: simulator
+
+      # Starts, stays alive and says what it needs while nothing happens. About
+      # 5 minutes. A limit of its own and every command in the log, because a
+      # job that runs into its limit loses the log.
+      - name: First start in the simulator
+        timeout-minutes: 15
+        run: |
+          set -x
+          tar -xzf simulator/simulator-app.tgz
+          udid=$(xcrun simctl list devices available -j | python3 -c 'import json, sys; print(next(d["udid"] for r, l in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in l if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" Caruspex.app
+          pid=$(xcrun simctl launch "$udid" dev.senseiissei.caruspex | awk '{print $2}')
+          sleep 30
+          usage() { ps -axo pid=,rss=,time=,comm= | grep -E "^ *$pid |WebKit\.(WebContent|GPU|Networking)" | sed 's#/.*/##' || true; }
+          echo "pid, memory (KB), CPU time, process"
+          usage
+          sleep 30
+          echo "30 seconds later"
+          usage
+          footprint "$pid" | head -n 5 || true
+          xcrun simctl io "$udid" screenshot "$RUNNER_TEMP/first-start.png"
+          kill -0 "$pid" || { echo "::error::The app did not stay open." >&2; exit 1; }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ios-first-start
+          path: ${{ runner.temp }}/first-start.png
+          if-no-files-found: ignore
+
   # As in build.yml: no upload while a known vulnerability is open. Linux.
   audit:
     name: Audit
@@ -185,9 +221,9 @@ jobs:
   ios-testflight:
     name: iOS TestFlight
     if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.fork
-    needs: [ios, audit]
-    # Xcode 26, as above.
-    runs-on: macos-26
+    needs: [ios, first-start, audit]
+    # Xcode 27, as above.
+    runs-on: xcode-27
     timeout-minutes: 30
     environment: app-store
     permissions: {}

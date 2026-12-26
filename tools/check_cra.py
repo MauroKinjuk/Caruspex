@@ -60,7 +60,7 @@ CHECKS = {
     "ios.yml": {
         "ios": ["(serialport|io-kit-sys|ureq|rustls|ring)", "PrivacyInfo.xcprivacy"],
         "audit": ["uses: ./.github/workflows/audit.yml", "if: startsWith(github.ref, 'refs/tags/v')"],
-        "ios-testflight": ["needs: [ios, audit]", "environment: app-store"],
+        "ios-testflight": ["needs: [ios, first-start, audit]", "environment: app-store"],
     },
     "audit.yml": {
         "": ["schedule:", "- cron:", "workflow_call:", "pull_request:"],
