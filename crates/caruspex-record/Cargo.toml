@@ -15,6 +15,7 @@ caruspex-link.workspace = true
 caruspex-protocols.workspace = true
 caruspex-net.workspace = true
 miniz_oxide.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true

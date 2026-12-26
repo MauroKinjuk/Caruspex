@@ -3,10 +3,11 @@
 // and written in the format and at the place of the Qt version, so existing
 // garages load: garage.json in QStandardPaths::AppDataLocation, which is
 // <data dir>/Caruspex/Caruspex (organisation and application name).
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
+use caruspex_record::PersistedPidState;
 use serde::{Deserialize, Serialize};
 
 use crate::settings::write_atomically;
@@ -179,6 +180,14 @@ pub(crate) struct GarageOwnValues {
     pub off: Vec<String>,
     pub along: Vec<String>,
     pub stand_ins: Vec<GarageStandIn>,
+    /// Refs (`own|...` / `pack|...`) whose stateful equation slots persist
+    /// across disconnects and restarts for this car.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub persist: Vec<String>,
+    /// Serialized per-PID equation state snapshots for the refs in `persist`,
+    /// keyed by ref (`own|...` / `pack|...`).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub saved_state: BTreeMap<String, PersistedPidState>,
 }
 
 /// `value` is read for the standard PID `pid`.
@@ -757,6 +766,32 @@ pub(crate) fn damaged_notice(path: &Path) -> Option<PathBuf> {
 pub(crate) fn damaged_seen(path: &Path) -> Result<(), String> {
     let copy = damaged_copy(path);
     std::fs::rename(&copy, seen_copy(&copy)).map_err(|e| e.to_string())
+}
+
+/// Updates `own_values.saved_state` for one car directly in `garage.json`.
+/// Used on clean worker shutdown when the webview is already closed.
+pub(crate) fn update_saved_equation_state(
+    path: &Path,
+    car_id: &str,
+    states: &BTreeMap<String, PersistedPidState>,
+) -> Result<(), String> {
+    if car_id.is_empty() || states.is_empty() {
+        return Ok(());
+    }
+    let mut cars = load(path)?;
+    let Some(car) = cars
+        .iter_mut()
+        .find(|c| c.id == car_id || (!c.vin.is_empty() && c.vin == car_id))
+    else {
+        return Ok(());
+    };
+    let own = car.own_values.get_or_insert_with(GarageOwnValues::default);
+    for (r, snap) in states {
+        if own.persist.contains(r) {
+            own.saved_state.insert(r.clone(), snap.clone());
+        }
+    }
+    save(path, &cars)
 }
 
 pub(crate) fn save(path: &Path, cars: &[GarageCar]) -> Result<(), String> {

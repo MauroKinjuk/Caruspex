@@ -1,7 +1,7 @@
 // What is kept of the owner's switches, and what the backend gets of them.
 import { describe, expect, it } from "vitest";
 import type { CustomRow, GarageCar } from "../api";
-import { garageStore, importGarage, setOwnValues } from "./garage";
+import { garageStore, importGarage, setOwnValues, setSavedEquationState } from "./garage";
 import { cleanOwnValues, isOff, packOff, refOf, switchAll, switchValue } from "./ownValues";
 
 const row = (key: number, name: string, pack = ""): CustomRow => ({ key, name, shortName: name, unit: "%", pack, source: "", request: "2216C1", header: "C410F1" });
@@ -32,10 +32,35 @@ describe("own values", () => {
 
   it("leaves out what is damaged", () => {
     const value = refOf(row(1, "A"));
+    const other = refOf(row(2, "B"));
+    const snap = { version: 1, equation: "TOT(0:A)", savedAtSecs: 100, slots: [] };
     expect(cleanOwnValues("no")).toEqual(none);
     expect(
-      cleanOwnValues({ off: [value, value, 5, "rm -r"], along: "x", standIns: [null, { pid: 47, value }, { pid: 47, value }, { pid: "a", value }, { pid: 5, value: "x" }] }),
-    ).toEqual({ off: [value], along: [], standIns: [{ pid: 47, value, always: false }] });
+      cleanOwnValues({
+        off: [value, value, 5, "rm -r"],
+        along: "x",
+        standIns: [null, { pid: 47, value }, { pid: 47, value }, { pid: "a", value }, { pid: 5, value: "x" }],
+        persist: [value, value, 42, "bad"],
+        savedState: { [value]: snap, [other]: snap, broken: { version: 99 } },
+      }),
+    ).toEqual({
+      off: [value],
+      along: [],
+      standIns: [{ pid: 47, value, always: false }],
+      persist: [value],
+      savedState: { [value]: snap },
+    });
+  });
+
+  it("merges saved equation state only for persisted refs of a car", () => {
+    const kept = refOf(row(1, "FuelSmooth"));
+    const untagged = refOf(row(2, "Temp"));
+    const snap = { version: 1, equation: "SLEW(0.05:A)", savedAtSecs: 1000, slots: [] };
+    const car = { vin: "WVWZZZ1JZ3W000002", name: "Van", description: "", note: "", firstSeen: "", lastSeen: "", checks: [], fuel: [], trips: [], services: [] } as unknown as GarageCar;
+    garageStore.set({ cars: [car], loaded: true, locked: false });
+    setOwnValues(car.vin, { ...none, persist: [kept] });
+    setSavedEquationState(car.vin, { [kept]: snap, [untagged]: snap });
+    expect(cleanOwnValues(garageStore.get().cars[0]!.ownValues).savedState).toEqual({ [kept]: snap });
   });
 
   it("stay with the car, and a backup brings them back", () => {

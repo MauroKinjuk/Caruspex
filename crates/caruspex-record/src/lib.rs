@@ -19,9 +19,10 @@ pub mod share;
 
 pub use custom_pids::{
     AddressBytes, CustomPid, CustomPidReader, CustomReading, EquationState, EquationValue,
-    EquationValues, NoValue, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, UnitAnswer,
-    equation_sources, is_custom_key, parse_request_hex, parse_torque_csv, read_custom,
-    values_by_unit, write_torque_csv,
+    EquationValues, MAX_TMED_SAMPLES, NoValue, PACK_KEY_BASE, PERSISTED_STATE_VERSION,
+    PersistedPidState, PersistedSlot, PersistedSlotData, PersistedTotSegment, TorqueEquation,
+    USER_KEY_BASE, UnitAnswer, equation_sources, is_custom_key, parse_request_hex,
+    parse_torque_csv, read_custom, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
 pub use json_writer::{JsonWriter, ToJson};

@@ -161,6 +161,8 @@ export interface CustomRow {
   alarm?: boolean;
   // The scale the file gives an imported value.
   range?: readonly [number, number];
+  // True when the equation uses over-time state (TOT, INTEGRAL, SLEW, TMED, HOLD, LATCH, RESET, ...).
+  stateful?: boolean;
 }
 
 // analysis::Level: 0 good, 1 info, 2 warning, 3 critical.
@@ -637,10 +639,19 @@ export interface GarageBoard {
 
 // state/ownValues.ts: which of the imported and pack values are off, which are
 // read along with every measurement, and which stand in for a standard PID.
+export interface PersistedPidState {
+  version: number;
+  equation: string;
+  savedAtSecs: number;
+  slots: { node: number; data: Record<string, unknown> }[];
+}
+
 export interface GarageOwnValues {
   off: string[];
   along: string[];
   standIns: { pid: number; value: string; always: boolean }[];
+  persist?: string[];
+  savedState?: Record<string, PersistedPidState>;
 }
 
 // The codes of the last clearing. back: when a code came back, absent while

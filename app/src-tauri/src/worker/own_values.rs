@@ -2,13 +2,16 @@
 // never asked, and which stand in for a standard PID the car does not answer
 // or answers worse. The interface keeps it with the car (state/ownValues.ts)
 // and hands it over by the keys of this start.
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_data::pids::find_pid;
 use caruspex_i18n::l;
 use caruspex_protocols::LiveValue;
-use caruspex_record::{CustomPid, CustomReading, USER_KEY_BASE, equation_sources};
+use caruspex_record::{
+    CustomPid, CustomReading, PersistedPidState, USER_KEY_BASE, equation_sources,
+};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -17,12 +20,30 @@ use super::convert::to_row;
 use crate::rows::LiveRow;
 use crate::texts::args;
 
+/// How often persisted equation state is checkpointed while live polling
+/// runs, so an unexpected stop does not lose long-term history.
+const STATE_CHECKPOINT_INTERVAL: Duration = Duration::from_secs(60);
+
+fn unix_now_secs() -> f64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64())
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct OwnValues {
     /// Not asked and not worked out, whatever page is open.
     pub off: HashSet<i32>,
     pub stand_ins: Vec<StandIn>,
+    /// Custom PID keys whose stateful equation slots persist for this car,
+    /// mapped to their stable garage ref (`own|...` / `pack|...`).
+    pub persist: HashMap<i32, String>,
+    /// Active garage car id (empty when the connected car is not in the garage).
+    pub car_id: String,
+    /// Saved equation state snapshots loaded from garage/localStorage, keyed
+    /// by runtime PID key. Consumed on hydrate and cleared before storing.
+    pub saved_state: HashMap<i32, PersistedPidState>,
 }
 
 /// The value `key` is delivered as the standard PID `pid`.
@@ -66,6 +87,7 @@ impl StandIn {
 
 impl Worker {
     pub(super) fn set_own_values(&mut self, mut own: OwnValues) {
+        let incoming_saved = std::mem::take(&mut own.saved_state);
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         own.stand_ins.retain(|s| {
             !own.off.contains(&s.key)
@@ -76,6 +98,40 @@ impl Worker {
                     .find_custom(s.key)
                     .is_some_and(|p| !p.asks_one_of(&alarm))
         });
+
+        let car_changed = self.hydrated_car_id.as_deref() != Some(own.car_id.as_str());
+        if car_changed {
+            if self.equation_state_dirty {
+                self.save_persisted_state();
+            }
+            self.equation_state.reset_all();
+            self.hydrated_keys.clear();
+            self.hydrated_car_id = Some(own.car_id.clone());
+        }
+        self.hydrated_keys.retain(|k| own.persist.contains_key(k));
+        if !incoming_saved.is_empty() {
+            let now_secs = self.equation_state.elapsed_secs();
+            let wall_secs = unix_now_secs();
+            for (&key, snapshot) in &incoming_saved {
+                if !own.persist.contains_key(&key)
+                    || self.hydrated_keys.contains(&key)
+                    || self.equation_state.has_pid_state(key)
+                {
+                    continue;
+                }
+                if let Some(pid) = self.find_custom(key) {
+                    self.equation_state.import_pid_state(
+                        key,
+                        &pid.equation,
+                        snapshot,
+                        now_secs,
+                        wall_secs,
+                    );
+                    self.hydrated_keys.insert(key);
+                }
+            }
+        }
+
         if own == self.own {
             return;
         }
@@ -234,14 +290,103 @@ impl Worker {
         list.iter().map(|p| p.key).collect()
     }
 
-    /// Values over time start anew once they are not read any more.
+    /// Collects serialized snapshots of all tagged persistent PIDs that
+    /// currently hold live equation state.
+    pub(super) fn collect_persisted_states(&self) -> BTreeMap<String, PersistedPidState> {
+        let mut out = BTreeMap::new();
+        if self.own.persist.is_empty() {
+            return out;
+        }
+        let now_secs = self.equation_state.elapsed_secs();
+        let wall_secs = unix_now_secs();
+        for (&key, ref_name) in &self.own.persist {
+            let Some(pid) = self.find_custom(key) else {
+                continue;
+            };
+            if let Some(snap) =
+                self.equation_state
+                    .export_pid_state(key, &pid.equation, now_secs, wall_secs)
+            {
+                out.insert(ref_name.clone(), snap);
+            }
+        }
+        out
+    }
+
+    /// Emits `equation_state_saved` so the interface persists snapshots to
+    /// `garage.json` (or `localStorage` when no garage car is selected).
+    pub(super) fn save_persisted_state(&mut self) {
+        let states = self.collect_persisted_states();
+        if !states.is_empty() {
+            self.emit(
+                "equation_state_saved",
+                json!({ "carId": self.own.car_id, "states": states }),
+            );
+        }
+        self.equation_state_dirty = false;
+        self.last_state_checkpoint = Instant::now();
+    }
+
+    /// Periodically checkpoints dirty persisted state during live polling.
+    pub(super) fn maybe_checkpoint_persisted_state(&mut self) {
+        if self.equation_state_dirty
+            && self.last_state_checkpoint.elapsed() >= STATE_CHECKPOINT_INTERVAL
+        {
+            self.save_persisted_state();
+        }
+    }
+
+    /// Writes persisted state directly to `garage.json` during worker shutdown
+    /// (when the webview is already closed and cannot handle events).
+    pub(super) fn flush_persisted_state_to_garage(&mut self) {
+        let states = self.collect_persisted_states();
+        if !states.is_empty()
+            && !self.own.car_id.is_empty()
+            && let Some(path) = &self.garage_path
+        {
+            let _ = crate::garage::update_saved_equation_state(path, &self.own.car_id, &states);
+        }
+        self.equation_state_dirty = false;
+    }
+
+    /// Clears all untagged PIDs while keeping tagged persistent PIDs intact.
+    pub(super) fn reset_untagged_equation_state(&mut self) {
+        if self.own.persist.is_empty() {
+            self.equation_state.reset_all();
+        } else {
+            let keep: HashSet<i32> = self.own.persist.keys().copied().collect();
+            self.equation_state.reset_untagged(&keep);
+        }
+    }
+
+    /// Explicitly resets one custom PID's live equation state.
+    pub(super) fn reset_custom_pid_state(&mut self, key: i32) {
+        self.equation_state.reset_pid(key);
+        self.hydrated_keys.remove(&key);
+    }
+
+    /// Values over time start anew once they are not read any more, unless
+    /// tagged to persist for this car (in which case their state is saved and
+    /// their timestamp anchors are cleared so the idle gap is never integrated).
     pub(super) fn forget_unread(&mut self, before: &[i32]) {
         let now = self.polled_with_sources();
+        let leaving_persisted = before
+            .iter()
+            .any(|k| !now.contains(k) && self.own.persist.contains_key(k));
+        if leaving_persisted {
+            self.save_persisted_state();
+        }
         if now.is_empty() {
-            self.equation_state.reset_all();
+            self.reset_untagged_equation_state();
+            self.equation_state.reanchor_all();
+            return;
         }
         for key in before.iter().filter(|k| !now.contains(k)) {
-            self.equation_state.reset_pid(*key);
+            if self.own.persist.contains_key(key) {
+                self.equation_state.reanchor_pid(*key);
+            } else {
+                self.equation_state.reset_pid(*key);
+            }
         }
     }
 

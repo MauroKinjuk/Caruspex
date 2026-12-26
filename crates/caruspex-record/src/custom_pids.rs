@@ -61,9 +61,45 @@
 //! LOOKUP(A:'Unknown':0='Off':1='On')
 //! ```
 //!
-//! Stateful functions (`AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`,
-//! `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`, `SLEW`) keep
-//! per-PID history in an [`EquationState`] across live polling rounds.
+//! Stateful functions (`AVG`, `RAVG`, `TAVG`, `TMED`, `EWMAF`, `RDLY`,
+//! `TDLY`, `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`, `SLEW`, `HOLD`,
+//! `LATCH`, `RESET`) keep per-PID history in an [`EquationState`] across live
+//! polling rounds:
+//!
+//! - `TMED(seconds:expr)`: rolling time-window median over `seconds`.
+//!   `seconds = 0` means all readings of the session (bounded by a sample cap).
+//!   Negative `seconds` is an error.
+//! - `HOLD(expr:freeze_cond)`: passes `expr` through (and remembers it) while
+//!   `freeze_cond` is 0; while `freeze_cond` is non-zero, freezes and returns
+//!   the last stored value (number or text). Before any value has been seen,
+//!   returns missing.
+//! - `LATCH(expr:trigger)`: captures and stores `expr` (number or text) while
+//!   `trigger` is non-zero, and keeps returning that captured value while
+//!   `trigger` is 0 (or missing), without stopping `expr` from updating. Before
+//!   any trigger has captured a value, returns missing.
+//! - `RESET(expr:cond)`: evaluates `cond` first; when `cond` is non-zero,
+//!   clears every stateful slot inside `expr`'s subtree before evaluating
+//!   `expr` (so `SLEW` snaps to the current input, `TOT`/`INTEGRAL` restart
+//!   from 0, etc.). When `cond` is missing, `RESET` does not clear state so a
+//!   transient missing reading cannot wipe long-term history.
+//!
+//! Worked multi-PID examples:
+//!
+//! ```text
+//! Cond1       = val{RawFuel} - val{FuelSmooth} gt 15
+//! Cond2       = val{ManualReset} gt 0
+//! FuelMedian  = TMED(30:val{RawFuel})
+//! FuelSmooth  = RESET(SLEW(0.05:val{FuelMedian}):val{Cond1} or val{Cond2})
+//! HeldLevel   = HOLD(val{Fuel level}:val{SensorGlitch})
+//! LevelAtStop = LATCH(val{Fuel level}:val{Speed} lt 1)
+//! SessionMed  = TMED(0:val{RawFuel})
+//! ```
+//!
+//! Individual stateful values can be marked per car to persist their
+//! [`EquationState`] across disconnects and restarts (see
+//! [`PersistedPidState`]). Scalar state has no age expiry and timestamps are
+//! re-anchored on reconnect so parked time is never integrated as driving
+//! `dt`; time-windowed buffers expire samples older than their window.
 //! Not supported, and reported as an error: FLOAT32.
 //!
 //! Our own lists may carry a ninth column "Response" with the id the control
@@ -85,7 +121,10 @@ mod equation;
 mod reader;
 
 pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
-pub use equation::{EquationState, EquationValue, EquationValues, TorqueEquation};
+pub use equation::{
+    EquationState, EquationValue, EquationValues, MAX_TMED_SAMPLES, PERSISTED_STATE_VERSION,
+    PersistedPidState, PersistedSlot, PersistedSlotData, PersistedTotSegment, TorqueEquation,
+};
 pub use reader::{
     CustomPidReader, CustomReading, UnitAnswer, equation_sources, read_custom, values_by_unit,
 };

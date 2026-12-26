@@ -20,10 +20,12 @@ impl Worker {
         #[cfg(desktop)]
         self.measured.clear();
         if !self.custom_poll_keys.is_empty() || !self.standing.is_empty() {
+            self.save_persisted_state();
             self.custom_poll_keys.clear();
             self.standing.clear();
             self.sessions.leave_all(&mut self.elm);
-            self.equation_state.reset_all();
+            self.reset_untagged_equation_state();
+            self.equation_state.reanchor_all();
         }
         if self.truck_connected() {
             // A truck sends its values by itself: each tick listens.
@@ -92,8 +94,10 @@ impl Worker {
         self.custom_poll_keys.clear();
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
+        self.save_persisted_state();
         self.sessions.leave_all(&mut self.elm);
-        self.equation_state.reset_all();
+        self.reset_untagged_equation_state();
+        self.equation_state.reanchor_all();
         self.send_waiting();
         let ran = self.poll_timer.active;
         if ran {
@@ -267,6 +271,10 @@ impl Worker {
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.read_all_with_state(&list, Some(sessions), Some(equation_state))
         };
+        if list.iter().any(|p| self.own.persist.contains_key(&p.key)) {
+            self.equation_state_dirty = true;
+            self.maybe_checkpoint_persisted_state();
+        }
         let answered = Self::readings_answered(&readings);
         list.truncate(asked);
         readings.truncate(asked);

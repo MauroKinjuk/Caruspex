@@ -1453,6 +1453,12 @@ pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::
     job(&state, Job::SetOwnValues(values));
 }
 
+/// Clears the live and persisted over-time equation state of one custom value.
+#[tauri::command]
+pub(crate) fn reset_custom_pid_state(state: State<'_, AppState>, key: i32) {
+    job(&state, Job::ResetCustomPidState(key));
+}
+
 /// The imported values. With the car (catalog id of its generation) the ones
 /// that ask a unit of its alarm are marked.
 #[tauri::command]

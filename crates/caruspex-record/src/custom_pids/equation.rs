@@ -1,11 +1,12 @@
 //! Torque equations: the parser into a small tree and its evaluation on the
 //! bytes of an answer.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
 
 use caruspex_i18n::l;
+use serde::{Deserialize, Serialize};
 
 use super::{is_space, parse_number, trim};
 
@@ -55,6 +56,7 @@ enum Op {
     Avg,
     Ravg,
     Tavg,
+    Tmed,
     Ewmaf,
     Rdly,
     Tdly,
@@ -64,6 +66,9 @@ enum Op {
     Rmin,
     Rmax,
     Slew,
+    Hold,
+    Latch,
+    Reset,
     Str,
     Num,
     Concat,
@@ -82,6 +87,7 @@ impl Op {
             Self::Avg
                 | Self::Ravg
                 | Self::Tavg
+                | Self::Tmed
                 | Self::Ewmaf
                 | Self::Rdly
                 | Self::Tdly
@@ -91,12 +97,16 @@ impl Op {
                 | Self::Rmin
                 | Self::Rmax
                 | Self::Slew
+                | Self::Hold
+                | Self::Latch
+                | Self::Reset
         )
     }
 }
 
 /// A typed result of evaluating a custom PID equation.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", content = "value", rename_all = "camelCase")]
 pub enum EquationValue {
     /// A finite numeric value.
     Number(f64),
@@ -217,6 +227,7 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::fixed("AVG", Op::Avg, 2),
     FunctionSpec::fixed("RAVG", Op::Ravg, 1),
     FunctionSpec::fixed("TAVG", Op::Tavg, 2),
+    FunctionSpec::fixed("TMED", Op::Tmed, 2),
     FunctionSpec::fixed("EWMAF", Op::Ewmaf, 2),
     FunctionSpec::fixed("RDLY", Op::Rdly, 2),
     FunctionSpec::fixed("TDLY", Op::Tdly, 2),
@@ -226,6 +237,9 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::range("RMIN", Op::Rmin, 1, 2),
     FunctionSpec::range("RMAX", Op::Rmax, 1, 2),
     FunctionSpec::fixed("SLEW", Op::Slew, 2),
+    FunctionSpec::fixed("HOLD", Op::Hold, 2),
+    FunctionSpec::fixed("LATCH", Op::Latch, 2),
+    FunctionSpec::fixed("RESET", Op::Reset, 2),
     FunctionSpec::fixed("STR", Op::Str, 1),
     FunctionSpec::fixed("NUM", Op::Num, 1),
     FunctionSpec::range("CONCAT", Op::Concat, 2, usize::MAX),
@@ -249,6 +263,10 @@ const MAX_TIME_QUEUE: usize = 1024;
 /// readings a second it holds almost two hours in one megabyte; a longer
 /// window than that loses its oldest samples instead of growing without end.
 const MAX_TIMED_SAMPLES: usize = 65_536;
+/// Upper bound on the stored samples of `TMED` (including `TMED(0:...)` over
+/// an entire session) so memory, per-tick median work, and persisted snapshots
+/// stay bounded on long drives.
+pub const MAX_TMED_SAMPLES: usize = 4096;
 /// One interval in which the value of `TOT` was not zero, from `start` to
 /// `end`. `on` is the part of it that counts; it equals `end - start` unless
 /// the interval limit joined several intervals, in which case the gaps
@@ -308,7 +326,12 @@ enum SlotState {
     },
     Tavg {
         value: f64,
-        last_time: f64,
+        /// `None` immediately after restoring or re-anchoring so the offline
+        /// gap is never applied as elapsed `dt`.
+        last_time: Option<f64>,
+    },
+    Tmed {
+        samples: VecDeque<(f64, f64)>,
     },
     Ewmaf {
         value: f64,
@@ -321,17 +344,17 @@ enum SlotState {
     },
     Tot {
         total: f64,
-        last_time: f64,
+        last_time: Option<f64>,
         segments: VecDeque<TotSegment>,
     },
     Integral {
         acc: f64,
         prev: f64,
-        last_time: f64,
+        last_time: Option<f64>,
     },
     Rate {
         prev: f64,
-        last_time: f64,
+        last_time: Option<f64>,
     },
     Rmin {
         best: f64,
@@ -343,13 +366,132 @@ enum SlotState {
     },
     Slew {
         value: f64,
-        last_time: f64,
+        last_time: Option<f64>,
+    },
+    Hold {
+        value: EquationValue,
+    },
+    Latch {
+        value: EquationValue,
     },
 }
 
+impl SlotState {
+    /// Clears any in-session timestamp anchor so the next sample re-anchors
+    /// without integrating an idle or parked gap as driving `dt`.
+    fn reanchor(&mut self) {
+        match self {
+            Self::Tavg { last_time, .. }
+            | Self::Tot { last_time, .. }
+            | Self::Integral { last_time, .. }
+            | Self::Rate { last_time, .. }
+            | Self::Slew { last_time, .. } => {
+                *last_time = None;
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Format version of [`PersistedPidState`].
+pub const PERSISTED_STATE_VERSION: u32 = 1;
+
+/// One persisted on-interval of a windowed `TOT`, stored as relative ages
+/// (seconds before the snapshot time).
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PersistedTotSegment {
+    pub start_age: f64,
+    pub end_age: f64,
+    pub on: f64,
+}
+
+/// Serialized payload for a single stateful AST slot.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "camelCase")]
+pub enum PersistedSlotData {
+    Avg {
+        samples: Vec<f64>,
+    },
+    Ravg {
+        mean: f64,
+        count: u64,
+    },
+    Tavg {
+        value: f64,
+    },
+    Tmed {
+        /// `(age_secs_at_save, value)`, oldest first.
+        samples: Vec<(f64, f64)>,
+    },
+    Ewmaf {
+        value: f64,
+    },
+    Rdly {
+        samples: Vec<f64>,
+    },
+    Tdly {
+        first_age: f64,
+        /// `(age_secs_at_save, value)`, oldest first.
+        samples: Vec<(f64, f64)>,
+    },
+    Tot {
+        total: f64,
+        segments: Vec<PersistedTotSegment>,
+    },
+    Integral {
+        acc: f64,
+        prev: f64,
+    },
+    Rate {
+        prev: f64,
+    },
+    Rmin {
+        best: f64,
+        samples: Vec<(f64, f64)>,
+    },
+    Rmax {
+        best: f64,
+        samples: Vec<(f64, f64)>,
+    },
+    Slew {
+        value: f64,
+    },
+    Hold {
+        value: EquationValue,
+    },
+    Latch {
+        value: EquationValue,
+    },
+}
+
+/// One persisted stateful slot paired with its AST node index.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PersistedSlot {
+    pub node: usize,
+    pub data: PersistedSlotData,
+}
+
+/// Serialized cross-session state for one custom PID.
+///
+/// Keyed by the exact `equation` text so editing a formula cleanly invalidates
+/// any stale slot layout instead of restoring values into the wrong AST nodes.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PersistedPidState {
+    pub version: u32,
+    pub equation: String,
+    /// Unix epoch seconds when this snapshot was captured. Used only to age
+    /// time-windowed sample buffers across disconnects; scalar state has no
+    /// age expiry.
+    pub saved_at_secs: f64,
+    pub slots: Vec<PersistedSlot>,
+}
+
 /// Cross-round state for stateful equation functions (`AVG`, `RAVG`, `TAVG`,
-/// `EWMAF`, `RDLY`, `TDLY`, `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`,
-/// `SLEW`), keyed by `(pid_key, node_index)`.
+/// `TMED`, `EWMAF`, `RDLY`, `TDLY`, `TOT`, `INTEGRAL`, `RATE`, `RMIN`,
+/// `RMAX`, `SLEW`, `HOLD`, `LATCH`, `RESET`), keyed by `(pid_key, node_index)`.
 #[derive(Debug)]
 pub struct EquationState {
     origin: Instant,
@@ -381,15 +523,295 @@ impl EquationState {
         self.slots.clear();
     }
 
+    /// Clears all stateful slots except for PIDs in `keep_keys`.
+    pub fn reset_untagged(&mut self, keep_keys: &HashSet<i32>) {
+        self.slots.retain(|&(key, _), _| keep_keys.contains(&key));
+    }
+
     /// Clears all stateful slots for one PID so its next evaluation starts
     /// from scratch, ignoring older history.
     pub fn reset_pid(&mut self, pid_key: i32) {
         self.slots.retain(|&(key, _), _| key != pid_key);
     }
 
+    /// Clears timestamp anchors on all slots for one PID so the next sample
+    /// does not integrate an idle gap as elapsed `dt`.
+    pub fn reanchor_pid(&mut self, pid_key: i32) {
+        for (&(key, _), slot) in &mut self.slots {
+            if key == pid_key {
+                slot.reanchor();
+            }
+        }
+    }
+
+    /// Clears timestamp anchors on every stored slot (for example when live
+    /// polling stops while persisted PIDs stay loaded).
+    pub fn reanchor_all(&mut self) {
+        for slot in self.slots.values_mut() {
+            slot.reanchor();
+        }
+    }
+
+    /// Whether any stateful slots are currently stored for `pid_key`.
+    pub fn has_pid_state(&self, pid_key: i32) -> bool {
+        self.slots.keys().any(|&(key, _)| key == pid_key)
+    }
+
     /// Whether no stateful slots are currently stored.
     pub fn is_empty(&self) -> bool {
         self.slots.is_empty()
+    }
+
+    /// Exports all stateful slots for `pid_key` into a serializable snapshot.
+    /// Returns `None` when `pid_key` currently has no stored slots.
+    pub fn export_pid_state(
+        &self,
+        pid_key: i32,
+        equation: &str,
+        now_secs: f64,
+        wall_unix_secs: f64,
+    ) -> Option<PersistedPidState> {
+        let mut entries: Vec<(usize, &SlotState)> = self
+            .slots
+            .iter()
+            .filter_map(|(&(key, node), slot)| (key == pid_key).then_some((node, slot)))
+            .collect();
+        if entries.is_empty() {
+            return None;
+        }
+        entries.sort_by_key(|&(node, _)| node);
+        let age = |t: f64| (now_secs - t).max(0.0);
+        let slots = entries
+            .into_iter()
+            .map(|(node, slot)| {
+                let data = match slot {
+                    SlotState::Avg(buf) => PersistedSlotData::Avg {
+                        samples: buf.iter().copied().collect(),
+                    },
+                    SlotState::Ravg { mean, count } => PersistedSlotData::Ravg {
+                        mean: *mean,
+                        count: *count,
+                    },
+                    SlotState::Tavg { value, .. } => PersistedSlotData::Tavg { value: *value },
+                    SlotState::Tmed { samples } => PersistedSlotData::Tmed {
+                        samples: samples.iter().map(|&(t, v)| (age(t), v)).collect(),
+                    },
+                    SlotState::Ewmaf { value } => PersistedSlotData::Ewmaf { value: *value },
+                    SlotState::Rdly(buf) => PersistedSlotData::Rdly {
+                        samples: buf.iter().copied().collect(),
+                    },
+                    SlotState::Tdly {
+                        first_time,
+                        samples,
+                    } => PersistedSlotData::Tdly {
+                        first_age: age(*first_time),
+                        samples: samples.iter().map(|&(t, v)| (age(t), v)).collect(),
+                    },
+                    SlotState::Tot {
+                        total, segments, ..
+                    } => PersistedSlotData::Tot {
+                        total: *total,
+                        segments: segments
+                            .iter()
+                            .map(|s| PersistedTotSegment {
+                                start_age: age(s.start),
+                                end_age: age(s.end),
+                                on: s.on,
+                            })
+                            .collect(),
+                    },
+                    SlotState::Integral { acc, prev, .. } => PersistedSlotData::Integral {
+                        acc: *acc,
+                        prev: *prev,
+                    },
+                    SlotState::Rate { prev, .. } => PersistedSlotData::Rate { prev: *prev },
+                    SlotState::Rmin { best, samples } => PersistedSlotData::Rmin {
+                        best: *best,
+                        samples: samples.iter().map(|&(t, v)| (age(t), v)).collect(),
+                    },
+                    SlotState::Rmax { best, samples } => PersistedSlotData::Rmax {
+                        best: *best,
+                        samples: samples.iter().map(|&(t, v)| (age(t), v)).collect(),
+                    },
+                    SlotState::Slew { value, .. } => PersistedSlotData::Slew { value: *value },
+                    SlotState::Hold { value } => PersistedSlotData::Hold {
+                        value: value.clone(),
+                    },
+                    SlotState::Latch { value } => PersistedSlotData::Latch {
+                        value: value.clone(),
+                    },
+                };
+                PersistedSlot { node, data }
+            })
+            .collect();
+        Some(PersistedPidState {
+            version: PERSISTED_STATE_VERSION,
+            equation: equation.to_string(),
+            saved_at_secs: if wall_unix_secs.is_finite() {
+                wall_unix_secs
+            } else {
+                0.0
+            },
+            slots,
+        })
+    }
+
+    /// Restores a previously exported snapshot for `pid_key`.
+    ///
+    /// Returns `false` (leaving existing state untouched) if the snapshot
+    /// version is unsupported or its `equation` text does not match
+    /// `expected_equation`. Time-delta slots (`TAVG`, `TOT`, `INTEGRAL`,
+    /// `RATE`, `SLEW`) are restored with `last_time: None` so the offline gap
+    /// is never integrated as driving `dt`.
+    pub fn import_pid_state(
+        &mut self,
+        pid_key: i32,
+        expected_equation: &str,
+        snapshot: &PersistedPidState,
+        now_secs: f64,
+        wall_unix_secs: f64,
+    ) -> bool {
+        if snapshot.version != PERSISTED_STATE_VERSION || snapshot.equation != expected_equation {
+            return false;
+        }
+        let offline = if wall_unix_secs.is_finite() && snapshot.saved_at_secs.is_finite() {
+            (wall_unix_secs - snapshot.saved_at_secs).max(0.0)
+        } else {
+            0.0
+        };
+        let restore_timed = |raw: &[(f64, f64)], cap: usize| -> VecDeque<(f64, f64)> {
+            let mut out = VecDeque::with_capacity(raw.len().min(cap));
+            let skip = raw.len().saturating_sub(cap);
+            for &(age, v) in raw.iter().skip(skip) {
+                if age.is_finite() && age >= 0.0 && v.is_finite() {
+                    out.push_back((now_secs - (age + offline), v));
+                }
+            }
+            out
+        };
+        let restore_vals = |raw: &[f64], cap: usize| -> VecDeque<f64> {
+            let mut out = VecDeque::with_capacity(raw.len().min(cap));
+            let skip = raw.len().saturating_sub(cap);
+            for &v in raw.iter().skip(skip) {
+                if v.is_finite() {
+                    out.push_back(v);
+                }
+            }
+            out
+        };
+        let valid_eq_val = |v: &EquationValue| match v {
+            EquationValue::Number(n) => n.is_finite(),
+            EquationValue::Text(_) => true,
+        };
+
+        self.reset_pid(pid_key);
+        for slot in &snapshot.slots {
+            let restored = match &slot.data {
+                PersistedSlotData::Avg { samples } => {
+                    let buf = restore_vals(samples, MAX_WINDOW_SAMPLES);
+                    (!buf.is_empty()).then_some(SlotState::Avg(buf))
+                }
+                PersistedSlotData::Ravg { mean, count } => (mean.is_finite() && *count > 0)
+                    .then_some(SlotState::Ravg {
+                        mean: *mean,
+                        count: *count,
+                    }),
+                PersistedSlotData::Tavg { value } => value.is_finite().then_some(SlotState::Tavg {
+                    value: *value,
+                    last_time: None,
+                }),
+                PersistedSlotData::Tmed { samples } => {
+                    let buf = restore_timed(samples, MAX_TMED_SAMPLES);
+                    (!buf.is_empty()).then_some(SlotState::Tmed { samples: buf })
+                }
+                PersistedSlotData::Ewmaf { value } => value
+                    .is_finite()
+                    .then_some(SlotState::Ewmaf { value: *value }),
+                PersistedSlotData::Rdly { samples } => {
+                    let buf = restore_vals(samples, MAX_WINDOW_SAMPLES + 1);
+                    (!buf.is_empty()).then_some(SlotState::Rdly(buf))
+                }
+                PersistedSlotData::Tdly { first_age, samples } => {
+                    if first_age.is_finite() && *first_age >= 0.0 {
+                        let buf = restore_timed(samples, MAX_TIMED_SAMPLES);
+                        Some(SlotState::Tdly {
+                            first_time: now_secs - (*first_age + offline),
+                            samples: buf,
+                        })
+                    } else {
+                        None
+                    }
+                }
+                PersistedSlotData::Tot { total, segments } => {
+                    if total.is_finite() && *total >= 0.0 {
+                        let mut segs = VecDeque::with_capacity(segments.len().min(MAX_TIME_QUEUE));
+                        let skip = segments.len().saturating_sub(MAX_TIME_QUEUE);
+                        for s in segments.iter().skip(skip) {
+                            if s.start_age.is_finite()
+                                && s.end_age.is_finite()
+                                && s.on.is_finite()
+                                && s.start_age >= 0.0
+                                && s.end_age >= 0.0
+                                && s.on >= 0.0
+                            {
+                                segs.push_back(TotSegment {
+                                    start: now_secs - (s.start_age + offline),
+                                    end: now_secs - (s.end_age + offline),
+                                    on: s.on,
+                                });
+                            }
+                        }
+                        Some(SlotState::Tot {
+                            total: *total,
+                            last_time: None,
+                            segments: segs,
+                        })
+                    } else {
+                        None
+                    }
+                }
+                PersistedSlotData::Integral { acc, prev } => (acc.is_finite() && prev.is_finite())
+                    .then_some(SlotState::Integral {
+                        acc: *acc,
+                        prev: *prev,
+                        last_time: None,
+                    }),
+                PersistedSlotData::Rate { prev } => prev.is_finite().then_some(SlotState::Rate {
+                    prev: *prev,
+                    last_time: None,
+                }),
+                PersistedSlotData::Rmin { best, samples } => {
+                    best.is_finite().then_some(SlotState::Rmin {
+                        best: *best,
+                        samples: restore_timed(samples, MAX_TIMED_SAMPLES),
+                    })
+                }
+                PersistedSlotData::Rmax { best, samples } => {
+                    best.is_finite().then_some(SlotState::Rmax {
+                        best: *best,
+                        samples: restore_timed(samples, MAX_TIMED_SAMPLES),
+                    })
+                }
+                PersistedSlotData::Slew { value } => value.is_finite().then_some(SlotState::Slew {
+                    value: *value,
+                    last_time: None,
+                }),
+                PersistedSlotData::Hold { value } => {
+                    valid_eq_val(value).then_some(SlotState::Hold {
+                        value: value.clone(),
+                    })
+                }
+                PersistedSlotData::Latch { value } => {
+                    valid_eq_val(value).then_some(SlotState::Latch {
+                        value: value.clone(),
+                    })
+                }
+            };
+            if let Some(state_slot) = restored {
+                self.slots.insert((pid_key, slot.node), state_slot);
+            }
+        }
+        true
     }
 }
 
@@ -1575,6 +1997,9 @@ impl Evaluator<'_> {
                 return ok_num(a.trunc());
             }
             Op::Lookup => return self.lookup(node),
+            Op::Reset => return self.eval_reset(node),
+            Op::Hold => return self.eval_hold(index, node),
+            Op::Latch => return self.eval_latch(index, node),
             op if op.is_stateful() => return self.eval_stateful(index, node),
             _ => {}
         }
@@ -1630,6 +2055,155 @@ impl Evaluator<'_> {
         ok_num(out)
     }
 
+    /// Clears every stateful slot inside the AST subtree rooted at `root`.
+    fn clear_subtree_slots(&mut self, root: usize) {
+        let Some(state) = self.state.as_deref_mut() else {
+            return;
+        };
+        let mut stack = vec![root];
+        while let Some(idx) = stack.pop() {
+            state.slots.remove(&(self.pid_key, idx));
+            let node = &self.program.nodes[idx];
+            stack.extend(node.args.iter().copied());
+            if let Some(table) = &node.lookup {
+                if let Some(def) = table.default {
+                    stack.push(def);
+                }
+                for entry in &table.entries {
+                    stack.push(entry.low);
+                    if let Some(high) = entry.high {
+                        stack.push(high);
+                    }
+                    stack.push(entry.value);
+                }
+            }
+        }
+    }
+
+    /// `RESET(expr:cond)`: evaluates `cond` first; when `cond` is a non-zero
+    /// number, clears every stateful slot inside `expr` before evaluating
+    /// `expr`. When `cond` is missing, does NOT reset (so a transient missing
+    /// reading cannot wipe long-term state).
+    fn eval_reset(&mut self, node: &Node) -> Evaluated {
+        match self.eval_number(node.args[1])? {
+            EvalNum::Value(c) => {
+                if !c.is_finite() {
+                    return Err(fail(
+                        "Ergebnis ist keine endliche Zahl.",
+                        "Result is not a finite number.",
+                    ));
+                }
+                if c != 0.0 {
+                    self.clear_subtree_slots(node.args[0]);
+                }
+            }
+            EvalNum::Missing(_) => {}
+        }
+        self.eval(node.args[0])
+    }
+
+    /// `HOLD(expr:freeze_cond)`: passes `expr` through (and remembers it) while
+    /// `freeze_cond == 0`; while `freeze_cond != 0`, freezes and returns the
+    /// last stored value (number or text) without evaluating `expr`. Before any
+    /// valid value has been seen, returns missing.
+    fn eval_hold(&mut self, index: usize, node: &Node) -> Evaluated {
+        let frozen = match self.eval_number(node.args[1])? {
+            EvalNum::Value(c) => {
+                if !c.is_finite() {
+                    return Err(fail(
+                        "Ergebnis ist keine endliche Zahl.",
+                        "Result is not a finite number.",
+                    ));
+                }
+                c != 0.0
+            }
+            EvalNum::Missing(r) => return Ok(EvalOutcome::Missing(r)),
+        };
+        let key = (self.pid_key, index);
+        if frozen {
+            if let Some(state) = self.state.as_deref()
+                && let Some(SlotState::Hold { value }) = state.slots.get(&key)
+            {
+                return Ok(EvalOutcome::Value(value.clone()));
+            }
+            return Ok(EvalOutcome::Missing(None));
+        }
+        match self.eval(node.args[0])? {
+            EvalOutcome::Value(v) => {
+                if let EquationValue::Number(n) = v
+                    && !n.is_finite()
+                {
+                    return Err(fail(
+                        "Ergebnis ist keine endliche Zahl.",
+                        "Result is not a finite number.",
+                    ));
+                }
+                if let Some(state) = self.state.as_deref_mut() {
+                    state
+                        .slots
+                        .insert(key, SlotState::Hold { value: v.clone() });
+                }
+                Ok(EvalOutcome::Value(v))
+            }
+            EvalOutcome::Missing(r) => Ok(EvalOutcome::Missing(r)),
+        }
+    }
+
+    /// `LATCH(expr:trigger)`: captures and stores `expr` (number or text)
+    /// whenever `trigger != 0`, and otherwise returns the last captured value
+    /// while `expr` keeps updating freely. Missing `trigger` behaves like 0
+    /// (does not overwrite or drop the captured value). Before any trigger has
+    /// captured a value, returns missing.
+    fn eval_latch(&mut self, index: usize, node: &Node) -> Evaluated {
+        let triggered = match self.eval_number(node.args[1])? {
+            EvalNum::Value(c) => {
+                if !c.is_finite() {
+                    return Err(fail(
+                        "Ergebnis ist keine endliche Zahl.",
+                        "Result is not a finite number.",
+                    ));
+                }
+                c != 0.0
+            }
+            EvalNum::Missing(_) => false,
+        };
+        let key = (self.pid_key, index);
+        if triggered {
+            match self.eval(node.args[0])? {
+                EvalOutcome::Value(v) => {
+                    if let EquationValue::Number(n) = v
+                        && !n.is_finite()
+                    {
+                        return Err(fail(
+                            "Ergebnis ist keine endliche Zahl.",
+                            "Result is not a finite number.",
+                        ));
+                    }
+                    if let Some(state) = self.state.as_deref_mut() {
+                        state
+                            .slots
+                            .insert(key, SlotState::Latch { value: v.clone() });
+                    }
+                    return Ok(EvalOutcome::Value(v));
+                }
+                EvalOutcome::Missing(r) => {
+                    if let Some(state) = self.state.as_deref()
+                        && let Some(SlotState::Latch { value }) = state.slots.get(&key)
+                    {
+                        return Ok(EvalOutcome::Value(value.clone()));
+                    }
+                    return Ok(EvalOutcome::Missing(r));
+                }
+            }
+        }
+        if let Some(state) = self.state.as_deref()
+            && let Some(SlotState::Latch { value }) = state.slots.get(&key)
+        {
+            return Ok(EvalOutcome::Value(value.clone()));
+        }
+        Ok(EvalOutcome::Missing(None))
+    }
+
     fn eval_stateful(&mut self, index: usize, node: &Node) -> Evaluated {
         let non_finite = || {
             fail(
@@ -1660,6 +2234,13 @@ impl Evaluator<'_> {
             }
             (p, v)
         };
+
+        if node.op == Op::Tmed && param < 0.0 {
+            return Err(fail(
+                "TMED verlangt eine nicht-negative Zeitspanne.",
+                "TMED requires a non-negative time window.",
+            ));
+        }
 
         let Some(state) = self.state.as_deref_mut() else {
             // Stateless fallback (e.g. one-shot scan): first-sample semantics.
@@ -1714,12 +2295,14 @@ impl Evaluator<'_> {
                 let tau = param;
                 match state.slots.get_mut(&key) {
                     Some(SlotState::Tavg { value, last_time }) if tau > 0.0 => {
-                        let dt = (now - *last_time).max(0.0);
-                        if dt > 0.0 {
-                            let alpha = 1.0 - (-dt / tau).exp();
-                            *value += alpha * (val - *value);
+                        if let Some(prev_time) = *last_time {
+                            let dt = (now - prev_time).max(0.0);
+                            if dt > 0.0 {
+                                let alpha = 1.0 - (-dt / tau).exp();
+                                *value += alpha * (val - *value);
+                            }
                         }
-                        *last_time = now;
+                        *last_time = Some(now);
                         *value
                     }
                     _ => {
@@ -1727,11 +2310,46 @@ impl Evaluator<'_> {
                             key,
                             SlotState::Tavg {
                                 value: val,
-                                last_time: now,
+                                last_time: Some(now),
                             },
                         );
                         val
                     }
+                }
+            }
+            Op::Tmed => {
+                let window = param;
+                let slot = state.slots.entry(key).or_insert_with(|| SlotState::Tmed {
+                    samples: VecDeque::new(),
+                });
+                if !matches!(slot, SlotState::Tmed { .. }) {
+                    *slot = SlotState::Tmed {
+                        samples: VecDeque::new(),
+                    };
+                }
+                let SlotState::Tmed { samples } = slot else {
+                    unreachable!()
+                };
+                if window > 0.0 {
+                    let cutoff = now - window;
+                    while samples.front().is_some_and(|&(t, _)| t < cutoff) {
+                        samples.pop_front();
+                    }
+                }
+                if samples.len() >= MAX_TMED_SAMPLES {
+                    samples.pop_front();
+                }
+                samples.push_back((now, val));
+                let mut vals: Vec<f64> = samples.iter().map(|&(_, v)| v).collect();
+                let n = vals.len();
+                if n == 1 {
+                    vals[0]
+                } else if n % 2 == 1 {
+                    *vals.select_nth_unstable_by(n / 2, f64::total_cmp).1
+                } else {
+                    let (left, &mut upper, _) = vals.select_nth_unstable_by(n / 2, f64::total_cmp);
+                    let lower = left.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                    0.5 * (lower + upper)
                 }
             }
             Op::Ewmaf => {
@@ -1822,33 +2440,35 @@ impl Evaluator<'_> {
                         last_time,
                         segments,
                     }) => {
-                        let dt = (now - *last_time).max(0.0);
-                        if val != 0.0 && dt > 0.0 {
-                            *total += dt;
-                            match segments.back_mut() {
-                                // Still on since the last interval ended:
-                                // lengthen it instead of storing another one.
-                                Some(last) if last.end >= *last_time => {
-                                    last.end = now;
-                                    last.on += dt;
+                        if let Some(prev_time) = *last_time {
+                            let dt = (now - prev_time).max(0.0);
+                            if val != 0.0 && dt > 0.0 {
+                                *total += dt;
+                                match segments.back_mut() {
+                                    // Still on since the last interval ended:
+                                    // lengthen it instead of storing another one.
+                                    Some(last) if last.end >= prev_time => {
+                                        last.end = now;
+                                        last.on += dt;
+                                    }
+                                    _ => segments.push_back(TotSegment {
+                                        start: prev_time,
+                                        end: now,
+                                        on: dt,
+                                    }),
                                 }
-                                _ => segments.push_back(TotSegment {
-                                    start: *last_time,
-                                    end: now,
-                                    on: dt,
-                                }),
-                            }
-                            while segments.len() > MAX_TIME_QUEUE {
-                                let Some(oldest) = segments.pop_front() else {
-                                    break;
-                                };
-                                if let Some(next) = segments.front_mut() {
-                                    next.start = oldest.start;
-                                    next.on += oldest.on;
+                                while segments.len() > MAX_TIME_QUEUE {
+                                    let Some(oldest) = segments.pop_front() else {
+                                        break;
+                                    };
+                                    if let Some(next) = segments.front_mut() {
+                                        next.start = oldest.start;
+                                        next.on += oldest.on;
+                                    }
                                 }
                             }
                         }
-                        *last_time = now;
+                        *last_time = Some(now);
                         if window <= 0.0 {
                             *total
                         } else {
@@ -1864,7 +2484,7 @@ impl Evaluator<'_> {
                             key,
                             SlotState::Tot {
                                 total: 0.0,
-                                last_time: now,
+                                last_time: Some(now),
                                 segments: VecDeque::new(),
                             },
                         );
@@ -1878,12 +2498,14 @@ impl Evaluator<'_> {
                     prev,
                     last_time,
                 }) => {
-                    let dt = (now - *last_time).max(0.0);
-                    if dt > 0.0 {
-                        *acc += 0.5 * (*prev + val) * dt;
+                    if let Some(prev_time) = *last_time {
+                        let dt = (now - prev_time).max(0.0);
+                        if dt > 0.0 {
+                            *acc += 0.5 * (*prev + val) * dt;
+                        }
                     }
                     *prev = val;
-                    *last_time = now;
+                    *last_time = Some(now);
                     *acc
                 }
                 _ => {
@@ -1892,7 +2514,7 @@ impl Evaluator<'_> {
                         SlotState::Integral {
                             acc: 0.0,
                             prev: val,
-                            last_time: now,
+                            last_time: Some(now),
                         },
                     );
                     0.0
@@ -1900,10 +2522,14 @@ impl Evaluator<'_> {
             },
             Op::Rate => match state.slots.get_mut(&key) {
                 Some(SlotState::Rate { prev, last_time }) => {
-                    let dt = now - *last_time;
-                    let rate = if dt > 0.0 { (val - *prev) / dt } else { 0.0 };
+                    let rate = if let Some(prev_time) = *last_time {
+                        let dt = now - prev_time;
+                        if dt > 0.0 { (val - *prev) / dt } else { 0.0 }
+                    } else {
+                        0.0
+                    };
                     *prev = val;
-                    *last_time = now;
+                    *last_time = Some(now);
                     rate
                 }
                 _ => {
@@ -1911,7 +2537,7 @@ impl Evaluator<'_> {
                         key,
                         SlotState::Rate {
                             prev: val,
-                            last_time: now,
+                            last_time: Some(now),
                         },
                     );
                     0.0
@@ -1989,13 +2615,15 @@ impl Evaluator<'_> {
                 let max_per_sec = param;
                 match state.slots.get_mut(&key) {
                     Some(SlotState::Slew { value, last_time }) => {
-                        let dt = (now - *last_time).max(0.0);
-                        if max_per_sec > 0.0 && dt > 0.0 {
-                            let limit = max_per_sec * dt;
-                            let step = (val - *value).clamp(-limit, limit);
-                            *value += step;
+                        if let Some(prev_time) = *last_time {
+                            let dt = (now - prev_time).max(0.0);
+                            if max_per_sec > 0.0 && dt > 0.0 {
+                                let limit = max_per_sec * dt;
+                                let step = (val - *value).clamp(-limit, limit);
+                                *value += step;
+                            }
                         }
-                        *last_time = now;
+                        *last_time = Some(now);
                         *value
                     }
                     _ => {
@@ -2003,7 +2631,7 @@ impl Evaluator<'_> {
                             key,
                             SlotState::Slew {
                                 value: val,
-                                last_time: now,
+                                last_time: Some(now),
                             },
                         );
                         val

@@ -5,7 +5,7 @@
 // go out as events through a Sink. The timers of the Qt version (live loop,
 // basic settings, voltage) are deadlines checked between two jobs, so a stop
 // request always gets through before the next tick.
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -186,6 +186,7 @@ pub enum Job {
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
     SetOwnValues(OwnValues),
+    ResetCustomPidState(i32),
     ScanUds(String),
     /// Asks one unit the last scan left out, by its request id.
     AskLeftOutUnit(u32),
@@ -320,11 +321,13 @@ pub(crate) fn spawn_with_user_pids(
     writes: Option<PathBuf>,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
+    garage_path: Option<PathBuf>,
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
     worker.writes.keep_in(writes);
     worker.user_pids = user_pids;
     worker.user_pids_path = user_pids_path;
+    worker.garage_path = garage_path;
     worker.apply_settings(settings);
     start(worker)
 }
@@ -462,10 +465,15 @@ pub struct Worker {
     custom_turn: bool,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
+    garage_path: Option<PathBuf>,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
     equation_state: EquationState,
+    hydrated_car_id: Option<String>,
+    hydrated_keys: HashSet<i32>,
+    equation_state_dirty: bool,
+    last_state_checkpoint: Instant,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -614,8 +622,13 @@ impl Worker {
             custom_turn: false,
             user_pids: Arc::new(Mutex::new(Vec::new())),
             user_pids_path: None,
+            garage_path: None,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
+            hydrated_car_id: None,
+            hydrated_keys: HashSet::new(),
+            equation_state_dirty: false,
+            last_state_checkpoint: Instant::now(),
             kwp: None,
             kkl_on_can: false,
             can_link: None,
@@ -890,6 +903,7 @@ impl Worker {
         self.cancel.store(true, Ordering::SeqCst);
         // What was in flight has ended; the adapter still gets its close.
         self.interrupt.store(false, Ordering::SeqCst);
+        self.flush_persisted_state_to_garage();
         self.stop_live();
         self.elm.disconnect();
         if let Some(mut kwp) = self.kwp.take() {
@@ -1092,6 +1106,7 @@ impl Worker {
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::SetOwnValues(own) => self.set_own_values(own),
+            Job::ResetCustomPidState(key) => self.reset_custom_pid_state(key),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
             Job::ClearUdsEcu {

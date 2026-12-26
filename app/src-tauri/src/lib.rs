@@ -358,12 +358,14 @@ pub fn run() {
             });
             let user_pids_path = custom_pids::path(&config_dir);
             let user_pids = Arc::new(Mutex::new(custom_pids::load(&user_pids_path)));
+            let garage_path = garage::garage_path(&data_dir);
             let worker = worker::spawn_with_user_pids(
                 sink,
                 values.clone(),
-                Some(worker::writes::folder(&garage::garage_path(&data_dir))),
+                Some(worker::writes::folder(&garage_path)),
                 user_pids.clone(),
                 Some(user_pids_path),
+                Some(garage_path.clone()),
             );
             #[cfg(desktop)]
             let share = {
@@ -376,7 +378,7 @@ pub fn run() {
             app.manage(AppState {
                 worker,
                 config_dir: config_dir.clone(),
-                garage_path: garage::garage_path(&data_dir),
+                garage_path,
                 user_pids,
                 settings: Mutex::new(values.clone()),
                 trip,
@@ -532,6 +534,7 @@ pub fn run() {
             commands::start_custom_poll,
             commands::import_custom_csv,
             commands::set_own_values,
+            commands::reset_custom_pid_state,
             commands::user_custom_pids,
             commands::remove_custom_pid,
             commands::clear_custom_pids,

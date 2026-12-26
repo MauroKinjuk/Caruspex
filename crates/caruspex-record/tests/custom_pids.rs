@@ -3455,3 +3455,475 @@ fn reader_handles_text_missing_and_invalid_derived_equations() {
     assert!(readings[5].invalid);
     assert!(!readings[5].error.is_empty());
 }
+
+// =========================================================================
+// #422: RESET, HOLD, LATCH, TMED, and per-PID state persistence
+// =========================================================================
+
+#[test]
+fn reset_clears_stateful_subtree_and_ignores_missing_condition() {
+    use std::collections::HashMap;
+    struct MapVals(HashMap<&'static str, EquationValue>);
+    impl EquationValues for MapVals {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, name: &str) -> Option<f64> {
+            self.0.get(name).and_then(EquationValue::as_number)
+        }
+        fn by_pid(&self, _pid: &str) -> Option<f64> {
+            None
+        }
+        fn named_value(&self, name: &str) -> Option<EquationValue> {
+            self.0.get(name).cloned()
+        }
+    }
+
+    let eq = TorqueEquation::new("RESET(SLEW(0.05:TMED(30:val{Raw})):val{Cond1} or val{Cond2})");
+    assert!(eq.ok(), "parse error: {}", eq.error());
+    assert!(eq.uses_state());
+
+    let mut state = EquationState::new();
+    let mut vals = MapVals(HashMap::new());
+    vals.0.insert("Raw", EquationValue::Number(50.0));
+    vals.0.insert("Cond1", EquationValue::Number(0.0));
+    vals.0.insert("Cond2", EquationValue::Number(0.0));
+
+    // Tick 0: initializes both TMED and SLEW at 50.0.
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 10, 0.0),
+        Ok(Some(EquationValue::Number(50.0)))
+    );
+
+    // Tick 1: Raw jumps to 90.0; TMED median of [50, 90] = 70.0; SLEW moves by at most 0.05 * 10 = 0.5 -> 50.5.
+    vals.0.insert("Raw", EquationValue::Number(90.0));
+    let v1 = eq
+        .evaluate_value_with_state(&[], &vals, &mut state, 10, 10.0)
+        .unwrap()
+        .unwrap()
+        .as_number()
+        .unwrap();
+    assert!((v1 - 50.5).abs() < 1e-9, "got {v1}");
+
+    // Missing condition: MUST NOT reset! State keeps slewing from 50.5.
+    vals.0.remove("Cond1");
+    let v2 = eq
+        .evaluate_value_with_state(&[], &vals, &mut state, 10, 20.0)
+        .unwrap()
+        .unwrap()
+        .as_number()
+        .unwrap();
+    assert!(
+        (v2 - 51.0).abs() < 1e-9,
+        "missing cond should not reset, got {v2}"
+    );
+
+    // Trigger reset via Cond2 = 1: clears both TMED and SLEW, snapping immediately to Raw = 90.0.
+    vals.0.insert("Cond1", EquationValue::Number(0.0));
+    vals.0.insert("Cond2", EquationValue::Number(1.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 10, 30.0),
+        Ok(Some(EquationValue::Number(90.0)))
+    );
+
+    // Condition back to 0: slews from 90.0.
+    vals.0.insert("Cond2", EquationValue::Number(0.0));
+    vals.0.insert("Raw", EquationValue::Number(80.0));
+    let v4 = eq
+        .evaluate_value_with_state(&[], &vals, &mut state, 10, 40.0)
+        .unwrap()
+        .unwrap()
+        .as_number()
+        .unwrap();
+    assert!((v4 - 89.5).abs() < 1e-9, "got {v4}");
+
+    // Resetting INTEGRAL restarts accumulator from 0.
+    let int_eq = TorqueEquation::new("RESET(INTEGRAL(val{Flow}):val{Rst})");
+    assert!(int_eq.ok());
+    let mut istate = EquationState::new();
+    let mut ivals = MapVals(HashMap::new());
+    ivals.0.insert("Flow", EquationValue::Number(2.0));
+    ivals.0.insert("Rst", EquationValue::Number(0.0));
+    assert_eq!(
+        int_eq.evaluate_value_with_state(&[], &ivals, &mut istate, 11, 0.0),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+    assert_eq!(
+        int_eq.evaluate_value_with_state(&[], &ivals, &mut istate, 11, 5.0),
+        Ok(Some(EquationValue::Number(10.0)))
+    );
+    ivals.0.insert("Rst", EquationValue::Number(1.0));
+    assert_eq!(
+        int_eq.evaluate_value_with_state(&[], &ivals, &mut istate, 11, 6.0),
+        Ok(Some(EquationValue::Number(0.0)))
+    );
+}
+
+#[test]
+fn hold_freezes_number_and_text_values() {
+    use std::collections::HashMap;
+    struct MapVals(HashMap<&'static str, EquationValue>);
+    impl EquationValues for MapVals {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, name: &str) -> Option<f64> {
+            self.0.get(name).and_then(EquationValue::as_number)
+        }
+        fn by_pid(&self, _pid: &str) -> Option<f64> {
+            None
+        }
+        fn named_value(&self, name: &str) -> Option<EquationValue> {
+            self.0.get(name).cloned()
+        }
+    }
+
+    let eq = TorqueEquation::new("HOLD(val{Fuel}:val{Glitch})");
+    assert!(eq.ok(), "{}", eq.error());
+    assert!(eq.uses_state());
+
+    let mut state = EquationState::new();
+    let mut vals = MapVals(HashMap::new());
+
+    // Frozen before any valid value has been seen -> missing.
+    vals.0.insert("Fuel", EquationValue::Number(75.0));
+    vals.0.insert("Glitch", EquationValue::Number(1.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 20, 0.0),
+        Ok(None)
+    );
+
+    // Unfrozen -> passes through and remembers 75.0.
+    vals.0.insert("Glitch", EquationValue::Number(0.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 20, 1.0),
+        Ok(Some(EquationValue::Number(75.0)))
+    );
+
+    // Frozen -> returns 75.0 even when Fuel changes (or disappears!).
+    vals.0.remove("Fuel");
+    vals.0.insert("Glitch", EquationValue::Number(1.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 20, 2.0),
+        Ok(Some(EquationValue::Number(75.0)))
+    );
+
+    // Unfrozen with new value -> updates to 70.0.
+    vals.0.insert("Fuel", EquationValue::Number(70.0));
+    vals.0.insert("Glitch", EquationValue::Number(0.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 20, 3.0),
+        Ok(Some(EquationValue::Number(70.0)))
+    );
+
+    // Text values are supported too.
+    let teq = TorqueEquation::new("HOLD(val{Mode}:val{Glitch})");
+    vals.0
+        .insert("Mode", EquationValue::Text("Drive".to_string()));
+    vals.0.insert("Glitch", EquationValue::Number(0.0));
+    assert_eq!(
+        teq.evaluate_value_with_state(&[], &vals, &mut state, 21, 0.0),
+        Ok(Some(EquationValue::Text("Drive".to_string())))
+    );
+    vals.0
+        .insert("Mode", EquationValue::Text("Err".to_string()));
+    vals.0.insert("Glitch", EquationValue::Number(1.0));
+    assert_eq!(
+        teq.evaluate_value_with_state(&[], &vals, &mut state, 21, 1.0),
+        Ok(Some(EquationValue::Text("Drive".to_string())))
+    );
+}
+
+#[test]
+fn latch_captures_number_and_text_without_stopping_source() {
+    use std::collections::HashMap;
+    struct MapVals(HashMap<&'static str, EquationValue>);
+    impl EquationValues for MapVals {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, name: &str) -> Option<f64> {
+            self.0.get(name).and_then(EquationValue::as_number)
+        }
+        fn by_pid(&self, _pid: &str) -> Option<f64> {
+            None
+        }
+        fn named_value(&self, name: &str) -> Option<EquationValue> {
+            self.0.get(name).cloned()
+        }
+    }
+
+    let eq = TorqueEquation::new("LATCH(val{Fuel}:val{Speed} lt 1)");
+    assert!(eq.ok(), "{}", eq.error());
+    assert!(eq.uses_state());
+
+    let mut state = EquationState::new();
+    let mut vals = MapVals(HashMap::new());
+
+    // Before any trigger fires -> missing.
+    vals.0.insert("Fuel", EquationValue::Number(60.0));
+    vals.0.insert("Speed", EquationValue::Number(50.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 30, 0.0),
+        Ok(None)
+    );
+
+    // Stopped (Speed = 0) -> captures 60.0.
+    vals.0.insert("Speed", EquationValue::Number(0.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 30, 1.0),
+        Ok(Some(EquationValue::Number(60.0)))
+    );
+
+    // Moving again (Speed = 40) while Fuel sloshes to 45 -> holds 60.0.
+    vals.0.insert("Speed", EquationValue::Number(40.0));
+    vals.0.insert("Fuel", EquationValue::Number(45.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 30, 2.0),
+        Ok(Some(EquationValue::Number(60.0)))
+    );
+
+    // Transient missing trigger -> keeps captured 60.0.
+    vals.0.remove("Speed");
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 30, 3.0),
+        Ok(Some(EquationValue::Number(60.0)))
+    );
+
+    // Next stop -> captures new Fuel = 55.0.
+    vals.0.insert("Speed", EquationValue::Number(0.0));
+    vals.0.insert("Fuel", EquationValue::Number(55.0));
+    assert_eq!(
+        eq.evaluate_value_with_state(&[], &vals, &mut state, 30, 4.0),
+        Ok(Some(EquationValue::Number(55.0)))
+    );
+
+    // Text value latching.
+    let teq = TorqueEquation::new("LATCH(val{Gear}:val{Trig})");
+    vals.0
+        .insert("Gear", EquationValue::Text("Park".to_string()));
+    vals.0.insert("Trig", EquationValue::Number(1.0));
+    assert_eq!(
+        teq.evaluate_value_with_state(&[], &vals, &mut state, 31, 0.0),
+        Ok(Some(EquationValue::Text("Park".to_string())))
+    );
+    vals.0
+        .insert("Gear", EquationValue::Text("Drive".to_string()));
+    vals.0.insert("Trig", EquationValue::Number(0.0));
+    assert_eq!(
+        teq.evaluate_value_with_state(&[], &vals, &mut state, 31, 1.0),
+        Ok(Some(EquationValue::Text("Park".to_string())))
+    );
+}
+
+struct NoVals;
+impl EquationValues for NoVals {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<f64> {
+        None
+    }
+    fn by_pid(&self, _pid: &str) -> Option<f64> {
+        None
+    }
+}
+
+#[test]
+fn tmed_windowed_session_bounded_and_rejects_negative() {
+    let mut state = EquationState::new();
+    let eq = TorqueEquation::new("TMED(10:A)");
+    assert!(eq.ok(), "{}", eq.error());
+    assert!(eq.uses_state());
+
+    // Samples inside 10s window: [10, 100, 20] -> median 20 (rejects outlier 100).
+    assert_eq!(
+        eq.evaluate_with_state(&[10], &NoVals, &mut state, 40, 0.0),
+        Ok(10.0)
+    );
+    assert_eq!(
+        eq.evaluate_with_state(&[100], &NoVals, &mut state, 40, 2.0),
+        Ok(55.0)
+    );
+    assert_eq!(
+        eq.evaluate_with_state(&[20], &NoVals, &mut state, 40, 4.0),
+        Ok(20.0)
+    );
+    // Even count [10, 100, 20, 30] -> sorted [10, 20, 30, 100] -> median 25.0.
+    assert_eq!(
+        eq.evaluate_with_state(&[30], &NoVals, &mut state, 40, 6.0),
+        Ok(25.0)
+    );
+
+    // At t = 15.0, cutoff = 5.0 -> t=0,2,4 expire, leaving [30] + new sample [40] -> median 35.0.
+    assert_eq!(
+        eq.evaluate_with_state(&[40], &NoVals, &mut state, 40, 15.0),
+        Ok(35.0)
+    );
+
+    // Negative window is an error.
+    let neg = TorqueEquation::new("TMED(-5:A)");
+    assert!(
+        neg.evaluate_with_state(&[10], &NoVals, &mut state, 41, 0.0)
+            .is_err()
+    );
+
+    // TMED(0:A) keeps entire session bounded by MAX_TMED_SAMPLES.
+    let sess = TorqueEquation::new("TMED(0:A)");
+    let mut s2 = EquationState::new();
+    for i in 0..(caruspex_record::MAX_TMED_SAMPLES + 10) {
+        let byte = if i < 10 { 250 } else { 10 };
+        let _ = sess
+            .evaluate_with_state(&[byte], &NoVals, &mut s2, 42, i as f64)
+            .unwrap();
+    }
+    // After MAX_TMED_SAMPLES + 10 samples, the first 10 (value 250) were evicted by the cap.
+    let snap = s2
+        .export_pid_state(42, sess.text(), 5000.0, 1_700_000_000.0)
+        .unwrap();
+    let caruspex_record::PersistedSlotData::Tmed { samples } = &snap.slots[0].data else {
+        panic!("expected Tmed slot");
+    };
+    assert_eq!(samples.len(), caruspex_record::MAX_TMED_SAMPLES);
+    assert!(samples.iter().all(|&(_, v)| (v - 10.0).abs() < 1e-9));
+}
+
+#[test]
+fn persisted_state_reanchors_timestamps_and_expires_only_windowed_buffers() {
+    let mut state1 = EquationState::new();
+    let int_eq = TorqueEquation::new("INTEGRAL(A)");
+    let tot_eq = TorqueEquation::new("TOT(0:A)");
+    let slew_eq = TorqueEquation::new("SLEW(1:A)");
+    let tmed_win_eq = TorqueEquation::new("TMED(30:A)");
+    let tmed_sess_eq = TorqueEquation::new("TMED(0:A)");
+    let latch_eq = TorqueEquation::new("LATCH(if A gt 0 then 'Full' else 'Empty':A)");
+
+    // Session 1: t = 0..10s.
+    let _ = int_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state1, 1, 0.0)
+        .unwrap();
+    let int_end = int_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state1, 1, 10.0)
+        .unwrap();
+    assert!((int_end - 100.0).abs() < 1e-9);
+
+    let _ = tot_eq
+        .evaluate_with_state(&[1], &NoVals, &mut state1, 2, 0.0)
+        .unwrap();
+    let tot_end = tot_eq
+        .evaluate_with_state(&[1], &NoVals, &mut state1, 2, 10.0)
+        .unwrap();
+    assert!((tot_end - 10.0).abs() < 1e-9);
+
+    let _ = slew_eq
+        .evaluate_with_state(&[50], &NoVals, &mut state1, 3, 0.0)
+        .unwrap();
+    let slew_end = slew_eq
+        .evaluate_with_state(&[100], &NoVals, &mut state1, 3, 10.0)
+        .unwrap();
+    assert!((slew_end - 60.0).abs() < 1e-9);
+
+    let _ = tmed_win_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state1, 4, 0.0)
+        .unwrap();
+    let _ = tmed_win_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state1, 4, 10.0)
+        .unwrap();
+
+    let _ = tmed_sess_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state1, 5, 0.0)
+        .unwrap();
+    let _ = tmed_sess_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state1, 5, 10.0)
+        .unwrap();
+
+    assert_eq!(
+        latch_eq.evaluate_value_with_state(&[1], &NoVals, &mut state1, 6, 10.0),
+        Ok(Some(EquationValue::Text("Full".to_string())))
+    );
+
+    // Export at wall clock t = 1_700_000_000.0, round-trip through JSON.
+    let t_save = 1_700_000_000.0;
+    let export_rt = |key: i32, eq: &TorqueEquation| -> caruspex_record::PersistedPidState {
+        let snap = state1
+            .export_pid_state(key, eq.text(), 10.0, t_save)
+            .unwrap();
+        let json = serde_json::to_string(&snap).unwrap();
+        serde_json::from_str(&json).unwrap()
+    };
+    let s_int = export_rt(1, &int_eq);
+    let s_tot = export_rt(2, &tot_eq);
+    let s_slew = export_rt(3, &slew_eq);
+    let s_tmed_win = export_rt(4, &tmed_win_eq);
+    let s_tmed_sess = export_rt(5, &tmed_sess_eq);
+    let s_latch = export_rt(6, &latch_eq);
+
+    // Session 2: 30 DAYS later (2,592,000 seconds parked!).
+    let t_restore = t_save + 30.0 * 86_400.0;
+    let mut state2 = EquationState::new();
+    assert!(state2.import_pid_state(1, int_eq.text(), &s_int, 0.0, t_restore));
+    assert!(state2.import_pid_state(2, tot_eq.text(), &s_tot, 0.0, t_restore));
+    assert!(state2.import_pid_state(3, slew_eq.text(), &s_slew, 0.0, t_restore));
+    assert!(state2.import_pid_state(4, tmed_win_eq.text(), &s_tmed_win, 0.0, t_restore));
+    assert!(state2.import_pid_state(5, tmed_sess_eq.text(), &s_tmed_sess, 0.0, t_restore));
+    assert!(state2.import_pid_state(6, latch_eq.text(), &s_latch, 0.0, t_restore));
+
+    // Equation edit invalidates snapshot cleanly!
+    assert!(!state2.import_pid_state(99, "INTEGRAL(A*2)", &s_int, 0.0, t_restore));
+    assert!(!state2.has_pid_state(99));
+
+    // First tick in Session 2 (now = 5.0): MUST NOT integrate the 30-day parked gap!
+    let int_first = int_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state2, 1, 5.0)
+        .unwrap();
+    assert!(
+        (int_first - 100.0).abs() < 1e-9,
+        "parked gap integrated: {int_first}"
+    );
+    // Second tick (now = 7.0, dt = 2.0): integrates normally (+20.0 -> 120.0).
+    let int_second = int_eq
+        .evaluate_with_state(&[10], &NoVals, &mut state2, 1, 7.0)
+        .unwrap();
+    assert!((int_second - 120.0).abs() < 1e-9, "got {int_second}");
+
+    // TOT: still 10.0 on first tick, +2.0 -> 12.0 on second tick.
+    let tot_first = tot_eq
+        .evaluate_with_state(&[1], &NoVals, &mut state2, 2, 5.0)
+        .unwrap();
+    assert!((tot_first - 10.0).abs() < 1e-9, "got {tot_first}");
+    let tot_second = tot_eq
+        .evaluate_with_state(&[1], &NoVals, &mut state2, 2, 7.0)
+        .unwrap();
+    assert!((tot_second - 12.0).abs() < 1e-9, "got {tot_second}");
+
+    // SLEW: still 60.0 on first tick (did not slew to 100 during 30 days), +2.0 -> 62.0 on second tick.
+    let slew_first = slew_eq
+        .evaluate_with_state(&[100], &NoVals, &mut state2, 3, 5.0)
+        .unwrap();
+    assert!((slew_first - 60.0).abs() < 1e-9, "got {slew_first}");
+    let slew_second = slew_eq
+        .evaluate_with_state(&[100], &NoVals, &mut state2, 3, 7.0)
+        .unwrap();
+    assert!((slew_second - 62.0).abs() < 1e-9, "got {slew_second}");
+
+    // Windowed TMED(30:A): old samples from 30 days ago expired -> median is just new sample 90.0.
+    let tmed_win_first = tmed_win_eq
+        .evaluate_with_state(&[90], &NoVals, &mut state2, 4, 5.0)
+        .unwrap();
+    assert!((tmed_win_first - 90.0).abs() < 1e-9, "got {tmed_win_first}");
+
+    // Session TMED(0:A): keeps previous [10, 10] + new [90] -> median 10.0!
+    let tmed_sess_first = tmed_sess_eq
+        .evaluate_with_state(&[90], &NoVals, &mut state2, 5, 5.0)
+        .unwrap();
+    assert!(
+        (tmed_sess_first - 10.0).abs() < 1e-9,
+        "got {tmed_sess_first}"
+    );
+
+    // Text LATCH: survives 30 days with trigger = 0!
+    assert_eq!(
+        latch_eq.evaluate_value_with_state(&[0], &NoVals, &mut state2, 6, 5.0),
+        Ok(Some(EquationValue::Text("Full".to_string())))
+    );
+}

@@ -251,9 +251,18 @@ export interface Commands {
   // Values that are never asked, and values delivered as a standard PID
   // (value * factor + offset). Answers with stand_ins.
   set_own_values: Cmd<
-    { values: { off: number[]; standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[] } },
+    {
+      values: {
+        off: number[];
+        standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[];
+        persist?: Record<number, string>;
+        carId?: string;
+        savedState?: Record<number, import("./types").PersistedPidState>;
+      };
+    },
     void
   >;
+  reset_custom_pid_state: Cmd<{ key: number }, void>;
   remove_custom_pid: Cmd<{ key: number }, boolean>;
   clear_custom_pids: Cmd<None, void>;
 
@@ -451,6 +460,8 @@ export interface Events {
   supported_pids: { pids: number[] };
   // Standard PIDs the car lacks and an own value stands in for.
   stand_ins: { pids: number[] };
+  // Persisted stateful equation snapshots flushed by the worker.
+  equation_state_saved: { carId: string; states: Record<string, import("./types").PersistedPidState> };
   // After supported_pids when the status was valid: PID 41 and the drive
   // cycle help for the open monitors.
   readiness_detail: ReadinessDetail;

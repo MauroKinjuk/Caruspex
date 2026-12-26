@@ -239,3 +239,69 @@ fn text_missing_and_invalid_equations_produce_distinct_live_rows_and_skip_stand_
         assert!(speed.get("isText").is_none());
     }
 }
+
+#[test]
+fn persisted_equation_state_survives_end_live_and_rehydrates_in_new_worker() {
+    use caruspex_record::PersistedPidState;
+    use std::collections::HashMap;
+
+    const KEPT: i32 = USER_KEY_BASE + 20;
+    const EPHEMERAL: i32 = USER_KEY_BASE + 21;
+    let kept_ref = "own|Kept|221001|7E0".to_string();
+
+    let make_pids = || {
+        vec![
+            pid(KEPT, "Kept", "221001", "RAVG(A)"),
+            pid(EPHEMERAL, "Ephemeral", "221001", "RAVG(A)"),
+        ]
+    };
+
+    let (mut worker, events) = worker();
+    *worker.user_pids.lock().unwrap() = make_pids();
+    let mut persist = HashMap::new();
+    persist.insert(KEPT, kept_ref.clone());
+    worker.set_own_values(OwnValues {
+        car_id: "car-test-1".to_string(),
+        persist: persist.clone(),
+        ..OwnValues::default()
+    });
+
+    // Poll once so both KEPT and EPHEMERAL populate EquationState.
+    let _ = worker.ask_custom(&[KEPT, EPHEMERAL]);
+    assert!(worker.equation_state.has_pid_state(KEPT));
+    assert!(worker.equation_state.has_pid_state(EPHEMERAL));
+
+    // end_live saves tagged state, clears untagged EPHEMERAL, and keeps KEPT.
+    worker.end_live();
+    assert!(worker.equation_state.has_pid_state(KEPT));
+    assert!(!worker.equation_state.has_pid_state(EPHEMERAL));
+
+    let saved_payload = events
+        .take()
+        .into_iter()
+        .rev()
+        .find(|(name, _)| name == "equation_state_saved")
+        .map(|(_, v)| v)
+        .expect("equation_state_saved emitted on end_live");
+    assert_eq!(saved_payload["carId"], "car-test-1");
+    let snap: PersistedPidState =
+        serde_json::from_value(saved_payload["states"][&kept_ref].clone())
+            .expect("valid persisted snapshot");
+
+    // Manual reset clears KEPT's live state.
+    worker.reset_custom_pid_state(KEPT);
+    assert!(!worker.equation_state.has_pid_state(KEPT));
+
+    // A brand-new Worker hydrates KEPT from saved_state!
+    let (mut worker2, _) = self::worker();
+    *worker2.user_pids.lock().unwrap() = make_pids();
+    let mut saved_state = HashMap::new();
+    saved_state.insert(KEPT, snap);
+    worker2.set_own_values(OwnValues {
+        car_id: "car-test-1".to_string(),
+        persist,
+        saved_state,
+        ..OwnValues::default()
+    });
+    assert!(worker2.equation_state.has_pid_state(KEPT));
+}

@@ -11,7 +11,9 @@ use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use caruspex_data::ecu_addresses::alarm_units;
-use caruspex_record::{CustomPid, USER_KEY_BASE, parse_torque_csv, write_torque_csv};
+use caruspex_record::{
+    CustomPid, TorqueEquation, USER_KEY_BASE, parse_torque_csv, write_torque_csv,
+};
 
 use crate::garage::damaged_copy;
 use crate::rows::CustomRow;
@@ -142,6 +144,7 @@ pub(crate) fn to_rows(pids: &[CustomPid], car_family: Option<&str>) -> Vec<Custo
             short_name_en: String::new(),
             alarm: p.asks_one_of(&alarm),
             range: (p.max_value > p.min_value).then_some([p.min_value, p.max_value]),
+            stateful: TorqueEquation::new(&p.equation).uses_state(),
         })
         .collect()
 }

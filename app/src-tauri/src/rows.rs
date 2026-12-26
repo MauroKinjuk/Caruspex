@@ -196,6 +196,10 @@ pub(crate) struct CustomRow {
     /// The scale the file gives an imported value; absent without one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub range: Option<[f64; 2]>,
+    /// True when the equation uses over-time state (such as `TOT`, `INTEGRAL`,
+    /// `SLEW`, `TAVG`, `TMED`, `HOLD`, `LATCH`, `RESET`).
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub stateful: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

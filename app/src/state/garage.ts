@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageOwnValues, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageOwnValues, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, PersistedPidState } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
@@ -496,7 +496,31 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
 export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
-    return values.off.length + values.along.length + values.standIns.length > 0 ? { ...rest, ownValues: values } : rest;
+    const persistCount = values.persist?.length ?? 0;
+    const savedCount = Object.keys(values.savedState ?? {}).length;
+    return values.off.length + values.along.length + values.standIns.length + persistCount + savedCount > 0
+      ? { ...rest, ownValues: values }
+      : rest;
+  });
+}
+
+export function setSavedEquationState(vin: string, states: Record<string, PersistedPidState>): void {
+  const entries = Object.entries(states);
+  if (entries.length === 0) return;
+  changeCar(vin, (car) => {
+    const own = car.ownValues;
+    if (!own?.persist?.length) return car;
+    const allowed = new Set(own.persist);
+    const nextSaved: Record<string, PersistedPidState> = { ...(own.savedState ?? {}) };
+    let changed = false;
+    for (const [ref, snap] of entries) {
+      if (allowed.has(ref)) {
+        nextSaved[ref] = snap;
+        changed = true;
+      }
+    }
+    if (!changed) return car;
+    return { ...car, ownValues: { ...own, savedState: nextSaved } };
   });
 }
 

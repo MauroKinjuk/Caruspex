@@ -1390,5 +1390,77 @@
    "id": "Disimpan untuk mobil ini.",
    "he": "נשמר עבור הרכב הזה."
   }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Zustand über Trennungen behalten",
+  "en": "Keep state across disconnects",
+  "tr": {
+   "es": "Mantener el estado entre desconexiones",
+   "fr": "Conserver l'état entre les déconnexions",
+   "pt": "Manter o estado entre desconexões",
+   "it": "Mantieni lo stato tra una disconnessione e l'altra",
+   "nl": "Status bewaren bij verbreken",
+   "pl": "Zachowaj stan między rozłączeniami",
+   "cs": "Zachovat stav mezi odpojeními",
+   "ru": "Сохранять состояние между отключениями",
+   "uk": "Зберігати стан між відключеннями",
+   "tr": "Bağlantı kesilmeleri arasında durumu koru",
+   "ar": "الاحتفاظ بالحالة عبر عمليات قطع الاتصال",
+   "zh": "在断开连接后保留状态",
+   "ja": "切断後も状態を保持",
+   "ko": "연결이 끊겨도 상태 유지",
+   "hi": "डिस्कनेक्ट होने के बाद भी स्थिति सहेजें",
+   "id": "Simpan status saat koneksi terputus",
+   "he": "שמור מצב בין ניתוקים"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Speichert Verlaufswerte (z. B. TOT, INTEGRAL, SLEW, LATCH) für dieses Auto und lädt sie beim nächsten Verbinden wieder.",
+  "en": "Saves over-time values (such as TOT, INTEGRAL, SLEW, LATCH) for this car and reloads them on the next connection.",
+  "tr": {
+   "es": "Guarda los valores acumulados (como TOT, INTEGRAL, SLEW, LATCH) para este coche y los vuelve a cargar en la próxima conexión.",
+   "fr": "Enregistre les valeurs suivies dans le temps (par ex. TOT, INTEGRAL, SLEW, LATCH) pour cette voiture et les recharge à la prochaine connexion.",
+   "pt": "Salva valores acumulados ao longo do tempo (como TOT, INTEGRAL, SLEW, LATCH) para este carro e os recarrega na próxima conexão.",
+   "it": "Salva i valori nel tempo (come TOT, INTEGRAL, SLEW, LATCH) per questa auto e li ricarica alla connessione successiva.",
+   "nl": "Slaat waarden over tijd (zoals TOT, INTEGRAL, SLEW, LATCH) op voor deze auto en laadt ze bij de volgende verbinding opnieuw.",
+   "pl": "Zapisuje wartości z czasem (np. TOT, INTEGRAL, SLEW, LATCH) dla tego auta i wczytuje je przy kolejnym połączeniu.",
+   "cs": "Ukládá hodnoty v čase (např. TOT, INTEGRAL, SLEW, LATCH) pro toto auto a načte je při příštím připojení.",
+   "ru": "Сохраняет накопленные значения (например, TOT, INTEGRAL, SLEW, LATCH) для этого автомобиля и загружает их при следующем подключении.",
+   "uk": "Зберігає накопичені значення (наприклад, TOT, INTEGRAL, SLEW, LATCH) для цього авто та завантажує їх під час наступного підключення.",
+   "tr": "Bu araç için zamana bağlı değerleri (TOT, INTEGRAL, SLEW, LATCH gibi) kaydeder ve bir sonraki bağlantıda yeniden yükler.",
+   "ar": "يحفظ القيم المتراكمة بمرور الوقت (مثل TOT وINTEGRAL وSLEW وLATCH) لهذه السيارة ويعيد تحميلها عند الاتصال التالي.",
+   "zh": "为此车辆保存随时间累积的值（如 TOT、INTEGRAL、SLEW、LATCH），并在下次连接时重新加载。",
+   "ja": "この車の経時的な値（TOT、INTEGRAL、SLEW、LATCH など）を保存し、次回接続時に再読み込みします。",
+   "ko": "이 차량의 시간 누적 값(예: TOT, INTEGRAL, SLEW, LATCH)을 저장하고 다음 연결 시 다시 불러옵니다.",
+   "hi": "इस कार के लिए समय-आधारित मान (जैसे TOT, INTEGRAL, SLEW, LATCH) सहेजता है और अगली कनेक्शन पर उन्हें फिर से लोड करता है।",
+   "id": "Menyimpan nilai seiring waktu (seperti TOT, INTEGRAL, SLEW, LATCH) untuk mobil ini dan memuatnya kembali pada koneksi berikutnya.",
+   "he": "שומר ערכים מצטברים לאורך זמן (כגון TOT, INTEGRAL, SLEW, LATCH) עבור רכב זה וטוען אותם מחדש בחיבור הבא."
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Gespeicherten Zustand zurücksetzen",
+  "en": "Reset saved state",
+  "tr": {
+   "es": "Restablecer el estado guardado",
+   "fr": "Réinitialiser l'état enregistré",
+   "pt": "Redefinir o estado salvo",
+   "it": "Reimposta lo stato salvato",
+   "nl": "Opgeslagen status resetten",
+   "pl": "Zresetuj zapisany stan",
+   "cs": "Obnovit uložený stav",
+   "ru": "Сбросить сохранённое состояние",
+   "uk": "Скинути збережений стан",
+   "tr": "Kaydedilmiş durumu sıfırla",
+   "ar": "إعادة تعيين الحالة المحفوظة",
+   "zh": "重置已保存的状态",
+   "ja": "保存した状態をリセット",
+   "ko": "저장된 상태 초기화",
+   "hi": "सहेजी गई स्थिति रीसेट करें",
+   "id": "Atur ulang status tersimpan",
+   "he": "אפס מצב שמור"
+  }
  }
 ]

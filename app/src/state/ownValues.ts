@@ -5,11 +5,11 @@
 // this start (worker/own_values.rs).
 import { useMemo } from "react";
 import { call, on } from "../api";
-import type { CustomRow, GarageOwnValues, PidInfo, PidPackInfo } from "../api";
+import type { CustomRow, GarageOwnValues, PersistedPidState, PidInfo, PidPackInfo } from "../api";
 import { conversion } from "../lib/convertUnit";
 import { createStore, useStore } from "../lib/store";
 import { ownRef, packRef } from "./boards";
-import { carKey, garageStore, setOwnValues, useGarage } from "./garage";
+import { carKey, garageStore, setOwnValues, setSavedEquationState, useGarage } from "./garage";
 import { readAlong } from "./liveRun";
 import { session, useSession } from "./session";
 
@@ -26,9 +26,13 @@ export interface OwnValues {
   off: string[];
   along: string[];
   standIns: StandIn[];
+  // Refs whose stateful equation slots persist across disconnects for this car.
+  persist: string[];
+  // Last saved equation state snapshots keyed by ref.
+  savedState: Record<string, PersistedPidState>;
 }
 
-const NONE: OwnValues = { off: [], along: [], standIns: [] };
+const NONE: OwnValues = { off: [], along: [], standIns: [], persist: [], savedState: {} };
 
 // A whole pack in one word: some have hundreds of values.
 export const packOff = (pack: string): string => `pack|${pack}`;
@@ -43,6 +47,23 @@ export function cleanOwnValues(raw: unknown): OwnValues {
   const refs = (list: unknown): string[] =>
     Array.isArray(list) ? [...new Set(list.filter((v): v is string => typeof v === "string" && /^(own|pack)\|/.test(v)))] : [];
   const pids = new Set<number>();
+  const persist = refs(from.persist);
+  const persistSet = new Set(persist);
+  const savedState: Record<string, PersistedPidState> = {};
+  if (from.savedState && typeof from.savedState === "object") {
+    for (const [k, v] of Object.entries(from.savedState)) {
+      if (
+        persistSet.has(k) &&
+        v &&
+        typeof v === "object" &&
+        v.version === 1 &&
+        typeof v.equation === "string" &&
+        Array.isArray(v.slots)
+      ) {
+        savedState[k] = v;
+      }
+    }
+  }
   return {
     off: refs(from.off),
     along: refs(from.along),
@@ -51,6 +72,8 @@ export function cleanOwnValues(raw: unknown): OwnValues {
       pids.add(s.pid);
       return [{ pid: s.pid, value: s.value, always: s.always === true }];
     }),
+    persist,
+    savedState,
   };
 }
 
@@ -109,6 +132,11 @@ function save(carId: string, values: OwnValues): void {
 }
 
 /** What is set for the connected car, and how to change it. */
+/** Clears one custom value's live and persisted over-time state. */
+export function resetCustomPidState(key: number): void {
+  void call("reset_custom_pid_state", { key }).catch(() => {});
+}
+
 export function useOwnValues(): [OwnValues, (values: OwnValues) => void] {
   const carId = useSession((s) => s.carId || s.vin);
   const stored = useGarage((s) => (carId ? s.cars.find((c) => carKey(c) === carId) : undefined));
@@ -159,9 +187,10 @@ let sent = "";
 async function tellBackend(): Promise<void> {
   const mine = ++turn;
   const { carId, vin } = session.get();
-  const car = storedOf(carId || vin);
+  const activeCarId = carId || vin;
+  const car = storedOf(activeCarId);
   const values = car ? cleanOwnValues(car.ownValues) : loose.get().values;
-  const refs = [...values.off, ...values.along, ...values.standIns.map((s) => s.value)];
+  const refs = [...values.off, ...values.along, ...values.persist, ...values.standIns.map((s) => s.value)];
   const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) ? await packRows() : [])];
   const pids = values.standIns.length > 0 ? await (table ??= call("pid_table")) : [];
   if (mine !== turn) return;
@@ -177,16 +206,28 @@ async function tellBackend(): Promise<void> {
     const by = row && info && !info.isText ? conversion(row.unit, info.unit) : null;
     return row && by ? [{ pid, key: row.key, always, ...by }] : [];
   });
+  const persist: Record<number, string> = {};
+  const savedState: Record<number, PersistedPidState> = {};
+  for (const ref of values.persist) {
+    const row = byRef.get(ref);
+    if (!row || row.alarm) continue;
+    persist[row.key] = ref;
+    const snap = values.savedState[ref];
+    if (snap) savedState[row.key] = snap;
+  }
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));
-  const payload = { off, standIns };
-  const text = JSON.stringify(payload);
-  if (text === sent) return;
-  sent = text;
-  await call("set_own_values", { values: payload }).catch(() => (sent = ""));
+  // Deduplicate on config (excluding savedState checkpoints) so periodic
+  // equation_state_saved events do not echo set_own_values back to the worker.
+  const configKey = JSON.stringify({ carId: activeCarId, off, standIns, persist });
+  if (configKey === sent) return;
+  sent = configKey;
+  await call("set_own_values", {
+    values: { carId: activeCarId, off, standIns, persist, savedState },
+  }).catch(() => (sent = ""));
 }
 
 export function startOwnValues(): void {
-  sent = JSON.stringify({ off: [], standIns: [] });
+  sent = JSON.stringify({ carId: "", off: [], standIns: [], persist: {} });
   const tell = () => void tellBackend();
   let seen: unknown[] = [];
   const check = () => {
@@ -205,6 +246,31 @@ export function startOwnValues(): void {
   imported.subscribe(check);
   on("custom_imported", ({ rows }) => {
     if (rows.length > 0) void loadImported();
+  });
+  on("equation_state_saved", ({ carId, states }) => {
+    if (!states || Object.keys(states).length === 0) return;
+    if (carId && storedOf(carId)) {
+      setSavedEquationState(carId, states);
+      return;
+    }
+    const cur = loose.get().values;
+    const allowed = new Set(cur.persist);
+    const nextSaved: Record<string, PersistedPidState> = { ...cur.savedState };
+    let changed = false;
+    for (const [ref, snap] of Object.entries(states)) {
+      if (allowed.has(ref)) {
+        nextSaved[ref] = snap;
+        changed = true;
+      }
+    }
+    if (!changed) return;
+    const next = { ...cur, savedState: nextSaved };
+    loose.set({ values: next });
+    try {
+      localStorage.setItem(KEY, JSON.stringify(next));
+    } catch {
+      // Without storage they only last for this session.
+    }
   });
   void loadImported();
 }

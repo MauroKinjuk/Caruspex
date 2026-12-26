@@ -24,9 +24,10 @@ marks these values with **Session 03** and goes back afterwards. It can be switc
 You can also load a list in the CSV format of the app Torque. Caruspex only sends lines from it that **read**, and only to
 the usual diagnostic addresses. It leaves out other lines and says why.
 
-The button beside such a value sets it up for this car: switch it off for good, read it along with every measurement, or use
-it as a standard value. If your car does not give the fuel level the standard way, your own value then fills the tile, the
-boards and the trip computer. A value worked out from others reads those by itself.
+The button beside such a value sets it up for this car: switch it off for good, read it along with every measurement, use
+it as a standard value, or keep its over-time state (`TOT`, `INTEGRAL`, `SLEW`, `TMED`, `HOLD`, `LATCH`, `RESET`, …) across
+disconnects. If your car does not give the fuel level the standard way, your own value then fills the tile, the boards and
+the trip computer. A value worked out from others reads those by itself.
 
 ## Boards
 

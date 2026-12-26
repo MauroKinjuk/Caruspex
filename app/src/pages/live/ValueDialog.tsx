@@ -7,7 +7,7 @@ import { Modal } from "../../components/Modal";
 import { Button, Check, Segmented, Select } from "../../components/ui";
 import { translator } from "../../i18n";
 import { conversion } from "../../lib/convertUnit";
-import { isOff, refOf, switchValue, type OwnValues } from "../../state/ownValues";
+import { isOff, refOf, resetCustomPidState, switchValue, type OwnValues } from "../../state/ownValues";
 
 const tr = translator("caruspex::LivePage");
 
@@ -30,6 +30,9 @@ export default function ValueDialog({
   const ref = refOf(row);
   const on = !isOff(values, row);
   const mine = values.standIns.find((s) => s.value === ref);
+  const persisting = values.persist.includes(ref);
+  const hasSavedState = Boolean(values.savedState[ref]);
+  const showPersist = Boolean(row.stateful) || persisting || hasSavedState;
   // Only the first value of a PID, and only where the units go together.
   const standard = useMemo(
     () =>
@@ -93,6 +96,41 @@ export default function ValueDialog({
               />
             ) : null}
             <p className="hint">{tr("Kacheln, Tafeln, Bordcomputer und Aufzeichnungen zeigen dann diesen Wert. Die Einheit wird umgerechnet.")}</p>
+            {showPersist ? (
+              <>
+                <Check
+                  checked={persisting}
+                  onChange={(v) => {
+                    const nextSaved = { ...values.savedState };
+                    if (!v) delete nextSaved[ref];
+                    onChange({
+                      ...values,
+                      persist: v ? [...values.persist.filter((r) => r !== ref), ref] : values.persist.filter((r) => r !== ref),
+                      savedState: nextSaved,
+                    });
+                  }}
+                >
+                  {tr("Zustand über Trennungen behalten")}
+                </Check>
+                <p className="hint">
+                  {tr("Speichert Verlaufswerte (z. B. TOT, INTEGRAL, SLEW, LATCH) für dieses Auto und lädt sie beim nächsten Verbinden wieder.")}
+                </p>
+                {persisting || hasSavedState ? (
+                  <Button
+                    onClick={() => {
+                      resetCustomPidState(row.key);
+                      if (hasSavedState) {
+                        const nextSaved = { ...values.savedState };
+                        delete nextSaved[ref];
+                        onChange({ ...values, savedState: nextSaved });
+                      }
+                    }}
+                  >
+                    {tr("Gespeicherten Zustand zurücksetzen")}
+                  </Button>
+                ) : null}
+              </>
+            ) : null}
           </>
         )}
         <p className="hint">{tr("Gespeichert für dieses Auto.")}</p>
