@@ -241,7 +241,7 @@ export default function GaragePage() {
                 {canSaveConnectedAsNewCar(connected, isCurrent, detectedVin) ? (
                   <div className="garage-actions">
                     <Button small icon="car" onClick={() => setSavingAsNew(true)}>
-                      {tr("Nicht dieses Fahrzeug – als neues Auto speichern")}
+                      {tr("Nicht dieses Fahrzeug: als neues Auto speichern")}
                     </Button>
                   </div>
                 ) : null}

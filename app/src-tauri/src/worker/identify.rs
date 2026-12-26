@@ -1476,13 +1476,14 @@ impl<P: IdProbe> FlowHandler for IdentifyRunner<'_, P> {
 /// True when a saved car disagrees with the connected car on a field both
 /// have: a detected VIN, or any fingerprint field. A field missing on either
 /// side is not a disagreement. A VIN the owner typed is compared like any
-/// stored VIN.
+/// stored VIN. A car that has told its VIN before and has no fingerprint
+/// disagrees with a car that tells none: nothing else could tell them apart.
 fn saved_car_contradicts(saved: &GarageSnapshotCar, vin: &str, seen: &CarFingerprint) -> bool {
     if !vin.is_empty() && !saved.vin.is_empty() && !saved.vin.eq_ignore_ascii_case(vin) {
         return true;
     }
     let Some(fp) = saved.fingerprint.as_ref() else {
-        return false;
+        return vin.is_empty() && !saved.vin.is_empty() && saved.vin_source != "manual";
     };
     let strs = [
         (&fp.ecu_serial, &seen.ecu_serial),
@@ -2685,6 +2686,19 @@ mod tests {
         let mut probe = e350_probe();
         let res = IdentifyRunner::new(&mut probe, &[other], None).run();
         assert_eq!(res.outcome, "chooseNewOrLink");
+
+        // It told its VIN before, the connected car tells none: ask. A VIN
+        // the owner typed says nothing about what the car answers.
+        for (source, outcome) in [("obd", "chooseNewOrLink"), ("manual", "selected")] {
+            let told = GarageSnapshotCar {
+                vin: "WAUZZZ8E77A000001".into(),
+                vin_source: source.into(),
+                ..blank.clone()
+            };
+            let mut probe = e350_probe();
+            let res = IdentifyRunner::new(&mut probe, &[told], None).run();
+            assert_eq!(res.outcome, outcome, "{source}");
+        }
 
         // Two saved cars, neither recognised: ask.
         let second = GarageSnapshotCar {
