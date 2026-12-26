@@ -62,9 +62,7 @@ pub static PARTS: &[Part] = &[
 
 /// The parts the known causes of the code speak of, in their order.
 pub fn likely_parts(code: &str, brand: &str) -> Vec<&'static Part> {
-    let causes = with_language(Language::English, || {
-        lookup_dtc(code, brand).causes
-    });
+    let causes = with_language(Language::English, || lookup_dtc(code, brand).causes);
     let mut found: Vec<&'static Part> = Vec::new();
     for cause in causes {
         let cause = cause.to_lowercase();
@@ -72,7 +70,16 @@ pub fn likely_parts(code: &str, brand: &str) -> Vec<&'static Part> {
         // "sensor", "fuel pump relay" is a relay all the same.
         let mut hits: Vec<(usize, &'static Part)> = PARTS
             .iter()
-            .filter_map(|p| Some((p.words.iter().filter(|w| speaks_of(&cause, w)).map(|w| w.len()).max()?, p)))
+            .filter_map(|p| {
+                Some((
+                    p.words
+                        .iter()
+                        .filter(|w| speaks_of(&cause, w))
+                        .map(|w| w.len())
+                        .max()?,
+                    p,
+                ))
+            })
             .collect();
         hits.sort_by_key(|(length, _)| std::cmp::Reverse(*length));
         for (_, p) in hits.into_iter().take(2) {
@@ -187,7 +194,10 @@ mod tests {
         assert!(ids("P0171").contains(&"hose"));
         assert_eq!(ids("P0171"), {
             let mut seen = HashSet::new();
-            ids("P0171").into_iter().filter(|i| seen.insert(*i)).collect::<Vec<_>>()
+            ids("P0171")
+                .into_iter()
+                .filter(|i| seen.insert(*i))
+                .collect::<Vec<_>>()
         });
         assert!(likely_parts("nonsense", "").is_empty());
     }

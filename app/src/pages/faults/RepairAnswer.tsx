@@ -8,7 +8,7 @@ import { toast } from "../../components/Toast";
 import { Button, Chip, Note, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
 import { useStore } from "../../lib/store";
-import { ISSUE_PAGE } from "../../shell/ShareRecording";
+import { ISSUE_PAGE, SecurityLink } from "../../shell/ShareRecording";
 import { findCar, useGarage } from "../../state/garage";
 import { problemStore } from "../../state/problem";
 import { answerFor, noteRepair, noteShared } from "../../state/repairs";
@@ -300,6 +300,7 @@ export function ShareRepair({
           {tp("Per E-Mail schicken")}
         </button>
         <p className="muted small">{tp("Per E-Mail ist die Meldung nicht anonym: Deine Mailadresse steht dann dabei.")}</p>
+        <SecurityLink />
       </div>
     </Modal>
   );
