@@ -108,6 +108,10 @@ enum Decoded {
     NoValue,
 }
 
+/// How an empty text (`else ''`) stands in a value: as a blank that does not
+/// go away. Without any text the value would be taken for the number 0.
+const BLANK: &str = "\u{a0}";
+
 /// Puts what an equation gave into the value: a text beside its number, no
 /// data as "-" and what is no result as "#", never as 0.
 fn take(
@@ -136,7 +140,11 @@ fn take(
         }
         Ok(EquationValue::Text { text, number }) => {
             out.value = number.unwrap_or(f64::NAN);
-            out.text = text;
+            out.text = if text.is_empty() && number.is_none() {
+                BLANK.to_string()
+            } else {
+                text
+            };
             Ok(Decoded::Value)
         }
         Err(fault) => {
@@ -1024,7 +1032,11 @@ fn value_of(i: usize, out: &[CustomReading]) -> Option<EquationValue> {
         number.map(EquationValue::Number)
     } else {
         Some(EquationValue::Text {
-            text: r.value.text.clone(),
+            text: if number.is_none() && r.value.text == BLANK {
+                String::new()
+            } else {
+                r.value.text.clone()
+            },
             number,
         })
     }

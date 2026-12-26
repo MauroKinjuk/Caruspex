@@ -12,5 +12,7 @@
  "c-equations-11": "Numero troppo grande per un'operazione sui bit.",
  "c-equations-12": "Spostamento fuori da 0 a 62 bit.",
  "c-equations-13": "Testo troppo lungo.",
- "c-equations-14": "Operazione sconosciuta."
+ "c-equations-14": "Operazione sconosciuta.",
+ "c-equations-15": "Ancora nulla in memoria.",
+ "c-equations-16": "Intervallo di tempo inferiore a zero."
 }

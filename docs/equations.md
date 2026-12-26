@@ -60,7 +60,7 @@ A text stands in single quotes: `if val{Oil pressure} lt 0.5 and [0C] gt 500 the
 | Written | Result |
 | --- | --- |
 | `STR(x)`, `NUM(s)` | a number as text, a text as number |
-| `CONCAT(a:b)` | both as one text |
+| `CONCAT(a:b:...)` | all of them as one text |
 | `CONTAINS(s:part)` | 1 if the text s contains the text part, else 0 |
 | `LEN(s)`, `LOWER(s)`, `UPPER(s)` | length, lower case, upper case |
 
@@ -77,7 +77,7 @@ A text stands in single quotes: `if val{Oil pressure} lt 0.5 and [0C] gt 500 the
 
 | Written | Result |
 | --- | --- |
-| `COALESCE(a:b)` | a if it is there, else b |
+| `COALESCE(a:b:...)` | the first one that is there |
 | `HAS(a)` | 1 if a is there, else 0 |
 
 A comparison or condition with a missing value is missing as well, not false.
@@ -103,7 +103,8 @@ These go on from reading to reading. A value that nothing reads any more starts 
 | `LATCH(x:take)` | takes x while take is not 0, and gives that value back afterwards |
 | `RESET(x:again)` | while again is not 0, everything over time inside x starts from the current reading |
 
-`HOLD` and `LATCH` give x itself as long as they have nothing to give back.
+`HOLD` and `LATCH` have no value as long as there is nothing to give back. If the condition of `LATCH` or `RESET` is missing in a
+round, it counts as not met: what was gathered stays.
 
 ```text
 FuelSmooth = RESET(SLEW(0.05:TMED(30:val{Raw fuel})):val{Ignition on})

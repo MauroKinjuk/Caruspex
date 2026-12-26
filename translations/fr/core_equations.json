@@ -12,5 +12,7 @@
  "c-equations-11": "Nombre trop grand pour une opération sur les bits.",
  "c-equations-12": "Décalage hors de 0 à 62 bits.",
  "c-equations-13": "Texte trop long.",
- "c-equations-14": "Opération inconnue."
+ "c-equations-14": "Opération inconnue.",
+ "c-equations-15": "Rien de mémorisé pour l’instant.",
+ "c-equations-16": "Durée inférieure à zéro."
 }

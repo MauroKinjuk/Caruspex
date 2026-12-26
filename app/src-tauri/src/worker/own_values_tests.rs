@@ -226,6 +226,48 @@ fn a_text_and_what_is_missing_or_wrong_are_never_a_zero() {
     sink.take();
 }
 
+/// A case of David Lang (pull request 429): an empty text is a text, also for
+/// the value that reads it, and a text does not stand in for a number.
+#[test]
+fn an_empty_text_is_no_zero_and_no_text_stands_in() {
+    const GEAR: i32 = USER_KEY_BASE + 10;
+    const EMPTY: i32 = USER_KEY_BASE + 11;
+    const IS_EMPTY: i32 = USER_KEY_BASE + 12;
+    let (mut worker, sink) = worker();
+    worker.user_pids.lock().unwrap().extend([
+        pid(
+            GEAR,
+            "Gear",
+            "",
+            "if val{Oil level} ge 0 then 'Drive' else 'Park'",
+        ),
+        pid(
+            EMPTY,
+            "Empty",
+            "",
+            "if val{Oil level} lt 0 then 'X' else ''",
+        ),
+        pid(IS_EMPTY, "Is empty", "", "val{Empty} eq ''"),
+    ]);
+    worker.handle(Job::SetOwnValues(OwnValues {
+        stand_ins: vec![stand_in(0x0D, GEAR, true)],
+        ..OwnValues::default()
+    }));
+    worker.handle(Job::StartCustomPoll(vec![GEAR, EMPTY, IS_EMPTY]));
+    sink.take();
+    worker.poll_tick();
+    worker.send_waiting();
+    let got = Collect::live_rows(&sink.take());
+    let find = |k: i32| got.iter().find(|r| r["pid"].as_i64() == Some(i64::from(k)));
+    assert_eq!(find(GEAR).unwrap()["text"], "Drive");
+    let empty = find(EMPTY).unwrap()["text"].as_str().unwrap();
+    assert!(!empty.is_empty() && empty.trim().is_empty(), "{empty:?}");
+    assert_eq!(find(IS_EMPTY).unwrap()["value"], 1.0);
+    if let Some(speed) = find(0x0D) {
+        assert!(speed["text"].as_str().unwrap_or_default().is_empty());
+    }
+}
+
 /// A folder of its own for the file of the kept values.
 struct Folder(std::path::PathBuf);
 

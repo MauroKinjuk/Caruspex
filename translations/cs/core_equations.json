@@ -12,5 +12,7 @@
  "c-equations-11": "Číslo je pro bitovou operaci příliš velké.",
  "c-equations-12": "Posun mimo 0 až 62 bitů.",
  "c-equations-13": "Text je příliš dlouhý.",
- "c-equations-14": "Neznámá operace."
+ "c-equations-14": "Neznámá operace.",
+ "c-equations-15": "Zatím nic neuloženo.",
+ "c-equations-16": "Časový úsek je pod nulou."
 }

@@ -170,6 +170,8 @@ fn texts() {
     number("LEN('grün')", &[], 4.0);
     text("CONCAT('Gear ':val{Gear})", "Gear P");
     text("CONCAT(A:STR(0.5))", "10.5");
+    text("CONCAT('Gear ':val{Gear}:' of ':B)", "Gear P of 2");
+    assert!(!TorqueEquation::new("CONCAT('a')").ok());
     number("CONTAINS('abc':'bc')", &[], 1.0);
     number("CONTAINS('abc':'x')", &[], 0.0);
     number("NUM('-1.5')+1", &[], -0.5);
@@ -205,7 +207,8 @@ fn missing_values() {
     number("0 and val{Gone}", &[], 0.0);
     number("COALESCE(val{Gone}:[2F])", &[], 40.0);
     number("COALESCE([2F]:1/0)", &[], 40.0); // the second only when needed
-    number("COALESCE(COALESCE(val{Gone}:val{Never}):3)", &[], 3.0);
+    number("COALESCE(val{Gone}:val{Never}:3:1/0)", &[], 3.0);
+    missing("COALESCE(val{Gone}:val{Never})");
     number("HAS(val{Gone})", &[], 0.0);
     number("HAS(val{Speed})", &[], 1.0);
     number("COALESCE(C:7)", &[1], 7.0); // a byte the answer does not have
@@ -253,14 +256,16 @@ fn hold_latch_and_reset() {
         [5.0, 6.0, 6.0, 6.0, 7.0, 8.0]
     );
     assert_eq!(
-        over_time("LATCH(A:B)", &rows),
-        [5.0, 6.0, 99.0, 98.0, 98.0, 98.0]
+        over_time("LATCH(A:B)", &rows[2..]),
+        [99.0, 98.0, 98.0, 98.0]
     );
-    // Frozen from the start there is nothing to hold yet.
-    assert_eq!(
-        over_time("HOLD(A:B)", &[&[5, 1], &[6, 1], &[7, 0], &[8, 1]]),
-        [5.0, 6.0, 7.0, 7.0]
-    );
+    // As long as there is nothing to give back, there is no value.
+    for (equation, data) in [("LATCH(A:B)", [5, 0]), ("HOLD(A:B)", [5, 1])] {
+        let mut state = EquationState::new();
+        let got = TorqueEquation::new(equation).value(&data, &Car, Some(&mut state), 1, 0.0);
+        assert!(matches!(got, Err(EquationFault::Missing(_))), "{equation}");
+        assert!(state.is_empty());
+    }
     assert_eq!(
         over_time("RESET(TOT(0:1):B)", &rows),
         [0.0, 1.0, 0.0, 0.0, 1.0, 2.0]
@@ -301,7 +306,7 @@ const OVER_TIME: &[&str] = &[
     "TMED(3:A)",
     "TMED(0:A)",
     "HOLD(A:B)",
-    "LATCH(A:B)",
+    "LATCH(A:B lt 1)",
 ];
 
 #[test]

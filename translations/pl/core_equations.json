@@ -12,5 +12,7 @@
  "c-equations-11": "Liczba za duża dla operacji na bitach.",
  "c-equations-12": "Przesunięcie poza zakresem od 0 do 62 bitów.",
  "c-equations-13": "Tekst za długi.",
- "c-equations-14": "Nieznana operacja."
+ "c-equations-14": "Nieznana operacja.",
+ "c-equations-15": "Jeszcze nic nie zapamiętano.",
+ "c-equations-16": "Przedział czasu poniżej zera."
 }

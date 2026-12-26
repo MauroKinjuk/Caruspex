@@ -68,5 +68,15 @@
   "id": "c-equations-14",
   "de": "Unbekannte Operation.",
   "en": "Unknown operation."
+ },
+ {
+  "id": "c-equations-15",
+  "de": "Noch nichts gemerkt.",
+  "en": "Nothing kept yet."
+ },
+ {
+  "id": "c-equations-16",
+  "de": "Zeitspanne unter null.",
+  "en": "Time window below zero."
  }
 ]

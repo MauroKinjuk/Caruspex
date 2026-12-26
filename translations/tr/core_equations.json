@@ -12,5 +12,7 @@
  "c-equations-11": "Sayı bit işlemi için çok büyük.",
  "c-equations-12": "Kaydırma 0 ile 62 bit dışında.",
  "c-equations-13": "Metin çok uzun.",
- "c-equations-14": "Bilinmeyen işlem."
+ "c-equations-14": "Bilinmeyen işlem.",
+ "c-equations-15": "Henüz bir şey saklanmadı.",
+ "c-equations-16": "Zaman aralığı sıfırın altında."
 }

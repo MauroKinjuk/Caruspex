@@ -249,11 +249,11 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::fixed("HOLD", Op::Hold, 2),
     FunctionSpec::fixed("LATCH", Op::Latch, 2),
     FunctionSpec::fixed("RESET", Op::Reset, 2),
-    FunctionSpec::fixed("COALESCE", Op::Coalesce, 2),
+    FunctionSpec::range("COALESCE", Op::Coalesce, 2, usize::MAX),
     FunctionSpec::fixed("HAS", Op::Has, 1),
     FunctionSpec::fixed("STR", Op::Str, 1),
     FunctionSpec::fixed("NUM", Op::Num, 1),
-    FunctionSpec::fixed("CONCAT", Op::Concat, 2),
+    FunctionSpec::range("CONCAT", Op::Concat, 2, usize::MAX),
     FunctionSpec::fixed("CONTAINS", Op::Contains, 2),
     FunctionSpec::fixed("LEN", Op::Len, 1),
     FunctionSpec::fixed("LOWER", Op::Lower, 1),
@@ -1352,6 +1352,15 @@ impl Evaluator<'_> {
         Ok(self.number(index)? != 0.0)
     }
 
+    /// A condition without a value counts as not met. One reading that is
+    /// missing must not wipe or stop what was gathered over weeks.
+    fn is_known_true(&mut self, index: usize) -> Result<bool, EquationFault> {
+        match self.is_true(index) {
+            Err(e) if e.is_missing() => Ok(false),
+            other => other,
+        }
+    }
+
     fn eval(&mut self, index: usize) -> Evaluated {
         let node = &self.program.nodes[index];
         let truth = |yes: bool| Ok(EquationValue::Number(f64::from(u8::from(yes))));
@@ -1409,10 +1418,16 @@ impl Evaluator<'_> {
                     _ => !order.is_some_and(std::cmp::Ordering::is_eq),
                 })
             }
-            Op::Coalesce => match self.eval(node.args[0]) {
-                Err(e) if e.is_missing() => self.eval(node.args[1]),
-                other => other,
-            },
+            Op::Coalesce => {
+                let mut found = self.eval(node.args[0]);
+                for &next in &node.args[1..] {
+                    if !matches!(&found, Err(e) if e.is_missing()) {
+                        break;
+                    }
+                    found = self.eval(next);
+                }
+                found
+            }
             Op::Has => match self.eval(node.args[0]) {
                 Err(e) if e.is_missing() => truth(false),
                 other => other.and_then(|_| truth(true)),
@@ -1430,8 +1445,13 @@ impl Evaluator<'_> {
                 number => Ok(number),
             },
             Op::Concat => {
-                let mut text = written(self.eval(node.args[0])?);
-                text.push_str(&written(self.eval(node.args[1])?));
+                let mut text = String::new();
+                for &part in &node.args {
+                    text.push_str(&written(self.eval(part)?));
+                    if text.len() > MAX_TEXT {
+                        break; // refused below
+                    }
+                }
                 bounded(text)
             }
             Op::Contains => {
@@ -1446,7 +1466,7 @@ impl Evaluator<'_> {
             Op::Lower => bounded(as_text(self.eval(node.args[0])?)?.to_lowercase()),
             Op::Upper => bounded(as_text(self.eval(node.args[0])?)?.to_uppercase()),
             Op::Reset => {
-                let again = self.is_true(node.args[1])?;
+                let again = self.is_known_true(node.args[1])?;
                 if let Some(state) = self.state.as_deref_mut()
                     && again
                 {
@@ -1461,25 +1481,37 @@ impl Evaluator<'_> {
 
     /// HOLD(expr:freeze) stands still while `freeze` is not 0. LATCH(expr:take)
     /// takes the value while `take` is not 0 and gives it back afterwards.
-    /// Before there is anything to give back, both give the value itself.
+    /// Before there is anything to give back, both have no value.
     fn keep(&mut self, index: usize, node: &Node) -> Evaluated {
-        let condition = self.is_true(node.args[1])?;
-        let follow = condition == (node.op == Op::Latch);
+        let latch = node.op == Op::Latch;
+        let follow = if latch {
+            self.is_known_true(node.args[1])?
+        } else {
+            !self.is_true(node.args[1])?
+        };
         let key = (self.pid_key, index);
-        if !follow
-            && let Some(state) = self.state.as_deref()
-            && let Some(SlotState::Kept(value)) = state.slots.get(&key)
-        {
-            return Ok(value.clone());
+        if follow {
+            match self.eval(node.args[0]) {
+                Ok(value) => {
+                    if value.number().is_some_and(|n| !n.is_finite()) {
+                        return Err(not_finite());
+                    }
+                    if let Some(state) = self.state.as_deref_mut() {
+                        state.slots.insert(key, SlotState::Kept(value.clone()));
+                    }
+                    return Ok(value);
+                }
+                // Nothing to take right now: what was taken before stays.
+                Err(e) if latch && e.is_missing() => {}
+                Err(e) => return Err(e),
+            }
         }
-        let value = self.eval(node.args[0])?;
-        if value.number().is_some_and(|n| !n.is_finite()) {
-            return Err(not_finite());
+        match self.state.as_deref().and_then(|s| s.slots.get(&key)) {
+            Some(SlotState::Kept(value)) => Ok(value.clone()),
+            _ => Err(EquationFault::Missing(
+                l("Noch nichts gemerkt.", "Nothing kept yet.").to_string(),
+            )),
         }
-        if follow && let Some(state) = self.state.as_deref_mut() {
-            state.slots.insert(key, SlotState::Kept(value.clone()));
-        }
-        Ok(value)
     }
 
     /// Everything that gives a number.
@@ -1906,6 +1938,9 @@ impl Evaluator<'_> {
                 // TMED(seconds:value): the median of the readings of the last
                 // `seconds`, of all of them with 0.
                 let window = param;
+                if window < 0.0 {
+                    return Err(fail("Zeitspanne unter null.", "Time window below zero."));
+                }
                 let slot = state
                     .slots
                     .entry(key)

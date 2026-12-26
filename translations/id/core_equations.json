@@ -12,5 +12,7 @@
  "c-equations-11": "Angka terlalu besar untuk operasi bit.",
  "c-equations-12": "Pergeseran di luar 0 sampai 62 bit.",
  "c-equations-13": "Teks terlalu panjang.",
- "c-equations-14": "Operasi tidak dikenal."
+ "c-equations-14": "Operasi tidak dikenal.",
+ "c-equations-15": "Belum ada yang disimpan.",
+ "c-equations-16": "Rentang waktu di bawah nol."
 }
