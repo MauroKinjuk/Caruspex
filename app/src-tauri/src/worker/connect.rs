@@ -712,12 +712,10 @@ impl Worker {
                     Err(e) => {
                         self.log(e.clone());
                         error = e;
-                        // try_connect let go of the Bluetooth LE link.
+                        // try_connect let go of the Bluetooth LE link. When
+                        // only the car stayed silent, the next adapter found
+                        // may still be the one in the right car.
                         let car_did_not_answer = self.elm.connect_trace().car_did_not_answer;
-                        if car_did_not_answer {
-                            // The adapter answered, only the car did not.
-                            break;
-                        }
                         if !classic_follows_failed_ble(d.classic, false, car_did_not_answer) {
                             continue;
                         }
