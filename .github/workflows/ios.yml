@@ -39,8 +39,9 @@ jobs:
   # the code of all the packages it builds.
   ios:
     name: iOS
-    # Xcode 26: App Store Connect takes nothing older since April 2026.
-    runs-on: macos-26
+    # Xcode 27: App Store Connect takes nothing older from April 2027 on and
+    # writes a mail about every older build until then.
+    runs-on: xcode-27
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -140,6 +141,9 @@ jobs:
           have="$(read_plist CFBundleShortVersionString) $(read_plist CFBundleVersion) $(read_plist DTPlatformName)"
           want="$VERSION $VERSION iphoneos"
           [ "$have" = "$want" ] || { echo "::error::The archive is $have instead of $want." >&2; exit 1; }
+          sdk=$(read_plist DTSDKName)
+          echo "Built with $sdk"
+          [[ "$sdk" =~ ^iphoneos([0-9]+) && "${BASH_REMATCH[1]}" -ge 27 ]] || { echo "::error::Built with $sdk, Apple wants iOS 27 or later." >&2; exit 1; }
           app=$(dirname "$plist")
           # Apple reads the app after the upload and refuses one that knows a
           # protected part of the phone without a text for it, or UIWebView.
@@ -186,8 +190,8 @@ jobs:
     name: iOS TestFlight
     if: startsWith(github.ref, 'refs/tags/v') && !github.event.repository.fork
     needs: [ios, audit]
-    # Xcode 26, as above.
-    runs-on: macos-26
+    # Xcode 27, as above.
+    runs-on: xcode-27
     timeout-minutes: 30
     environment: app-store
     permissions: {}
