@@ -670,7 +670,7 @@ def home(
 
     # The part for iPhone and iPad: the first paragraph and the button of iphone.md.
     apple = re.search(r'(<p>.*?</p>)\s*<p class="go">(.*?)</p>', iphone, re.S)
-    how = re.search(r"<h2 [^>]*>(.*?)</h2>", iphone, re.S)
+    how = re.search(r"<h2 [^>]*>(.*?)(?:<a |</h2>)", iphone, re.S)
     if not apple or not how:
         problems.add(f"content/{lang}/iphone.md", "the page needs a paragraph, the TestFlight link and a heading below them")
         return {}
@@ -709,7 +709,7 @@ def home(
         "start_heading": re.match(heading, start).group(1),  # type: ignore[union-attr]
         "panels": "".join(panels),
         "iphone": f"<h2>{html.escape(titles['iphone'])}</h2>{apple.group(1)}"
-                  f'<p class="go">{apple.group(2)}<a class="button quiet" href="iphone.html">{how.group(1)}</a></p>',
+                  f'<p class="go">{apple.group(2)}<a class="button quiet" href="iphone.html">{how.group(1).strip()}</a></p>',
         "begin": begin_heading + begin_list,
         "note": '<div class="note">' + begin_note,
         "without_heading": re.match(heading, without).group(1),  # type: ignore[union-attr]
