@@ -1,0 +1,18 @@
+{
+ "c-equations-1": "缺少“then”",
+ "c-equations-2": "缺少结尾引号",
+ "c-equations-3": "本轮没有数值",
+ "c-equations-4": "不是数字：",
+ "c-equations-5": "条件不成立，而且没有 else。",
+ "c-equations-6": "连续两个比较：请用 and 连接",
+ "c-equations-7": "数字和文本不能比较。用 STR 或 NUM 转换其中一个。",
+ "c-equations-8": "需要文本的地方是数字。STR 可将其转换为文本。",
+ "c-equations-9": "需要数字的地方是文本。",
+ "c-equations-10": "除以零。",
+ "c-equations-11": "数字过大，无法进行位运算。",
+ "c-equations-12": "移位超出 0 到 62 位。",
+ "c-equations-13": "文本过长。",
+ "c-equations-14": "未知运算。",
+ "c-equations-15": "尚未保存任何值。",
+ "c-equations-16": "时间范围小于零。"
+}

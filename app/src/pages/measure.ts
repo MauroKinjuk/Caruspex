@@ -3,6 +3,7 @@ import { call, type FileFilter } from "../api";
 import { toast } from "../components/Toast";
 import { translator } from "../i18n";
 import type { Readings } from "../lib/lookBack";
+import { NO_NUMBER } from "../lib/ownText";
 
 const tr = translator("caruspex::LivePage");
 
@@ -13,7 +14,7 @@ export async function saveReadings(readings: Readings): Promise<void> {
   for (let i = 0; i < readings.length; i++) {
     const s = readings.at(i);
     const pid = `0x${s.pid.toString(16).padStart(2, "0")}`.toUpperCase();
-    lines.push(`${s.seconds.toFixed(2)};${pid};${s.name};${s.value.toFixed(3)};${s.unit}`);
+    lines.push(`${s.seconds.toFixed(2)};${pid};${s.name};${Number.isNaN(s.value) ? NO_NUMBER : s.value.toFixed(3)};${s.unit}`);
   }
   try {
     await call("save_text_file", {

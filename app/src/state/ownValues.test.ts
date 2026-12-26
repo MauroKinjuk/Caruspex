@@ -35,11 +35,11 @@ describe("own values", () => {
     expect(cleanOwnValues("no")).toEqual(none);
     expect(
       cleanOwnValues({ off: [value, value, 5, "rm -r"], along: "x", standIns: [null, { pid: 47, value }, { pid: 47, value }, { pid: "a", value }, { pid: 5, value: "x" }] }),
-    ).toEqual({ off: [value], along: [], standIns: [{ pid: 47, value, always: false }] });
+    ).toEqual({ off: [value], along: [], standIns: [{ pid: 47, value, always: false }], keep: [] });
   });
 
   it("stay with the car, and a backup brings them back", () => {
-    const values = { ...none, standIns: [{ pid: 0x2f, value: refOf(row(1, "Fuel")), always: true }] };
+    const values = { ...none, keep: [refOf(row(2, "Total"))], standIns: [{ pid: 0x2f, value: refOf(row(1, "Fuel")), always: true }] };
     const car = { vin: "WVWZZZ1JZ3W000001", name: "Golf", description: "", note: "", firstSeen: "", lastSeen: "", checks: [], fuel: [], trips: [], services: [] } as unknown as GarageCar;
     garageStore.set({ cars: [car], loaded: true, locked: false });
     setOwnValues(car.vin, values);

@@ -1,4 +1,4 @@
-<!-- en: c2d55f37 -->
+<!-- en: 1523edb7 -->
 # Live-waarden
 
 ## De pagina
@@ -26,6 +26,9 @@ instellingen.
 
 Je kunt ook een lijst in het CSV-formaat van de app Torque laden. Caruspex verstuurt daaruit alleen regels die **lezen**, en
 alleen naar de gebruikelijke diagnoseadressen. Andere regels slaat het over en het zegt waarom.
+
+Zo'n lijst kan formules met voorwaarden, teksten, sommen en gemiddelden bevatten, zie [Equations](../equations.md) (Engels).
+Bij een waarde die over de tijd optelt of afvlakt, kies je of die bij de volgende meting van deze auto daar verdergaat.
 
 Met de knop naast zo'n waarde stel je hem voor deze auto in: helemaal uitschakelen, bij elke meting meelezen of als
 standaardwaarde gebruiken. Geeft je auto het brandstofpeil niet op de gebruikelijke manier, dan vult je eigen waarde de

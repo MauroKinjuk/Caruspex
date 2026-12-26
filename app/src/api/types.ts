@@ -156,6 +156,8 @@ export interface CustomRow {
   alarm?: boolean;
   // The scale the file gives an imported value.
   range?: readonly [number, number];
+  // Its equation goes on from reading to reading: a total, a mean.
+  overTime?: boolean;
 }
 
 // analysis::Level: 0 good, 1 info, 2 warning, 3 critical.
@@ -636,6 +638,8 @@ export interface GarageOwnValues {
   off: string[];
   along: string[];
   standIns: { pid: number; value: string; always: boolean }[];
+  // What they hold over time goes on at the next measurement.
+  keep?: string[];
 }
 
 // The codes of the last clearing. back: when a code came back, absent while

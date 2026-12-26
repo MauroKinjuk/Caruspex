@@ -1,0 +1,18 @@
+{
+ "c-equations-1": "« then » manque",
+ "c-equations-2": "Le guillemet fermant manque",
+ "c-equations-3": "Pas de valeur à ce tour",
+ "c-equations-4": "Ce n'est pas un nombre : ",
+ "c-equations-5": "La condition n'est pas remplie et il n'y a pas de else.",
+ "c-equations-6": "Deux comparaisons à la suite : reliez-les avec and",
+ "c-equations-7": "Un nombre et un texte ne peuvent pas être comparés. STR ou NUM convertit l'un des deux.",
+ "c-equations-8": "Un nombre là où il faut un texte. STR en fait un texte.",
+ "c-equations-9": "Un texte là où il faut un nombre.",
+ "c-equations-10": "Division par zéro.",
+ "c-equations-11": "Nombre trop grand pour une opération sur les bits.",
+ "c-equations-12": "Décalage hors de 0 à 62 bits.",
+ "c-equations-13": "Texte trop long.",
+ "c-equations-14": "Opération inconnue.",
+ "c-equations-15": "Rien de mémorisé pour l’instant.",
+ "c-equations-16": "Durée inférieure à zéro."
+}

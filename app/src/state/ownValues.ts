@@ -26,9 +26,11 @@ export interface OwnValues {
   off: string[];
   along: string[];
   standIns: StandIn[];
+  // Goes on with its total or mean at the next measurement.
+  keep: string[];
 }
 
-const NONE: OwnValues = { off: [], along: [], standIns: [] };
+const NONE: OwnValues = { off: [], along: [], standIns: [], keep: [] };
 
 // A whole pack in one word: some have hundreds of values.
 export const packOff = (pack: string): string => `pack|${pack}`;
@@ -46,6 +48,7 @@ export function cleanOwnValues(raw: unknown): OwnValues {
   return {
     off: refs(from.off),
     along: refs(from.along),
+    keep: refs(from.keep),
     standIns: (Array.isArray(from.standIns) ? from.standIns : []).flatMap((s) => {
       if (!Number.isInteger(s?.pid) || refs([s.value]).length === 0 || pids.has(s.pid)) return [];
       pids.add(s.pid);
@@ -108,6 +111,13 @@ function save(carId: string, values: OwnValues): void {
   }
 }
 
+/** Whether the connected car is in the garage: only then there is somewhere
+ *  to keep what a value holds. */
+export const useKeeps = (): boolean => {
+  const carId = useSession((s) => s.carId || s.vin);
+  return useGarage((s) => carId !== "" && s.cars.some((c) => carKey(c) === carId));
+};
+
 /** What is set for the connected car, and how to change it. */
 export function useOwnValues(): [OwnValues, (values: OwnValues) => void] {
   const carId = useSession((s) => s.carId || s.vin);
@@ -161,7 +171,7 @@ async function tellBackend(): Promise<void> {
   const { carId, vin } = session.get();
   const car = storedOf(carId || vin);
   const values = car ? cleanOwnValues(car.ownValues) : loose.get().values;
-  const refs = [...values.off, ...values.along, ...values.standIns.map((s) => s.value)];
+  const refs = [...values.off, ...values.along, ...values.keep, ...values.standIns.map((s) => s.value)];
   const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) ? await packRows() : [])];
   const pids = values.standIns.length > 0 ? await (table ??= call("pid_table")) : [];
   if (mine !== turn) return;
@@ -178,7 +188,8 @@ async function tellBackend(): Promise<void> {
     return row && by ? [{ pid, key: row.key, always, ...by }] : [];
   });
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));
-  const payload = { off, standIns };
+  const keep = car ? values.keep.flatMap((ref) => byRef.get(ref)?.key ?? []) : [];
+  const payload = { off, standIns, keep, car: car ? carKey(car) : "" };
   const text = JSON.stringify(payload);
   if (text === sent) return;
   sent = text;
@@ -186,7 +197,7 @@ async function tellBackend(): Promise<void> {
 }
 
 export function startOwnValues(): void {
-  sent = JSON.stringify({ off: [], standIns: [] });
+  sent = JSON.stringify({ off: [], standIns: [], keep: [], car: "" });
   const tell = () => void tellBackend();
   let seen: unknown[] = [];
   const check = () => {

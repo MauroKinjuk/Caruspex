@@ -1,0 +1,18 @@
+{
+ "c-equations-1": "Brakuje „then”",
+ "c-equations-2": "Brakuje zamykającego cudzysłowu",
+ "c-equations-3": "Brak wartości w tej rundzie",
+ "c-equations-4": "To nie jest liczba: ",
+ "c-equations-5": "Warunek nie jest spełniony i nie ma else.",
+ "c-equations-6": "Dwa porównania z rzędu: połącz je słowem and",
+ "c-equations-7": "Liczby i tekstu nie da się porównać. STR lub NUM zamieni jedno z nich.",
+ "c-equations-8": "Liczba w miejscu, gdzie potrzebny jest tekst. STR zamieni ją na tekst.",
+ "c-equations-9": "Tekst w miejscu, gdzie potrzebna jest liczba.",
+ "c-equations-10": "Dzielenie przez zero.",
+ "c-equations-11": "Liczba za duża dla operacji na bitach.",
+ "c-equations-12": "Przesunięcie poza zakresem od 0 do 62 bitów.",
+ "c-equations-13": "Tekst za długi.",
+ "c-equations-14": "Nieznana operacja.",
+ "c-equations-15": "Jeszcze nic nie zapamiętano.",
+ "c-equations-16": "Przedział czasu poniżej zera."
+}

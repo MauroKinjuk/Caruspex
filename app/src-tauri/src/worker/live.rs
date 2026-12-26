@@ -23,6 +23,7 @@ impl Worker {
             self.custom_poll_keys.clear();
             self.standing.clear();
             self.sessions.leave_all(&mut self.elm);
+            self.put_by();
             self.equation_state.reset_all();
         }
         if self.truck_connected() {
@@ -93,6 +94,7 @@ impl Worker {
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
+        self.put_by();
         self.equation_state.reset_all();
         self.send_waiting();
         let ran = self.poll_timer.active;
@@ -115,6 +117,7 @@ impl Worker {
         }
         self.sink.hold_lines(true);
         self.read_tick();
+        self.put_by_when_due();
         self.sink.hold_lines(false);
         self.end_tick();
     }
@@ -255,6 +258,7 @@ impl Worker {
         &mut self,
         keys: &[i32],
     ) -> (Vec<CustomPid>, Vec<CustomReading>, usize) {
+        self.take_up();
         let (mut list, asked, held) = self.with_sources(keys);
         let mut readings = {
             // The reader restores the normal OBD addressing when it goes out
@@ -301,11 +305,14 @@ impl Worker {
     /// "unavailable", but the unit did not answer it: it says nothing
     /// about whether the car answers (worker/reconnect.rs).
     fn readings_answered(readings: &[CustomReading]) -> usize {
-        readings.iter().filter(|r| r.ok || r.no_value).count()
+        readings
+            .iter()
+            .filter(|r| r.answered && (r.ok || r.no_value || r.missing || r.invalid))
+            .count()
     }
 
     /// The rows of these readings, and (ok, failed, first error).
-    fn reading_rows(
+    pub(super) fn reading_rows(
         list: &[CustomPid],
         readings: Vec<CustomReading>,
     ) -> (Vec<LiveRow>, usize, usize, String) {
@@ -317,11 +324,15 @@ impl Worker {
             if r.ok {
                 ok += 1;
                 let mut row = to_row(&r.value);
+                if !row.value.is_finite() {
+                    row.value = 0.0; // never shown, the text stands for it
+                }
                 row.session = r.session;
                 rows.push(row);
-            } else if r.no_value {
-                // The unit answered, so this is no failure, but there is no
-                // number to show either: the row says so and why.
+            } else if r.no_value || (r.missing && !r.withheld) {
+                // The unit answered, or the equation has nothing to say, so
+                // this is no failure, but there is no number to show either:
+                // the row says so and why.
                 let mut row = to_row(&r.value);
                 row.value = 0.0; // never shown, the text stands for it
                 row.session = r.session;
@@ -332,7 +343,13 @@ impl Worker {
                 if pid.session != 0 || r.withheld {
                     // Shown as missing, with the reason, instead of silently.
                     let mut row = to_row(&r.value);
+                    row.value = 0.0;
                     row.text = l("nicht verfügbar", "unavailable").to_string();
+                    row.reason = r.error.clone();
+                    rows.push(row);
+                } else if r.invalid {
+                    let mut row = to_row(&r.value);
+                    row.value = 0.0;
                     row.reason = r.error.clone();
                     rows.push(row);
                 }
@@ -398,6 +415,8 @@ impl Worker {
                 return;
             }
         };
+        // With the equations they belong to.
+        self.put_by();
         let (parsed, mut problems) =
             parse_torque_csv(&String::from_utf8_lossy(&data), USER_KEY_BASE);
         let merged = if !parsed.is_empty()

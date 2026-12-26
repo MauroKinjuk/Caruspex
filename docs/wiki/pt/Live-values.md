@@ -1,4 +1,4 @@
-<!-- en: c2d55f37 -->
+<!-- en: 1523edb7 -->
 # Valores ao vivo
 
 ## A página
@@ -24,6 +24,9 @@ para lê-los, marca esses valores com **Sessão 03** e volta depois. Isso pode s
 
 Você também pode carregar uma lista no formato CSV do app Torque. O Caruspex só envia dela as linhas que **leem**, e apenas para
 os endereços de diagnóstico usuais. As outras linhas ele deixa de fora e diz o porquê.
+
+Uma lista assim pode trazer fórmulas com condições, textos, somas e médias, veja [Equations](../equations.md) (em inglês).
+Em um valor que soma ou suaviza ao longo do tempo, você escolhe se ele continua dali na próxima medição deste carro.
 
 O botão ao lado de um valor desses o ajusta para este carro: desativá-lo de vez, lê-lo em cada medição ou usá-lo como
 valor padrão. Se o seu carro não informa o nível de combustível pelo caminho habitual, o seu próprio valor preenche

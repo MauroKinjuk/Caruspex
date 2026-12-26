@@ -178,3 +178,230 @@ fn always_falls_back_to_the_car_and_converts_the_unit() {
     // The value did not answer, the car has the PID.
     assert!(of(&seen, 0x0C).unwrap().1 > 100.0, "{seen:?}");
 }
+
+const STATUS: i32 = USER_KEY_BASE + 4;
+const NOTHING: i32 = USER_KEY_BASE + 5;
+const BROKEN: i32 = USER_KEY_BASE + 6;
+const FALLBACK: i32 = USER_KEY_BASE + 7;
+
+fn more_values(worker: &Worker) {
+    worker.user_pids.lock().unwrap().extend([
+        pid(
+            STATUS,
+            "Status",
+            "",
+            "if val{Oil level} ge 0 then 'OK' else 'LOW'",
+        ),
+        pid(NOTHING, "Nothing", "", "if val{Oil level} lt 0 then 1"),
+        pid(BROKEN, "Broken", "", "val{Oil level}/0"),
+        pid(FALLBACK, "Fallback", "", "COALESCE(val{Silent}:7)"),
+    ]);
+}
+
+#[test]
+fn a_text_and_what_is_missing_or_wrong_are_never_a_zero() {
+    let (mut worker, sink) = worker();
+    more_values(&worker);
+    let keys = [STATUS, NOTHING, BROKEN, FALLBACK];
+    let (list, readings, _) = worker.ask_custom(&keys);
+    let (rows, ok, bad, _) = Worker::reading_rows(&list, readings);
+    assert_eq!((ok, bad), (2, 1));
+    let shown: Vec<(&str, f64, bool)> = rows
+        .iter()
+        .map(|r| (r.text.as_str(), r.value, r.reason.is_empty()))
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            ("OK", 0.0, true),
+            ("-", 0.0, false),
+            ("#", 0.0, false),
+            ("", 7.0, true),
+        ]
+    );
+    // A value that is there without the car says nothing about the car.
+    let (_, readings, answered) = worker.ask_custom(&[FALLBACK]);
+    assert!(readings[0].ok);
+    assert_eq!(answered, 0);
+    sink.take();
+}
+
+/// A case of David Lang (pull request 429): an empty text is a text, also for
+/// the value that reads it, and a text does not stand in for a number.
+#[test]
+fn an_empty_text_is_no_zero_and_no_text_stands_in() {
+    const GEAR: i32 = USER_KEY_BASE + 10;
+    const EMPTY: i32 = USER_KEY_BASE + 11;
+    const IS_EMPTY: i32 = USER_KEY_BASE + 12;
+    let (mut worker, sink) = worker();
+    worker.user_pids.lock().unwrap().extend([
+        pid(
+            GEAR,
+            "Gear",
+            "",
+            "if val{Oil level} ge 0 then 'Drive' else 'Park'",
+        ),
+        pid(
+            EMPTY,
+            "Empty",
+            "",
+            "if val{Oil level} lt 0 then 'X' else ''",
+        ),
+        pid(IS_EMPTY, "Is empty", "", "val{Empty} eq ''"),
+    ]);
+    worker.handle(Job::SetOwnValues(OwnValues {
+        stand_ins: vec![stand_in(0x0D, GEAR, true)],
+        ..OwnValues::default()
+    }));
+    worker.handle(Job::StartCustomPoll(vec![GEAR, EMPTY, IS_EMPTY]));
+    sink.take();
+    worker.poll_tick();
+    worker.send_waiting();
+    let got = Collect::live_rows(&sink.take());
+    let find = |k: i32| got.iter().find(|r| r["pid"].as_i64() == Some(i64::from(k)));
+    assert_eq!(find(GEAR).unwrap()["text"], "Drive");
+    let empty = find(EMPTY).unwrap()["text"].as_str().unwrap();
+    assert!(!empty.is_empty() && empty.trim().is_empty(), "{empty:?}");
+    assert_eq!(find(IS_EMPTY).unwrap()["value"], 1.0);
+    if let Some(speed) = find(0x0D) {
+        assert!(speed["text"].as_str().unwrap_or_default().is_empty());
+    }
+}
+
+/// A folder of its own for the file of the kept values.
+struct Folder(std::path::PathBuf);
+
+impl Folder {
+    fn new(name: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("caruspex-kept-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        Self(dir)
+    }
+
+    fn text(&self) -> String {
+        std::fs::read_to_string(self.0.join("kept_values.json")).unwrap_or_default()
+    }
+}
+
+impl Drop for Folder {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+const COUNT: i32 = USER_KEY_BASE + 8;
+
+/// A start of the app with one value over time.
+fn started(folder: &Folder, car: &str, keep: bool, equation: &str) -> (Worker, Arc<Collect>) {
+    let (mut worker, sink) = worker();
+    worker.kept.keep_in(Some(&folder.0));
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(COUNT, "Count", "", equation));
+    worker.handle(Job::SetOwnValues(OwnValues {
+        keep: keep.then_some(COUNT).into_iter().collect(),
+        car: car.into(),
+        ..OwnValues::default()
+    }));
+    (worker, sink)
+}
+
+/// The highest value so far.
+const HIGHEST: &str = "RMAX(val{Oil level}*0+3)";
+/// The same value read as something smaller: a state that went on still says 3.
+const SMALLER: &str = "RMAX(val{Oil level}*0+1)";
+
+fn read(worker: &mut Worker) -> f64 {
+    worker.handle(Job::StartLive(Vec::new()));
+    worker.handle(Job::StartCustomPoll(vec![COUNT]));
+    let (_, readings, _) = worker.ask_custom(&[COUNT]);
+    assert!(readings[0].ok, "{}", readings[0].error);
+    readings[0].value.value
+}
+
+/// The file says 3 for the equation that gives 1: as if the car had had the
+/// higher value the day before.
+fn as_if_read_before(folder: &Folder) {
+    let text = folder.text().replace(HIGHEST, SMALLER);
+    std::fs::write(folder.0.join("kept_values.json"), text).unwrap();
+}
+
+#[test]
+fn what_a_value_holds_goes_on_for_the_same_car_only() {
+    let folder = Folder::new("car");
+    let (mut worker, _sink) = started(&folder, "car-a", true, HIGHEST);
+    assert_eq!(read(&mut worker), 3.0);
+    worker.handle(Job::StopLive);
+    assert!(worker.equation_state.is_empty());
+    assert!(folder.text().contains("car-a"));
+    as_if_read_before(&folder);
+    drop(worker);
+
+    // Another start of the app.
+    let (mut again, _sink) = started(&folder, "car-a", true, SMALLER);
+    assert_eq!(read(&mut again), 3.0);
+    // Another page does not forget it either.
+    again.handle(Job::StartCustomPoll(vec![OIL]));
+    assert!(!again.equation_state.has(COUNT));
+    assert_eq!(read(&mut again), 3.0);
+
+    let (mut other, _sink) = started(&folder, "car-b", true, SMALLER);
+    assert_eq!(read(&mut other), 1.0);
+    let (mut unknown, _sink) = started(&folder, "", true, SMALLER);
+    assert_eq!(read(&mut unknown), 1.0);
+    let (mut unwanted, _sink) = started(&folder, "car-a", false, SMALLER);
+    assert_eq!(read(&mut unwanted), 1.0);
+    let (mut changed, _sink) = started(&folder, "car-a", true, "RMAX(val{Oil level}*0+2)");
+    assert_eq!(read(&mut changed), 2.0);
+}
+
+#[test]
+fn a_car_that_is_known_late_takes_its_state_up() {
+    let folder = Folder::new("late");
+    let (mut worker, _sink) = started(&folder, "car-a", true, HIGHEST);
+    read(&mut worker);
+    worker.handle(Job::StopLive);
+    as_if_read_before(&folder);
+    let (mut again, _sink) = started(&folder, "", false, SMALLER);
+    assert_eq!(read(&mut again), 1.0);
+    again.handle(Job::SetOwnValues(OwnValues {
+        keep: [COUNT].into(),
+        car: "car-a".into(),
+        ..OwnValues::default()
+    }));
+    assert_eq!(read(&mut again), 3.0);
+}
+
+#[test]
+fn switched_off_or_out_of_the_garage_nothing_stays() {
+    let folder = Folder::new("gone");
+    let (mut worker, _sink) = started(&folder, "car-a", true, HIGHEST);
+    read(&mut worker);
+    worker.handle(Job::StopLive);
+    only_cars(&folder.0, |id| id == "car-a");
+    assert!(folder.text().contains("car-a"));
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "car-a".into(),
+        ..OwnValues::default()
+    }));
+    assert_eq!(folder.text(), "");
+
+    worker.handle(Job::SetOwnValues(OwnValues {
+        keep: [COUNT].into(),
+        car: "car-a".into(),
+        ..OwnValues::default()
+    }));
+    // Switched on while it runs, it keeps what it holds.
+    assert_eq!(read(&mut worker), 3.0);
+    worker.put_by();
+    assert!(folder.text().contains("car-a"));
+    only_cars(&folder.0, |_| false);
+    assert_eq!(folder.text(), "");
+    // A damaged file is no reason to stop.
+    std::fs::write(folder.0.join("kept_values.json"), "{").unwrap();
+    worker.handle(Job::StopLive);
+    assert_eq!(read(&mut worker), 3.0);
+}

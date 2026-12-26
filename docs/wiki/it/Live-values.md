@@ -1,4 +1,4 @@
-<!-- en: c2d55f37 -->
+<!-- en: 1523edb7 -->
 # Valori in tempo reale
 
 ## La pagina
@@ -25,6 +25,9 @@ leggerli, contrassegna questi valori con **Sessione 03** e poi torna indietro. S
 
 Puoi anche caricare un elenco nel formato CSV dell'app Torque. Caruspex ne invia solo le righe che **leggono**, e solo agli
 indirizzi di diagnosi usuali. Lascia fuori le altre righe e dice perché.
+
+Un elenco così può contenere formule con condizioni, testi, somme e medie, vedi [Equations](../equations.md) (in inglese).
+Per un valore che somma o smussa nel tempo scegli se riprende da lì alla prossima misurazione di questa auto.
 
 Il pulsante accanto a un valore di questo tipo lo imposta per questa auto: disattivarlo del tutto, leggerlo a ogni
 misurazione o usarlo come valore standard. Se la tua auto non fornisce il livello del carburante nel modo consueto, il

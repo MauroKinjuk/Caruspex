@@ -1,4 +1,4 @@
-<!-- en: c2d55f37 -->
+<!-- en: 1523edb7 -->
 # Live-Werte
 
 ## Die Seite
@@ -25,6 +25,10 @@ abschalten.
 
 Du kannst auch eine Liste im CSV-Format der App Torque laden. Caruspex sendet daraus nur Zeilen, die **lesen**, und nur an
 die üblichen Diagnoseadressen. Andere Zeilen lässt es weg und sagt warum.
+
+So eine Liste kann Formeln mit Bedingungen, Texten, Summen und Mittelwerten mitbringen, siehe
+[Equations](../equations.md) (Englisch). Bei einem Wert, der über die Zeit summiert oder glättet, wählst du, ob er bei der
+nächsten Messung dieses Autos dort weitermacht.
 
 Der Knopf neben so einem Wert stellt ihn für dieses Auto ein: ganz ausschalten, bei jeder Messung mitlesen oder als
 Standardwert verwenden. Gibt dein Auto den Tankfüllstand nicht auf dem üblichen Weg her, füllt dann dein eigener Wert die

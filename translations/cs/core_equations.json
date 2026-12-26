@@ -1,0 +1,18 @@
+{
+ "c-equations-1": "Chybí „then“",
+ "c-equations-2": "Chybí uzavírací uvozovka",
+ "c-equations-3": "V tomto kole bez hodnoty",
+ "c-equations-4": "Není číslo: ",
+ "c-equations-5": "Podmínka neplatí a chybí else.",
+ "c-equations-6": "Dvě porovnání za sebou: spojte je slovem and",
+ "c-equations-7": "Číslo a text nelze porovnat. STR nebo NUM jedno převede.",
+ "c-equations-8": "Číslo tam, kde je potřeba text. STR z něj udělá text.",
+ "c-equations-9": "Text tam, kde je potřeba číslo.",
+ "c-equations-10": "Dělení nulou.",
+ "c-equations-11": "Číslo je pro bitovou operaci příliš velké.",
+ "c-equations-12": "Posun mimo 0 až 62 bitů.",
+ "c-equations-13": "Text je příliš dlouhý.",
+ "c-equations-14": "Neznámá operace.",
+ "c-equations-15": "Zatím nic neuloženo.",
+ "c-equations-16": "Časový úsek je pod nulou."
+}
