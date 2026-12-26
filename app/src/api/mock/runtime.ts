@@ -58,6 +58,9 @@ export const link = {
   liveTimer: 0 as ReturnType<typeof setInterval> | 0,
   customKeys: [] as number[],
   customTurn: false,
+  // set_own_values.
+  offKeys: [] as number[],
+  standIns: [] as { pid: number; key: number; always: boolean; factor: number; offset: number }[],
   // Counts connection attempts and closes, so a cancelled attempt knows it.
   attempt: 0,
   pollIntervalMs: 20,

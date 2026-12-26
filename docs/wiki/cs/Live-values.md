@@ -1,4 +1,4 @@
-<!-- en: 185c0e02 -->
+<!-- en: c2d55f37 -->
 # Živé hodnoty
 
 ## Stránka
@@ -24,6 +24,10 @@ jen proto, aby je přečetl, označí tyto hodnoty jako **Relace 03** a potom se
 
 Můžete také načíst seznam ve formátu CSV aplikace Torque. Caruspex z něj posílá jen řádky, které **čtou**, a jen na
 obvyklé diagnostické adresy. Ostatní řádky vynechá a řekne proč.
+
+Tlačítko vedle takové hodnoty ji nastaví pro toto auto: úplně vypnout, číst při každém měření, nebo použít jako
+standardní hodnotu. Pokud vaše auto neudává stav paliva obvyklou cestou, vyplní dlaždici, panely a palubní počítač vaše
+vlastní hodnota. Hodnota počítaná z jiných si je načte sama.
 
 ## Panely
 

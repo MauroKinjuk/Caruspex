@@ -3,7 +3,7 @@
 // that fit the detected car and the user's own Torque CSV values below. Tick values on the left, start at the top;
 // the chart shows every curve as a share of its own range, the table the
 // current readings, and the recording can be saved as CSV.
-import { memo, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { call } from "../api";
 import type { CustomRow, LiveRow, PidInfo, PidPackInfo } from "../api";
@@ -23,16 +23,19 @@ import { ReadingTime } from "../lib/readingTime";
 import { SampleLog } from "../lib/sampleLog";
 import { fromShown, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
-import { startLive, stopLive, useLiveRun } from "../state/liveRun";
+import { readsAlong, startLive, stopLive, useLiveRun } from "../state/liveRun";
+import { isOff, loadImported, refOf, switchAll, useImported, useOwnValues } from "../state/ownValues";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
 import { lookBack, useLookBack } from "../state/lookBack";
-import { useSession, useSettings } from "../state/session";
-import { J1939LivePage } from "../components/J1939";
+import { session, useSession, useSettings } from "../state/session";
 import { qtFilters, saveReadings, stamp } from "./measure";
+import { J1939LivePage } from "../components/J1939";
 import "./LivePage.css";
 
 const tr = translator("caruspex::LivePage");
 const tl = translator("caruspex::LookBack");
+// Only opens on a tap.
+const ValueDialog = lazy(() => import("./live/ValueDialog"));
 
 // The fuel trims carry their explanation: short term PIDs 06 and 08, long
 // term 07 and 09 (banks 1 and 2).
@@ -53,6 +56,9 @@ interface ListItem {
   removable?: boolean;
   // Header of the user-imported custom values section (offers Clear list).
   clearable?: boolean;
+  // A pack or imported value, and at a header all of its section.
+  row?: CustomRow;
+  rows?: CustomRow[];
 }
 
 // The newest reading per value for the table, filled by the page and drawn
@@ -284,9 +290,12 @@ function CarLivePage() {
   const identity = useSession((s) => s.identity);
   // Only the K-line is slow enough to mention: ISO 9141-2, ISO 14230 (KWP2000) and KWP1281.
   const onKLine = useSession((s) => s.connected && /9141|14230|KWP|K-Line/i.test(s.protocol));
-  const [userPids, setUserPids] = useState<CustomRow[]>([]);
+  const userPids = useImported();
+  const [own, setOwn] = useOwnValues();
+  const [adjusting, setAdjusting] = useState<CustomRow | null>(null);
   const [checked, setChecked] = useState<Set<number>>(new Set());
-  const [supported, setSupported] = useState<Set<number>>(new Set());
+  const offered = useSession((s) => s.supportedPids);
+  const supported = useMemo(() => new Set(offered), [offered]);
   const [search, setSearch] = useState("");
   const [record, setRecord] = useState(true);
   const [canExport, setCanExport] = useState(false);
@@ -310,16 +319,14 @@ function CarLivePage() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [pids, defaults, packList, savedCustom] = await Promise.all([
+      const [pids, defaults, packList] = await Promise.all([
         call("pid_table"),
         call("default_live_pids"),
         call("pid_packs"),
-        call("user_custom_pids"),
       ]);
       if (cancelled) return;
       setTable(pids);
       setPacks(packList);
-      setUserPids(savedCustom);
       setChecked(new Set(defaults));
     })();
     return () => {
@@ -387,7 +394,7 @@ function CarLivePage() {
       }
     }
     for (const pack of [...packs, ...carPacks]) {
-      out.push({ kind: "head", key: -1, label: pack.title });
+      out.push({ kind: "head", key: -1, label: pack.title, rows: pack.values });
       // The opendbc packs only listen: say that the bus may not reach the socket.
       if (pack.listen && pack.description) out.push({ kind: "note", key: -1, label: pack.description });
       if (pack.unconfirmed) out.push({ kind: "note", key: -1, label: pack.unconfirmed });
@@ -399,16 +406,17 @@ function CarLivePage() {
         });
       }
       for (const v of pack.values) {
-        out.push({ kind: "custom", key: v.key, label: v.name, alarm: v.alarm, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
+        out.push({ kind: "custom", key: v.key, label: v.name, row: v, alarm: v.alarm, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
       }
     }
     if (userPids.length > 0) {
-      out.push({ kind: "head", key: -1, label: tr("Eigene Werte"), clearable: true });
+      out.push({ kind: "head", key: -1, label: tr("Eigene Werte"), clearable: true, rows: userPids });
       for (const r of userPids) {
         out.push({
           kind: "custom",
           key: r.key,
           label: r.name,
+          row: r,
           alarm: r.alarm,
           removable: true,
           tooltip: `${r.header}  ${r.request}`.trim() || undefined,
@@ -418,31 +426,21 @@ function CarLivePage() {
     return out;
   }, [table, packs, carPacks, userPids]);
 
-  const unsupported = (item: ListItem) => item.kind === "pid" && supported.size > 0 && !supported.has(item.key);
+  // Not to be read: the car lacks it, or the owner has switched it off.
+  const unread = (item: ListItem) => (item.row ? isOff(own, item.row) : supported.size > 0 && !supported.has(item.key));
 
   // Whatever the vehicle does not support is greyed out and deselected.
-  useBackendEvent("supported_pids", ({ pids }) => {
-    if (pids.length === 0) return;
-    const set = new Set(pids);
-    setSupported(set);
+  useEffect(() => {
+    if (supported.size === 0) return;
     setChecked((prev) => {
       const next = new Set(prev);
-      for (const item of items) if (item.kind === "pid" && !set.has(item.key)) next.delete(item.key);
+      for (const item of items) if (item.kind === "pid" && !supported.has(item.key)) next.delete(item.key);
       return next;
     });
-  });
+  }, [supported, items]);
 
   useBackendEvent("custom_imported", ({ rows: imported, errors }) => {
     if (imported.length > 0) {
-      setUserPids((prev) => {
-        const next = [...prev];
-        for (const r of imported) {
-          const idx = next.findIndex((p) => p.key === r.key);
-          if (idx >= 0) next[idx] = r;
-          else next.push(r);
-        }
-        return next;
-      });
       setChecked((prev) => {
         const next = new Set(prev);
         for (const r of imported) if (!r.alarm) next.add(r.key);
@@ -480,7 +478,7 @@ function CarLivePage() {
   });
 
   const selected = (kind: "pid" | "custom") =>
-    items.filter((i) => i.kind === kind && checked.has(i.key) && !unsupported(i)).map((i) => i.key);
+    items.filter((i) => i.kind === kind && checked.has(i.key) && !unread(i)).map((i) => i.key);
 
   const toggleRun = () => {
     if (runningRef.current) {
@@ -500,7 +498,7 @@ function CarLivePage() {
     readings.stats.clear();
     setCanExport(false);
     // One request can bring several values, each with a key of its own.
-    chosen.current = new Set([...pids, ...table.filter((i) => pids.includes(i.pid)).map((i) => i.key), ...custom]);
+    chosen.current = new Set([...pids, ...table.filter((i) => pids.includes(i.pid)).map((i) => i.key), ...custom, ...readsAlong()]);
     void startLive("live", pids, { custom });
   };
 
@@ -531,7 +529,7 @@ function CarLivePage() {
   const removeCustomPid = async (key: number) => {
     if (running) return;
     await call("remove_custom_pid", { key });
-    setUserPids((prev) => prev.filter((r) => r.key !== key));
+    await loadImported();
     setChecked((prev) => {
       const next = new Set(prev);
       next.delete(key);
@@ -547,7 +545,7 @@ function CarLivePage() {
       for (const r of userPids) next.delete(r.key);
       return next;
     });
-    setUserPids([]);
+    await loadImported();
   };
 
   // Everything this car offers over mode 01, ticked or not.
@@ -557,7 +555,7 @@ function CarLivePage() {
         title: tr("Liste der angebotenen Werte speichern"),
         suggestedName: tr("angebotene_werte_%1.csv", stamp()),
         filters: qtFilters(tr("CSV (*.csv)")),
-        content: pidListCsv(tr("PID;Bereich;Messwert;Einheit"), supported, table, tr("Unbekannter Wert")),
+        content: pidListCsv(tr("PID;Bereich;Messwert;Einheit"), new Set(session.get().carPids), table, tr("Unbekannter Wert")),
       });
     } catch {
       toast(`${tr("Fehler")}: ${tr("Datei lässt sich nicht schreiben.")}`, "error", 6000);
@@ -574,8 +572,13 @@ function CarLivePage() {
         if (item.kind === "head") {
           if (needle) return null;
           return (
-            <div className={cx("live-list-head", item.clearable && "clearable")} key={`h${i}`}>
+            <div className={cx("live-list-head", item.rows && "clearable")} key={`h${i}`}>
               <span>{item.label}</span>
+              {item.rows ? (
+                <button type="button" className="live-clear" onClick={() => setOwn(switchAll(own, item.rows!, item.rows!.every((r) => isOff(own, r))))}>
+                  {item.rows.every((r) => isOff(own, r)) ? tr("Alle einschalten") : tr("Alle ausschalten")}
+                </button>
+              ) : null}
               {item.clearable ? (
                 <button
                   type="button"
@@ -599,12 +602,19 @@ function CarLivePage() {
           );
         }
         if (needle && !item.label.toLowerCase().includes(needle)) return null;
-        const off = item.kind === "pid" && supported.size > 0 && !supported.has(item.key);
+        const off = unread(item);
+        const ref = item.row ? refOf(item.row) : "";
+        const standard = item.row && own.standIns.find((s) => s.value === ref);
+        const tags = !item.row
+          ? []
+          : off
+            ? [tr("Ausgeschaltet")]
+            : [own.along.includes(ref) ? tr("läuft mit") : "", standard ? `→ ${table.find((p) => p.key === standard.pid)?.name ?? ""}` : ""].filter(Boolean);
         return (
           <div
             key={`${item.kind}${item.key}`}
             className={cx("live-list-item", off && "off")}
-            title={off ? tr("Dieses Fahrzeug liefert den Wert nicht.") : item.tooltip}
+            title={off && !item.row ? tr("Dieses Fahrzeug liefert den Wert nicht.") : item.tooltip}
             role="listitem"
           >
             <label className="live-list-check">
@@ -623,7 +633,19 @@ function CarLivePage() {
               />
               {item.alarm ? <Icon name="alert" size={14} className="live-alarm" /> : null}
               <span>{item.label}</span>
+              {tags.length > 0 ? <small className="live-tag">{tags.join(" · ")}</small> : null}
             </label>
+            {item.row ? (
+              <button
+                type="button"
+                className="live-remove"
+                aria-label={tr("%1 einstellen", item.label)}
+                title={tr("Abfrage und Standardwert einstellen")}
+                onClick={() => setAdjusting(item.row!)}
+              >
+                <Icon name="sliders" size={14} />
+              </button>
+            ) : null}
             {item.removable ? (
               <button
                 type="button"
@@ -639,7 +661,7 @@ function CarLivePage() {
           </div>
         );
       }),
-    [items, needle, supported, checked, running],
+    [items, needle, supported, checked, running, own, table],
   );
 
   return (
@@ -713,6 +735,18 @@ function CarLivePage() {
         <LiveTable source={readings} />
       </div>
 
+      {adjusting ? (
+        <Suspense fallback={null}>
+          <ValueDialog
+            row={adjusting}
+            pack={[...packs, ...carPacks].find((p) => p.id === adjusting.pack)?.values}
+            table={table}
+            values={own}
+            onChange={setOwn}
+            onClose={() => setAdjusting(null)}
+          />
+        </Suspense>
+      ) : null}
       {nothingChosen ? (
         <Modal
           small

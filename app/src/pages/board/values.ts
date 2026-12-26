@@ -1,10 +1,12 @@
-// The values a tile can show: the PID table, and the manufacturer values of
-// the packs that fit the car. The packs are only fetched when a board has one
+// The values a tile can show: the PID table, the imported values, and the
+// manufacturer values of the packs that fit the car. The packs are only fetched when a board has one
 // of their values or the list to pick from is open.
 import { useEffect, useMemo, useState } from "react";
 import { call } from "../../api";
 import type { PidInfo, PidPackInfo } from "../../api";
+import { t } from "../../i18n";
 import { packRef, pidRef } from "../../state/boards";
+import { isOff, refOf, useImported, useOwnValues } from "../../state/ownValues";
 import { useSession } from "../../state/session";
 
 export interface BoardValue {
@@ -19,6 +21,8 @@ export interface BoardValue {
   // The scale of round tiles and bars; without one the value has neither.
   range?: readonly [number, number];
   warn?: readonly [number, number];
+  // The owner has switched it off.
+  off?: boolean;
 }
 
 const NO_PACKS: PidPackInfo[] = [];
@@ -60,6 +64,9 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
     return () => void (gone = true);
   }, [withPacks, generationId, year]);
 
+  const imported = useImported();
+  const [own] = useOwnValues();
+
   const values = useMemo(() => {
     const map = new Map<string, BoardValue>();
     for (const p of table ?? []) if (p.pid !== 0 && p.key < 0x100000) map.set(pidRef(p.key), ofPid(p));
@@ -68,11 +75,16 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
         // A board starts by itself, so nothing on it may set off an alarm.
         if (row.alarm) continue;
         const ref = packRef(pack.id, row);
-        map.set(ref, { ref, key: row.key, name: row.name, unit: row.unit, group: pack.title, note: pack.unconfirmed });
+        map.set(ref, { ref, key: row.key, name: row.name, unit: row.unit, group: pack.title, note: pack.unconfirmed, off: isOff(own, row) });
       }
     }
+    for (const row of imported) {
+      if (row.alarm) continue;
+      const ref = refOf(row);
+      map.set(ref, { ref, key: row.key, name: row.name, unit: row.unit, group: t("caruspex::LivePage", "Eigene Werte"), range: row.range, off: isOff(own, row) });
+    }
     return map;
-  }, [table, packs]);
+  }, [table, packs, imported, own]);
 
   return { values, ready: table !== null && (!withPacks || packs !== null) };
 }

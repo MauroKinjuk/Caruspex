@@ -246,7 +246,14 @@ export interface Commands {
   read_car_values: Cmd<{ keys: number[] }, void>;
   start_custom_poll: Cmd<{ keys: number[] }, void>;
   import_custom_csv: Cmd<{ path: string }, void>;
-  user_custom_pids: Cmd<None, CustomRow[]>;
+  // With the generation of the car the ones that ask its alarm are marked.
+  user_custom_pids: Cmd<{ generationId: number | null }, CustomRow[]>;
+  // Values that are never asked, and values delivered as a standard PID
+  // (value * factor + offset). Answers with stand_ins.
+  set_own_values: Cmd<
+    { values: { off: number[]; standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[] } },
+    void
+  >;
   remove_custom_pid: Cmd<{ key: number }, boolean>;
   clear_custom_pids: Cmd<None, void>;
 
@@ -442,6 +449,8 @@ export interface Events {
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   vehicle_identified: VehicleIdentifiedEvent;
   supported_pids: { pids: number[] };
+  // Standard PIDs the car lacks and an own value stands in for.
+  stand_ins: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive
   // cycle help for the open monitors.
   readiness_detail: ReadinessDetail;

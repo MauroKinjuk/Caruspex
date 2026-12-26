@@ -119,9 +119,11 @@ export default function TripPage() {
   useBackendEvent("closed", ({ lost }) => {
     lostWhile.current = lost ? { running: label === "pause" } : null;
   });
-  useBackendEvent("supported_pids", ({ pids }) => {
-    supported.current = new Set(pids);
-  });
+  // Kept over a lost link, after which the trip goes on.
+  const offered = useSession((s) => s.supportedPids);
+  useEffect(() => {
+    if (offered.length > 0) supported.current = new Set(offered);
+  }, [offered]);
 
   useEffect(() => {
     void rebuildComputer();

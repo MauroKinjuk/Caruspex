@@ -102,7 +102,11 @@ export interface SessionState {
   monitors: MonitorRow[];
   calibration: string;
   ecuName: string;
+  // The standard PIDs there are values for: the ones of the car, and the ones
+  // an own value stands in for. Empty while the car has not said.
   supportedPids: number[];
+  carPids: number[];
+  standIns: number[];
   // Score of the last health evaluation, -1 if none yet, with what the start
   // page shows for it.
   score: number;
@@ -160,6 +164,8 @@ const initial: SessionState = {
   calibration: "",
   ecuName: "",
   supportedPids: [],
+  carPids: [],
+  standIns: [],
   score: -1,
   scoreCaption: "",
   findings: [],
@@ -384,6 +390,7 @@ function resetVehicle(): Partial<SessionState> {
     calibration: "",
     ecuName: "",
     supportedPids: [],
+    carPids: [],
     score: -1,
     healthFindings: [],
     udsEcus: [],
@@ -674,7 +681,9 @@ export function startSession(): void {
   on("uds_left_out_result", ({ request }) =>
     session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),
   );
-  on("supported_pids", ({ pids }) => session.set({ supportedPids: pids }));
+  const offered = (car: number[], standIns: number[]) => (car.length > 0 ? [...new Set([...car, ...standIns])] : car);
+  on("supported_pids", ({ pids }) => session.set((s) => ({ carPids: pids, supportedPids: offered(pids, s.standIns) })));
+  on("stand_ins", ({ pids }) => session.set((s) => ({ standIns: pids, supportedPids: offered(s.carPids, pids) })));
 
   on("live_values", ({ rows }) => {
     for (const row of rows) {

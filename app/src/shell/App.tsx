@@ -2,7 +2,7 @@
 // soft transition, the log drawer, toasts and the report preview. All pages
 // stay mounted, the way the Qt stack kept its widgets, so every page keeps
 // listening to the backend while another one is on screen.
-import { memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
+import { Suspense, memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
 import { call, type UpdateInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Toaster } from "../components/Toast";
@@ -47,7 +47,9 @@ const PageSlot = memo(function PageSlot({ id, active, Component }: { id: PageId;
   return (
     <div className={`page-slot${active ? " active" : ""}${kept ? " kept" : ""}`} hidden={!active} inert={!active} data-page={id}>
       <PageActiveContext.Provider value={active}>
-        <Component />
+        <Suspense fallback={null}>
+          <Component />
+        </Suspense>
       </PageActiveContext.Provider>
     </div>
   );

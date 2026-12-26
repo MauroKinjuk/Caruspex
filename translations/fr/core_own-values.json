@@ -1,0 +1,4 @@
+{
+ "c-own-values-2": "La source « %1 » est désactivée.",
+ "c-own-values-1": "La source « %1 » interroge un calculateur qui peut déclencher l'alarme. Elle n'est lue que si vous la cochez vous-même."
+}

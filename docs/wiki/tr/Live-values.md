@@ -1,4 +1,4 @@
-<!-- en: 185c0e02 -->
+<!-- en: c2d55f37 -->
 # Canlı değerler
 
 ## Sayfa
@@ -24,6 +24,10 @@ yalnızca o değerleri okumak için açar, bunları **Oturum 03** ile işaretler
 
 Torque uygulamasının CSV biçiminde bir liste de yükleyebilirsiniz. Caruspex yalnızca **okuyan** satırları ve yalnızca
 alışılmış teşhis adreslerine gönderir. Diğer satırları atlar ve nedenini söyler.
+
+Böyle bir değerin yanındaki düğme onu bu araç için ayarlar: tamamen kapatın, her ölçümde birlikte okuyun ya da standart
+değer olarak kullanın. Aracınız yakıt seviyesini alışılmış yoldan vermiyorsa kutuyu, panoları ve yol bilgisayarını kendi
+değeriniz doldurur. Başkalarından hesaplanan bir değer onları kendiliğinden okur.
 
 ## Panolar
 

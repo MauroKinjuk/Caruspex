@@ -69,7 +69,7 @@ export default function BoardPage() {
   const [chosen, setChosen] = useState(-1);
   const [picking, setPicking] = useState(false);
   const { values, ready } = useBoardValues(picking || board.tiles.some((x) => x.value.startsWith("pack|")));
-  const has = useCallback((v: BoardValue) => v.pid === undefined || supported.length === 0 || supported.includes(v.pid), [supported]);
+  const has = useCallback((v: BoardValue) => !v.off && (v.pid === undefined || supported.length === 0 || supported.includes(v.pid)), [supported]);
 
   // The lines of one car on one connection.
   const histories = useMemo<Histories>(() => new Map(), [vin, connected]);
@@ -273,7 +273,8 @@ export default function BoardPage() {
       <div className="board-grid">
         {board.tiles.map((x, i) => {
           const v = values.get(x.value);
-          const missing = !ready ? "" : v && !has(v) ? t("caruspex::LivePage", "Dieses Fahrzeug liefert den Wert nicht.") : undefined;
+          const why = v?.off ? "Ausgeschaltet" : "Dieses Fahrzeug liefert den Wert nicht.";
+          const missing = !ready ? "" : v && !has(v) ? t("caruspex::LivePage", why) : undefined;
           const body = <Tile tile={x} value={v} missing={missing} histories={histories} />;
           const className = cx("board-tile", x.size, editing && chosen === i && "chosen");
           return editing ? (

@@ -1,6 +1,6 @@
 // Every page of the sidebar, in the order and sections of
 // MainWindow::buildSidebar(). The ids are the names of the --page option.
-import type { ComponentType } from "react";
+import { lazy, type ComponentType } from "react";
 import type { IconName } from "../components/Icon";
 import { t } from "../i18n";
 import { leaveOut } from "./navGroups";
@@ -20,7 +20,6 @@ import LivePage from "../pages/LivePage";
 import TripPage from "../pages/TripPage";
 import PerformancePage from "../pages/PerformancePage";
 import TunePage from "../pages/TunePage";
-import ComparePage from "../pages/ComparePage";
 import BatteryPage from "../pages/BatteryPage";
 import EvPage from "../pages/EvPage";
 import StatsPage from "../pages/StatsPage";
@@ -37,6 +36,10 @@ import DrivePage from "../pages/DrivePage";
 import GaragePage from "../pages/GaragePage";
 import AdapterPage from "../pages/AdapterPage";
 import SettingsPage from "../pages/SettingsPage";
+
+// Loaded when it is opened: it needs a recording, and hears no event that
+// could come before it is there.
+const ComparePage = lazy(() => import("../pages/ComparePage"));
 
 const MW = "caruspex::MainWindow";
 const US = "caruspex::Usability";

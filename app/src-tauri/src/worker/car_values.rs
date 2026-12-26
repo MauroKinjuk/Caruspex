@@ -25,7 +25,11 @@ impl Worker {
             self.read_car_vin();
         }
         let family = self.car_family.clone().unwrap_or_default();
-        let list: Vec<CustomPid> = keys.iter().filter_map(|&k| self.find_custom(k)).collect();
+        let list: Vec<CustomPid> = keys
+            .iter()
+            .filter(|k| !self.own.off.contains(k))
+            .filter_map(|&k| self.find_custom(k))
+            .collect();
         // The interface leaves these out as well; nothing asks them unless
         // the user picks the value itself.
         let alarm = alarm_units(&family);

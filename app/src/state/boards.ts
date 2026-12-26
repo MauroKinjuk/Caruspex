@@ -12,7 +12,7 @@ export type TileForm = (typeof FORMS)[number];
 export type TileSize = (typeof SIZES)[number];
 
 export interface BoardTile {
-  // pidRef() or packRef().
+  // pidRef(), packRef() or ownRef().
   value: string;
   form: TileForm;
   size: TileSize;
@@ -35,8 +35,12 @@ export const pidRef = (key: number): string => `pid:${key}`;
 // they ask. The English short name tells two values of one answer apart.
 export const packRef = (pack: string, row: CustomRow): string => ["pack", pack, row.header, row.request, row.shortNameEn ?? row.shortName].join("|");
 
+// Imported values too; their name tells them apart, as in the imported file.
+export const ownRef = (row: CustomRow): string => ["own", row.header, row.request, row.name].join("|");
+
 // What a tile of a value that is not there can still be called.
-export const refName = (ref: string): string => (ref.startsWith("pack|") ? ref.split("|").slice(4).join("|") : "");
+export const refName = (ref: string): string =>
+  ref.startsWith("pack|") ? ref.split("|").slice(4).join("|") : ref.startsWith("own|") ? ref.split("|").slice(3).join("|") : "";
 
 // From the garage file or the storage of the browser: whatever does not fit
 // is left out.
@@ -49,7 +53,7 @@ export function cleanBoards(raw: unknown): Board[] {
     .map((b) => ({
       name: typeof b.name === "string" ? b.name.slice(0, MAX_NAME) : "",
       tiles: (b.tiles as Partial<GarageBoardTile>[])
-        .filter((x) => typeof x?.value === "string" && /^(pid:\d+$|pack\|)/.test(x.value))
+        .filter((x) => typeof x?.value === "string" && /^(pid:\d+$|pack\||own\|)/.test(x.value))
         .slice(0, MAX_TILES)
         .map((x) => ({ value: x.value!, form: pick(FORMS, x.form), size: pick(SIZES, x.size) })),
     }));

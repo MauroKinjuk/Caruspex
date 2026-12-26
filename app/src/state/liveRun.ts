@@ -32,6 +32,9 @@ let wired = false;
 let waiting: Partial<Record<LiveUser, Want>> = {};
 const ended = new Set<(users: LiveUser[]) => void>();
 
+// Values the owner wants in every measurement, whatever page runs it.
+let along: readonly number[] = [];
+
 const users = () => (Object.keys(wants.get()) as LiveUser[]).filter((u) => wants.get()[u]);
 
 function endAll(): void {
@@ -72,7 +75,7 @@ async function apply(): Promise<void> {
   }
   const alone = all.filter((w) => w.alone);
   const read = alone.length > 0 ? alone : all;
-  const custom = [...new Set(read.flatMap((w) => w.custom))];
+  const custom = [...new Set([...read.flatMap((w) => w.custom), ...(alone.length > 0 ? [] : along)])];
   const pids = [...new Set(read.flatMap((w) => w.pids))];
   // Beside a timed run the backend does not look for new fault codes either.
   // start_live clears custom_poll_keys on the worker, so it must finish before
@@ -86,6 +89,14 @@ export function startLive(user: LiveUser, pids: readonly number[], more: { custo
   wants.set({ [user]: { pids, custom: more.custom ?? [], alone: more.alone ?? false } });
   return apply();
 }
+
+export function readAlong(keys: readonly number[]): void {
+  if (JSON.stringify(keys) === JSON.stringify(along)) return;
+  along = keys;
+  if (anyLive()) void apply();
+}
+
+export const readsAlong = (): readonly number[] => along;
 
 // Other values for a page whose measurement runs or waits for the link.
 export async function changeLive(user: LiveUser, pids: readonly number[]): Promise<void> {

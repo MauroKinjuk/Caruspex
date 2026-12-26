@@ -228,6 +228,7 @@ impl Worker {
         self.forget_can_link();
         self.elm.disconnect();
         self.obd_ready = false;
+        self.supported.clear();
         #[cfg(desktop)]
         {
             self.loan = None;

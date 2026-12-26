@@ -43,6 +43,7 @@ mod kkl;
 pub(crate) mod kkl_test;
 mod link;
 mod live;
+mod own_values;
 mod reconnect;
 mod truck;
 mod truck_check;
@@ -50,6 +51,8 @@ mod uds;
 mod used_car;
 mod watch;
 pub(crate) mod writes;
+pub(crate) use own_values::OwnValues;
+use own_values::StandIn;
 use truck::TruckLink;
 use used_car::USED_CAR_LIVE_SECONDS;
 
@@ -182,6 +185,7 @@ pub enum Job {
     ReadCarValues(Vec<i32>),
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
+    SetOwnValues(OwnValues),
     ScanUds(String),
     /// Asks one unit the last scan left out, by its request id.
     AskLeftOutUnit(u32),
@@ -401,7 +405,15 @@ pub struct Worker {
     obd_ready: bool,
     batch_refused: BTreeSet<i32>,
     poll_timer: Timer,
+    /// What the pages asked for, and of it what is read as standard PIDs;
+    /// for the rest a value of `standing` is read.
+    asked_pids: Vec<i32>,
     poll_pids: Vec<i32>,
+    standing: Vec<StandIn>,
+    /// What the owner set for the own and manufacturer values of this car.
+    own: OwnValues,
+    /// The standard PIDs the car says it has, empty while unknown.
+    supported: BTreeSet<i32>,
     poll_index: usize,
     /// Values of the live loop that wait for the next event (send_polled).
     live_waiting: Vec<LiveRow>,
@@ -573,7 +585,11 @@ impl Worker {
             obd_ready: false,
             batch_refused: BTreeSet::new(),
             poll_timer: Timer::default(),
+            asked_pids: Vec::new(),
             poll_pids: Vec::new(),
+            standing: Vec::new(),
+            own: OwnValues::default(),
+            supported: BTreeSet::new(),
             poll_index: 0,
             live_waiting: Vec::new(),
             live_sent: None,
@@ -1075,6 +1091,7 @@ impl Worker {
             // it must not end the timing.
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
+            Job::SetOwnValues(own) => self.set_own_values(own),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
             Job::ClearUdsEcu {
@@ -1150,6 +1167,8 @@ impl Worker {
 
 #[cfg(test)]
 mod no_can_tests;
+#[cfg(test)]
+mod own_values_tests;
 #[cfg(test)]
 mod reconnect_tests;
 #[cfg(test)]
