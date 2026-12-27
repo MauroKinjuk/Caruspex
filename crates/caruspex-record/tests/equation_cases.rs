@@ -636,3 +636,643 @@ fn tmed_windowed_session_bounded_and_rejects_negative() {
     let neg = TorqueEquation::new("TMED(-5:A)");
     assert!(neg.evaluate_at(&[10], &mut state, 41, 0.0).is_err());
 }
+
+// The worked examples of docs/equations.md for issue 437. The fuel example has
+// three derived values that refer to each other; they are worked out in the
+// order FuelReference, FuelFillTime, FuelSmooth, as a round does once the
+// values referred to are there.
+
+/// `[012F]` (also written `[2F]`) and values by name. `None` is missing.
+struct ExampleValues {
+    fuel: Option<f64>,
+    named: HashMap<String, Option<f64>>,
+}
+
+impl EquationValues for ExampleValues {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, name: &str) -> Option<caruspex_record::EquationValue> {
+        self.named
+            .get(name)
+            .copied()
+            .flatten()
+            .map(caruspex_record::EquationValue::Number)
+    }
+    fn by_pid(&self, pid: &str) -> Option<caruspex_record::EquationValue> {
+        match pid {
+            "012F" | "2F" => self.fuel.map(caruspex_record::EquationValue::Number),
+            _ => None,
+        }
+    }
+    fn knows(&self, _reference: &str) -> bool {
+        true
+    }
+}
+
+const FUEL_REFERENCE: &str = "TMED(120:[012F])";
+const FUEL_FILL_TIME: &str = "RESET(TOT(0:1):if HAS([012F]) then (if [012F] - val{FuelReference} gt 25 then 0 else 1) else 1)";
+const FUEL_SMOOTH: &str = "RESET(SLEW(0.05:[012F]):val{FuelFillTime} gt 10)";
+const FUEL_NAMES: [&str; 3] = ["FuelReference", "FuelFillTime", "FuelSmooth"];
+
+/// One measurement of the fuel example.
+struct FuelExample {
+    eqs: Vec<TorqueEquation>,
+    state: EquationState,
+    named: HashMap<String, Option<f64>>,
+}
+
+/// What one round gave: FuelReference, FuelFillTime, FuelSmooth.
+#[derive(Clone, Copy, Debug)]
+struct FuelRound {
+    reference: f64,
+    fill_time: f64,
+    smooth: f64,
+}
+
+impl FuelExample {
+    fn new() -> Self {
+        let eqs = [FUEL_REFERENCE, FUEL_FILL_TIME, FUEL_SMOOTH]
+            .iter()
+            .map(|e| {
+                let eq = TorqueEquation::new(e);
+                assert!(eq.ok(), "{e}: {}", eq.error());
+                eq
+            })
+            .collect();
+        Self {
+            eqs,
+            state: EquationState::new(),
+            named: HashMap::new(),
+        }
+    }
+
+    fn round(&mut self, now: f64, fuel: Option<f64>) -> FuelRound {
+        let mut out = [f64::NAN; 3];
+        for (i, name) in FUEL_NAMES.iter().enumerate() {
+            let values = ExampleValues {
+                fuel,
+                named: self.named.clone(),
+            };
+            out[i] =
+                match self.eqs[i].value(&[], &values, Some(&mut self.state), 100 + i as i32, now) {
+                    Ok(caruspex_record::EquationValue::Number(n)) => n,
+                    Err(EquationFault::Missing(_)) => f64::NAN,
+                    other => panic!("{name} at {now}: {other:?}"),
+                };
+            self.named
+                .insert((*name).to_string(), (!out[i].is_nan()).then_some(out[i]));
+        }
+        FuelRound {
+            reference: out[0],
+            fill_time: out[1],
+            smooth: out[2],
+        }
+    }
+
+    /// Readings once a second, from `from` to `to` (both included).
+    fn run(
+        &mut self,
+        from: f64,
+        to: f64,
+        fuel: impl Fn(f64) -> Option<f64>,
+        mut each: impl FnMut(f64, FuelRound),
+    ) {
+        let mut t = from;
+        while t <= to {
+            let r = self.round(t, fuel(t));
+            each(t, r);
+            t += 1.0;
+        }
+    }
+
+    /// What each of the three values holds, to keep it for the next time.
+    fn save(&self, now: f64) -> Vec<Option<String>> {
+        (0..3).map(|i| self.state.save(100 + i, now)).collect()
+    }
+
+    /// The next measurement, `gap` seconds after the last one was saved. A
+    /// value goes on with what was kept only where `keep` is set for it.
+    fn next_measurement(saved: &[Option<String>], keep: [bool; 3], gap: f64) -> Self {
+        let mut next = Self::new();
+        for (i, text) in saved.iter().enumerate() {
+            if keep[i]
+                && let Some(text) = text
+            {
+                assert!(next.state.restore(100 + i as i32, text, 0.0, gap));
+            }
+        }
+        next
+    }
+}
+
+fn close(a: f64, b: f64) -> bool {
+    (a - b).abs() < 1e-9
+}
+
+#[test]
+fn fuel_example_follows_a_slow_fill_with_the_engine_running() {
+    let mut fuel = FuelExample::new();
+    // Steady at 20 % for 400 s.
+    fuel.run(
+        0.0,
+        399.0,
+        |_| Some(20.0),
+        |_, r| assert!(close(r.smooth, 20.0), "{r:?}"),
+    );
+    // A fill from 20 % to 80 % at 0.5 percentage points per second, 120 s.
+    let start = 400.0;
+    let level = |t: f64| (20.0 + 0.5 * (t - start)).min(80.0);
+    let mut unlocked_at = None;
+    fuel.run(
+        start,
+        start + 119.0,
+        |t| Some(level(t)),
+        |t, r| {
+            if r.fill_time > 10.0 && unlocked_at.is_none() {
+                unlocked_at = Some(t - start);
+            }
+            if r.fill_time > 10.0 {
+                assert!(close(r.smooth, level(t)), "follows the fill at {t}: {r:?}");
+            } else {
+                // Before that it only creeps up by 0.05 per second.
+                assert!(r.smooth <= 20.0 + 0.05 * (t - start) + 1e-9, "{t}: {r:?}");
+            }
+        },
+    );
+    let unlocked_at = unlocked_at.expect("the fill is detected");
+    assert!(unlocked_at <= 70.0, "detected after {unlocked_at} s");
+
+    // Pumping stops at 80 %. FuelReference catches up about a minute later,
+    // and FuelSmooth stays at the new level.
+    let stop = start + 120.0;
+    let mut caught_up_at = None;
+    fuel.run(
+        stop,
+        stop + 180.0,
+        |_| Some(80.0),
+        |t, r| {
+            assert!(close(r.smooth, 80.0), "after the fill at {t}: {r:?}");
+            if caught_up_at.is_none() && close(r.reference, 80.0) {
+                caught_up_at = Some(t - stop);
+            }
+            if let Some(at) = caught_up_at
+                && t - stop > at
+            {
+                assert!(close(r.fill_time, 0.0), "{t}: {r:?}");
+            }
+        },
+    );
+    let caught_up_at = caught_up_at.expect("FuelReference catches up");
+    assert!(
+        (55.0..=65.0).contains(&caught_up_at),
+        "caught up after {caught_up_at} s"
+    );
+
+    // Then it smooths again: a jump to 90 % moves it by only 0.05 per second.
+    let jump = stop + 181.0;
+    let r = fuel.round(jump, Some(90.0));
+    assert!(close(r.smooth, 80.05), "{r:?}");
+}
+
+#[test]
+fn fuel_example_follows_a_fill_to_full() {
+    let mut fuel = FuelExample::new();
+    fuel.run(0.0, 399.0, |_| Some(60.0), |_, _| {});
+    // From 60 % to 100 % at 1 percentage point per second.
+    let start = 400.0;
+    let mut unlocked = false;
+    fuel.run(
+        start,
+        start + 40.0,
+        |t| Some((60.0 + (t - start)).min(100.0)),
+        |_, r| {
+            if r.fill_time > 10.0 {
+                unlocked = true;
+            }
+        },
+    );
+    assert!(unlocked, "the fill to full is detected");
+    fuel.run(
+        start + 41.0,
+        start + 200.0,
+        |_| Some(100.0),
+        |t, r| {
+            assert!(close(r.smooth, 100.0), "{t}: {r:?}");
+        },
+    );
+}
+
+#[test]
+fn fuel_example_ignores_a_spike_of_a_few_seconds() {
+    let mut fuel = FuelExample::new();
+    fuel.run(0.0, 399.0, |_| Some(40.0), |_, _| {});
+    let start = 400.0;
+    // 40 % -> 75 % for 6 s, as from a bump, a corner or braking.
+    fuel.run(
+        start,
+        start + 60.0,
+        |t| {
+            let d = t - start;
+            Some(if (2.0..8.0).contains(&d) { 75.0 } else { 40.0 })
+        },
+        |t, r| {
+            let d = t - start;
+            assert!(r.fill_time <= 6.0, "{t}: {r:?}");
+            assert!((r.smooth - 40.0).abs() <= 0.3 + 1e-9, "{t}: {r:?}");
+            if d >= 8.0 {
+                assert!(close(r.fill_time, 0.0), "{t}: {r:?}");
+            }
+        },
+    );
+}
+
+#[test]
+fn fuel_example_starts_at_the_new_level_after_a_fill_with_the_ignition_off() {
+    let mut fuel = FuelExample::new();
+    fuel.run(0.0, 399.0, |_| Some(20.0), |_, _| {});
+    let saved = fuel.save(399.0);
+
+    // Without "Go on from here next time" for FuelSmooth, it starts at the new
+    // level, however long the stop was.
+    for keep in [[false, false, false], [true, true, false]] {
+        for gap in [30.0, 300.0, 3600.0] {
+            let mut next = FuelExample::next_measurement(&saved, keep, gap);
+            next.run(
+                0.0,
+                60.0,
+                |_| Some(80.0),
+                |t, r| {
+                    assert!(close(r.smooth, 80.0), "{keep:?} gap {gap} at {t}: {r:?}");
+                },
+            );
+        }
+    }
+
+    // With it, FuelSmooth starts at the old 20 %. When FuelReference starts at
+    // the new level too, nothing starts FuelSmooth again, and it climbs by
+    // 0.05 per second: about 20 minutes from 20 % to 80 %.
+    for (keep, gap) in [
+        ([false, false, true], 30.0),
+        ([false, false, true], 300.0),
+        ([true, true, true], 300.0),
+    ] {
+        let mut next = FuelExample::next_measurement(&saved, keep, gap);
+        next.run(
+            0.0,
+            60.0,
+            |_| Some(80.0),
+            |t, r| {
+                assert!(close(r.reference, 80.0), "{keep:?} gap {gap} at {t}: {r:?}");
+                assert!(close(r.fill_time, 0.0), "{keep:?} gap {gap} at {t}: {r:?}");
+                assert!(
+                    close(r.smooth, 20.0 + 0.05 * t),
+                    "{keep:?} gap {gap} at {t}: {r:?}"
+                );
+            },
+        );
+    }
+
+    // With all three kept and a stop shorter than the window, FuelReference
+    // still has the old readings, the fill is detected, and FuelSmooth
+    // follows after about 10 s.
+    let mut next = FuelExample::next_measurement(&saved, [true, true, true], 30.0);
+    let mut reached = None;
+    next.run(
+        0.0,
+        60.0,
+        |_| Some(80.0),
+        |t, r| {
+            if reached.is_none() && close(r.smooth, 80.0) {
+                reached = Some(t);
+            }
+        },
+    );
+    assert_eq!(reached, Some(11.0));
+}
+
+#[test]
+fn reset_starts_again_only_what_is_written_inside_it() {
+    // FuelMedian is a value of its own; FuelSmooth refers to it.
+    let median = TorqueEquation::new("TMED(30:[012F])");
+    let outside = TorqueEquation::new("RESET(SLEW(0.05:val{FuelMedian}):val{Again})");
+    let inside = TorqueEquation::new("RESET(SLEW(0.05:TMED(30:[012F])):val{Again})");
+    let mut state = EquationState::new();
+    let mut median_value = None;
+    let mut step = |t: f64, fuel: f64, again: f64| {
+        let source = ExampleValues {
+            fuel: Some(fuel),
+            named: HashMap::new(),
+        };
+        let m = median
+            .value(&[], &source, Some(&mut state), 200, t)
+            .unwrap()
+            .number()
+            .unwrap();
+        median_value = Some(m);
+        let mut named = HashMap::new();
+        named.insert("Again".to_string(), Some(again));
+        named.insert("FuelMedian".to_string(), median_value);
+        let values = ExampleValues {
+            fuel: Some(fuel),
+            named,
+        };
+        let eval = |eq: &TorqueEquation, state: &mut EquationState, key| {
+            eq.value(&[], &values, Some(state), key, t)
+                .unwrap()
+                .number()
+                .unwrap()
+        };
+        (
+            m,
+            eval(&outside, &mut state, 201),
+            eval(&inside, &mut state, 202),
+        )
+    };
+    for t in 0..60 {
+        step(f64::from(t), 20.0, 0.0);
+    }
+    // The level jumps to 80 %, and both are started again.
+    let (m, out, ins) = step(60.0, 80.0, 1.0);
+    assert!(
+        close(m, 20.0),
+        "the median still holds the readings at 20: {m}"
+    );
+    assert!(close(out, 20.0), "follows the median that kept 20: {out}");
+    assert!(close(ins, 80.0), "median inside started again: {ins}");
+}
+
+/// Values by `[pid]`, decoded as the reader decodes standard PIDs.
+struct PidValues(HashMap<&'static str, f64>);
+
+impl EquationValues for PidValues {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<caruspex_record::EquationValue> {
+        None
+    }
+    fn by_pid(&self, pid: &str) -> Option<caruspex_record::EquationValue> {
+        self.0
+            .get(pid)
+            .map(|&n| caruspex_record::EquationValue::Number(n))
+    }
+    fn knows(&self, _reference: &str) -> bool {
+        true
+    }
+}
+
+fn number_at(
+    eq: &TorqueEquation,
+    pids: &[(&'static str, f64)],
+    state: &mut EquationState,
+    key: i32,
+    now: f64,
+) -> f64 {
+    let values = PidValues(pids.iter().copied().collect());
+    eq.value(&[], &values, Some(state), key, now)
+        .unwrap()
+        .number()
+        .unwrap()
+}
+
+#[test]
+fn going_on_from_here_next_time_for_tot_and_integral() {
+    let engine_time = TorqueEquation::new("TOT(0:[0C] gt 0)");
+    let fuel_used = TorqueEquation::new("INTEGRAL([015E] / 3600)");
+    let mut state = EquationState::new();
+    // Engine runs for 10 s, is off for 10 s, runs for 5 s.
+    let rpm = [800.0, 800.0, 0.0, 0.0, 700.0, 700.0];
+    let times: Vec<f64> = rpm
+        .iter()
+        .enumerate()
+        .map(|(i, r)| number_at(&engine_time, &[("0C", *r)], &mut state, 300, (i * 5) as f64))
+        .collect();
+    assert_eq!(times, [0.0, 5.0, 5.0, 5.0, 10.0, 15.0]);
+    // 3.6 l/h for 20 s is 0.02 l.
+    assert_eq!(
+        number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 0.0),
+        0.0
+    );
+    assert_eq!(
+        number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 10.0),
+        0.01
+    );
+    let used = number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 20.0);
+    assert!(close(used, 0.02), "{used}");
+
+    // Kept, an hour later: both go on where they were.
+    let saved_time = state.save(300, 25.0).unwrap();
+    let saved_used = state.save(301, 20.0).unwrap();
+    let mut next = EquationState::new();
+    assert!(next.restore(300, &saved_time, 0.0, 3600.0));
+    assert!(next.restore(301, &saved_used, 0.0, 3600.0));
+    assert_eq!(
+        number_at(&engine_time, &[("0C", 800.0)], &mut next, 300, 0.0),
+        15.0
+    );
+    assert_eq!(
+        number_at(&engine_time, &[("0C", 800.0)], &mut next, 300, 5.0),
+        20.0
+    );
+    let used = number_at(&fuel_used, &[("015E", 3.6)], &mut next, 301, 0.0);
+    assert!(close(used, 0.02), "{used}");
+    // 3.6 l/h for 10 s more.
+    let used = number_at(&fuel_used, &[("015E", 3.6)], &mut next, 301, 10.0);
+    assert!(close(used, 0.03), "{used}");
+
+    // Not kept: both start at 0.
+    let mut fresh = EquationState::new();
+    assert_eq!(
+        number_at(&engine_time, &[("0C", 800.0)], &mut fresh, 300, 0.0),
+        0.0
+    );
+    assert_eq!(
+        number_at(&fuel_used, &[("015E", 3.6)], &mut fresh, 301, 0.0),
+        0.0
+    );
+}
+
+#[test]
+fn hold_and_latch_differ_as_in_the_table() {
+    let steady = TorqueEquation::new("HOLD(val{Fuel level}:val{Sensor fault})");
+    let at_stop = TorqueEquation::new("LATCH(val{Fuel level}:val{Speed} lt 1)");
+    let rows = [
+        (60.0, 0.0, 0.0, 60.0, 60.0),
+        (58.0, 0.0, 40.0, 58.0, 60.0),
+        (95.0, 1.0, 50.0, 58.0, 60.0),
+        (57.0, 0.0, 0.0, 57.0, 57.0),
+        (56.0, 0.0, 30.0, 56.0, 57.0),
+    ];
+    let mut state = EquationState::new();
+    for (i, (level, fault, speed, want_steady, want_stop)) in rows.iter().enumerate() {
+        let mut named = HashMap::new();
+        named.insert("Fuel level".to_string(), Some(*level));
+        named.insert("Sensor fault".to_string(), Some(*fault));
+        named.insert("Speed".to_string(), Some(*speed));
+        let values = ExampleValues { fuel: None, named };
+        let t = i as f64;
+        let got = |eq: &TorqueEquation, state: &mut EquationState, key| {
+            eq.value(&[], &values, Some(state), key, t)
+                .unwrap()
+                .number()
+                .unwrap()
+        };
+        assert_eq!(got(&steady, &mut state, 400), *want_steady, "row {i}");
+        assert_eq!(got(&at_stop, &mut state, 401), *want_stop, "row {i}");
+    }
+
+    // A missing condition: HOLD is missing, LATCH counts it as not met.
+    let mut named = HashMap::new();
+    named.insert("Fuel level".to_string(), Some(50.0));
+    let values = ExampleValues { fuel: None, named };
+    assert!(matches!(
+        steady.value(&[], &values, Some(&mut state), 400, 5.0),
+        Err(EquationFault::Missing(_))
+    ));
+    assert_eq!(
+        at_stop
+            .value(&[], &values, Some(&mut state), 401, 5.0)
+            .unwrap()
+            .number(),
+        Some(57.0)
+    );
+}
+
+#[test]
+fn tmed_with_0_seconds_keeps_all_readings() {
+    let eq = TorqueEquation::new("TMED(0:[012F])");
+    let mut state = EquationState::new();
+    let at = |state: &mut EquationState, t: f64, level: f64| {
+        let values = ExampleValues {
+            fuel: Some(level),
+            named: HashMap::new(),
+        };
+        eq.value(&[], &values, Some(state), 500, t)
+            .unwrap()
+            .number()
+            .unwrap()
+    };
+    // 300 readings at 20 %, then 80 %.
+    for t in 0..300 {
+        assert_eq!(at(&mut state, f64::from(t), 20.0), 20.0);
+    }
+    // An hour later the old readings are still there.
+    for t in 3900..4100 {
+        assert_eq!(at(&mut state, f64::from(t), 80.0), 20.0, "{t}");
+    }
+    // 300 readings at 80 %, as many as at 20 %: the median is between them.
+    for t in 4100..4199 {
+        assert_eq!(at(&mut state, f64::from(t), 80.0), 20.0, "{t}");
+    }
+    assert_eq!(at(&mut state, 4199.0, 80.0), 50.0);
+    assert_eq!(at(&mut state, 4200.0, 80.0), 80.0);
+}
+
+#[test]
+fn two_tanks_in_litres_give_one_overall_litres_and_percent() {
+    let litres = TorqueEquation::new("val{TankLeft} + val{TankRight}");
+    let percent = TorqueEquation::new("val{FuelLitres} * 100 / 70");
+    let eval = |eq: &TorqueEquation, named: &[(&str, Option<f64>)]| {
+        let values = ExampleValues {
+            fuel: None,
+            named: named.iter().map(|(n, v)| (n.to_string(), *v)).collect(),
+        };
+        outcome(eq.value(&[], &values, None, 1, 0.0))
+    };
+    let num = |n: f64| Ok(Some(EquationValue::Number(n)));
+
+    // 30 l on the left and 12 l on the right: 42 l, 60 % of 70 l.
+    let total = eval(
+        &litres,
+        &[("TankLeft", Some(30.0)), ("TankRight", Some(12.0))],
+    );
+    assert_eq!(total, num(42.0));
+    assert_eq!(eval(&percent, &[("FuelLitres", Some(42.0))]), num(60.0));
+    // Both full, both empty.
+    assert_eq!(
+        eval(
+            &litres,
+            &[("TankLeft", Some(35.0)), ("TankRight", Some(35.0))]
+        ),
+        num(70.0)
+    );
+    assert_eq!(eval(&percent, &[("FuelLitres", Some(70.0))]), num(100.0));
+    assert_eq!(
+        eval(
+            &litres,
+            &[("TankLeft", Some(0.0)), ("TankRight", Some(0.0))]
+        ),
+        num(0.0)
+    );
+
+    // One side missing: the sum is missing, not the other side alone.
+    for missing in [
+        [("TankLeft", Some(30.0)), ("TankRight", None)],
+        [("TankLeft", None), ("TankRight", Some(12.0))],
+        [("TankLeft", None), ("TankRight", None)],
+    ] {
+        assert_eq!(eval(&litres, &missing), Ok(None), "{missing:?}");
+    }
+    // FuelLitres missing: FuelPercent is missing as well.
+    assert_eq!(eval(&percent, &[("FuelLitres", None)]), Ok(None));
+    assert_eq!(eval(&percent, &[]), Ok(None));
+}
+
+#[test]
+fn two_tanks_in_percent_are_weighted_by_their_capacities() {
+    let litres = TorqueEquation::new("(val{TankMain} * 60 + val{TankAux} * 40) / 100");
+    let percent = TorqueEquation::new("(val{TankMain} * 60 + val{TankAux} * 40) / (60 + 40)");
+    let eval = |eq: &TorqueEquation, named: &[(&str, Option<f64>)]| {
+        let values = ExampleValues {
+            fuel: None,
+            named: named.iter().map(|(n, v)| (n.to_string(), *v)).collect(),
+        };
+        outcome(eq.value(&[], &values, None, 1, 0.0))
+    };
+    let close_to = |got: Outcome, want: f64| match got {
+        Ok(Some(EquationValue::Number(n))) => assert!(close(n, want), "{n} instead of {want}"),
+        other => panic!("{other:?} instead of {want}"),
+    };
+
+    // Main tank at 50 %, auxiliary tank at 100 %: 30 l + 40 l = 70 l, 70 % of 100 l.
+    let both = [("TankMain", Some(50.0)), ("TankAux", Some(100.0))];
+    close_to(eval(&litres, &both), 70.0);
+    close_to(eval(&percent, &both), 70.0);
+    // The plain average of 50 % and 100 % would be 75 %.
+    // Both full, both empty, and the other way round.
+    close_to(
+        eval(
+            &percent,
+            &[("TankMain", Some(100.0)), ("TankAux", Some(100.0))],
+        ),
+        100.0,
+    );
+    close_to(
+        eval(&litres, &[("TankMain", Some(0.0)), ("TankAux", Some(0.0))]),
+        0.0,
+    );
+    close_to(
+        eval(
+            &percent,
+            &[("TankMain", Some(100.0)), ("TankAux", Some(50.0))],
+        ),
+        80.0,
+    );
+    close_to(
+        eval(
+            &litres,
+            &[("TankMain", Some(100.0)), ("TankAux", Some(50.0))],
+        ),
+        80.0,
+    );
+
+    // One tank missing: both results are missing.
+    for missing in [
+        [("TankMain", Some(50.0)), ("TankAux", None)],
+        [("TankMain", None), ("TankAux", Some(100.0))],
+    ] {
+        assert_eq!(eval(&litres, &missing), Ok(None), "{missing:?}");
+        assert_eq!(eval(&percent, &missing), Ok(None), "{missing:?}");
+    }
+}
