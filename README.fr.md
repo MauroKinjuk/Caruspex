@@ -90,6 +90,7 @@ forcée à chaque lancement avec `--language fr` et ainsi de suite. La façon do
 - Causes habituelles, points que vous pouvez vérifier vous-même et une classe de coût approximative.
 - La voiture en vue transparente montre où se trouve la pièce concernée.
 - Effacement avec un avertissement clair et relecture automatique ; export CSV.
+- Après une réparation, il demande ce que c'était finalement. La réponse reste avec la voiture, et vous pouvez la partager.
 
 ![Mémoire de défauts](docs/screenshot-faults.png)
 

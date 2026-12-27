@@ -90,6 +90,7 @@ vynutit pro jedno spuštění přes `--language fr` a podobně. Jak se překlady
 - Obvyklé příčiny, věci, které si můžete zkontrolovat sami, a hrubá cenová třída.
 - Auto v průhledném zobrazení ukazuje, kde postižená součást sedí.
 - Mazání s jasným varováním a automatickým novým načtením; export do CSV.
+- Po opravě se zeptá, co to nakonec bylo. Odpověď zůstane u auta a můžete ji sdílet.
 
 ![Paměť závad](docs/screenshot-faults.png)
 

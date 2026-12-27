@@ -17,7 +17,7 @@ Tutto resta sul tuo computer:
 | File di log | solo se lo attivi nelle impostazioni | il percorso che scegli |
 | Rapporti di crash | solo se Caruspex si blocca | la cartella `crash-reports` accanto al garage |
 | Segnalazioni di problemi | solo se una segnalazione deve aspettare internet, e i numeri di quelle inviate | la cartella `problem-reports` accanto al garage |
-| Valori in tempo reale propri | solo se importi un elenco | `custom_pids.csv`, accanto alle impostazioni |
+| Valori in tempo reale propri | solo se importi un elenco | `custom_pids.csv`, `kept_values.json`, accanto alle impostazioni |
 | Rapporti del primo test KKL | solo quando ne salvi uno | la cartella `test-reports` nella cartella delle impostazioni; il VIN e il numero dell'immobilizzatore vengono accorciati, a meno che tu non spunti la casella |
 
 Puoi cancellare uno qualsiasi di questi file in qualsiasi momento.

@@ -52,7 +52,7 @@ mod uds;
 mod used_car;
 mod watch;
 pub(crate) mod writes;
-pub(crate) use kept::only_cars;
+pub(crate) use kept::{only_cars, path as kept_values_path};
 pub(crate) use own_values::OwnValues;
 use own_values::StandIn;
 use truck::TruckLink;

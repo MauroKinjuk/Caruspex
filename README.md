@@ -95,6 +95,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 - Usual causes, things you can check yourself, and a rough cost class.
 - The car in see-through view shows where the affected part sits.
 - Clearing with a clear warning and an automatic re-read; CSV export.
+- After a repair it asks what it was in the end. The answer stays with the car, and you can share it.
 
 ![Fault memory](docs/screenshot-faults.png)
 

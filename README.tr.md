@@ -90,6 +90,7 @@ Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değişti
 - Olağan nedenler, kendiniz kontrol edebileceğiniz şeyler ve kabaca bir maliyet sınıfı.
 - Şeffaf görünümdeki araba, etkilenen parçanın nerede durduğunu gösterir.
 - Net bir uyarıyla silme ve otomatik yeniden okuma; CSV dışa aktarma.
+- Onarımdan sonra sonunda sorunun ne olduğunu sorar. Yanıt arabada kayıtlı kalır, isterseniz paylaşabilirsiniz.
 
 ![Arıza belleği](docs/screenshot-faults.png)
 

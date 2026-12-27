@@ -82,6 +82,6 @@
   "open": [],
   "issues": [366],
   "log": false,
-  "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well."
+  "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well. Clearing a code worked too (reported in #414)."
  }
 ]

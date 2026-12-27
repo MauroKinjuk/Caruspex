@@ -17,7 +17,7 @@ Alles blijft op je computer:
 | Logbestand | alleen als je het in de instellingen aanzet | het pad dat je kiest |
 | Crashrapporten | alleen als Caruspex crasht | de map `crash-reports` naast de garage |
 | Probleemrapporten | alleen als een melding op internet moet wachten, en de nummers van de verstuurde meldingen | de map `problem-reports` naast de garage |
-| Eigen livewaarden | alleen als je een lijst importeert | `custom_pids.csv`, naast de instellingen |
+| Eigen livewaarden | alleen als je een lijst importeert | `custom_pids.csv`, `kept_values.json`, naast de instellingen |
 | Testrapporten van de eerste KKL-test | alleen als je er een opslaat | de map `test-reports` in de map met instellingen; het VIN en het nummer van de startonderbreker worden ingekort, tenzij je het vakje aanvinkt |
 
 Je kunt elk van deze bestanden op elk moment verwijderen.

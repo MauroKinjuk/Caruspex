@@ -76,6 +76,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 - Typische Ursachen, was man selbst prüfen kann, grobe Kostenklasse
 - Das Auto in Durchsicht zeigt, wo das betroffene Bauteil sitzt
 - Löschen mit klarer Warnung und automatischer Gegenprobe, Export als CSV
+- Nach einer Reparatur fragt es, was es am Ende war. Die Antwort bleibt beim Auto, und wer will, teilt sie
 ![Fehlerspeicher](docs/de/screenshot-faults.png)
 
 **Was soll ich jetzt tun?**

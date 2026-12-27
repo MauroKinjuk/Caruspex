@@ -90,6 +90,7 @@ forçado a cada execução com `--language fr` e assim por diante. Como as tradu
 - Causas comuns, coisas que você mesmo pode verificar e uma faixa de custo aproximada.
 - O carro em visão transparente mostra onde fica a peça afetada.
 - Apagamento com um aviso claro e releitura automática; exportação em CSV.
+- Depois de um reparo, ele pergunta o que era no final. A resposta fica com o carro, e você pode compartilhá-la.
 
 ![Memória de falhas](docs/screenshot-faults.png)
 
