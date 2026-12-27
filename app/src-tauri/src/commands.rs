@@ -1457,6 +1457,12 @@ pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::
     job(&state, Job::SetOwnValues(values));
 }
 
+/// Runs protocol-aware fuel level source discovery for a newly added Garage car.
+#[tauri::command]
+pub(crate) fn detect_fuel_source(state: State<'_, AppState>, car_id: String) {
+    job(&state, Job::DetectFuelSource { car_id });
+}
+
 /// The imported values. With the car (catalog id of its generation) the ones
 /// that ask a unit of its alarm are marked.
 #[tauri::command]

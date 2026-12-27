@@ -387,6 +387,65 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub tank_size_source: Option<TankSizeSource>,
+    /// Fuel level source detected when the car was added to the Garage, or
+    /// overridden by the owner in the Garage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fuel_source: Option<GarageFuelSource>,
+}
+
+/// One fuel level source definition stored on a Garage car.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GarageFuelChoice {
+    pub id: String,
+    pub label: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub header: String,
+    pub request: String,
+    /// "percent" | "litres" | "volts" | "unitless"
+    pub unit: String,
+    pub equation: String,
+    pub linearized_equation: String,
+    pub default_identity_table: [[f64; 2]; 2],
+}
+
+impl From<&caruspex_record::FuelSourceChoice> for GarageFuelChoice {
+    fn from(c: &caruspex_record::FuelSourceChoice) -> Self {
+        Self {
+            id: c.id.clone(),
+            label: c.label.clone(),
+            header: c.header.clone(),
+            request: c.request.clone(),
+            unit: c.unit.as_str().to_string(),
+            equation: c.equation.clone(),
+            linearized_equation: c.linearized_equation.clone(),
+            default_identity_table: c.default_identity_table,
+        }
+    }
+}
+
+/// Fuel level source configuration stored on a Garage car.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GarageFuelSource {
+    pub primary: GarageFuelChoice,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub companion_litres: Option<GarageFuelChoice>,
+    #[serde(default)]
+    pub linearized: bool,
+    #[serde(default)]
+    pub user_override: bool,
+}
+
+impl From<&caruspex_record::FuelSourceConfig> for GarageFuelSource {
+    fn from(c: &caruspex_record::FuelSourceConfig) -> Self {
+        Self {
+            primary: GarageFuelChoice::from(&c.primary),
+            companion_litres: c.companion_litres.as_ref().map(GarageFuelChoice::from),
+            linearized: c.linearized,
+            user_override: c.user_override,
+        }
+    }
 }
 
 /// Where the tank size of a car came from.
@@ -425,18 +484,30 @@ fn optional_tank_size_source<'de, D: serde::Deserializer<'de>>(
 /// percentage readings give a usable tank size. Near empty the percentage is
 /// coarse and moves a lot for little fuel, and near full some senders stay
 /// at their top reading, so both ends are left out.
-pub(crate) const DERIVED_TANK_MIN_PERCENT: f64 = 10.0;
-pub(crate) const DERIVED_TANK_MAX_PERCENT: f64 = 95.0;
+pub(crate) const DEFAULT_TRUSTED_FUEL_MIN: f64 = 10.0;
+pub(crate) const DEFAULT_TRUSTED_FUEL_MAX: f64 = 95.0;
 
 /// The tank size from fuel readings in litres and in percent taken at the
 /// same time: litres / (percent / 100). None when the litres are not
-/// positive or the percentage is outside the usable range.
+/// positive or the percentage is outside the trusted range.
 #[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn tank_litres_from_readings(litres: f64, percent: f64) -> Option<f64> {
-    if !litres.is_finite() || !percent.is_finite() || litres <= 0.0 {
+pub(crate) fn tank_litres_from_readings(
+    litres: f64,
+    percent: f64,
+    trusted_min: f64,
+    trusted_max: f64,
+) -> Option<f64> {
+    if !litres.is_finite()
+        || !percent.is_finite()
+        || !trusted_min.is_finite()
+        || !trusted_max.is_finite()
+        || litres <= 0.0
+        || percent <= 0.0
+        || trusted_min > trusted_max
+    {
         return None;
     }
-    if !(DERIVED_TANK_MIN_PERCENT..=DERIVED_TANK_MAX_PERCENT).contains(&percent) {
+    if !(trusted_min..=trusted_max).contains(&percent) {
         return None;
     }
     let capacity = litres / (percent / 100.0);
@@ -450,11 +521,50 @@ pub(crate) fn apply_derived_tank_size(car: &mut GarageCar, litres: f64, percent:
     if car.tank_litres.is_some() && car.tank_size_source == Some(TankSizeSource::User) {
         return false;
     }
-    let Some(capacity) = tank_litres_from_readings(litres, percent) else {
+    let Some(capacity) = tank_litres_from_readings(
+        litres,
+        percent,
+        DEFAULT_TRUSTED_FUEL_MIN,
+        DEFAULT_TRUSTED_FUEL_MAX,
+    ) else {
         return false;
     };
     car.tank_litres = Some(capacity);
     car.tank_size_source = Some(TankSizeSource::Derived);
+    true
+}
+
+/// Applies a fuel source discovery result to a newly added Garage car.
+///
+/// Never overwrites an already-configured fuel source, never overwrites an
+/// existing `fuel_level` lookup table, and never overwrites an owner-entered
+/// tank size. Returns whether the car changed.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn apply_fuel_discovery(
+    car: &mut GarageCar,
+    outcome: &caruspex_record::FuelDiscoveryOutcome,
+) -> bool {
+    if car.fuel_source.is_some() {
+        return false;
+    }
+    let caruspex_record::FuelDiscoveryOutcome::Selected {
+        config,
+        percent_reading,
+        litres_reading,
+        default_fuel_table,
+    } = outcome
+    else {
+        return false;
+    };
+    car.fuel_source = Some(GarageFuelSource::from(config.as_ref()));
+    if let Some(table) = default_fuel_table {
+        car.lookup_tables
+            .entry(caruspex_record::FUEL_LEVEL_TABLE_NAME.to_string())
+            .or_insert_with(|| table.clone());
+    }
+    if let (Some(litres), Some(percent)) = (*litres_reading, *percent_reading) {
+        apply_derived_tank_size(car, litres, percent);
+    }
     true
 }
 
@@ -1372,9 +1482,33 @@ mod tests {
 
     #[test]
     fn a_tank_size_is_derived_only_from_readings_in_the_usable_range() {
-        assert_eq!(tank_litres_from_readings(30.0, 50.0), Some(60.0));
-        assert_eq!(tank_litres_from_readings(6.0, 10.0), Some(60.0));
-        assert_eq!(tank_litres_from_readings(57.0, 95.0), Some(60.0));
+        assert_eq!(
+            tank_litres_from_readings(
+                30.0,
+                50.0,
+                DEFAULT_TRUSTED_FUEL_MIN,
+                DEFAULT_TRUSTED_FUEL_MAX
+            ),
+            Some(60.0)
+        );
+        assert_eq!(
+            tank_litres_from_readings(
+                6.0,
+                10.0,
+                DEFAULT_TRUSTED_FUEL_MIN,
+                DEFAULT_TRUSTED_FUEL_MAX
+            ),
+            Some(60.0)
+        );
+        assert_eq!(
+            tank_litres_from_readings(
+                57.0,
+                95.0,
+                DEFAULT_TRUSTED_FUEL_MIN,
+                DEFAULT_TRUSTED_FUEL_MAX
+            ),
+            Some(60.0)
+        );
         for (litres, percent) in [
             (3.0, 9.9),
             (0.0, 5.0),
@@ -1387,7 +1521,12 @@ mod tests {
             (30.0, f64::NAN),
         ] {
             assert_eq!(
-                tank_litres_from_readings(litres, percent),
+                tank_litres_from_readings(
+                    litres,
+                    percent,
+                    DEFAULT_TRUSTED_FUEL_MIN,
+                    DEFAULT_TRUSTED_FUEL_MAX
+                ),
                 None,
                 "{litres} {percent}"
             );
@@ -1476,5 +1615,113 @@ mod lookup_tables_tests {
             hand[0].lookup_tables["sender"],
             vec![[0.5, 100.0], [4.5, -0.25]]
         );
+    }
+}
+
+#[cfg(test)]
+mod fuel_source_garage_tests {
+    use super::*;
+    use caruspex_record::{
+        FUEL_LEVEL_TABLE_NAME, FuelDiscoveryOutcome, FuelSourceChoice, FuelSourceConfig, FuelUnit,
+        STANDARD_012F,
+    };
+
+    fn empty_car() -> GarageCar {
+        let (mut cars, lost) =
+            parse(r#"{ "version": 2, "cars": [ { "id": "car1", "name": "Car" } ] }"#);
+        assert!(!lost);
+        cars.remove(0)
+    }
+
+    #[test]
+    fn fuel_source_round_trips_and_omits_when_absent() {
+        let mut car = empty_car();
+        let text = serialise(std::slice::from_ref(&car));
+        assert!(!text.contains("fuelSource"), "{text}");
+
+        let outcome = FuelDiscoveryOutcome::Selected {
+            config: Box::new(FuelSourceConfig {
+                primary: FuelSourceChoice::from(&STANDARD_012F),
+                companion_litres: None,
+                linearized: true,
+                user_override: false,
+            }),
+            percent_reading: Some(50.0),
+            litres_reading: None,
+            default_fuel_table: Some(vec![[0.0, 0.0], [100.0, 100.0]]),
+        };
+        assert!(apply_fuel_discovery(&mut car, &outcome));
+        let text = serialise(std::slice::from_ref(&car));
+        assert!(text.contains("\"fuelSource\""), "{text}");
+        let (again, lost) = parse(&text);
+        assert!(!lost);
+        assert_eq!(again[0].fuel_source, car.fuel_source);
+        assert_eq!(
+            again[0].lookup_tables[FUEL_LEVEL_TABLE_NAME],
+            vec![[0.0, 0.0], [100.0, 100.0]]
+        );
+    }
+
+    #[test]
+    fn apply_fuel_discovery_never_overwrites_existing_source_table_or_user_tank() {
+        let mut car = empty_car();
+        car.lookup_tables.insert(
+            FUEL_LEVEL_TABLE_NAME.to_string(),
+            vec![[0.0, 0.0], [50.0, 35.0], [100.0, 100.0]],
+        );
+        car.tank_litres = Some(80.0);
+        car.tank_size_source = Some(TankSizeSource::User);
+
+        let outcome = FuelDiscoveryOutcome::Selected {
+            config: Box::new(FuelSourceConfig {
+                primary: FuelSourceChoice::from(&STANDARD_012F),
+                companion_litres: Some(FuelSourceChoice {
+                    id: "222206_7e0".into(),
+                    label: "222206 @ 7E0 (l)".into(),
+                    header: "7E0".into(),
+                    request: "222206".into(),
+                    unit: FuelUnit::Litres,
+                    equation: "A".into(),
+                    linearized_equation: "INTERP(A:'fuel_level')".into(),
+                    default_identity_table: [[0.0, 0.0], [255.0, 255.0]],
+                }),
+                linearized: true,
+                user_override: false,
+            }),
+            percent_reading: Some(50.0),
+            litres_reading: Some(30.0),
+            default_fuel_table: Some(vec![[0.0, 0.0], [100.0, 100.0]]),
+        };
+        assert!(apply_fuel_discovery(&mut car, &outcome));
+        // Existing fuel_level table preserved.
+        assert_eq!(
+            car.lookup_tables[FUEL_LEVEL_TABLE_NAME],
+            vec![[0.0, 0.0], [50.0, 35.0], [100.0, 100.0]]
+        );
+        // User tank size preserved.
+        assert_eq!(car.tank_litres, Some(80.0));
+        assert_eq!(car.tank_size_source, Some(TankSizeSource::User));
+        // Re-running discovery on an already-configured car is a no-op.
+        assert!(!apply_fuel_discovery(&mut car, &outcome));
+    }
+
+    #[test]
+    fn can_012f_plus_litres_derives_tank_size_without_creating_fuel_table() {
+        let mut car = empty_car();
+        let outcome = FuelDiscoveryOutcome::Selected {
+            config: Box::new(FuelSourceConfig {
+                primary: FuelSourceChoice::from(&STANDARD_012F),
+                companion_litres: None,
+                linearized: false,
+                user_override: false,
+            }),
+            percent_reading: Some(60.0),
+            litres_reading: Some(42.0),
+            default_fuel_table: None,
+        };
+        assert!(apply_fuel_discovery(&mut car, &outcome));
+        assert!(!car.lookup_tables.contains_key(FUEL_LEVEL_TABLE_NAME));
+        assert_eq!(car.tank_litres, Some(70.0));
+        assert_eq!(car.tank_size_source, Some(TankSizeSource::Derived));
     }
 }

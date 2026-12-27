@@ -33,7 +33,7 @@ import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, addLimits, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
+import { addCheck, addLimits, applyFuelDiscovery, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
 
@@ -420,8 +420,12 @@ async function onVin(vin: string): Promise<void> {
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
+  const existed = !!findCar(vin);
   touchCar(vin, car.title, car.subtitle, car.body);
   const savedCar = findCar(vin);
+  if (!existed && savedCar && !savedCar.fuelSource) {
+    void call("detect_fuel_source", { carId: carKey(savedCar) }).catch(() => {});
+  }
   if (savedCar && session.get().vin === vin) session.set({ carId: carKey(savedCar) });
   rememberConnection(savedCar ? carKey(savedCar) : vin, session.get().route, session.get().adapter);
   setTimeout(() => remindServices(true), 1500);
@@ -677,6 +681,10 @@ export function startSession(): void {
     // Unmatched, tied, or moved dedicated adapter: do not write to any car
     // until the owner decides.
     session.set({ pendingIdPrompt: ev });
+  });
+
+  on("fuel_source_detected", (ev) => {
+    if (ev.carId) applyFuelDiscovery(ev.carId, ev.outcome);
   });
 
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));

@@ -1,3 +1,4 @@
+import { call } from "../../api";
 // The dialogs of the garage: a service item, a service done, a fill-up.
 import { useId, useMemo, useState, type ReactNode } from "react";
 import type { CarFingerprint, GarageService } from "../../api";
@@ -235,6 +236,7 @@ export function ManualCarDialog({
   const accept = () => {
     if (!name.trim()) return;
     const id = createManualCar(name, description, fingerprint, undefined, vin);
+    if (fingerprint) void call("detect_fuel_source", { carId: id }).catch(() => {});
     onCreated(id);
     onClose();
   };
@@ -315,6 +317,7 @@ export function VehicleIdPromptHost() {
     if (creatingNew) {
       if (!name.trim()) return;
       targetId = createManualCar(name, description, prompt.fingerprint);
+      void call("detect_fuel_source", { carId: targetId }).catch(() => {});
     } else {
       updateCarFingerprint(targetId, prompt.fingerprint);
     }

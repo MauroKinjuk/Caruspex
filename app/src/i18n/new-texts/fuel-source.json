@@ -1,0 +1,98 @@
+[
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Kraftstoffquelle",
+  "en": "Fuel level source",
+  "tr": {
+   "es": "Fuente de nivel de combustible",
+   "fr": "Source du niveau de carburant",
+   "pt": "Fonte do nível de combustível",
+   "it": "Sorgente del livello carburante",
+   "nl": "Brandstofniveaubron",
+   "pl": "Źródło poziomu paliwa",
+   "cs": "Zdroj hladiny paliva",
+   "ru": "Источник уровня топлива",
+   "uk": "Джерело рівня палива",
+   "tr": "Yakıt seviyesi kaynağı",
+   "ar": "مصدر مستوى الوقود",
+   "zh": "油量数据源",
+   "ja": "燃料残量ソース",
+   "ko": "연료 잔량 소스",
+   "hi": "ईंधन स्तर स्रोत",
+   "id": "Sumber level bahan bakar",
+   "he": "מקור מפלס הדלק"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Automatisch",
+  "en": "Automatic",
+  "tr": {
+   "es": "Automático",
+   "fr": "Automatique",
+   "pt": "Automático",
+   "it": "Automatico",
+   "nl": "Automatisch",
+   "pl": "Automatycznie",
+   "cs": "Automaticky",
+   "ru": "Автоматически",
+   "uk": "Автоматично",
+   "tr": "Otomatik",
+   "ar": "تلقائي",
+   "zh": "自动",
+   "ja": "自動",
+   "ko": "자동",
+   "hi": "स्वचालित",
+   "id": "Otomatis",
+   "he": "אוטומטי"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Mehrere Kraftstoffquellen passen – bitte auswählen.",
+  "en": "Several fuel sources match — please choose one.",
+  "tr": {
+   "es": "Coinciden varias fuentes de combustible; elige una.",
+   "fr": "Plusieurs sources de carburant correspondent — veuillez en choisir une.",
+   "pt": "Várias fontes de combustível correspondem — escolha uma.",
+   "it": "Corrispondono più sorgenti di carburante: scegline una.",
+   "nl": "Er passen meerdere brandstofbronnen — kies er een.",
+   "pl": "Pasuje kilka źródeł paliwa — wybierz jedno.",
+   "cs": "Odpovídá více zdrojů paliva — vyberte jeden.",
+   "ru": "Подходят несколько источников топлива — выберите один.",
+   "uk": "Підходять кілька джерел палива — виберіть одне.",
+   "tr": "Birden fazla yakıt kaynağı eşleşiyor — lütfen birini seçin.",
+   "ar": "تتطابق عدة مصادر للوقود — يرجى اختيار واحد.",
+   "zh": "匹配到多个油量数据源，请选择一个。",
+   "ja": "複数の燃料ソースが一致します — 1つ選択してください。",
+   "ko": "여러 연료 소스가 일치합니다 — 하나를 선택하세요.",
+   "hi": "कई ईंधन स्रोत मेल खाते हैं — कृपया एक चुनें।",
+   "id": "Beberapa sumber bahan bakar cocok — silakan pilih satu.",
+   "he": "כמה מקורות דלק מתאימים — יש לבחור אחד."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Linearisierung über Tabelle fuel_level aktiv",
+  "en": "Linearized via fuel_level lookup table",
+  "tr": {
+   "es": "Linealizado mediante la tabla fuel_level",
+   "fr": "Linéarisé via la table fuel_level",
+   "pt": "Linearizado pela tabela fuel_level",
+   "it": "Linearizzato tramite la tabella fuel_level",
+   "nl": "Gelineariseerd via tabel fuel_level",
+   "pl": "Linearyzacja przez tabelę fuel_level",
+   "cs": "Linearizováno tabulkou fuel_level",
+   "ru": "Линеаризация по таблице fuel_level",
+   "uk": "Лінеаризація за таблицею fuel_level",
+   "tr": "fuel_level tablosu ile doğrusallaştırıldı",
+   "ar": "التحويل الخطي عبر جدول fuel_level مفعل",
+   "zh": "已通过 fuel_level 查找表线性化",
+   "ja": "fuel_level テーブルで線形化中",
+   "ko": "fuel_level 조회 테이블로 선형화됨",
+   "hi": "fuel_level तालिका से रैखिककृत",
+   "id": "Dilinearisasi melalui tabel fuel_level",
+   "he": "ליניאריזציה פעילה דרך טבלת fuel_level"
+  }
+ }
+]

@@ -768,6 +768,49 @@ export interface GarageCar {
   // Where tankLitres came from: entered by the owner, or estimated from
   // litres and percentage readings; absent without a tank size.
   tankSizeSource?: "user" | "derived";
+  // Fuel level source detected when the car was added to the Garage, or
+  // overridden by the owner in the Garage.
+  fuelSource?: GarageFuelSource;
+}
+
+export type FuelUnit = "percent" | "litres" | "volts" | "unitless";
+
+export interface GarageFuelChoice {
+  id: string;
+  label: string;
+  header?: string;
+  request: string;
+  unit: FuelUnit;
+  equation: string;
+  linearizedEquation: string;
+  defaultIdentityTable: [[number, number], [number, number]];
+}
+
+export interface GarageFuelSource {
+  primary: GarageFuelChoice;
+  companionLitres?: GarageFuelChoice;
+  linearized: boolean;
+  userOverride: boolean;
+}
+
+export type FuelDiscoveryOutcome =
+  | {
+      kind: "selected";
+      config: GarageFuelSource;
+      percentReading?: number | null;
+      litresReading?: number | null;
+      defaultFuelTable?: [number, number][] | null;
+    }
+  | {
+      kind: "ambiguous";
+      choices: GarageFuelChoice[];
+      linearized: boolean;
+    }
+  | { kind: "noneFound" };
+
+export interface FuelSourceDetectedEvent {
+  carId: string;
+  outcome: FuelDiscoveryOutcome;
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",

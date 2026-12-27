@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelDiscoveryOutcome, FuelUnit, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelChoice, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
@@ -12,13 +12,19 @@ const G = "caruspex::Garage";
 
 // locked: there is a garage file, but it could not be opened. Saving then
 // would replace every car in it with the few of this session.
+export interface PendingFuelChoices {
+  choices: GarageFuelChoice[];
+  linearized: boolean;
+}
+
 interface GarageState {
   cars: GarageCar[];
   loaded: boolean;
   locked: boolean;
+  pendingFuelChoices: Record<string, PendingFuelChoices>;
 }
 
-export const garageStore = createStore<GarageState>({ cars: [], loaded: false, locked: false });
+export const garageStore = createStore<GarageState>({ cars: [], loaded: false, locked: false, pendingFuelChoices: {} });
 
 export function useGarage<S>(selector: (s: GarageState) => S): S {
   return useStore(garageStore, selector);
@@ -481,6 +487,10 @@ export function setNote(vin: string, note: string): void {
 
 // The fuel tank size in litres, as the owner entered it; undefined (and its
 // source) removes it, so the tank size can stay undefined.
+export const DEFAULT_TRUSTED_FUEL_MIN = 10;
+export const DEFAULT_TRUSTED_FUEL_MAX = 95;
+export const FUEL_LEVEL_TABLE_NAME = "fuel_level";
+
 export function setTankLitres(id: string, litres: number | undefined): void {
   changeCar(id, (car) => {
     const { tankLitres: _litres, tankSizeSource: _source, ...rest } = car;
@@ -488,6 +498,80 @@ export function setTankLitres(id: string, litres: number | undefined): void {
     // Typing the same size again leaves an estimate as it is.
     if (car.tankLitres === litres) return car;
     return { ...rest, tankLitres: litres, tankSizeSource: "user" };
+  });
+}
+
+// Sets or clears the fuel source for a car in the Garage.
+export function setFuelSource(id: string, source: GarageFuelSource | undefined): void {
+  const pending = { ...garageStore.get().pendingFuelChoices };
+  delete pending[id];
+  garageStore.set({ pendingFuelChoices: pending });
+  changeCar(id, (car) => {
+    const { fuelSource: _prev, ...rest } = car;
+    if (!source) return rest;
+    const nextTables = source.linearized
+      ? {
+          ...car.lookupTables,
+          [FUEL_LEVEL_TABLE_NAME]:
+            car.lookupTables?.[FUEL_LEVEL_TABLE_NAME] ??
+            source.primary.defaultIdentityTable.map(([x, y]): [number, number] => [x, y]),
+        }
+      : car.lookupTables;
+    return {
+      ...rest,
+      fuelSource: { ...source, userOverride: true },
+      ...(nextTables ? { lookupTables: nextTables } : {}),
+    };
+  });
+}
+
+// Applies a fuel source discovery outcome to a newly added car. Never
+// overwrites an already-configured fuel source, an existing fuel_level
+// lookup table, or a user-entered tank size.
+export function applyFuelDiscovery(id: string, outcome: FuelDiscoveryOutcome): void {
+  const existing = findCar(id);
+  if (!existing || existing.fuelSource) return;
+  if (outcome.kind === "ambiguous") {
+    garageStore.set({
+      pendingFuelChoices: {
+        ...garageStore.get().pendingFuelChoices,
+        [carKey(existing)]: { choices: outcome.choices, linearized: outcome.linearized },
+      },
+    });
+    return;
+  }
+  if (outcome.kind !== "selected") return;
+  const pending = { ...garageStore.get().pendingFuelChoices };
+  delete pending[carKey(existing)];
+  garageStore.set({ pendingFuelChoices: pending });
+  changeCar(id, (car) => {
+    if (car.fuelSource) return null;
+    const next: GarageCar = { ...car, fuelSource: outcome.config };
+    if (outcome.defaultFuelTable && !car.lookupTables?.[FUEL_LEVEL_TABLE_NAME]) {
+      next.lookupTables = {
+        ...car.lookupTables,
+        [FUEL_LEVEL_TABLE_NAME]: outcome.defaultFuelTable.map(([x, y]): [number, number] => [x, y]),
+      };
+    }
+    const l = outcome.litresReading;
+    const p = outcome.percentReading;
+    if (
+      !(car.tankLitres !== undefined && car.tankSizeSource === "user") &&
+      typeof l === "number" &&
+      typeof p === "number" &&
+      Number.isFinite(l) &&
+      Number.isFinite(p) &&
+      l > 0 &&
+      p >= DEFAULT_TRUSTED_FUEL_MIN &&
+      p <= DEFAULT_TRUSTED_FUEL_MAX
+    ) {
+      const cap = l / (p / 100);
+      if (Number.isFinite(cap) && cap > 0) {
+        next.tankLitres = cap;
+        next.tankSizeSource = "derived";
+      }
+    }
+    return next;
   });
 }
 
@@ -989,6 +1073,52 @@ function lookupTables(v: unknown): Record<string, [number, number][]> | undefine
 // The file may come from anywhere: a wrong type would make the backend refuse
 // the whole garage, and a path on another computer would be asked for.
 // The tank size of a backup, only when it is a positive number of litres.
+const FUEL_UNITS: readonly FuelUnit[] = ["percent", "litres", "volts", "unitless"];
+
+function cleanFuelChoice(raw: unknown): GarageFuelChoice | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const c = raw as Partial<GarageFuelChoice>;
+  const str = (v: unknown): v is string => typeof v === "string" && v !== "";
+  if (!str(c.id) || !str(c.label) || !str(c.request) || !str(c.equation) || !str(c.linearizedEquation)) return undefined;
+  if (!c.unit || !FUEL_UNITS.includes(c.unit)) return undefined;
+  if (
+    !Array.isArray(c.defaultIdentityTable) ||
+    c.defaultIdentityTable.length !== 2 ||
+    !c.defaultIdentityTable.every(
+      (pt) => Array.isArray(pt) && pt.length === 2 && typeof pt[0] === "number" && typeof pt[1] === "number" && Number.isFinite(pt[0]) && Number.isFinite(pt[1]),
+    )
+  ) {
+    return undefined;
+  }
+  return {
+    id: c.id,
+    label: c.label,
+    ...(typeof c.header === "string" && c.header !== "" ? { header: c.header } : {}),
+    request: c.request,
+    unit: c.unit,
+    equation: c.equation,
+    linearizedEquation: c.linearizedEquation,
+    defaultIdentityTable: [
+      [c.defaultIdentityTable[0][0], c.defaultIdentityTable[0][1]],
+      [c.defaultIdentityTable[1][0], c.defaultIdentityTable[1][1]],
+    ],
+  };
+}
+
+function cleanFuelSource(raw: unknown): GarageFuelSource | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const s = raw as Partial<GarageFuelSource>;
+  const primary = cleanFuelChoice(s.primary);
+  if (!primary) return undefined;
+  const companion = cleanFuelChoice(s.companionLitres);
+  return {
+    primary,
+    ...(companion ? { companionLitres: companion } : {}),
+    linearized: s.linearized === true,
+    userOverride: s.userOverride === true,
+  };
+}
+
 function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
   if (typeof c.tankLitres !== "number" || !Number.isFinite(c.tankLitres) || c.tankLitres <= 0) return {};
   const source = c.tankSizeSource === "user" || c.tankSizeSource === "derived" ? { tankSizeSource: c.tankSizeSource } : {};
@@ -1023,6 +1153,8 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   }
   const tables = lookupTables(c.lookupTables);
   if (tables) out.lookupTables = tables;
+  const fs = cleanFuelSource(c.fuelSource);
+  if (fs) out.fuelSource = fs;
   if (Array.isArray(c.dedicatedAdapters)) {
     const adapters: AdapterKey[] = c.dedicatedAdapters
       .filter((a): a is AdapterKey => !!a && text(a.kind) && text(a.device))
@@ -1198,6 +1330,7 @@ export function importGarage(text: string): number {
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
     if (car.lookupTables) mine.lookupTables ??= car.lookupTables;
+    if (car.fuelSource) mine.fuelSource ??= car.fuelSource;
     if (car.dedicatedAdapters?.length) {
       const existing = mine.dedicatedAdapters ?? [];
       for (const a of car.dedicatedAdapters) {

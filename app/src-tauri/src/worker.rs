@@ -37,6 +37,7 @@ mod car_values;
 mod connect;
 mod convert;
 mod faults;
+mod fuel_detect;
 mod health;
 pub(crate) mod identify;
 mod kept;
@@ -189,6 +190,10 @@ pub enum Job {
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
     SetOwnValues(OwnValues),
+    /// Discover the fuel level source for a newly added Garage car.
+    DetectFuelSource {
+        car_id: String,
+    },
     ScanUds(String),
     /// Asks one unit the last scan left out, by its request id.
     AskLeftOutUnit(u32),
@@ -1106,6 +1111,7 @@ impl Worker {
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::SetOwnValues(own) => self.set_own_values(own),
+            Job::DetectFuelSource { car_id } => self.detect_fuel_source(car_id),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
             Job::ClearUdsEcu {
