@@ -13,7 +13,6 @@ use tauri::{AppHandle, Emitter, Manager, State, Window};
 #[cfg(desktop)]
 use tauri::{PhysicalPosition, PhysicalSize, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
-use tauri_plugin_opener::OpenerExt;
 
 use crate::AppState;
 use crate::advice::{self, AdviceInputArg};
@@ -25,7 +24,7 @@ use crate::settings::{self, AppSettings};
 use crate::texts::{args, mw};
 use crate::tune::TuneInputArg;
 use crate::worker::Job;
-use crate::{knowledge, measure, pdf, tune, update};
+use crate::{knowledge, measure, open_with, pdf, tune, update};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -295,9 +294,7 @@ pub(crate) async fn install_update(app: AppHandle, state: State<'_, AppState>) -
             Ok("quit".into())
         }
         update::Outcome::Page => {
-            app.opener()
-                .open_url(update::fallback_url(&found), None::<&str>)
-                .map_err(|e| e.to_string())?;
+            open_with::address(&app, &update::fallback_url(&found))?;
             Ok("page".into())
         }
     }
@@ -308,9 +305,7 @@ pub(crate) fn open_url(app: AppHandle, url: String) -> Result<()> {
     if !(url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) {
         return Err(url);
     }
-    app.opener()
-        .open_url(url, None::<&str>)
-        .map_err(|e| e.to_string())
+    open_with::address(&app, &url)
 }
 
 /// The page of the system settings for pairing an adapter or joining its
@@ -318,9 +313,7 @@ pub(crate) fn open_url(app: AppHandle, url: String) -> Result<()> {
 #[tauri::command]
 pub(crate) fn open_system_settings(app: AppHandle, page: String) -> Result<()> {
     let address = settings_page(&page).ok_or(page)?;
-    app.opener()
-        .open_url(address, None::<&str>)
-        .map_err(|e| e.to_string())
+    open_with::address(&app, address)
 }
 
 fn settings_page(page: &str) -> Option<&'static str> {
@@ -371,13 +364,9 @@ pub(crate) fn save_settings(
 pub(crate) fn open_config_location(app: AppHandle, state: State<'_, AppState>) -> Result<()> {
     let path = settings::settings_path(&state.config_dir);
     if path.exists() {
-        app.opener()
-            .reveal_item_in_dir(path)
-            .map_err(|e| e.to_string())
+        open_with::file_in_folder(&app, &path)
     } else {
-        app.opener()
-            .open_path(state.config_dir.display().to_string(), None::<&str>)
-            .map_err(|e| e.to_string())
+        open_with::folder(&app, &state.config_dir)
     }
 }
 
@@ -1702,9 +1691,7 @@ pub(crate) fn kkl_test_reveal(
     if !crate::kkl_report::inside_report_folder(&state.config_dir, &path) {
         return Err(path.display().to_string());
     }
-    app.opener()
-        .reveal_item_in_dir(path)
-        .map_err(|e| e.to_string())
+    open_with::file_in_folder(&app, &path)
 }
 
 /// BMW E series on the K-line. `clear` only after the page asked.

@@ -14,6 +14,8 @@ mod commands;
 mod compare;
 mod crash;
 mod custom_pids;
+#[cfg(target_os = "linux")]
+mod first_window;
 mod garage;
 #[cfg(not(target_os = "ios"))]
 mod https;
@@ -23,6 +25,7 @@ mod kkl_report;
 mod knowledge;
 mod line_hold;
 mod measure;
+mod open_with;
 mod pdf;
 mod problem;
 mod rows;
@@ -160,6 +163,16 @@ impl Sink for TauriSink {
 
     fn send_lines(&self) {
         self.show_lines(self.lines.release());
+    }
+}
+
+/// A second start asks for the window that is open already.
+#[cfg(desktop)]
+fn show_main_window(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.unminimize();
+        let _ = window.show();
+        let _ = window.set_focus();
     }
 }
 
@@ -305,17 +318,30 @@ pub fn run() {
     } else if let Some(dir) = profile_dir() {
         let _ = WEBVIEW_DIR.set(dir.join("webview"));
     }
-    let mut builder = tauri::Builder::default();
     // A phone starts one app at a time by itself.
-    #[cfg(desktop)]
+    #[cfg(target_os = "linux")]
+    let mut doorbell = None;
+    #[cfg(target_os = "linux")]
+    if !automated
+        && profile_dir().is_none()
+        && let Some(dir) = first_window::runtime_dir()
+    {
+        match first_window::start(&dir) {
+            first_window::Start::First(bell) => doorbell = Some(bell),
+            first_window::Start::Shown => std::process::exit(0),
+            first_window::Start::Unknown => {}
+        }
+    }
+    let mut builder = tauri::Builder::default();
+    #[cfg(any(windows, target_os = "macos"))]
     if !automated && profile_dir().is_none() {
         builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.show();
-                let _ = window.set_focus();
-            }
+            show_main_window(app);
         }));
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        builder = builder.plugin(tauri_plugin_opener::init());
     }
     // USB and classic Bluetooth adapters through the Java side.
     #[cfg(target_os = "android")]
@@ -324,11 +350,15 @@ pub fn run() {
     }
     builder
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
         .manage(pdf::ReportPages::default())
         .register_uri_scheme_protocol(pdf::SCHEME, pdf::serve)
         .setup(move |app| {
             let handle = app.handle().clone();
+            #[cfg(target_os = "linux")]
+            if let Some(bell) = doorbell {
+                let app = handle.clone();
+                bell.listen(move || show_main_window(&app));
+            }
             #[cfg(target_os = "ios")]
             ios::set_app(handle.clone());
             let (config_dir, data_dir) = match profile_dir() {
