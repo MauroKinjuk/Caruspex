@@ -46,12 +46,36 @@ impl KeptValue {
 /// By the id of the car in the garage.
 type Cars = BTreeMap<String, Vec<KeptValue>>;
 
-/// A file that cannot be read counts as empty: it is only a convenience.
-fn load(path: &Path) -> Cars {
-    std::fs::read(path)
-        .ok()
-        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
-        .unwrap_or_default()
+/// The cars of the file; none when there is no file yet. `None` means that
+/// the file is there and must not be written over: it cannot be read right
+/// now, or it is damaged and could not be copied.
+fn load(path: &Path) -> Option<Cars> {
+    let bytes = match std::fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(Cars::new()),
+        // There, but not to be opened right now: nothing is written over it.
+        Err(e) => {
+            eprintln!("{}: {e}", path.display());
+            return None;
+        }
+    };
+    match serde_json::from_slice(&bytes) {
+        Ok(cars) => Some(cars),
+        Err(e) => {
+            eprintln!("{}: {e}", path.display());
+            // What cannot be read would be gone with the next save: keep the
+            // damaged file next to it, as for the garage and the settings
+            // (docs/cra/requirements.md, Annex I part I 2(f)). Without the
+            // copy the file stays as it is, and is tried again.
+            match std::fs::copy(path, crate::garage::damaged_copy(path)) {
+                Ok(_) => Some(Cars::new()),
+                Err(copy) => {
+                    eprintln!("{}: {copy}", crate::garage::damaged_copy(path).display());
+                    None
+                }
+            }
+        }
+    }
 }
 
 fn store(path: &Path, cars: &Cars) {
@@ -70,7 +94,9 @@ fn store(path: &Path, cars: &Cars) {
 /// Changes the file, when there is something to change.
 fn change(path: &Path, edit: impl FnOnce(&mut Cars)) {
     let _one = FILE.lock();
-    let before = load(path);
+    let Some(before) = load(path) else {
+        return;
+    };
     let mut cars = before.clone();
     edit(&mut cars);
     cars.retain(|_, values| !values.is_empty());
@@ -184,7 +210,9 @@ impl Worker {
             let Some(path) = &self.kept.path else { return };
             let values = {
                 let _one = FILE.lock();
-                load(path).remove(&self.own.car).unwrap_or_default()
+                load(path)
+                    .and_then(|mut cars| cars.remove(&self.own.car))
+                    .unwrap_or_default()
             };
             for pid in pids {
                 if self.equation_state.has(pid.key) {
@@ -246,5 +274,160 @@ impl Worker {
                 self.equation_state.reset_pid(pid.key);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::garage::damaged_copy;
+
+    /// A file of its own in the folder of the tests, removed afterwards
+    /// together with its damaged copy.
+    struct Files {
+        dir: PathBuf,
+        name: String,
+    }
+
+    impl Files {
+        fn new(tag: &str) -> Self {
+            Self {
+                dir: std::env::temp_dir(),
+                name: format!("caruspex-kept-{tag}-{}.json", std::process::id()),
+            }
+        }
+
+        fn path(&self) -> PathBuf {
+            self.dir.join(&self.name)
+        }
+    }
+
+    impl Drop for Files {
+        fn drop(&mut self) {
+            let path = self.path();
+            let damaged = damaged_copy(&path);
+            for p in [
+                path.clone(),
+                damaged.clone(),
+                crate::garage::seen_copy(&damaged),
+                path.with_extension("tmp"),
+            ] {
+                if p.is_dir() {
+                    let _ = std::fs::remove_dir(&p);
+                } else if p.exists() {
+                    let _ = std::fs::remove_file(&p);
+                }
+            }
+        }
+    }
+
+    fn value(name: &str) -> KeptValue {
+        KeptValue {
+            name: name.into(),
+            request: "2216C1".into(),
+            header: "C410F1".into(),
+            equation: "TOT(val{Fuel})".into(),
+            saved: 1.0,
+            state: "3".into(),
+        }
+    }
+
+    fn add(name: &'static str) -> impl FnOnce(&mut Cars) {
+        move |cars| cars.entry("car-a".into()).or_default().push(value(name))
+    }
+
+    #[test]
+    fn a_missing_file_is_empty_and_leaves_no_damaged_copy() {
+        let files = Files::new("missing");
+        let path = files.path();
+        assert_eq!(load(&path), Some(Cars::new()));
+        change(&path, |_| {});
+        assert!(!path.exists());
+        assert!(!damaged_copy(&path).exists());
+        // A first save writes the file and still no copy.
+        change(&path, add("Fuel"));
+        assert!(load(&path).unwrap().contains_key("car-a"));
+        assert!(!damaged_copy(&path).exists());
+    }
+
+    #[test]
+    fn a_damaged_file_is_kept_beside_it_and_the_next_save_starts_fresh() {
+        let files = Files::new("damaged");
+        let path = files.path();
+        let copy = damaged_copy(&path);
+        let whole =
+            serde_json::to_vec(&Cars::from([("car-b".to_string(), vec![value("Old")])])).unwrap();
+        // Cut off, no text at all, empty after a power cut, and another shape.
+        for broken in [&whole[..whole.len() / 2], b"\xff\xfe{", b"", b"[]"] {
+            let _ = std::fs::remove_file(&copy);
+            std::fs::write(&path, broken).unwrap();
+            assert_eq!(load(&path), Some(Cars::new()), "{broken:?}");
+            assert_eq!(std::fs::read(&copy).unwrap(), broken);
+            // Reading does not rewrite the damaged file.
+            assert_eq!(std::fs::read(&path).unwrap(), broken);
+
+            // The next save writes a fresh, whole file; the copy stays.
+            change(&path, add("Fuel"));
+            let saved: Cars = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+            assert_eq!(saved["car-a"], vec![value("Fuel")]);
+            assert_eq!(std::fs::read(&copy).unwrap(), broken);
+            assert_eq!(load(&path), Some(saved));
+        }
+    }
+
+    #[test]
+    fn a_damaged_file_that_nothing_changes_is_left_as_it_is() {
+        let files = Files::new("unchanged");
+        let path = files.path();
+        std::fs::write(&path, "{").unwrap();
+        // Nothing to change: the damaged file is not removed either.
+        change(&path, |_| {});
+        assert_eq!(std::fs::read(&path).unwrap(), b"{");
+        assert_eq!(std::fs::read(damaged_copy(&path)).unwrap(), b"{");
+        // Every car gone, as after the garage dropped them: nothing is left
+        // to write, so the damaged file is not removed.
+        change(&path, |cars| cars.retain(|_, _| false));
+        assert_eq!(std::fs::read(&path).unwrap(), b"{");
+    }
+
+    #[test]
+    fn an_older_damaged_copy_is_replaced() {
+        let files = Files::new("older");
+        let path = files.path();
+        let copy = damaged_copy(&path);
+        std::fs::write(&copy, "older damage").unwrap();
+        std::fs::write(&path, "{newer").unwrap();
+        assert_eq!(load(&path), Some(Cars::new()));
+        assert_eq!(std::fs::read(&copy).unwrap(), b"{newer");
+    }
+
+    #[test]
+    fn a_damaged_file_that_cannot_be_copied_is_not_written_over() {
+        let files = Files::new("nocopy");
+        let path = files.path();
+        let copy = damaged_copy(&path);
+        std::fs::write(&path, "{").unwrap();
+        // A folder in its place: the copy cannot be made.
+        std::fs::create_dir(&copy).unwrap();
+        assert_eq!(load(&path), None);
+        change(&path, add("Fuel"));
+        assert_eq!(std::fs::read(&path).unwrap(), b"{");
+        std::fs::remove_dir(&copy).unwrap();
+        // Once the copy can be made, it is kept and the save goes on.
+        change(&path, add("Fuel"));
+        assert_eq!(std::fs::read(&copy).unwrap(), b"{");
+        assert!(load(&path).unwrap().contains_key("car-a"));
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_opened_is_not_a_damaged_one() {
+        let files = Files::new("folder");
+        let path = files.path();
+        // A folder in its place: there, but not readable as a file.
+        std::fs::create_dir(&path).unwrap();
+        assert_eq!(load(&path), None);
+        change(&path, add("Fuel"));
+        assert!(path.is_dir());
+        assert!(!damaged_copy(&path).exists());
     }
 }
