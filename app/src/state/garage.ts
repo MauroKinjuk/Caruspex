@@ -479,6 +479,18 @@ export function setNote(vin: string, note: string): void {
   changeCar(vin, (car) => ({ ...car, note }));
 }
 
+// The fuel tank size in litres, as the owner entered it; undefined (and its
+// source) removes it, so the tank size can stay undefined.
+export function setTankLitres(id: string, litres: number | undefined): void {
+  changeCar(id, (car) => {
+    const { tankLitres: _litres, tankSizeSource: _source, ...rest } = car;
+    if (litres === undefined || !Number.isFinite(litres) || litres <= 0) return rest;
+    // Typing the same size again leaves an estimate as it is.
+    if (car.tankLitres === litres) return car;
+    return { ...rest, tankLitres: litres, tankSizeSource: "user" };
+  });
+}
+
 // The model the owner picked, see modelKey() in lib/vehicleIdentity.ts.
 export function setModel(vin: string, model: string): void {
   changeCar(vin, (car) => ({ ...car, model }));
@@ -956,6 +968,13 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
   };
 }
 
+// The tank size of a backup, only when it is a positive number of litres.
+function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
+  if (typeof c.tankLitres !== "number" || !Number.isFinite(c.tankLitres) || c.tankLitres <= 0) return {};
+  const source = c.tankSizeSource === "user" || c.tankSizeSource === "derived" ? { tankSizeSource: c.tankSizeSource } : {};
+  return { tankLitres: c.tankLitres, ...source };
+}
+
 // What the owner said about a car and how it was connected, out of a backup.
 // The file may come from anywhere: a wrong type would make the backend refuse
 // the whole garage, and a path on another computer would be asked for.
@@ -1103,6 +1122,7 @@ export function importGarage(text: string): number {
         ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
         ...ownWords(c),
+        ...tankSize(c),
         ...clearing(c.cleared),
         ...answers(c.repairs),
       };
@@ -1152,6 +1172,10 @@ export function importGarage(text: string): number {
     if (car.boards) mine.boards ??= car.boards;
     if (car.ownValues) mine.ownValues ??= car.ownValues;
     if (car.model) mine.model ||= car.model;
+    if (car.tankLitres !== undefined && mine.tankLitres === undefined) {
+      mine.tankLitres = car.tankLitres;
+      if (car.tankSizeSource) mine.tankSizeSource = car.tankSizeSource;
+    }
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
     if (car.dedicatedAdapters?.length) {

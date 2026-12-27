@@ -1,0 +1,98 @@
+[
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Tankgröße",
+  "en": "Fuel tank size",
+  "tr": {
+   "es": "Capacidad del depósito",
+   "fr": "Capacité du réservoir",
+   "pt": "Capacidade do depósito",
+   "it": "Capacità del serbatoio",
+   "nl": "Tankinhoud",
+   "pl": "Pojemność zbiornika paliwa",
+   "cs": "Objem palivové nádrže",
+   "ru": "Объём топливного бака",
+   "uk": "Об'єм паливного бака",
+   "tr": "Yakıt deposu kapasitesi",
+   "ar": "سعة خزان الوقود",
+   "zh": "油箱容量",
+   "ja": "燃料タンク容量",
+   "ko": "연료 탱크 용량",
+   "hi": "ईंधन टैंक की क्षमता",
+   "id": "Kapasitas tangki bahan bakar",
+   "he": "קיבולת מכל הדלק"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "nicht angegeben",
+  "en": "not specified",
+  "tr": {
+   "es": "sin especificar",
+   "fr": "non indiquée",
+   "pt": "não indicada",
+   "it": "non indicata",
+   "nl": "niet opgegeven",
+   "pl": "nie podano",
+   "cs": "neuvedeno",
+   "ru": "не указан",
+   "uk": "не вказано",
+   "tr": "belirtilmedi",
+   "ar": "غير محددة",
+   "zh": "未填写",
+   "ja": "未指定",
+   "ko": "지정되지 않음",
+   "hi": "नहीं बताया गया",
+   "id": "tidak ditentukan",
+   "he": "לא צוין"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Aus Litern und Prozent geschätzt",
+  "en": "Estimated from litres and percent",
+  "tr": {
+   "es": "Estimada a partir de litros y porcentaje",
+   "fr": "Estimée à partir des litres et du pourcentage",
+   "pt": "Estimada a partir de litros e percentagem",
+   "it": "Stimata da litri e percentuale",
+   "nl": "Geschat op basis van liters en percentage",
+   "pl": "Oszacowana na podstawie litrów i procentów",
+   "cs": "Odhadnuto z litrů a procent",
+   "ru": "Оценено по литрам и процентам",
+   "uk": "Оцінено за літрами та відсотками",
+   "tr": "Litre ve yüzde değerinden tahmin edildi",
+   "ar": "مقدّرة من اللترات والنسبة المئوية",
+   "zh": "根据升数和百分比估算",
+   "ja": "リットルとパーセントから推定",
+   "ko": "리터와 백분율로 추정됨",
+   "hi": "लीटर और प्रतिशत से अनुमानित",
+   "id": "Diperkirakan dari liter dan persen",
+   "he": "הוערך לפי ליטרים ואחוזים"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Bitte eine Tankgröße größer als 0 eingeben oder das Feld leer lassen.",
+  "en": "Enter a fuel tank size greater than 0, or leave the field empty.",
+  "tr": {
+   "es": "Introduce una capacidad del depósito mayor que 0 o deja el campo vacío.",
+   "fr": "Saisissez une capacité de réservoir supérieure à 0 ou laissez le champ vide.",
+   "pt": "Introduza uma capacidade do depósito superior a 0 ou deixe o campo vazio.",
+   "it": "Inserisci una capacità del serbatoio maggiore di 0 oppure lascia il campo vuoto.",
+   "nl": "Voer een tankinhoud groter dan 0 in of laat het veld leeg.",
+   "pl": "Podaj pojemność zbiornika większą od 0 lub zostaw pole puste.",
+   "cs": "Zadejte objem nádrže větší než 0, nebo nechte pole prázdné.",
+   "ru": "Укажите объём бака больше 0 или оставьте поле пустым.",
+   "uk": "Укажіть об'єм бака більший за 0 або залиште поле порожнім.",
+   "tr": "0'dan büyük bir depo kapasitesi girin veya alanı boş bırakın.",
+   "ar": "أدخل سعة خزان أكبر من 0 أو اترك الحقل فارغاً.",
+   "zh": "请输入大于 0 的油箱容量，或将此栏留空。",
+   "ja": "0 より大きいタンク容量を入力するか、空欄のままにしてください。",
+   "ko": "0보다 큰 탱크 용량을 입력하거나 필드를 비워 두세요.",
+   "hi": "0 से बड़ी टैंक क्षमता दर्ज करें, या फ़ील्ड खाली छोड़ दें।",
+   "id": "Masukkan kapasitas tangki lebih dari 0, atau biarkan kolom kosong.",
+   "he": "יש להזין קיבולת מכל גדולה מ-0, או להשאיר את השדה ריק."
+  }
+ }
+]

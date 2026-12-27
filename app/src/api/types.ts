@@ -760,6 +760,11 @@ export interface GarageCar {
   fingerprint?: CarFingerprint;
   // Adapters bound as Dedicated ("stays in this vehicle") to this car.
   dedicatedAdapters?: AdapterKey[];
+  // The fuel tank size in litres; absent while the owner left it undefined.
+  tankLitres?: number;
+  // Where tankLitres came from: entered by the owner, or estimated from
+  // litres and percentage readings; absent without a tank size.
+  tankSizeSource?: "user" | "derived";
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",

@@ -367,6 +367,54 @@ pub(crate) struct GarageCar {
     /// Adapters marked as Dedicated ("stays in this vehicle") to this car.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dedicated_adapters: Vec<AdapterKey>,
+    /// The fuel tank size in litres. Absent while the owner left it
+    /// undefined: a calculation that needs the tank size then has no value.
+    #[serde(
+        default,
+        deserialize_with = "optional_tank_litres",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tank_litres: Option<f64>,
+    /// Where tank_litres came from: entered by the owner, or estimated from
+    /// litres and percentage readings. Absent without a tank size.
+    #[serde(
+        default,
+        deserialize_with = "optional_tank_size_source",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub tank_size_source: Option<TankSizeSource>,
+}
+
+/// Where the tank size of a car came from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum TankSizeSource {
+    /// Entered or overridden by the owner.
+    User,
+    /// Estimated from a litres and a percentage reading of the same moment.
+    Derived,
+}
+
+// A tank size that is not a positive number is no tank size. Reading it as
+// undefined, instead of failing, keeps the car and the rest of its file.
+fn optional_tank_litres<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(value
+        .as_ref()
+        .and_then(serde_json::Value::as_f64)
+        .filter(|litres| litres.is_finite() && *litres > 0.0))
+}
+
+// An unknown source is read as none, for the same reason.
+fn optional_tank_size_source<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<TankSizeSource>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(match value.as_ref().and_then(serde_json::Value::as_str) {
+        Some("user") => Some(TankSizeSource::User),
+        Some("derived") => Some(TankSizeSource::Derived),
+        _ => None,
+    })
 }
 
 #[derive(Serialize, Deserialize)]
@@ -665,6 +713,9 @@ pub(crate) fn parse(data: &str) -> (Vec<GarageCar>, bool) {
             car.fingerprint = None;
         }
         car.dedicated_adapters.retain(AdapterKey::is_valid);
+        if car.tank_litres.is_none() {
+            car.tank_size_source = None;
+        }
         for s in &mut car.services {
             if s.id.is_empty() {
                 s.id = new_id();
@@ -1516,5 +1567,76 @@ mod tests {
         let seed = identity_seed("", "", cars1[0].fingerprint.as_ref()).unwrap();
         assert_eq!(id_early_1, &id_from_seed(&seed, 1));
         assert_eq!(id_late_1, &id_from_seed(&seed, 2));
+    }
+
+    fn tank_car(extra: &str) -> String {
+        format!(
+            r#"{{ "version": 2, "cars": [ {{ "id": "car-000000000001", "vin": "", "name": "Van"{extra} }} ] }}"#
+        )
+    }
+
+    #[test]
+    fn tank_size_survives_a_round_trip_and_is_left_out_when_undefined() {
+        let (cars, lost) = parse(&tank_car(
+            r#", "tankLitres": 132.5, "tankSizeSource": "user""#,
+        ));
+        assert!(!lost);
+        assert_eq!(cars[0].tank_litres, Some(132.5));
+        assert_eq!(cars[0].tank_size_source, Some(TankSizeSource::User));
+        let text = serialise(&cars);
+        assert!(text.contains("\"tankLitres\": 132.5"));
+        assert!(text.contains("\"tankSizeSource\": \"user\""));
+        let (again, lost) = parse(&text);
+        assert!(!lost);
+        assert_eq!(again, cars);
+
+        let (derived, _) = parse(&tank_car(
+            r#", "tankLitres": 70, "tankSizeSource": "derived""#,
+        ));
+        assert_eq!(derived[0].tank_size_source, Some(TankSizeSource::Derived));
+        assert!(serialise(&derived).contains("\"tankSizeSource\": \"derived\""));
+
+        // Cleared again: both fields are gone from the file.
+        let mut cleared = cars.clone();
+        cleared[0].tank_litres = None;
+        cleared[0].tank_size_source = None;
+        let text = serialise(&cleared);
+        assert!(!text.contains("tankLitres"));
+        assert!(!text.contains("tankSizeSource"));
+    }
+
+    #[test]
+    fn a_garage_without_a_tank_size_loads_and_stays_without_one() {
+        let (cars, lost) = parse(QT_FILE);
+        assert!(!lost);
+        assert_eq!(cars[0].tank_litres, None);
+        assert_eq!(cars[0].tank_size_source, None);
+        let text = serialise(&cars);
+        assert!(!text.contains("tankLitres"));
+        assert!(!text.contains("tankSizeSource"));
+    }
+
+    #[test]
+    fn an_unusable_tank_size_is_undefined_and_the_car_is_kept() {
+        for extra in [
+            r#", "tankLitres": 0"#,
+            r#", "tankLitres": -5"#,
+            r#", "tankLitres": "60""#,
+            r#", "tankLitres": null, "tankSizeSource": "user""#,
+            r#", "tankSizeSource": "derived""#,
+        ] {
+            let (cars, lost) = parse(&tank_car(extra));
+            assert!(!lost, "{extra}");
+            assert_eq!(cars.len(), 1, "{extra}");
+            assert_eq!(cars[0].tank_litres, None, "{extra}");
+            assert_eq!(cars[0].tank_size_source, None, "{extra}");
+        }
+        // An unknown source keeps the size, without a source.
+        let (cars, lost) = parse(&tank_car(
+            r#", "tankLitres": 60, "tankSizeSource": "guessed""#,
+        ));
+        assert!(!lost);
+        assert_eq!(cars[0].tank_litres, Some(60.0));
+        assert_eq!(cars[0].tank_size_source, None);
     }
 }
