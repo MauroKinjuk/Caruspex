@@ -17,7 +17,7 @@ The adapter is the plug between the diagnostic socket of the car and your comput
 |---|---|
 | Windows | everything on this page |
 | Linux, macOS | everything except J2534; on macOS prefer USB, Wi-Fi or Bluetooth LE |
-| Android | Wi-Fi, classic Bluetooth, Bluetooth LE, and USB adapters on an OTG cable; no KKL cables, no CAN interfaces |
+| Android | Wi-Fi, classic Bluetooth, Bluetooth LE, and USB adapters on an OTG cable; KKL cables on an OTG adapter for reading only (new in 0.36, not tried on a car yet), no CAN interfaces |
 | iPhone, iPad | **only Bluetooth LE and Wi-Fi** adapters |
 
 The full table is on [Adapters and systems](Adapters-and-systems.md).
