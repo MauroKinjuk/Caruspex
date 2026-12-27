@@ -90,6 +90,7 @@ wymusić dla jednego uruchomienia przez `--language fr` i tak dalej. Jak powstaj
 - Typowe przyczyny, rzeczy, które możesz sprawdzić sam, oraz orientacyjna klasa kosztów.
 - Samochód w widoku przezroczystym pokazuje, gdzie znajduje się dana część.
 - Kasowanie z wyraźnym ostrzeżeniem i automatycznym ponownym odczytem; eksport do CSV.
+- Po naprawie pyta, co to w końcu było. Odpowiedź zostaje przy samochodzie, a jeśli chcesz, możesz się nią podzielić.
 
 ![Pamięć usterek](docs/screenshot-faults.png)
 

@@ -90,6 +90,7 @@ forzare a ogni avvio con `--language fr` e simili. Come vengono fatte e controll
 - Cause abituali, cose che puoi controllare da solo e una classe di costo approssimativa.
 - L'auto in vista trasparente mostra dove si trova il componente interessato.
 - Cancellazione con un avviso chiaro e rilettura automatica; esportazione in CSV.
+- Dopo una riparazione chiede che cos'era alla fine. La risposta resta con l'auto, e puoi condividerla.
 
 ![Memoria errori](docs/screenshot-faults.png)
 

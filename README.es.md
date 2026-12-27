@@ -90,6 +90,7 @@ forzar en cada ejecución con `--language fr` y similares. Cómo se hacen y se r
 - Causas habituales, cosas que puedes comprobar tú mismo y una clase de coste aproximada.
 - El coche en vista transparente muestra dónde está la pieza afectada.
 - Borrado con una advertencia clara y relectura automática; exportación a CSV.
+- Después de una reparación pregunta qué era al final. La respuesta se queda con el coche, y puedes compartirla.
 
 ![Memoria de averías](docs/screenshot-faults.png)
 

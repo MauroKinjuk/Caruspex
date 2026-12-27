@@ -90,6 +90,7 @@ dipaksa untuk satu kali jalan dengan `--language fr` dan seterusnya. Cara terjem
 - Penyebab yang umum, hal yang bisa Anda periksa sendiri, dan perkiraan kelas biaya.
 - Mobil dalam tampilan tembus pandang menunjukkan letak komponen yang bermasalah.
 - Penghapusan dengan peringatan yang jelas dan pembacaan ulang otomatis; ekspor CSV.
+- Setelah perbaikan, aplikasi bertanya apa penyebabnya pada akhirnya. Jawabannya tersimpan bersama mobil, dan Anda bisa membagikannya.
 
 ![Memori kesalahan](docs/screenshot-faults.png)
 

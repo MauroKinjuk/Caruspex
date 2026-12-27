@@ -90,6 +90,7 @@ per sessie worden afgedwongen met `--language fr` enzovoort. Hoe vertalingen wor
 - Gebruikelijke oorzaken, dingen die je zelf kunt controleren en een grove kostenklasse.
 - De auto in doorzichtige weergave laat zien waar het betreffende onderdeel zit.
 - Wissen met een duidelijke waarschuwing en automatisch opnieuw uitlezen; CSV-export.
+- Na een reparatie vraagt het wat het uiteindelijk was. Het antwoord blijft bij de auto, en je kunt het delen.
 
 ![Foutgeheugen](docs/screenshot-faults.png)
 
