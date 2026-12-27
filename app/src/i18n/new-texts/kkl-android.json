@@ -1,0 +1,122 @@
+[
+ {
+  "context": "caruspex::NoKLine",
+  "de": "Am Android-Handy liest Caruspex über ein KKL-Kabel mit OTG-Adapter nur aus, und das ist noch an keinem Auto erprobt. Löschen geht am PC oder Mac, K+DCAN-Kabel für BMW gehen nur dort.",
+  "en": "On an Android phone Caruspex only reads over a KKL cable with an OTG adapter, and this has not been tried on a car yet. Clearing works on a PC or Mac, and K+DCAN cables for BMW only work there.",
+  "tr": {
+   "es": "En un móvil Android, Caruspex solo lee a través de un cable KKL con adaptador OTG, y esto aún no se ha probado en ningún coche. Borrar se puede en un PC o Mac, y los cables K+DCAN para BMW solo funcionan allí.",
+   "fr": "Sur un téléphone Android, Caruspex ne fait que lire via un câble KKL avec adaptateur OTG, et cela n'a encore été essayé sur aucune voiture. L'effacement se fait sur PC ou Mac, et les câbles K+DCAN pour BMW ne fonctionnent que là.",
+   "pt": "Num telemóvel Android, o Caruspex só lê através de um cabo KKL com adaptador OTG, e isto ainda não foi testado em nenhum carro. Apagar é possível num PC ou Mac, e os cabos K+DCAN para BMW só funcionam aí.",
+   "it": "Su un telefono Android Caruspex legge soltanto tramite un cavo KKL con adattatore OTG, e non è ancora stato provato su nessuna auto. La cancellazione funziona su PC o Mac, e i cavi K+DCAN per BMW funzionano solo lì.",
+   "nl": "Op een Android-telefoon leest Caruspex alleen uit via een KKL-kabel met OTG-adapter, en dat is nog op geen enkele auto geprobeerd. Wissen kan op een pc of Mac, en K+DCAN-kabels voor BMW werken alleen daar.",
+   "pl": "Na telefonie z Androidem Caruspex tylko odczytuje przez kabel KKL z adapterem OTG i nie wypróbowano tego jeszcze na żadnym samochodzie. Kasowanie działa na komputerze PC lub Mac, a kable K+DCAN do BMW działają tylko tam.",
+   "cs": "Na telefonu s Androidem Caruspex přes kabel KKL s adaptérem OTG jen čte a zatím to nikdo nevyzkoušel na žádném autě. Mazání funguje na PC nebo Macu a kabely K+DCAN pro BMW fungují jen tam.",
+   "ru": "На телефоне с Android Caruspex через кабель KKL с переходником OTG только читает, и на автомобиле это ещё не проверено. Стирание работает на ПК или Mac, а кабели K+DCAN для BMW работают только там.",
+   "uk": "На телефоні з Android Caruspex через кабель KKL з перехідником OTG лише читає, і на автомобілі це ще не перевірено. Стирання працює на ПК або Mac, а кабелі K+DCAN для BMW працюють лише там.",
+   "tr": "Android telefonda Caruspex, OTG adaptörlü bir KKL kablosu üzerinden yalnızca okur ve bu henüz hiçbir araçta denenmedi. Silme PC veya Mac'te çalışır, BMW için K+DCAN kabloları da yalnızca orada çalışır.",
+   "ar": "على هاتف Android يقرأ Caruspex فقط عبر كابل KKL مع محول OTG، ولم يُجرَّب ذلك على أي سيارة بعد. المسح يعمل على كمبيوتر أو Mac، وكابلات K+DCAN لسيارات BMW لا تعمل إلا هناك.",
+   "zh": "在 Android 手机上，Caruspex 通过 KKL 线缆加 OTG 转接头只能读取，而且还没有在任何车上试过。清除需要在 PC 或 Mac 上进行，BMW 用的 K+DCAN 线缆也只能在那里使用。",
+   "ja": "Android スマートフォンでは、Caruspex は OTG アダプター付きの KKL ケーブルで読み取りだけを行います。実車ではまだ試されていません。消去は PC または Mac で行えます。BMW 用の K+DCAN ケーブルもそこでのみ使えます。",
+   "ko": "Android 휴대폰에서 Caruspex는 OTG 어댑터를 연결한 KKL 케이블로 읽기만 하며, 아직 실제 차량에서 시험되지 않았습니다. 삭제는 PC나 Mac에서 가능하고, BMW용 K+DCAN 케이블도 그곳에서만 작동합니다.",
+   "hi": "Android फ़ोन पर Caruspex OTG अडैप्टर वाली KKL केबल से सिर्फ़ पढ़ता है, और इसे अभी किसी कार पर आज़माया नहीं गया है। मिटाना PC या Mac पर होता है, और BMW के लिए K+DCAN केबल सिर्फ़ वहीं चलते हैं।",
+   "id": "Di ponsel Android, Caruspex hanya membaca lewat kabel KKL dengan adaptor OTG, dan ini belum pernah dicoba di mobil. Menghapus bisa di PC atau Mac, dan kabel K+DCAN untuk BMW hanya berfungsi di sana.",
+   "he": "בטלפון Android ‏Caruspex רק קורא דרך כבל KKL עם מתאם OTG, וזה עדיין לא נוסה על שום רכב. מחיקה אפשרית ב-PC או ב-Mac, וכבלי K+DCAN ל-BMW פועלים רק שם."
+  }
+ },
+ {
+  "context": "caruspex::NoKLine",
+  "de": "Ein KKL-Kabel mit einem OTG-Adapter an das Handy stecken und auf Suchen drücken. Ohne Kabel geht es bei VW, Audi, Seat und Skoda von etwa 2004 bis 2012: über ein CAN-Interface im WLAN mit dem Auto verbinden, dann steht TP 2.0 in der Liste.",
+  "en": "Plug a KKL cable into the phone with an OTG adapter and press Search. VW, Audi, Seat and Skoda from about 2004 to 2012 work without a cable: connect to the car through a CAN interface on the Wi-Fi, then TP 2.0 is in the list.",
+  "tr": {
+   "es": "Conecta un cable KKL al móvil con un adaptador OTG y pulsa Buscar. Los VW, Audi, Seat y Skoda de aproximadamente 2004 a 2012 funcionan sin cable: conéctate al coche con una interfaz CAN por wifi y TP 2.0 aparecerá en la lista.",
+   "fr": "Branchez un câble KKL au téléphone avec un adaptateur OTG et appuyez sur Rechercher. Les VW, Audi, Seat et Skoda d'environ 2004 à 2012 fonctionnent sans câble : connectez-vous à la voiture par une interface CAN en Wi-Fi, TP 2.0 apparaît alors dans la liste.",
+   "pt": "Ligue um cabo KKL ao telemóvel com um adaptador OTG e prima Procurar. Os VW, Audi, Seat e Skoda de cerca de 2004 a 2012 funcionam sem cabo: ligue-se ao carro através de uma interface CAN no Wi-Fi e o TP 2.0 aparece na lista.",
+   "it": "Collega un cavo KKL al telefono con un adattatore OTG e premi Cerca. VW, Audi, Seat e Skoda dal 2004 al 2012 circa funzionano senza cavo: collegati all'auto con un'interfaccia CAN in Wi-Fi, poi TP 2.0 compare nell'elenco.",
+   "nl": "Sluit een KKL-kabel met een OTG-adapter aan op de telefoon en druk op Zoeken. VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 werken zonder kabel: maak via een CAN-interface op de wifi verbinding met de auto, dan staat TP 2.0 in de lijst.",
+   "pl": "Podłącz kabel KKL do telefonu przez adapter OTG i naciśnij Szukaj. VW, Audi, Seat i Skoda z lat około 2004 do 2012 działają bez kabla: połącz się z samochodem przez interfejs CAN w sieci Wi-Fi, wtedy TP 2.0 pojawi się na liście.",
+   "cs": "Připojte kabel KKL k telefonu přes adaptér OTG a stiskněte Hledat. VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 fungují bez kabelu: připojte se k autu přes rozhraní CAN na Wi-Fi, pak bude TP 2.0 v seznamu.",
+   "ru": "Подключите кабель KKL к телефону через переходник OTG и нажмите «Поиск». VW, Audi, Seat и Skoda примерно с 2004 по 2012 год работают без кабеля: подключитесь к автомобилю через интерфейс CAN по Wi-Fi, и TP 2.0 появится в списке.",
+   "uk": "Під'єднайте кабель KKL до телефону через перехідник OTG і натисніть «Пошук». VW, Audi, Seat і Skoda приблизно з 2004 до 2012 року працюють без кабелю: під'єднайтеся до автомобіля через інтерфейс CAN по Wi-Fi, і TP 2.0 з'явиться у списку.",
+   "tr": "KKL kablosunu OTG adaptörüyle telefona takın ve Ara'ya basın. Yaklaşık 2004 ile 2012 arası VW, Audi, Seat ve Skoda kablosuz çalışır: araca Wi-Fi üzerindeki bir CAN arayüzüyle bağlanın, TP 2.0 listede görünür.",
+   "ar": "صِل كابل KKL بالهاتف عبر محول OTG واضغط على بحث. سيارات VW وAudi وSeat وSkoda من نحو 2004 إلى 2012 تعمل بدون كابل: اتصل بالسيارة عبر واجهة CAN على شبكة Wi-Fi، فيظهر TP 2.0 في القائمة.",
+   "zh": "用 OTG 转接头把 KKL 线缆接到手机上，然后按“搜索”。大约 2004 至 2012 年的 VW、Audi、Seat 和 Skoda 不需要线缆：通过 Wi-Fi 上的 CAN 接口连接汽车，列表中就会出现 TP 2.0。",
+   "ja": "KKL ケーブルを OTG アダプターでスマートフォンにつなぎ、「検索」を押してください。2004 年頃から 2012 年頃の VW、Audi、Seat、Skoda はケーブルなしでも使えます。Wi-Fi の CAN インターフェースで車に接続すると、TP 2.0 が一覧に出ます。",
+   "ko": "KKL 케이블을 OTG 어댑터로 휴대폰에 연결하고 검색을 누르세요. 약 2004년부터 2012년까지의 VW, Audi, Seat, Skoda는 케이블 없이도 됩니다. Wi-Fi의 CAN 인터페이스로 차량에 연결하면 목록에 TP 2.0이 나타납니다.",
+   "hi": "KKL केबल को OTG अडैप्टर से फ़ोन में लगाएँ और खोजें दबाएँ। लगभग 2004 से 2012 की VW, Audi, Seat और Skoda बिना केबल के चलती हैं: Wi-Fi पर CAN इंटरफ़ेस से कार से जुड़ें, फिर सूची में TP 2.0 दिखेगा।",
+   "id": "Colokkan kabel KKL ke ponsel dengan adaptor OTG lalu tekan Cari. VW, Audi, Seat, dan Skoda dari sekitar 2004 sampai 2012 bisa tanpa kabel: hubungkan ke mobil lewat antarmuka CAN di Wi-Fi, lalu TP 2.0 ada di daftar.",
+   "he": "חברו כבל KKL לטלפון עם מתאם OTG ולחצו על חיפוש. רכבי VW, Audi, Seat ו-Skoda מ-2004 עד 2012 בערך עובדים בלי כבל: התחברו לרכב דרך ממשק CAN ברשת ה-Wi-Fi, ואז TP 2.0 יופיע ברשימה."
+  }
+ },
+ {
+  "context": "caruspex::NoKLine",
+  "de": "Am Handy liest Caruspex über ein KKL-Kabel nur. Löschen und Stellgliedtest gehen am PC oder Mac.",
+  "en": "On a phone Caruspex only reads over a KKL cable. Clearing and the output test work on a PC or Mac.",
+  "tr": {
+   "es": "En el móvil, Caruspex solo lee a través de un cable KKL. Borrar y la prueba de actuadores funcionan en un PC o Mac.",
+   "fr": "Sur un téléphone, Caruspex ne fait que lire via un câble KKL. L'effacement et le test des actionneurs se font sur PC ou Mac.",
+   "pt": "No telemóvel, o Caruspex só lê através de um cabo KKL. Apagar e o teste de atuadores funcionam num PC ou Mac.",
+   "it": "Sul telefono Caruspex legge soltanto tramite un cavo KKL. La cancellazione e il test degli attuatori funzionano su PC o Mac.",
+   "nl": "Op een telefoon leest Caruspex alleen uit via een KKL-kabel. Wissen en de actuatortest werken op een pc of Mac.",
+   "pl": "Na telefonie Caruspex tylko odczytuje przez kabel KKL. Kasowanie i test elementów wykonawczych działają na komputerze PC lub Mac.",
+   "cs": "V telefonu Caruspex přes kabel KKL jen čte. Mazání a test akčních členů fungují na PC nebo Macu.",
+   "ru": "На телефоне Caruspex через кабель KKL только читает. Стирание и проверка исполнительных механизмов работают на ПК или Mac.",
+   "uk": "На телефоні Caruspex через кабель KKL лише читає. Стирання і перевірка виконавчих механізмів працюють на ПК або Mac.",
+   "tr": "Telefonda Caruspex, KKL kablosu üzerinden yalnızca okur. Silme ve aktüatör testi PC veya Mac'te çalışır.",
+   "ar": "على الهاتف يقرأ Caruspex فقط عبر كابل KKL. المسح واختبار المشغّلات يعملان على كمبيوتر أو Mac.",
+   "zh": "在手机上，Caruspex 通过 KKL 线缆只能读取。清除和执行器测试需要在 PC 或 Mac 上进行。",
+   "ja": "スマートフォンでは、Caruspex は KKL ケーブルで読み取りだけを行います。消去とアクチュエーターテストは PC または Mac で行えます。",
+   "ko": "휴대폰에서 Caruspex는 KKL 케이블로 읽기만 합니다. 삭제와 액추에이터 테스트는 PC나 Mac에서 할 수 있습니다.",
+   "hi": "फ़ोन पर Caruspex KKL केबल से सिर्फ़ पढ़ता है। मिटाना और एक्चुएटर परीक्षण PC या Mac पर होते हैं।",
+   "id": "Di ponsel, Caruspex hanya membaca lewat kabel KKL. Menghapus dan tes aktuator bisa di PC atau Mac.",
+   "he": "בטלפון Caruspex רק קורא דרך כבל KKL. מחיקה ובדיקת מפעילים אפשריות ב-PC או ב-Mac."
+  }
+ },
+ {
+  "context": "caruspex::KklFirstTestPage",
+  "de": "Das Kabel steckt mit einem OTG-Adapter direkt am Handy, nicht an einem USB-Hub",
+  "en": "The cable is plugged straight into the phone with an OTG adapter, not into a USB hub",
+  "tr": {
+   "es": "El cable está conectado directamente al móvil con un adaptador OTG, no a un hub USB",
+   "fr": "Le câble est branché directement au téléphone avec un adaptateur OTG, pas sur un hub USB",
+   "pt": "O cabo está ligado diretamente ao telemóvel com um adaptador OTG, não a um hub USB",
+   "it": "Il cavo è collegato direttamente al telefono con un adattatore OTG, non a un hub USB",
+   "nl": "De kabel zit met een OTG-adapter rechtstreeks in de telefoon, niet in een USB-hub",
+   "pl": "Kabel jest podłączony bezpośrednio do telefonu przez adapter OTG, a nie do huba USB",
+   "cs": "Kabel je připojen přes adaptér OTG přímo k telefonu, ne k rozbočovači USB",
+   "ru": "Кабель подключён через переходник OTG прямо к телефону, а не к USB-концентратору",
+   "uk": "Кабель під'єднано через перехідник OTG прямо до телефону, а не до USB-концентратора",
+   "tr": "Kablo OTG adaptörüyle doğrudan telefona takılı, USB çoklayıcıya değil",
+   "ar": "الكابل موصول مباشرة بالهاتف عبر محول OTG، وليس بموزع USB",
+   "zh": "线缆通过 OTG 转接头直接接在手机上，而不是接在 USB 集线器上",
+   "ja": "ケーブルは OTG アダプターでスマートフォンに直接つながっていて、USB ハブを使っていない",
+   "ko": "케이블이 USB 허브가 아니라 OTG 어댑터로 휴대폰에 직접 연결되어 있음",
+   "hi": "केबल OTG अडैप्टर से सीधे फ़ोन में लगी है, USB हब में नहीं",
+   "id": "Kabel tercolok langsung ke ponsel dengan adaptor OTG, bukan ke hub USB",
+   "he": "הכבל מחובר ישירות לטלפון עם מתאם OTG, לא למפצל USB"
+  }
+ },
+ {
+  "context": "caruspex::KklFirstTestPage",
+  "de": "Schick mir das Ergebnis über das Formular auf GitHub, das hilft am meisten. Ohne Haken sind FIN und Wegfahrsperren-Nummer gekürzt.",
+  "en": "Send me the result through the form on GitHub, that helps the most. Without the tick, the VIN and the immobiliser number are shortened.",
+  "tr": {
+   "es": "Envíame el resultado con el formulario de GitHub, es lo que más ayuda. Sin la marca, el VIN y el número del inmovilizador aparecen acortados.",
+   "fr": "Envoyez-moi le résultat avec le formulaire sur GitHub, c'est ce qui aide le plus. Sans la coche, le VIN et le numéro d'antidémarrage sont raccourcis.",
+   "pt": "Envie-me o resultado através do formulário no GitHub, é o que mais ajuda. Sem a marca, o VIN e o número do imobilizador ficam encurtados.",
+   "it": "Inviami il risultato con il modulo su GitHub, è la cosa che aiuta di più. Senza la spunta, il VIN e il numero dell'immobilizer sono abbreviati.",
+   "nl": "Stuur me het resultaat via het formulier op GitHub, dat helpt het meest. Zonder vinkje zijn het VIN en het nummer van de startonderbreker ingekort.",
+   "pl": "Wyślij mi wynik przez formularz na GitHubie, to pomaga najbardziej. Bez zaznaczenia VIN i numer immobilizera są skrócone.",
+   "cs": "Pošlete mi výsledek přes formulář na GitHubu, to pomůže nejvíc. Bez zaškrtnutí jsou VIN a číslo imobilizéru zkrácené.",
+   "ru": "Пришлите мне результат через форму на GitHub, это помогает больше всего. Без отметки VIN и номер иммобилайзера сокращены.",
+   "uk": "Надішліть мені результат через форму на GitHub, це допомагає найбільше. Без позначки VIN і номер іммобілайзера скорочені.",
+   "tr": "Sonucu GitHub'daki formla bana gönderin, en çok bu yardımcı olur. İşaret yoksa VIN ve immobilizer numarası kısaltılır.",
+   "ar": "أرسل لي النتيجة عبر النموذج على GitHub، فهذا أكثر ما يساعد. بدون العلامة يُختصر رقم VIN ورقم مانع التشغيل.",
+   "zh": "请通过 GitHub 上的表单把结果发给我，这样帮助最大。不勾选时，VIN 和防盗器编号会被缩短。",
+   "ja": "結果を GitHub のフォームで送ってください。それが一番助かります。チェックがない場合、VIN とイモビライザー番号は短縮されます。",
+   "ko": "GitHub의 양식으로 결과를 보내 주세요. 그것이 가장 큰 도움이 됩니다. 체크하지 않으면 VIN과 이모빌라이저 번호는 줄여서 표시됩니다.",
+   "hi": "नतीजा मुझे GitHub के फ़ॉर्म से भेजें, इससे सबसे ज़्यादा मदद मिलती है। निशान के बिना VIN और इमोबिलाइज़र नंबर छोटे कर दिए जाते हैं।",
+   "id": "Kirim hasilnya kepada saya lewat formulir di GitHub, itu paling membantu. Tanpa centang, VIN dan nomor immobilizer dipersingkat.",
+   "he": "שלחו לי את התוצאה דרך הטופס ב-GitHub, זה עוזר הכי הרבה. בלי הסימון, ה-VIN ומספר האימובילייזר מקוצרים."
+  }
+ }
+]

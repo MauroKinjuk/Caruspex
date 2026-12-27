@@ -6,6 +6,7 @@ use std::collections::VecDeque;
 
 use caruspex_i18n::l;
 
+use crate::kline_port::{BIT_US, KLinePort, address_steps};
 use crate::serial::Serial;
 use crate::timing::{now_ms, sleep_ms, sleep_until_ms};
 use crate::transport::{ByteStream, LineParity};
@@ -47,7 +48,7 @@ pub(crate) fn wake_up_bits(address: u8) -> [bool; 10] {
 /// slowly: for each bit the transmit line is pulled low or released for
 /// 200 ms.
 pub struct KLineStream {
-    port: Serial,
+    port: Box<dyn KLinePort>,
     baud_after_init: u32,
     buffer: VecDeque<u8>,
     last_error: String,
@@ -56,7 +57,7 @@ pub struct KLineStream {
 impl Default for KLineStream {
     fn default() -> Self {
         Self {
-            port: Serial::new(),
+            port: Box::new(Serial::new()),
             baud_after_init: 9600,
             buffer: VecDeque::new(),
             last_error: String::new(),
@@ -72,13 +73,30 @@ impl KLineStream {
     /// After the wake-up address the line continues at this baud rate.
     /// Almost all VAG control units of the K-line era use 9600.
     pub fn open(&mut self, device: &str, baud_after_init: u32) -> Result<(), String> {
-        self.baud_after_init = baud_after_init;
-        self.buffer.clear();
-        if let Err(error) = self.port.open(device, baud_after_init) {
-            self.last_error = error.clone();
-            return Err(error);
+        self.open_serial(device, baud_after_init).map(|serial| {
+            self.port = Box::new(serial);
+        })
+    }
+
+    /// The K-line on a port that is open already, at `baud_after_init`.
+    pub fn over(port: Box<dyn KLinePort>, baud_after_init: u32) -> Self {
+        Self {
+            port,
+            baud_after_init,
+            ..Self::default()
         }
-        Ok(())
+    }
+
+    fn open_serial(&mut self, device: &str, baud: u32) -> Result<Serial, String> {
+        self.baud_after_init = baud;
+        self.buffer.clear();
+        // The old port first: it may be the same one.
+        self.close();
+        let mut serial = Serial::new();
+        serial
+            .open(device, baud)
+            .inspect_err(|error| self.last_error.clone_from(error))?;
+        Ok(serial)
     }
 
     /// Opens a K+DCAN or KKL cable for BMW's K-line protocols: 9600 baud
@@ -87,13 +105,14 @@ impl KLineStream {
     /// EdInterfaceObd, read as protocol knowledge); the K-line or D-CAN mode
     /// itself comes from the switch on the cable.
     pub fn open_bmw(&mut self, device: &str) -> Result<(), String> {
-        self.open(device, 9600)?;
-        self.port.set_control_lines(false, false);
+        let mut serial = self.open_serial(device, 9600)?;
+        serial.set_control_lines(false, false);
+        self.port = Box::new(serial);
         Ok(())
     }
 
     pub fn close(&mut self) {
-        self.port.close();
+        self.port = Box::new(Serial::new());
     }
 
     /// Reads the rest of a KWP2000 message whose format byte came in: the
@@ -117,6 +136,18 @@ impl KLineStream {
             frame.push(self.read_byte(INTER_BYTE_MS)?);
         }
         Some(frame)
+    }
+
+    fn change_to_init_baud(&mut self) -> bool {
+        let changed = self.port.change_baud(self.baud_after_init);
+        if !changed {
+            self.last_error = l(
+                "Baudrate lässt sich nach der Weckadresse nicht setzen",
+                "Cannot set the baud rate after the wake-up address",
+            )
+            .to_string();
+        }
+        changed
     }
 
     pub fn is_open(&self) -> bool {
@@ -163,6 +194,16 @@ impl ByteStream for KLineStream {
         self.port.set_break(false);
         sleep_ms(350);
 
+        if self.port.clocks_breaks() {
+            // The baud rate first: the answer can be there before the next
+            // call gets through. The break line does not care about it.
+            if self.port.baud() != self.baud_after_init && !self.change_to_init_baud() {
+                return false;
+            }
+            let steps = address_steps(address, 0, |_| 0);
+            return self.port.clock_breaks(&steps, 10 * BIT_US).ok;
+        }
+
         // Every bit gets a fixed target time, counted from the start of the
         // wake-up address. That way the operating system's overshoot does not
         // carry over from bit to bit.
@@ -179,15 +220,7 @@ impl ByteStream for KLineStream {
         self.port.flush_input();
         self.buffer.clear();
 
-        if !self.port.change_baud(self.baud_after_init) {
-            self.last_error = l(
-                "Baudrate lässt sich nach der Weckadresse nicht setzen",
-                "Cannot set the baud rate after the wake-up address",
-            )
-            .to_string();
-            return false;
-        }
-        true
+        self.change_to_init_baud()
     }
 
     fn echoes_own_bytes(&self) -> bool {
@@ -258,6 +291,27 @@ mod tests {
         assert!(wake_up_bits(0x03)[8]);
         // The eighth address bit is not sent.
         assert_eq!(wake_up_bits(0x81), wake_up_bits(0x01));
+    }
+
+    #[test]
+    fn a_port_with_its_own_clock_gets_the_whole_address() {
+        use crate::kline_port::fake::ClockedPort;
+        let (port, seen) = ClockedPort::new(&[0x55], true);
+        let mut k = KLineStream::over(Box::new(port), 10400);
+        assert!(k.slow_init(0x01));
+        // Nothing is flushed after the address: the sync byte stays.
+        assert_eq!(k.read_byte(5), Some(0x55));
+        let seen = seen.lock().unwrap();
+        assert_eq!(seen.calls, ["flush", "high", "baud", "clock"]);
+        assert_eq!(seen.total_us, 2_000_000);
+        assert_eq!(seen.steps.len(), 4);
+    }
+
+    #[test]
+    fn a_failed_pattern_is_no_wake_up() {
+        use crate::kline_port::fake::ClockedPort;
+        let (port, _) = ClockedPort::new(&[], false);
+        assert!(!KLineStream::over(Box::new(port), 9600).slow_init(0x01));
     }
 
     #[test]

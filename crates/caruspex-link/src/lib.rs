@@ -24,6 +24,7 @@ pub mod bt_classic;
 pub mod elm327;
 pub mod guard;
 pub mod kkl_cable;
+pub mod kline_port;
 pub mod kline_stream;
 pub mod kline_timed;
 #[cfg(target_os = "ios")]
@@ -43,6 +44,7 @@ pub use elm327::{
     split_batch_answer, split_messages, stn_buses,
 };
 pub use kkl_cable::{CableFacts, ChipFamily};
+pub use kline_port::{BreakReport, BreakStep, KLinePort};
 pub use kline_stream::KLineStream;
 pub use kline_timed::{RawKLine, SerialLine, TimedKLine, WakeStrategy, WakeTrace, WakeVerdict};
 pub use serial::{PortInfo, Serial, SerialTransport, enumerate_ports};

@@ -75,15 +75,15 @@ const ALL_KINDS: { kind: Kind; title: () => string; text: () => string }[] = [
   },
 ];
 
-// The cables that talk to the control units directly, on their own page. No
-// phone has them (noKLineCable).
+// The cables that talk to the control units directly, on their own page.
+// K+DCAN works on no phone (noKLineCable).
 const OWN_PAGE: Partial<Record<Kind, "scan" | "bmw">> = { kkl: "scan", kdcan: "bmw" };
 
 // iOS gives apps no cable adapters. A phone starts with Bluetooth, which most
 // adapters for phones have, and looks for it itself.
 const KINDS = isIos
   ? ALL_KINDS.filter((k) => k.kind === "bluetooth" || k.kind === "wifi")
-  : ALL_KINDS.filter((k) => !isMobileApp || (k.kind !== "unknown" && !OWN_PAGE[k.kind]));
+  : ALL_KINDS.filter((k) => !isMobileApp || (k.kind !== "unknown" && k.kind !== "kdcan"));
 const FIRST_KIND: Kind = isMobileApp ? "bluetooth" : "unknown";
 
 const MODE_OF: Record<Kind, SetupChoice["mode"]> = {

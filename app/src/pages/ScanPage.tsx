@@ -10,7 +10,9 @@ import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { noteCable } from "../state/problem";
 import { useSettings } from "../state/session";
-import { PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
+import { kklOnlyReads } from "../lib/platform";
+import { onlyReadsNote } from "../state/kLine";
+import { PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ScanPage");
 
@@ -93,6 +95,8 @@ export default function ScanPage() {
         : tr("Fertig. %1 Steuergeräte gefunden, %2 davon mit Einträgen im Speicher.", present, withFaults),
     );
   });
+
+  const onlyReads = kklOnlyReads && ports.port !== TP20_DEVICE;
 
   const noPort = () => showMessage(tr("Kein Anschluss"), noWay());
 
@@ -207,13 +211,17 @@ export default function ScanPage() {
         <Button variant={running ? "default" : "primary"} icon={running ? "stop" : "search"} onClick={startOrCancel}>
           {running ? tr("Abbrechen") : tr("Durchsuchen")}
         </Button>
-        <Button variant="danger" icon="trash" onClick={() => void clearEverywhere()}>
-          {tr("Überall löschen")}
-        </Button>
+        {onlyReads ? null : (
+          <Button variant="danger" icon="trash" onClick={() => void clearEverywhere()}>
+            {tr("Überall löschen")}
+          </Button>
+        )}
         <Button icon="download" disabled={running || results.length === 0} onClick={() => void exportReport()}>
           {tr("Bericht speichern")}
         </Button>
       </div>
+
+      {onlyReads ? <div className="hint wrap">{onlyReadsNote()}</div> : null}
 
       {progress ? <Progress value={progress.total > 0 ? (100 * Math.max(0, progress.value)) / progress.total : 0} /> : null}
       {results.length > 0 || running ? <div className="subtle wrap">{status}</div> : null}

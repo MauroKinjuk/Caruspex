@@ -24,7 +24,6 @@ use caruspex_link::kline_timed::{
 };
 use caruspex_link::{
     PortInfo, RawKLine, SerialLine, TimedKLine, WakeStrategy, WakeTrace, WakeVerdict,
-    enumerate_ports,
 };
 use caruspex_protocols::kwp1281::ecu_name;
 use caruspex_protocols::{Ecu, KLineLog, MeasuringValue, VagKLine};
@@ -183,6 +182,10 @@ fn cable_row(device: &str) -> KklCableRow {
             true,
         ),
         None => {
+            #[cfg(target_os = "android")]
+            use crate::android::enumerate_ports;
+            #[cfg(not(target_os = "android"))]
+            use caruspex_link::enumerate_ports;
             let port = enumerate_ports()
                 .into_iter()
                 .find(|p| p.device == device)
@@ -235,7 +238,11 @@ fn open_line(device: &str) -> Result<Box<dyn RawKLine>, String> {
         )
         .to_string());
     }
-    Ok(Box::new(SerialLine::open(device, 9600)?))
+    #[cfg(target_os = "android")]
+    let line = SerialLine::over(crate::android::open_kkl_cable(device, 9600)?);
+    #[cfg(not(target_os = "android"))]
+    let line = SerialLine::open(device, 9600)?;
+    Ok(Box::new(line))
 }
 
 fn echo_row(probe: &EchoProbe) -> KklEchoRow {

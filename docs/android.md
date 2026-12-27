@@ -92,15 +92,34 @@ steps 3 and 5 is tested on the desktop with fake links
 (`crates/caruspex-link/src/ble_gatt.rs`, `tests/ble_gatt.rs`, the driver over
 notifications of 20 bytes); the Kotlin side has not run on a phone yet.
 
+## KKL cable on the USB socket
+
+A KKL cable (VAG 409.1) on an OTG adapter reads the control units of older VW,
+Audi, Seat and Skoda: identification, fault memory, measuring blocks and
+adaptation channels. **Nobody has tried it on a car yet**, so it only reads for
+now. The worker refuses everything else (`only_reads` in `worker/kkl.rs`), and
+the pages leave out the buttons. TP 2.0 over a CAN interface on the Wi-Fi is
+not affected.
+
+- `caruspex_link::KLinePort` is what the K-line protocols need of a port. On the
+  desktop that is a serial port of the system, on Android `android::KklPort`.
+- The 5-baud wake-up address allows 10 ms per bit, and every call from Rust to
+  Kotlin waits for the main thread. So `UsbLink.clockBreaks` in
+  `AdapterPlugin.kt` runs the whole address by its own clock on a thread with
+  high priority, drops the echo of the breaks and hands back the measured times.
+- An FTDI chip gets a latency timer of 1 ms when the cable is opened, because
+  KWP1281 answers every single byte.
+- Pro mode, "First test on the car" measures all of this: echo, bit times, sync
+  byte and the time until the reply. That report is what is needed first.
+
 ## Not yet
 
 - **Measuring in the background**: when the app is not on the screen, Android
   slows it down or stops it.
-- **KKL and K+DCAN cables** (K-line bit timing over USB): their pages, choices
-  and settings are hidden on the phone, and where a car needs such a cable the
-  app says that it works on a PC or Mac. The two pages that also speak TP 2.0
-  (VW, Audi, Seat and Skoda of about 2004 to 2012) appear while a CAN interface
-  on the Wi-Fi is connected.
+- **K+DCAN cables** for BMW: their page and choices are hidden on the phone,
+  and where a car needs such a cable the app says that it works on a PC or Mac.
+- **Writing over a KKL cable**, see below: no clearing, no output test, no basic
+  settings.
 - **CAN interfaces on the USB socket** of the phone, and **network cables**
   (ENET, DoIP) on a USB network adapter. Both have a way over Wi-Fi, see above.
 - The app has no own updater on Android; it shows that a newer version exists

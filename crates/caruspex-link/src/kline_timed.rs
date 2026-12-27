@@ -20,12 +20,12 @@ use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
 
+pub(crate) use crate::kline_port::BIT_US;
+use crate::kline_port::{BreakReport, BreakStep, KLinePort, address_steps};
 use crate::kline_stream::wake_up_bits;
 use crate::serial::Serial;
 use crate::transport::{ByteStream, LineParity};
 
-/// 5 baud: 200 ms per bit.
-pub(crate) const BIT_US: u64 = 200_000;
 /// ISO 9141-2 allows 5 % on the bit time.
 pub const BIT_TOLERANCE_US: u64 = 10_000;
 /// Beyond this many control units no longer recognise the address.
@@ -54,6 +54,14 @@ pub trait RawKLine: Send {
     fn write(&mut self, data: &[u8]) -> bool;
     fn set_baud(&mut self, baud: u32) -> bool;
     fn baud(&self) -> u32;
+    /// See [`KLinePort::clocks_breaks`].
+    fn clocks_breaks(&self) -> bool {
+        false
+    }
+    /// See [`KLinePort::clock_breaks`].
+    fn clock_breaks(&mut self, _steps: &[BreakStep], _total_us: u64) -> BreakReport {
+        BreakReport::default()
+    }
 }
 
 impl<T: RawKLine + ?Sized> RawKLine for Box<T> {
@@ -81,11 +89,17 @@ impl<T: RawKLine + ?Sized> RawKLine for Box<T> {
     fn baud(&self) -> u32 {
         (**self).baud()
     }
+    fn clocks_breaks(&self) -> bool {
+        (**self).clocks_breaks()
+    }
+    fn clock_breaks(&mut self, steps: &[BreakStep], total_us: u64) -> BreakReport {
+        (**self).clock_breaks(steps, total_us)
+    }
 }
 
 /// A serial port as a raw K-line, on the real clock.
 pub struct SerialLine {
-    serial: Serial,
+    port: Box<dyn KLinePort>,
     epoch: Instant,
 }
 
@@ -94,10 +108,15 @@ impl SerialLine {
     pub fn open(device: &str, baud: u32) -> Result<Self, String> {
         let mut serial = Serial::new();
         serial.open(device, baud)?;
-        Ok(Self {
-            serial,
+        Ok(Self::over(Box::new(serial)))
+    }
+
+    /// A port that is open already.
+    pub fn over(port: Box<dyn KLinePort>) -> Self {
+        Self {
+            port,
             epoch: Instant::now(),
-        })
+        }
     }
 }
 
@@ -122,22 +141,28 @@ impl RawKLine for SerialLine {
         }
     }
     fn set_break(&mut self, active: bool) -> bool {
-        self.serial.set_break(active)
+        self.port.set_break(active)
     }
     fn flush_input(&mut self) {
-        self.serial.flush_input()
+        self.port.flush_input()
     }
     fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
-        self.serial.read(timeout_ms)
+        self.port.read(timeout_ms)
     }
     fn write(&mut self, data: &[u8]) -> bool {
-        self.serial.write(data)
+        self.port.write(data)
     }
     fn set_baud(&mut self, baud: u32) -> bool {
-        self.serial.change_baud(baud)
+        self.port.change_baud(baud)
     }
     fn baud(&self) -> u32 {
-        self.serial.baud()
+        self.port.baud()
+    }
+    fn clocks_breaks(&self) -> bool {
+        self.port.clocks_breaks()
+    }
+    fn clock_breaks(&mut self, steps: &[BreakStep], total_us: u64) -> BreakReport {
+        self.port.clock_breaks(steps, total_us)
     }
 }
 
@@ -387,6 +412,10 @@ impl<L: RawKLine> TimedKLine<L> {
             return trace;
         }
         self.pause_ms(IDLE_BEFORE_US / 1000);
+        if self.line.clocks_breaks() {
+            self.clock_on_the_port(&mut trace);
+            return trace;
+        }
 
         // Every edge gets a fixed target counted from the start, so the
         // operating system's overshoot does not carry over from bit to bit.
@@ -432,6 +461,30 @@ impl<L: RawKLine> TimedKLine<L> {
         trace.address_us = end.saturating_sub(start);
         self.address_end_us = end;
         trace
+    }
+
+    /// The address on a port that switches by its own clock: the same trace,
+    /// from the times the port took.
+    fn clock_on_the_port(&mut self, trace: &mut WakeTrace) {
+        let start = self.strategy.max_lead_us();
+        let steps = address_steps(trace.address, start, |one| self.strategy.lead_us(one));
+        let report = self.line.clock_breaks(&steps, start + 10 * BIT_US);
+        let mut calls = report.calls.iter();
+        let mut level = true;
+        for (index, one) in wake_up_bits(trace.address).into_iter().enumerate() {
+            let call = if one == level { None } else { calls.next() };
+            level = one;
+            trace.bits.push(BitEdge {
+                one,
+                target_us: index as u64 * BIT_US,
+                edge_us: call.map(|&(_, done)| done.saturating_sub(start)),
+                call_us: call.map_or(0, |&(began, done)| done.saturating_sub(began)),
+            });
+        }
+        trace.break_failed = !report.ok;
+        trace.address_us = report.end_us.saturating_sub(start);
+        trace.address_echo = report.echo;
+        self.address_end_us = self.line.now_us().saturating_sub(report.since_end_us);
     }
 }
 
@@ -481,10 +534,32 @@ impl<L: RawKLine> ByteStream for TimedKLine<L> {
         self.line.flush_input();
         self.buffer.clear();
         self.awaiting_sync = false;
+        // Such a port has dropped the echo itself, and the answer can be
+        // there before another call gets through: baud rate first, and
+        // nothing to read away afterwards.
+        let clocked = self.line.clocks_breaks();
+        if clocked
+            && self.line.baud() != self.baud_after_init
+            && !self.line.set_baud(self.baud_after_init)
+        {
+            self.trace = Some(WakeTrace {
+                address,
+                baud: self.baud_after_init,
+                strategy: self.strategy,
+                baud_failed: true,
+                ..WakeTrace::default()
+            });
+            return false;
+        }
         let mut trace = self.clock_address(address);
         if trace.break_failed {
             self.trace = Some(trace);
             return false;
+        }
+        if clocked {
+            self.awaiting_sync = true;
+            self.trace = Some(trace);
+            return true;
         }
         // What came in during the address is the echo of its breaks. Read it
         // instead of flushing blindly: a quick control unit may already send
@@ -967,6 +1042,29 @@ mod tests {
                 baud: 9600,
             }
         }
+    }
+
+    #[test]
+    fn a_port_with_its_own_clock_leaves_the_same_trace() {
+        use crate::kline_port::fake::ClockedPort;
+        let (port, seen) = ClockedPort::new(&[0x55], true);
+        let mut line = TimedKLine::new(SerialLine::over(Box::new(port)), 10400);
+        line.set_strategy(WakeStrategy::Compensated {
+            on_lead_us: 2_000,
+            off_lead_us: 2_000,
+        });
+        assert!(line.slow_init(0x01));
+        assert_eq!(line.read_byte(20), Some(0x55));
+        let trace = line.take_trace().unwrap();
+        assert_eq!(trace.bits.len(), 10);
+        assert_eq!(trace.bits[0].edge_us, Some(0));
+        assert_eq!(trace.bits[1].edge_us, Some(200_000));
+        assert_eq!(trace.bits[3].edge_us, None);
+        assert_eq!(trace.bits[9].edge_us, Some(1_800_000));
+        assert_eq!(trace.bits[9].call_us, 2_000);
+        assert_eq!((trace.address_us, trace.address_echo), (2_000_000, 3));
+        assert_eq!(analyze(&trace).worst_edge_error_us, 0);
+        assert_eq!(seen.lock().unwrap().total_us, 2_002_000);
     }
 
     impl RawKLine for ScriptLine {

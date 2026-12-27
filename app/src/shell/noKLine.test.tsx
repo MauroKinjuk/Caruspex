@@ -1,5 +1,5 @@
-// What an Android phone shows of the cables for the K-line, which it cannot
-// use: nothing to choose, nothing to find, and a hint where a text names one.
+// What an Android phone shows of the cables for the K-line: a KKL cable on its
+// USB socket reads and does nothing else, a K+DCAN cable for BMW is not there.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -22,6 +22,9 @@ import ConnectPage from "../pages/ConnectPage";
 import EcuPage from "../pages/EcuPage";
 import SettingsPage from "../pages/SettingsPage";
 import ThrottlePage from "../pages/ThrottlePage";
+import KklFirstTestPage from "../pages/KklFirstTestPage";
+import KklToolsPage from "../pages/KklToolsPage";
+import ScanPage from "../pages/ScanPage";
 import { noWay } from "../pages/WorkshopShared";
 import { session, setProMode } from "../state/session";
 import { openSetup } from "../state/setup";
@@ -30,7 +33,8 @@ import { PAGES } from "./pages";
 import { SetupAssistant } from "./SetupAssistant";
 import { Sidebar } from "./Sidebar";
 
-const NOTE = "gehen nur mit Caruspex am PC oder Mac, nicht am Handy.";
+const NOTE = "über ein KKL-Kabel mit OTG-Adapter nur aus";
+const ONLY_READS = "Am Handy liest Caruspex über ein KKL-Kabel nur.";
 const html = (page: React.ReactElement) => renderToStaticMarkup(page);
 const wifiCan = (on: boolean) => session.set({ connected: on, rawCan: on });
 
@@ -39,29 +43,41 @@ beforeEach(() => {
   wifiCan(false);
 });
 
-it("has no K-line page in the menu and in the search", () => {
+it("has the pages for a KKL cable in the menu and in the search, and not the one for BMW", () => {
   for (const page of [html(<Sidebar compact={false} />), html(<PageSearch onClose={() => undefined} />)]) {
-    expect(page).toContain("Drosselklappe");
-    for (const gone of ["KKL", "BMW über K-Line", "Erster Test am Auto", "Anpassung und Stellglieder"]) expect(page).not.toContain(gone);
+    for (const there of ["Steuergeräte über KKL", "Erster Test am Auto", "Anpassung und Stellglieder"]) expect(page).toContain(there);
+    expect(page).not.toContain("BMW über K-Line");
   }
+  expect(PAGES.map((p) => p.id)).not.toContain("bmw");
+  expect(noWay()).toContain("OTG-Adapter");
 });
 
-it("keeps the pages that also work over TP 2.0 while a CAN interface is connected", () => {
+it("reads over the cable and offers nothing that writes", () => {
+  const scan = html(<ScanPage />);
+  expect(scan).toContain("Durchsuchen");
+  expect(scan).toContain(ONLY_READS);
+  expect(scan).not.toContain("Überall löschen");
+  const tools = html(<KklToolsPage />);
+  expect(tools).toContain("Kanal lesen");
+  expect(tools).toContain(ONLY_READS);
+});
+
+it("asks for the OTG adapter in the first test and has no folder to save to", () => {
+  const page = html(<KklFirstTestPage />);
+  expect(page).toContain("direkt am Handy");
+  expect(page).not.toContain("direkt am Rechner");
+});
+
+it("still sets the throttle over TP 2.0 while a CAN interface is connected", () => {
   wifiCan(true);
-  const page = html(<PageSearch onClose={() => undefined} />);
-  expect(page).toContain("Steuergeräte über KKL");
-  expect(page).toContain("Anpassung und Stellglieder");
-  expect(page).not.toContain("BMW über K-Line");
-  expect(PAGES.map((p) => p.id)).not.toContain("first-test");
   expect(html(<ThrottlePage />)).toContain("Grundeinstellung starten");
-  expect(noWay()).not.toContain("KKL");
 });
 
-it("offers no such cable in the assistant, on the connection page and in the settings", () => {
+it("offers no K+DCAN cable in the assistant, on the connection page and in the settings", () => {
   openSetup();
   for (const page of [html(<SetupAssistant />), html(<ConnectPage />), html(<SettingsPage />)]) {
     expect(page.length).toBeGreaterThan(500);
-    expect(page).not.toMatch(/KKL|K\+DCAN/);
+    expect(page).not.toContain("K+DCAN-Kabel");
   }
   // The ELM327 cable on the USB socket stays.
   expect(html(<ConnectPage />)).toContain("USB-Kabel (OTG)");
