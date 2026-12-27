@@ -96,3 +96,8 @@
   .garage-line .finding-texts { flex-basis: 60%; }
   .garage-line .finding-meta { flex-basis: 100%; white-space: normal; text-align: end; }
 }
+
+.garage-tank-size { margin-bottom: 10px; }
+.garage-tank-size-input { display: inline-flex; align-items: center; gap: 6px; }
+.garage-tank-size-input .input { width: 9em; }
+.garage-tank-size-hint { margin-top: 4px; }
