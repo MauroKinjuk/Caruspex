@@ -226,7 +226,7 @@ AtStop = LATCH(val{Fuel level}:val{Speed} lt 1)
 
 `TMED(0:x)` is the median of all readings since the start, at most the last 65,536. Single spikes do not change it, but
 it also forgets nothing: after a lasting change it moves to the new value only when more than half of all readings have
-it. With **Go on from here next time** the readings are kept for the next measurement as well. For a reference that
+it. With **Go on from here next time** the last 10,000 readings are kept for the next measurement as well. For a reference that
 follows a change, use a window in seconds, as `FuelReference` does.
 
 ### Combining two tanks
