@@ -623,18 +623,30 @@ impl Worker {
             if self.stop_connecting() {
                 return;
             }
-            match found.unwrap_or_else(|| Ok(Vec::new())) {
-                Ok(list) if !list.is_empty() => {
+            match found.unwrap_or_else(|| Ok((Vec::new(), 0))) {
+                Ok((list, _)) if !list.is_empty() => {
                     self.facts.device_found = Some(true);
                     list
                 }
-                Ok(_) => {
+                Ok((_, others)) => {
                     self.busy(false);
                     self.facts.device_found = Some(false);
-                    self.connect_failed(w(
-                        "Kein Bluetooth-Adapter in der Nähe gefunden. Steckt er im Auto, und ist die Zündung an?",
-                        "No Bluetooth adapter found nearby. Is it plugged into the car, and is the ignition on?",
-                    ));
+                    self.facts.other_devices = others;
+                    self.facts.iphone = cfg!(target_os = "ios");
+                    self.connect_failed(if others > 0 {
+                        args(
+                            l(
+                                "Keinen OBD-Adapter erkannt. Andere Bluetooth-Geräte in der Nähe: %1. Steckt der Adapter im Auto, und ist die Zündung an?",
+                                "No OBD adapter recognised. Other Bluetooth devices nearby: %1. Is the adapter plugged into the car, and is the ignition on?",
+                            ),
+                            &[&others.to_string()],
+                        )
+                    } else {
+                        w(
+                            "Kein Bluetooth-Adapter in der Nähe gefunden. Steckt er im Auto, und ist die Zündung an?",
+                            "No Bluetooth adapter found nearby. Is it plugged into the car, and is the ignition on?",
+                        )
+                    });
                     return;
                 }
                 Err(error) => {
