@@ -35,7 +35,8 @@ system's web view. Nothing of it has been tested with an iPhone in a car yet.
 
 Not possible, because iOS gives apps no access to them:
 
-- **Classic Bluetooth** (the cheap ELM327 dongles with a PIN, OBDLink LX),
+- **Classic Bluetooth** (the cheap ELM327 dongles with a PIN, OBDLink LX,
+  TOPDON CarPal, which shows up in the settings but not in the app),
   also not after pairing in the settings. The one exception are adapters whose
   maker is in Apple's MFi programme, like the OBDLink MX+, and only in an app
   that names their protocol. The code for them is

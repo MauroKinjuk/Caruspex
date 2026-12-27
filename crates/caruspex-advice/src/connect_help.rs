@@ -36,6 +36,10 @@ pub struct ConnectFacts {
     pub ports_found: Option<usize>,
     /// Bluetooth: an adapter was found nearby.
     pub device_found: Option<bool>,
+    /// Bluetooth: devices nearby whose name is not one of an OBD adapter.
+    pub other_devices: usize,
+    /// iPhone and iPad: only Bluetooth LE is open to every app there.
+    pub iphone: bool,
     /// The port, socket, channel or interface opened.
     pub port_opened: Option<bool>,
     /// Another program holds the port.
@@ -144,13 +148,21 @@ fn found_lines(f: &ConnectFacts) -> Vec<String> {
         None => {}
     }
     if f.device_found == Some(false) {
-        out.push(
+        out.push(if f.other_devices > 0 {
+            args(
+                l(
+                    "Andere Bluetooth-Geräte in der Nähe: %1. Keins davon kennt Caruspex als OBD-Adapter.",
+                    "Other Bluetooth devices nearby: %1. Caruspex knows none of them as an OBD adapter.",
+                ),
+                &[&f.other_devices.to_string()],
+            )
+        } else {
             l(
                 "Kein Bluetooth-Adapter in der Nähe gefunden.",
                 "No Bluetooth adapter found nearby.",
             )
-            .to_string(),
-        );
+            .to_string()
+        });
     }
     match f.port_opened {
         Some(false) if f.port_busy => out.push(
@@ -459,7 +471,12 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     CheckState::Problem
                 },
                 l("Kopplung", "Pairing"),
-                if f.device_found == Some(false) {
+                if f.device_found == Some(false) && f.iphone {
+                    l(
+                        "Auf iPhone und iPad braucht Caruspex einen Adapter mit Bluetooth LE (ohne Kopplung) oder WLAN. Steht deiner nur in den Einstellungen unter Bluetooth, nutzt er klassisches Bluetooth. Das erlaubt Apple nur Apps, die der Hersteller des Adapters anmeldet. Der TOPDON CarPal zum Beispiel geht deshalb nur mit der App von TOPDON.",
+                        "On iPhone and iPad Caruspex needs an adapter with Bluetooth LE (no pairing) or Wi-Fi. If yours only shows up in the settings under Bluetooth, it uses classic Bluetooth. Apple allows that only to apps the maker of the adapter registers. The TOPDON CarPal, for example, therefore only works with TOPDON's own app.",
+                    )
+                } else if f.device_found == Some(false) {
                     l(
                         "Kein Adapter in der Nähe. Bluetooth-LE-Adapter brauchen keine Kopplung; klassische einmal in den Systemeinstellungen koppeln, die PIN ist meist 1234 oder 0000. Manche Adapter haben nur bei Zündung an Strom.",
                         "No adapter nearby. Bluetooth LE adapters need no pairing; pair classic ones once in the system settings, the PIN is usually 1234 or 0000. Some adapters only have power with the ignition on.",
@@ -764,6 +781,21 @@ mod tests {
         });
         assert_eq!(ids(&bt, CheckState::Problem), ["pairing"]);
         assert!(bt.items[0].text.contains("1234"));
+        assert_eq!(bt.found, ["Kein Bluetooth-Adapter in der Nähe gefunden."]);
+
+        // Something was there, only nothing with the name of an adapter.
+        let others = connect_help(&ConnectFacts {
+            kind: LinkKind::Bluetooth,
+            device_found: Some(false),
+            other_devices: 3,
+            iphone: true,
+            ..ConnectFacts::default()
+        });
+        assert!(others.found[0].contains("in der Nähe: 3."));
+        // An iPhone pairs no adapter with a PIN.
+        assert_eq!(ids(&others, CheckState::Problem), ["pairing"]);
+        assert!(others.items[0].text.contains("Bluetooth LE"));
+        assert!(!others.items[0].text.contains("1234"));
 
         let wifi = connect_help(&ConnectFacts {
             kind: LinkKind::Wifi,
