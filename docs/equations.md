@@ -228,3 +228,36 @@ AtStop = LATCH(val{Fuel level}:val{Speed} lt 1)
 it also forgets nothing: after a lasting change it moves to the new value only when more than half of all readings have
 it. With **Go on from here next time** the readings are kept for the next measurement as well. For a reference that
 follows a change, use a window in seconds, as `FuelReference` does.
+
+### Combining two tanks
+
+Some vehicles have two tanks, or a saddle tank with a sender on each side, and report each tank on its own, in litres or
+in percent. The dashboard needs one overall value in litres and one in percent. Derived values, with an empty ModeAndPID
+column, work both out from the readings of the two tanks. The overall percent can be set to stand in for the standard
+fuel level `012F`. To smooth it with the example above, use `val{FuelPercent}` in place of `[012F]` there.
+
+Two tanks in litres, with a total capacity of 70 l:
+
+```text
+FuelLitres  = val{TankLeft} + val{TankRight}
+FuelPercent = val{FuelLitres} * 100 / 70
+```
+
+- `FuelLitres` is the fuel in both tanks together.
+- `FuelPercent` is that amount as a share of the total capacity of 70 l. With 30 l on the left and 12 l on the right,
+  `FuelLitres` is 42 l and `FuelPercent` is 60 %.
+
+Two tanks in percent, with different capacities, for example a main tank of 60 l and an auxiliary tank of 40 l:
+
+```text
+FuelLitres  = (val{TankMain} * 60 + val{TankAux} * 40) / 100
+FuelPercent = (val{TankMain} * 60 + val{TankAux} * 40) / (60 + 40)
+```
+
+- Each percent is turned back into litres with the capacity of its own tank, and the two amounts are added. With the
+  main tank at 50 % and the auxiliary tank at 100 %, `FuelLitres` is 70 l and `FuelPercent` is 70 %.
+- The plain average of the two percentages, here 75 %, is right only when both tanks have the same capacity.
+- Put the capacities of your vehicle in place of 60, 40 and 70.
+
+If one of the tank readings is missing, a sum that needs it is missing as well, and so is a value worked out from that
+sum. The result does not drop to the reading of the other tank, which would look like half a tank.

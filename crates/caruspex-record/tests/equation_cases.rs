@@ -1168,3 +1168,111 @@ fn tmed_with_0_seconds_keeps_all_readings() {
     assert_eq!(at(&mut state, 4199.0, 80.0), 50.0);
     assert_eq!(at(&mut state, 4200.0, 80.0), 80.0);
 }
+
+#[test]
+fn two_tanks_in_litres_give_one_overall_litres_and_percent() {
+    let litres = TorqueEquation::new("val{TankLeft} + val{TankRight}");
+    let percent = TorqueEquation::new("val{FuelLitres} * 100 / 70");
+    let eval = |eq: &TorqueEquation, named: &[(&str, Option<f64>)]| {
+        let values = ExampleValues {
+            fuel: None,
+            named: named.iter().map(|(n, v)| (n.to_string(), *v)).collect(),
+        };
+        outcome(eq.value(&[], &values, None, 1, 0.0))
+    };
+    let num = |n: f64| Ok(Some(EquationValue::Number(n)));
+
+    // 30 l on the left and 12 l on the right: 42 l, 60 % of 70 l.
+    let total = eval(
+        &litres,
+        &[("TankLeft", Some(30.0)), ("TankRight", Some(12.0))],
+    );
+    assert_eq!(total, num(42.0));
+    assert_eq!(eval(&percent, &[("FuelLitres", Some(42.0))]), num(60.0));
+    // Both full, both empty.
+    assert_eq!(
+        eval(
+            &litres,
+            &[("TankLeft", Some(35.0)), ("TankRight", Some(35.0))]
+        ),
+        num(70.0)
+    );
+    assert_eq!(eval(&percent, &[("FuelLitres", Some(70.0))]), num(100.0));
+    assert_eq!(
+        eval(
+            &litres,
+            &[("TankLeft", Some(0.0)), ("TankRight", Some(0.0))]
+        ),
+        num(0.0)
+    );
+
+    // One side missing: the sum is missing, not the other side alone.
+    for missing in [
+        [("TankLeft", Some(30.0)), ("TankRight", None)],
+        [("TankLeft", None), ("TankRight", Some(12.0))],
+        [("TankLeft", None), ("TankRight", None)],
+    ] {
+        assert_eq!(eval(&litres, &missing), Ok(None), "{missing:?}");
+    }
+    // FuelLitres missing: FuelPercent is missing as well.
+    assert_eq!(eval(&percent, &[("FuelLitres", None)]), Ok(None));
+    assert_eq!(eval(&percent, &[]), Ok(None));
+}
+
+#[test]
+fn two_tanks_in_percent_are_weighted_by_their_capacities() {
+    let litres = TorqueEquation::new("(val{TankMain} * 60 + val{TankAux} * 40) / 100");
+    let percent = TorqueEquation::new("(val{TankMain} * 60 + val{TankAux} * 40) / (60 + 40)");
+    let eval = |eq: &TorqueEquation, named: &[(&str, Option<f64>)]| {
+        let values = ExampleValues {
+            fuel: None,
+            named: named.iter().map(|(n, v)| (n.to_string(), *v)).collect(),
+        };
+        outcome(eq.value(&[], &values, None, 1, 0.0))
+    };
+    let close_to = |got: Outcome, want: f64| match got {
+        Ok(Some(EquationValue::Number(n))) => assert!(close(n, want), "{n} instead of {want}"),
+        other => panic!("{other:?} instead of {want}"),
+    };
+
+    // Main tank at 50 %, auxiliary tank at 100 %: 30 l + 40 l = 70 l, 70 % of 100 l.
+    let both = [("TankMain", Some(50.0)), ("TankAux", Some(100.0))];
+    close_to(eval(&litres, &both), 70.0);
+    close_to(eval(&percent, &both), 70.0);
+    // The plain average of 50 % and 100 % would be 75 %.
+    // Both full, both empty, and the other way round.
+    close_to(
+        eval(
+            &percent,
+            &[("TankMain", Some(100.0)), ("TankAux", Some(100.0))],
+        ),
+        100.0,
+    );
+    close_to(
+        eval(&litres, &[("TankMain", Some(0.0)), ("TankAux", Some(0.0))]),
+        0.0,
+    );
+    close_to(
+        eval(
+            &percent,
+            &[("TankMain", Some(100.0)), ("TankAux", Some(50.0))],
+        ),
+        80.0,
+    );
+    close_to(
+        eval(
+            &litres,
+            &[("TankMain", Some(100.0)), ("TankAux", Some(50.0))],
+        ),
+        80.0,
+    );
+
+    // One tank missing: both results are missing.
+    for missing in [
+        [("TankMain", Some(50.0)), ("TankAux", None)],
+        [("TankMain", None), ("TankAux", Some(100.0))],
+    ] {
+        assert_eq!(eval(&litres, &missing), Ok(None), "{missing:?}");
+        assert_eq!(eval(&percent, &missing), Ok(None), "{missing:?}");
+    }
+}
