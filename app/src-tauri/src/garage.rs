@@ -764,10 +764,6 @@ pub(crate) fn load(path: &Path) -> Result<Vec<GarageCar>, String> {
     Ok(cars)
 }
 
-/// How many copies of a damaged file are kept: `<file>.damaged`,
-/// `<file>.damaged.1` and `<file>.damaged.2`.
-const DAMAGED_COPIES: usize = 3;
-
 fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.as_os_str().to_owned();
     name.push(suffix);
@@ -784,6 +780,11 @@ fn older_copy(path: &Path, n: usize) -> PathBuf {
     with_suffix(path, &format!(".damaged.{n}"))
 }
 
+/// The new copy while it is being written.
+fn unfinished_copy(path: &Path) -> PathBuf {
+    with_suffix(path, ".damaged.tmp")
+}
+
 /// Keeps a damaged file next to it, for the garage, the settings, the custom
 /// PIDs and the kept values alike. The newest copy is `<file>.damaged`, the
 /// older ones are `<file>.damaged.1` and `<file>.damaged.2`; a fourth one
@@ -793,76 +794,64 @@ fn older_copy(path: &Path, n: usize) -> PathBuf {
 /// The same content is not kept twice: the damaged file stays in place until
 /// the next save, and kept_values.json is read again at every write. If the
 /// newest copy already has these bytes, nothing is written or rotated.
+///
+/// A full disk is a usual reason for a damaged file. So the new copy is
+/// written completely before an older one is touched, and the older ones are
+/// only renamed.
 pub(crate) fn keep_damaged(path: &Path) -> std::io::Result<()> {
     let newest = damaged_copy(path);
-    // Something that is not a file in the way: the copy cannot be made.
     if newest.exists() && !newest.is_file() {
-        std::fs::copy(path, &newest)?;
+        return Err(std::io::ErrorKind::AlreadyExists.into());
     }
-    let bytes = std::fs::read(path)?;
-    let copies = saved_copies(path)?;
-    if copies.first().is_some_and(|(_, saved)| *saved == bytes) {
+    // Newest first: a dismissed copy is older than one not read about yet.
+    let seen = seen_copy(&newest);
+    let latest = [&newest, &seen, &older_copy(path, 1), &older_copy(path, 2)]
+        .into_iter()
+        .find(|copy| copy.is_file())
+        .cloned();
+    if let Some(latest) = latest
+        && same_content(path, &latest)?
+    {
         return Ok(());
     }
-    // The copies so far move one place back; what does not fit is dropped.
-    let older: Vec<&Vec<u8>> = copies
-        .iter()
-        .map(|(_, saved)| saved)
-        .take(DAMAGED_COPIES - 1)
-        .collect();
-    for (i, saved) in older.iter().enumerate() {
-        std::fs::write(older_copy(path, i + 1), saved)?;
+    let unfinished = unfinished_copy(path);
+    if let Err(e) = std::fs::copy(path, &unfinished) {
+        let _ = std::fs::remove_file(&unfinished);
+        return Err(e);
     }
-    for n in older.len() + 1..DAMAGED_COPIES {
-        remove_file(&older_copy(path, n))?;
-    }
-    remove_file(&seen_copy(&newest))?;
-    std::fs::copy(path, &newest)?;
-    Ok(())
-}
-
-/// The copies of a damaged file that are there, newest first, with their
-/// bytes: `<file>.damaged`, then a dismissed copy `<file>.damaged.seen`
-/// (which is the newest while `<file>.damaged` is not there), then the
-/// numbered ones.
-fn saved_copies(path: &Path) -> std::io::Result<Vec<(PathBuf, Vec<u8>)>> {
-    let newest = damaged_copy(path);
-    let mut paths = Vec::new();
-    if newest.is_file() {
-        paths.push(newest.clone());
-    }
-    let seen = seen_copy(&newest);
-    if seen.is_file() {
-        paths.push(seen);
-    }
-    for n in 1..DAMAGED_COPIES {
-        let older = older_copy(path, n);
-        if older.is_file() {
-            paths.push(older);
+    for copy in [&seen, &newest] {
+        if copy.is_file() {
+            move_back(path, copy)?;
         }
     }
-    paths
-        .into_iter()
-        .map(|p| std::fs::read(&p).map(|bytes| (p, bytes)))
-        .collect()
+    std::fs::rename(&unfinished, &newest)
 }
 
-fn remove_file(path: &Path) -> std::io::Result<()> {
-    match std::fs::remove_file(path) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
-        _ => Ok(()),
+/// Makes a copy the first of the older ones; the second of them is dropped if
+/// both places are taken.
+fn move_back(path: &Path, copy: &Path) -> std::io::Result<()> {
+    let first = older_copy(path, 1);
+    if first.is_file() {
+        std::fs::rename(&first, older_copy(path, 2))?;
     }
+    std::fs::rename(copy, first)
+}
+
+fn same_content(a: &Path, b: &Path) -> std::io::Result<bool> {
+    Ok(std::fs::metadata(a)?.len() == std::fs::metadata(b)?.len()
+        && std::fs::read(a)? == std::fs::read(b)?)
 }
 
 /// Every copy a damaged file can have left: `.damaged`, `.damaged.1`,
-/// `.damaged.2` and `.damaged.seen`.
-pub(crate) fn damaged_copies(path: &Path) -> [PathBuf; 4] {
+/// `.damaged.2`, `.damaged.seen` and `.damaged.tmp`.
+pub(crate) fn damaged_copies(path: &Path) -> [PathBuf; 5] {
     let newest = damaged_copy(path);
     [
-        newest.clone(),
         older_copy(path, 1),
         older_copy(path, 2),
         seen_copy(&newest),
+        unfinished_copy(path),
+        newest,
     ]
 }
 
@@ -883,21 +872,9 @@ pub(crate) fn damaged_notice(path: &Path) -> Option<PathBuf> {
 pub(crate) fn damaged_seen(path: &Path) -> Result<(), String> {
     let copy = damaged_copy(path);
     let seen = seen_copy(&copy);
-    // An earlier dismissed copy is not written over: it moves back to the
-    // numbered copies, and the oldest one goes if there is no room.
+    // An earlier dismissed copy is not written over.
     if seen.is_file() {
-        let mut older = vec![std::fs::read(&seen).map_err(|e| e.to_string())?];
-        for n in 1..DAMAGED_COPIES {
-            let numbered = older_copy(path, n);
-            if numbered.is_file() {
-                older.push(std::fs::read(&numbered).map_err(|e| e.to_string())?);
-            }
-        }
-        older.truncate(DAMAGED_COPIES - 1);
-        for (i, saved) in older.iter().enumerate() {
-            std::fs::write(older_copy(path, i + 1), saved).map_err(|e| e.to_string())?;
-        }
-        remove_file(&seen).map_err(|e| e.to_string())?;
+        move_back(path, &seen).map_err(|e| e.to_string())?;
     }
     std::fs::rename(&copy, &seen).map_err(|e| e.to_string())
 }
@@ -1171,6 +1148,37 @@ mod tests {
         assert_eq!(read(&newest).as_deref(), Some(&b"{three"[..]));
         assert_eq!(read(&first).as_deref(), Some(&b"{two"[..]));
         assert_eq!(read(&second).as_deref(), Some(&b"{one"[..]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_copy_that_cannot_be_written_moves_no_older_one() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("garage.json");
+        for broken in ["{one", "{two", "{three"] {
+            std::fs::write(&path, broken).unwrap();
+            keep_damaged(&path).unwrap();
+        }
+        // A folder in the place of the unfinished copy stands for a full disk.
+        std::fs::create_dir(unfinished_copy(&path)).unwrap();
+        std::fs::write(&path, "{four").unwrap();
+        for _ in 0..5 {
+            assert!(keep_damaged(&path).is_err());
+        }
+        let copies = [
+            damaged_copy(&path),
+            older_copy(&path, 1),
+            older_copy(&path, 2),
+        ];
+        let kept = copies.each_ref().map(|copy| read(copy).unwrap());
+        assert_eq!(kept, [&b"{three"[..], b"{two", b"{one"]);
+        // With room again the copy is made, and nothing unfinished is left.
+        std::fs::remove_dir(unfinished_copy(&path)).unwrap();
+        keep_damaged(&path).unwrap();
+        let kept = copies.each_ref().map(|copy| read(copy).unwrap());
+        assert_eq!(kept, [&b"{four"[..], b"{three", b"{two"]);
+        assert!(!unfinished_copy(&path).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 

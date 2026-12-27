@@ -37,7 +37,7 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
         // write_atomically leaves these when it is interrupted.
         places.garage.with_extension("tmp"),
     ];
-    // The copies of a damaged file, `.damaged` to `.damaged.2` and `.seen`.
+    // The copies of a damaged file, and one that was interrupted.
     files.extend(garage::damaged_copies(places.garage));
     files.extend([settings.with_extension("tmp"), settings.clone()]);
     files.extend(garage::damaged_copies(&settings));
@@ -145,6 +145,7 @@ mod tests {
             "garage.json.damaged.1",
             "garage.json.damaged.2",
             "garage.json.damaged.seen",
+            "garage.json.damaged.tmp",
         ] {
             write(&data.join(name));
         }
@@ -157,6 +158,7 @@ mod tests {
             "settings.json.damaged.1",
             "settings.json.damaged.2",
             "settings.json.damaged.seen",
+            "settings.json.damaged.tmp",
             "window.json",
             "custom_pids.csv",
             "custom_pids.tmp",
@@ -164,12 +166,14 @@ mod tests {
             "custom_pids.csv.damaged.1",
             "custom_pids.csv.damaged.2",
             "custom_pids.csv.damaged.seen",
+            "custom_pids.csv.damaged.tmp",
             "kept_values.json",
             "kept_values.tmp",
             "kept_values.json.damaged",
             "kept_values.json.damaged.1",
             "kept_values.json.damaged.2",
             "kept_values.json.damaged.seen",
+            "kept_values.json.damaged.tmp",
         ] {
             write(&config.join(name));
         }
