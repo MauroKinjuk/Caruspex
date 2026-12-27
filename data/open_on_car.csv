@@ -6,6 +6,7 @@ Make;What;Why open
 BYD;Atto 3: speed 0x1F0 and wheel speeds 0x122 on the CAN bus;opendbc computes 0.1 km/h per step, other recordings 0.0713 and 0.06875; maybe a bit at the rear right is a validity bit. Test: compare with the OBD speed at steady driving.
 GM;Volt, ELR, Bolt EV and Bolt EUV: high-voltage current 7E7 22 40D4;OBDb gives Volt and ELR the opposite sign from the Bolt. Test: read while charging.
 GM;Volt and Ampera: total charge energy 7E4 22 4389;OVMS names Wh up to 2018 and kWh on the 2019 Volt, the pack has no unit.
+GM;Chevrolet, GMC, Buick, Cadillac, Pontiac, Oldsmobile, Saturn and Hummer before 2007 on J1850 VPW (Class 2): fuel level;OBDb has fuel level only on CAN (7E0 and 14DA11F1 22 002F), nothing for J1850 VPW. Test: does the car answer 012F, and if not, which manufacturer-specific request gives the fuel level? Report the make, model, year and protocol, and the header, request and raw answer beside the fuel gauge at two or three different levels.
 Hyundai and Kia;Kona Electric and Niro EV from the second generation: rear left and right tyre (7A0 22 C00B);OVMS and evDash name only the first generation. Test: let air out of a tyre.
 Hyundai and Kia;Avante, Elantra, i30, Kona, Santa Fe Hybrid, Ceed, Optima, Soul, Soul EV, XCeed: rear left and right tyre;the same arrangement as on Kona Electric and Niro EV before the correction, no second source.
 Mazda;Fuel level 22 61B1;OBDb names it in litres or percent depending on the car.
@@ -31,3 +32,4 @@ Fiat;Alfa Romeo Giulia: oil pressure 18DA10F1 22 130A;OBDb reads two bytes, ObdM
 Fiat;MiTo, 500, Bravo: oil temperature 22 198E and particulate filter 22 18E4;on the Giulia another source computes 40 degree offset and ten times the factor; whether that also applies to these engines is open.
 Nissan;Ariya: state of charge 22 9002, health 9003 and remaining energy 91C8;OBDb asks 18DADAF1, open-ariya 18DADBF1; OBDb names 91C8 capacity, open-ariya remaining energy.
 Nissan;Ariya: pack current 18DADAF1 22 21CC;OBDb computes 500 minus a quarter, open-ariya signed times 0.25.
+Chrysler;Chrysler, Dodge, Jeep and Ram before 2007, before CAN and on early CAN: fuel level;OBDb has fuel level only on CAN (7E0 21 A8, 22 0227, 22 040F and 22 A043), nothing before CAN; on early CAN cars, check whether the CAN requests listed here answer. Test: does the car answer 012F, and if not, which manufacturer-specific request gives the fuel level? Report the make, model, year and protocol, and the header, request and raw answer beside the fuel gauge at two or three different levels.
