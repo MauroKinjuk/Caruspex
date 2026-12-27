@@ -332,22 +332,20 @@ pub fn run() {
             first_window::Start::Unknown => {}
         }
     }
-    let mut builder = tauri::Builder::default();
+    let builder = tauri::Builder::default();
     #[cfg(any(windows, target_os = "macos"))]
-    if !automated && profile_dir().is_none() {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+    let builder = if !automated && profile_dir().is_none() {
+        builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             show_main_window(app);
-        }));
-    }
+        }))
+    } else {
+        builder
+    };
     #[cfg(not(target_os = "linux"))]
-    {
-        builder = builder.plugin(tauri_plugin_opener::init());
-    }
+    let builder = builder.plugin(tauri_plugin_opener::init());
     // USB and classic Bluetooth adapters through the Java side.
     #[cfg(target_os = "android")]
-    {
-        builder = builder.plugin(android::plugin());
-    }
+    let builder = builder.plugin(android::plugin());
     builder
         .plugin(tauri_plugin_dialog::init())
         .manage(pdf::ReportPages::default())
