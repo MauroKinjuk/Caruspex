@@ -1,4 +1,4 @@
-<!-- en: 8f9fa835 -->
+<!-- en: cddee476 -->
 # Elegir un adaptador
 
 El adaptador es el conector entre la toma de diagnosis del coche y tu ordenador o móvil. Cuál te sirve depende del
@@ -18,7 +18,7 @@ El adaptador es el conector entre la toma de diagnosis del coche y tu ordenador 
 |---|---|
 | Windows | todo lo de esta página |
 | Linux, macOS | todo menos J2534; en macOS es preferible USB, Wi-Fi o Bluetooth LE |
-| Android | Wi-Fi, Bluetooth clásico, Bluetooth LE y adaptadores USB con un cable OTG; ni cables KKL ni interfaces CAN |
+| Android | Wi-Fi, Bluetooth clásico, Bluetooth LE y adaptadores USB con un cable OTG; cables KKL con un adaptador OTG solo para leer (nuevo en 0.36, aún sin probar en un coche), sin interfaces CAN |
 | iPhone, iPad | **solo adaptadores Bluetooth LE y Wi-Fi** |
 
 La tabla completa está en [Adaptadores y sistemas](Adapters-and-systems.md).

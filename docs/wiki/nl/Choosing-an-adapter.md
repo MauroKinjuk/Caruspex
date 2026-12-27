@@ -1,4 +1,4 @@
-<!-- en: 8f9fa835 -->
+<!-- en: cddee476 -->
 # Een adapter kiezen
 
 De adapter is de stekker tussen de diagnoseaansluiting van de auto en je computer of telefoon. Welke past, hangt af van de
@@ -18,7 +18,7 @@ De adapter is de stekker tussen de diagnoseaansluiting van de auto en je compute
 |---|---|
 | Windows | alles op deze pagina |
 | Linux, macOS | alles behalve J2534; op macOS liefst USB, wifi of Bluetooth LE |
-| Android | wifi, klassieke Bluetooth, Bluetooth LE en USB-adapters aan een OTG-kabel; geen KKL-kabels, geen CAN-interfaces |
+| Android | wifi, klassieke Bluetooth, Bluetooth LE en USB-adapters aan een OTG-kabel; KKL-kabels aan een OTG-adapter alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd), geen CAN-interfaces |
 | iPhone, iPad | **alleen Bluetooth LE- en wifi**-adapters |
 
 De volledige tabel staat bij [Adapters en systemen](Adapters-and-systems.md).
