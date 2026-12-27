@@ -3,7 +3,7 @@
 // and written in the format and at the place of the Qt version, so existing
 // garages load: garage.json in QStandardPaths::AppDataLocation, which is
 // <data dir>/Caruspex/Caruspex (organisation and application name).
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -367,6 +367,10 @@ pub(crate) struct GarageCar {
     /// Adapters marked as Dedicated ("stays in this vehicle") to this car.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dedicated_adapters: Vec<AdapterKey>,
+    /// Named tables of points `[x, y]` of this car, which an equation looks
+    /// up with `INTERP(expr:'name')`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -1183,5 +1187,51 @@ mod tests {
         let seed = identity_seed("", "", cars1[0].fingerprint.as_ref()).unwrap();
         assert_eq!(id_early_1, &id_from_seed(&seed, 1));
         assert_eq!(id_late_1, &id_from_seed(&seed, 2));
+    }
+}
+
+#[cfg(test)]
+mod lookup_tables_tests {
+    use super::*;
+
+    #[test]
+    fn a_garage_without_lookup_tables_loads_and_is_written_unchanged() {
+        let (cars, lost) = parse(r#"{ "version": 2, "cars": [ { "id": "van", "name": "Van" } ] }"#);
+        assert!(!lost);
+        assert!(cars[0].lookup_tables.is_empty());
+        let text = serialise(&cars);
+        assert!(!text.contains("lookupTables"), "{text}");
+    }
+
+    #[test]
+    fn lookup_tables_survive_a_round_trip() {
+        let (mut cars, lost) =
+            parse(r#"{ "version": 2, "cars": [ { "id": "van", "name": "Van" } ] }"#);
+        assert!(!lost);
+        cars[0].lookup_tables.insert(
+            "fuel_level".to_string(),
+            vec![[0.0, 0.0], [64.0, 40.0], [255.0, 100.0]],
+        );
+        cars[0]
+            .lookup_tables
+            .insert("passthrough".to_string(), Vec::new());
+        let text = serialise(&cars);
+        assert!(
+            text.contains("\"lookupTables\"") && text.contains("\"passthrough\": []"),
+            "{text}"
+        );
+        let (again, lost) = parse(&text);
+        assert!(!lost);
+        assert_eq!(again[0].lookup_tables, cars[0].lookup_tables);
+
+        // As written by hand, with fractions and negative points.
+        let (hand, lost) = parse(
+            r#"{ "cars": [ { "id": "van", "lookupTables": { "sender": [[0.5, 100], [4.5, -0.25]] } } ] }"#,
+        );
+        assert!(!lost);
+        assert_eq!(
+            hand[0].lookup_tables["sender"],
+            vec![[0.5, 100.0], [4.5, -0.25]]
+        );
     }
 }

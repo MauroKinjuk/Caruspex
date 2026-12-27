@@ -956,6 +956,23 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
   };
 }
 
+// The named lookup tables of a car, out of a backup: only tables of points
+// [x, y] with finite numbers, as the backend reads them.
+function lookupTables(v: unknown): Record<string, [number, number][]> | undefined {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
+  const out: Record<string, [number, number][]> = {};
+  for (const [name, points] of Object.entries(v as Record<string, unknown>)) {
+    if (!Array.isArray(points)) continue;
+    const table: [number, number][] = [];
+    for (const p of points) {
+      if (!Array.isArray(p) || p.length !== 2 || !p.every((n) => typeof n === "number" && Number.isFinite(n))) break;
+      table.push([p[0] as number, p[1] as number]);
+    }
+    if (table.length === points.length) out[name] = table;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 // What the owner said about a car and how it was connected, out of a backup.
 // The file may come from anywhere: a wrong type would make the backend refuse
 // the whole garage, and a path on another computer would be asked for.
@@ -985,6 +1002,8 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
     const fp = cleanFingerprint(c.fingerprint);
     if (fp) out.fingerprint = fp;
   }
+  const tables = lookupTables(c.lookupTables);
+  if (tables) out.lookupTables = tables;
   if (Array.isArray(c.dedicatedAdapters)) {
     const adapters: AdapterKey[] = c.dedicatedAdapters
       .filter((a): a is AdapterKey => !!a && text(a.kind) && text(a.device))
@@ -1154,6 +1173,7 @@ export function importGarage(text: string): number {
     if (car.model) mine.model ||= car.model;
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
+    if (car.lookupTables) mine.lookupTables ??= car.lookupTables;
     if (car.dedicatedAdapters?.length) {
       const existing = mine.dedicatedAdapters ?? [];
       for (const a of car.dedicatedAdapters) {

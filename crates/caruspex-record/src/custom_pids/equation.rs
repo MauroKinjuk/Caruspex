@@ -1,7 +1,7 @@
 //! Torque equations: the parser into a small tree and its evaluation on the
 //! bytes of an answer.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -38,6 +38,7 @@ enum Op {
     BitOr,
     Power,
     Lookup,
+    Interp,
     Baro,
     /// val{Name}
     Named,
@@ -509,6 +510,9 @@ struct Node {
     height: usize,
     /// Lookup
     lookup: Option<Box<LookupTable>>,
+    /// Interp: the points written in the equation, each `x` and `y` a node;
+    /// empty for a named table.
+    interp: Vec<(usize, usize)>,
     /// Named, PidRef: the name or the ModeAndPID, as written. Text: the text.
     text: String,
 }
@@ -522,6 +526,7 @@ impl Node {
             args: Vec::new(),
             height: 1,
             lookup: None,
+            interp: Vec::new(),
             text: String::new(),
         }
     }
@@ -566,6 +571,9 @@ struct Program {
 ///            | function '(' expr (':' expr)* ')' | lookup | quoted
 ///            | 'if' expr 'then' expr ('else' expr)?
 ///   lookup  := 'LOOKUP' '(' expr ':' default (':' entry)* ')'
+///   interp  := 'INTERP' '(' expr ':' point (':' point)* ')'
+///            | 'INTERP' '(' expr ':' quoted ')'
+///   point   := expr '=' expr
 ///   default := empty | expr
 ///   entry   := expr '=' value | expr '~' expr '=' value
 ///   value   := expr
@@ -1045,6 +1053,73 @@ impl<'a> Parser<'a> {
         self.add(call)
     }
 
+    /// `INTERP(expr:x1=y1:x2=y2:...)` or `INTERP(expr:'name')`, `start` at
+    /// the name.
+    fn interp(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let input = self.expression(depth + 1)?;
+        if self.peek() != b':' {
+            self.pos = start;
+            return self.fail(l("Doppelpunkt erwartet", "Colon expected"));
+        }
+        self.pos += 1;
+        let mut call = Node::new(Op::Interp);
+        call.args = vec![input];
+        if self.peek() == b'\'' {
+            // A table stored for the car, by its name.
+            let quoted = self.quoted()?;
+            call.text = self.nodes[quoted].text.trim().to_string();
+            if call.text.is_empty() {
+                self.pos = start;
+                return self.fail(l("Unbekannter Name", "Unknown name"));
+            }
+        } else {
+            loop {
+                let x = self.expression(depth + 1)?;
+                if self.peek() != b'=' {
+                    return self.fail(l("Unerwartetes Zeichen", "Unexpected character"));
+                }
+                self.pos += 1;
+                let y = self.expression(depth + 1)?;
+                call.interp.push((x, y));
+                call.args.push(x);
+                call.args.push(y);
+                let sep = self.peek();
+                if sep == b')' {
+                    break;
+                }
+                if sep != b':' {
+                    return self.fail(l(
+                        "Schliessende Klammer fehlt",
+                        "Missing closing parenthesis",
+                    ));
+                }
+                self.pos += 1;
+            }
+            if call.interp.len() < 2 {
+                self.pos = start;
+                return self.fail(l(
+                    "Eine INTERP-Tabelle braucht mindestens zwei Punkte.",
+                    "An INTERP table needs at least two points.",
+                ));
+            }
+        }
+        if self.peek() != b')' {
+            return self.fail(l(
+                "Schliessende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        self.pos += 1;
+        self.add(call)
+    }
+
     fn identifier(&mut self) -> String {
         let start = self.pos;
         while self.pos < self.s.len() && self.s[self.pos].is_ascii_alphanumeric() {
@@ -1168,6 +1243,9 @@ impl<'a> Parser<'a> {
             if name == "LOOKUP" {
                 return self.lookup(start, depth);
             }
+            if name == "INTERP" {
+                return self.interp(start, depth);
+            }
             if name == "BARO" {
                 self.pos += 1; // '('
                 if self.peek() != b')' {
@@ -1234,7 +1312,15 @@ struct Evaluator<'a> {
     state: Option<&'a mut EquationState>,
     pid_key: i32,
     now_secs: f64,
+    /// The named tables of the car, for `INTERP(expr:'name')`.
+    tables: &'a BTreeMap<String, Vec<[f64; 2]>>,
 }
+
+/// No named tables.
+static NO_TABLES: BTreeMap<String, Vec<[f64; 2]>> = BTreeMap::new();
+
+/// The named tables of a car: the points `[x, y]` of each table by its name.
+pub type LookupTables = BTreeMap<String, Vec<[f64; 2]>>;
 
 type Evaluated = Result<EquationValue, EquationFault>;
 type Calculated = Result<f64, EquationFault>;
@@ -1382,6 +1468,7 @@ impl Evaluator<'_> {
             }
             Op::Text => Ok(EquationValue::text(node.text.clone())),
             Op::Lookup => self.lookup(node),
+            Op::Interp => self.interp(node),
             Op::If => {
                 if self.is_true(node.args[0])? {
                     self.eval(node.args[1])
@@ -1986,6 +2073,32 @@ impl Evaluator<'_> {
         }
     }
 
+    /// INTERP: the input looked up in the inline points or in the named
+    /// table of the car, interpolated between the points and held at the
+    /// `y` of the nearest end outside them. A named table without points
+    /// passes the input through.
+    fn interp(&mut self, node: &Node) -> Evaluated {
+        let input = self.eval(node.args[0])?;
+        let x = as_number(&input)?;
+        let points: Vec<[f64; 2]> = if node.text.is_empty() {
+            let mut points = Vec::with_capacity(node.interp.len());
+            for &(px, py) in &node.interp {
+                points.push([self.number(px)?, self.number(py)?]);
+            }
+            points
+        } else {
+            let Some(points) = self.tables.get(&node.text) else {
+                return Err(EquationFault::Invalid(format!(
+                    "{}: {}",
+                    l("Unbekannte INTERP-Tabelle", "Unknown INTERP table"),
+                    node.text
+                )));
+            };
+            points.clone()
+        };
+        interpolate(x, &points, &node.text).map(EquationValue::Number)
+    }
+
     /// The result of a LOOKUP. A quoted text keeps the number of the input.
     fn lookup_result(&mut self, node: usize, input: &EquationValue) -> Evaluated {
         let result = &self.program.nodes[node];
@@ -2033,6 +2146,58 @@ impl Evaluator<'_> {
             None => Ok(input),
         }
     }
+}
+
+/// The value of the table `points` at `x`: linear between the two points
+/// around `x`, the `y` of the nearest end outside them. No points pass `x`
+/// through. `name` is the table's name for the message, empty for inline
+/// points.
+fn interpolate(x: f64, points: &[[f64; 2]], name: &str) -> Calculated {
+    let invalid = |de: &'static str, en: &'static str| {
+        let mut why = l(de, en).to_string();
+        if !name.is_empty() {
+            why = format!("{why}: {name}");
+        }
+        Err(EquationFault::Invalid(why))
+    };
+    if points.is_empty() {
+        return Ok(x);
+    }
+    if points.len() < 2 {
+        return invalid(
+            "Eine INTERP-Tabelle braucht mindestens zwei Punkte.",
+            "An INTERP table needs at least two points.",
+        );
+    }
+    if points.iter().flatten().any(|v| !v.is_finite()) {
+        return invalid(
+            "Eine INTERP-Tabelle hat einen Punkt, der keine endliche Zahl ist.",
+            "An INTERP table has a point that is not a finite number.",
+        );
+    }
+    let mut sorted = points.to_vec();
+    sorted.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    if sorted.windows(2).any(|w| w[0][0] == w[1][0]) {
+        return invalid(
+            "Eine INTERP-Tabelle hat zwei Punkte mit demselben x.",
+            "An INTERP table has two points with the same x.",
+        );
+    }
+    let first = sorted[0];
+    let last = sorted[sorted.len() - 1];
+    if x <= first[0] {
+        return Ok(first[1]);
+    }
+    if x >= last[0] {
+        return Ok(last[1]);
+    }
+    let upper = sorted.partition_point(|p| p[0] < x);
+    let [x0, y0] = sorted[upper - 1];
+    let [x1, y1] = sorted[upper];
+    if x == x0 {
+        return Ok(y0);
+    }
+    Ok(y0 + (x - x0) * (y1 - y0) / (x1 - x0))
 }
 
 fn only_number(value: Evaluated) -> Result<f64, String> {
@@ -2126,6 +2291,20 @@ impl TorqueEquation {
         pid_key: i32,
         now_secs: f64,
     ) -> Result<EquationValue, EquationFault> {
+        self.value_with_tables(data, values, state, pid_key, now_secs, &NO_TABLES)
+    }
+
+    /// [`Self::value`], with the named tables of the car for
+    /// `INTERP(expr:'name')`.
+    pub fn value_with_tables(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+        tables: &LookupTables,
+    ) -> Result<EquationValue, EquationFault> {
         let Some(program) = &self.program else {
             return Err(EquationFault::Invalid(self.error.clone()));
         };
@@ -2136,6 +2315,7 @@ impl TorqueEquation {
             state,
             pid_key,
             now_secs,
+            tables,
         };
         let result = ev.eval(program.root)?;
         if result.number().is_some_and(|n| !n.is_finite()) {

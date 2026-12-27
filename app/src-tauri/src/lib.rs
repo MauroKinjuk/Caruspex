@@ -364,6 +364,7 @@ pub fn run() {
                 Some(worker::writes::folder(&garage::garage_path(&data_dir))),
                 user_pids.clone(),
                 Some(user_pids_path),
+                Some(garage::garage_path(&data_dir)),
             );
             #[cfg(desktop)]
             let share = {

@@ -3055,3 +3055,275 @@ fn protocol4_that_speaks_kwp2000_keeps_the_kwp_headers() {
         vec!["ATSH8110F1", "2216C1", "ATSHC233F1"]
     );
 }
+
+struct NoOtherValues;
+
+impl caruspex_record::EquationValues for NoOtherValues {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<caruspex_record::EquationValue> {
+        None
+    }
+    fn by_pid(&self, _pid: &str) -> Option<caruspex_record::EquationValue> {
+        None
+    }
+}
+
+/// The number of `equation`, or `None` when a value it needs is missing, or
+/// the reason when it gives no valid result.
+fn interp(
+    equation: &str,
+    data: &[u8],
+    tables: &caruspex_record::LookupTables,
+) -> Result<Option<f64>, String> {
+    let eq = TorqueEquation::new(equation);
+    assert!(eq.ok(), "{equation}: {}", eq.error());
+    match eq.value_with_tables(data, &NoOtherValues, None, 0, 0.0, tables) {
+        Ok(v) => Ok(v.number()),
+        Err(caruspex_record::EquationFault::Invalid(why)) => Err(why),
+        Err(_) => Ok(None),
+    }
+}
+
+fn interp_tables() -> caruspex_record::LookupTables {
+    caruspex_record::LookupTables::from([
+        (
+            "fuel_level".to_string(),
+            vec![[0.0, 0.0], [64.0, 40.0], [255.0, 100.0]],
+        ),
+        ("empty".to_string(), vec![]),
+        ("one".to_string(), vec![[1.0, 1.0]]),
+        ("same_x".to_string(), vec![[0.0, 0.0], [0.0, 5.0]]),
+        (
+            "infinite".to_string(),
+            vec![[0.0, 0.0], [f64::INFINITY, 5.0]],
+        ),
+    ])
+}
+
+#[test]
+fn interp_interpolates_between_the_points() {
+    let _lang = german();
+    let none = caruspex_record::LookupTables::new();
+    let curve = "INTERP(A:0=0:64=40:255=100)";
+    assert_eq!(interp(curve, &[0], &none), Ok(Some(0.0)));
+    assert_eq!(interp(curve, &[64], &none), Ok(Some(40.0)));
+    assert_eq!(interp(curve, &[255], &none), Ok(Some(100.0)));
+    assert_eq!(interp(curve, &[32], &none), Ok(Some(20.0)));
+    // 64..255: 40 + (160 - 64) * 60 / 191
+    let v = interp(curve, &[160], &none).unwrap().unwrap();
+    assert!(approx(v, 40.0 + 96.0 * 60.0 / 191.0), "{v}");
+    // An expression as input, and INTERP inside a calculation.
+    assert_eq!(
+        interp("INTERP(A*2:0=0:100=50)+1", &[25], &none),
+        Ok(Some(26.0))
+    );
+    assert_eq!(interp("interp(A:0=0:100=10)", &[50], &none), Ok(Some(5.0)));
+    // Flat parts stay flat.
+    assert_eq!(
+        interp("INTERP(A:0=5:10=5:20=15)", &[7], &none),
+        Ok(Some(5.0))
+    );
+}
+
+#[test]
+fn interp_holds_the_nearest_end_outside_the_table() {
+    let _lang = german();
+    let none = caruspex_record::LookupTables::new();
+    let curve = "INTERP(A:10=1:20=3)";
+    assert_eq!(interp(curve, &[0], &none), Ok(Some(1.0)));
+    assert_eq!(interp(curve, &[200], &none), Ok(Some(3.0)));
+    assert_eq!(
+        interp("INTERP(A-100:10=1:20=3)", &[0], &none),
+        Ok(Some(1.0))
+    );
+    // Identity tables clamp like every other table.
+    assert_eq!(
+        interp("INTERP(A+100:0=0:255=255)", &[200], &none),
+        Ok(Some(255.0))
+    );
+    assert_eq!(
+        interp("INTERP(A-100:0=0:255=255)", &[50], &none),
+        Ok(Some(0.0))
+    );
+    assert_eq!(
+        interp("INTERP(A*256+B-32768:0=0:255=255)", &[0, 0], &none),
+        Ok(Some(0.0))
+    );
+    assert_eq!(
+        interp("INTERP(A*256+B:0=0:255=255)", &[0xFF, 0xFF], &none),
+        Ok(Some(255.0))
+    );
+    assert_eq!(
+        interp("INTERP(A:0=0:255=255)", &[77], &none),
+        Ok(Some(77.0))
+    );
+    assert_eq!(
+        interp("INTERP(A*256+B:0=0:65535=65535)", &[0x12, 0x34], &none),
+        Ok(Some(0x1234 as f64))
+    );
+}
+
+#[test]
+fn interp_takes_points_in_any_order_and_falling_values() {
+    let _lang = german();
+    let none = caruspex_record::LookupTables::new();
+    // x descending.
+    assert_eq!(
+        interp("INTERP(A:255=100:64=40:0=0)", &[32], &none),
+        Ok(Some(20.0))
+    );
+    assert_eq!(interp("INTERP(A:20=3:10=1)", &[15], &none), Ok(Some(2.0)));
+    // y falling: an inverted sender, about 4.5 V empty to about 0.5 V full.
+    let inverted = "INTERP(A/51:0.5=100:4.5=0)";
+    assert_eq!(interp(inverted, &[51 * 4], &none), Ok(Some(12.5)));
+    // 2.5 V is halfway: 50.
+    let half = (2.5 * 51.0) as u8;
+    let v = interp(inverted, &[half], &none).unwrap().unwrap();
+    assert!((v - 50.0).abs() < 0.5, "{v}");
+    assert_eq!(interp(inverted, &[0], &none), Ok(Some(100.0)));
+    assert_eq!(interp(inverted, &[255], &none), Ok(Some(0.0)));
+}
+
+#[test]
+fn interp_works_with_signed_and_fractional_values() {
+    let _lang = german();
+    let none = caruspex_record::LookupTables::new();
+    assert_eq!(
+        interp("INTERP(A-40:-40=-10:0=10)", &[20], &none),
+        Ok(Some(0.0))
+    );
+    assert_eq!(
+        interp("INTERP(A-40:-40=-10:0=10)", &[0], &none),
+        Ok(Some(-10.0))
+    );
+    assert_eq!(
+        interp("INTERP(A/10:0.5=1.25:2.5=5.25)", &[15], &none),
+        Ok(Some(3.25))
+    );
+    let v = interp("INTERP(A:-32768=-1:32767=1)", &[0], &none)
+        .unwrap()
+        .unwrap();
+    assert!(approx(v, 1.0 / 65535.0), "{v}");
+}
+
+#[test]
+fn interp_of_a_missing_value_is_missing() {
+    let _lang = german();
+    let none = caruspex_record::LookupTables::new();
+    assert_eq!(
+        interp("INTERP(val{Nothing}:0=0:10=10)", &[], &none),
+        Ok(None)
+    );
+    assert_eq!(
+        interp("HAS(INTERP(val{Nothing}:0=0:10=10))", &[], &none),
+        Ok(Some(0.0))
+    );
+    let tables = interp_tables();
+    assert_eq!(
+        interp("INTERP(val{Nothing}:'fuel_level')", &[], &tables),
+        Ok(None)
+    );
+}
+
+#[test]
+fn interp_looks_up_named_tables_of_the_car() {
+    let _lang = german();
+    let tables = interp_tables();
+    assert_eq!(
+        interp("INTERP(A:'fuel_level')", &[32], &tables),
+        Ok(Some(20.0))
+    );
+    assert_eq!(
+        interp("INTERP(A:'fuel_level')", &[64], &tables),
+        Ok(Some(40.0))
+    );
+    assert_eq!(
+        interp("INTERP(A:'fuel_level')", &[255], &tables),
+        Ok(Some(100.0))
+    );
+    // An empty named table passes the input through, unclamped.
+    assert_eq!(
+        interp("INTERP(A:'empty')", &[200], &tables),
+        Ok(Some(200.0))
+    );
+    assert_eq!(
+        interp("INTERP(A-250:'empty')", &[0], &tables),
+        Ok(Some(-250.0))
+    );
+    // Without the tables of a car, and for a name the car does not have.
+    let none = caruspex_record::LookupTables::new();
+    let e = interp("INTERP(A:'fuel_level')", &[32], &none).unwrap_err();
+    assert!(e.contains("fuel_level"), "{e}");
+    let e = interp("INTERP(A:'other')", &[32], &tables).unwrap_err();
+    assert!(e.contains("other"), "{e}");
+    // Tables that are not valid.
+    for name in ["one", "same_x", "infinite"] {
+        let e = interp(&format!("INTERP(A:'{name}')"), &[32], &tables).unwrap_err();
+        assert!(e.contains(name), "{name}: {e}");
+    }
+}
+
+#[test]
+fn interp_refuses_broken_tables() {
+    let _lang = german();
+    let none = caruspex_record::LookupTables::new();
+    // Inline points need at least two, and a table.
+    assert!(!parses("INTERP(A)"));
+    assert!(!parses("INTERP(A:0=0)"));
+    assert!(!parses("INTERP(A:0=0:1)"));
+    assert!(!parses("INTERP(A:'')"));
+    assert!(!parses("INTERP(A:'fuel_level':1=1)"));
+    // Checked when worked out: the same x, also written in another order.
+    assert!(interp("INTERP(A:0=0:5=1:5=2)", &[1], &none).is_err());
+    assert!(interp("INTERP(A:5=2:0=0:5=1)", &[1], &none).is_err());
+    // A point that is not a finite number.
+    assert!(interp("INTERP(A:0=0:5=(1/0))", &[1], &none).is_err());
+    // LOOKUP is unchanged.
+    assert_eq!(eval("LOOKUP(A::1=0:4=1)", &[4]), 1.0);
+}
+
+#[test]
+fn interp_named_tables_reach_the_reader() {
+    let _lang = german();
+    let mut rig = DemoRig::new(600.0);
+    let pid = CustomPid {
+        name: "Fuel curve".to_string(),
+        request: "010C".to_string(),
+        equation: "INTERP(A*256+B:'fuel_level')".to_string(),
+        ..CustomPid::default()
+    };
+    let without = {
+        let mut reader = CustomPidReader::new(&mut rig.elm);
+        reader.read(&pid).unwrap_err()
+    };
+    assert!(without.contains("fuel_level"), "{without}");
+    let with = {
+        let mut reader = CustomPidReader::new(&mut rig.elm);
+        reader.set_lookup_tables(interp_tables());
+        reader.read(&pid).expect("named table")
+    };
+    let raw = {
+        let mut reader = CustomPidReader::new(&mut rig.elm);
+        reader
+            .read(&CustomPid {
+                equation: "A*256+B".to_string(),
+                ..pid.clone()
+            })
+            .expect("raw")
+    };
+    let points = &interp_tables()["fuel_level"];
+    let x = raw.value;
+    let want = if x <= points[0][0] {
+        points[0][1]
+    } else if x >= points[2][0] {
+        points[2][1]
+    } else if x <= points[1][0] {
+        points[1][1] * x / points[1][0]
+    } else {
+        points[1][1]
+            + (x - points[1][0]) * (points[2][1] - points[1][1]) / (points[2][0] - points[1][0])
+    };
+    assert!(approx(with.value, want), "{} {want}", with.value);
+}

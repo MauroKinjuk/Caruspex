@@ -65,7 +65,9 @@ mod equation;
 mod reader;
 
 pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
-pub use equation::{EquationFault, EquationState, EquationValue, EquationValues, TorqueEquation};
+pub use equation::{
+    EquationFault, EquationState, EquationValue, EquationValues, LookupTables, TorqueEquation,
+};
 pub use reader::{
     CustomPidReader, CustomReading, UnitAnswer, equation_sources, read_custom, values_by_unit,
 };
