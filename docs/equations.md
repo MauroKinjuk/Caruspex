@@ -144,3 +144,141 @@ same car goes on from there, also after the app was closed.
 - With another car or a changed equation it starts again.
 - At most 10,000 readings of a time window are kept per function.
 - It is a file on your device (`kept_values.json`). Switching it off, or taking the car out of the garage, deletes what was saved.
+
+### Fuel level smoothing with fill detection
+
+On some vehicles, for example a van with an unfiltered tank sender, the fuel level has no filtering and jumps as the
+vehicle bounces, turns corners, accelerates or brakes. Smoothing the fuel level helps, but strong smoothing is very slow
+to show a fill: at 0.05 percentage points per second, going from 20 % to 80 % takes 20 minutes. The functions over time
+can detect a fill and start the smoothing again, so that the value follows the level up and then goes on smoothing from
+there.
+
+`[012F]` (or `[2F]`) is the fuel tank level in percent, from 0 to 100. The example uses two helper values,
+`FuelReference` and `FuelFillTime`. All three are derived values, with an empty ModeAndPID column.
+
+```text
+FuelReference = TMED(120:[012F])
+FuelFillTime  = RESET(TOT(0:1):if HAS([012F]) then (if [012F] - val{FuelReference} gt 25 then 0 else 1) else 1)
+FuelSmooth    = RESET(SLEW(0.05:[012F]):val{FuelFillTime} gt 10)
+```
+
+- `FuelSmooth` is the smoothed level. It follows `[012F]` by at most 0.05 percentage points per second, unless it is
+  started again.
+- `FuelReference` is the median of `[012F]` over the last 120 seconds. While the level rises during a fill, the median
+  still holds the readings from before, so `[012F]` gets ahead of it. When the level stays at the new value, the median
+  moves to it once more than half of its window has the new value, about a minute later. A value cannot refer to itself,
+  so the reference is a median of `[012F]` and not `FuelSmooth`.
+- `FuelFillTime` counts the seconds in which `[012F]` is more than 25 percentage points above `FuelReference`. As soon as
+  the difference is 25 or less, or the reading is missing, its `RESET` sets the count back to 0.
+- While `FuelFillTime` is above 10 seconds, `FuelSmooth` starts again with every reading and follows `[012F]` through the
+  fill. When `FuelReference` catches up after the fill, `FuelFillTime` goes back to 0, and `FuelSmooth` goes on smoothing
+  from the new level.
+- A spike of a few seconds, from a bump, a corner or braking, does not last the 10 seconds, so `FuelSmooth` is not
+  started again.
+- A fill that is slower than about 25 percentage points per minute does not get 25 points ahead of the median, and is
+  not detected. A fill of less than 25 percentage points is not detected either. `FuelSmooth` then moves to the new level
+  at its usual pace.
+- The numbers can be tuned in the CSV for your vehicle: `120` (the window of the median), `25` (the difference), `10`
+  (the seconds) and `0.05` (the pace of the smoothing). A longer window finds slower fills, but keeps the old readings
+  longer.
+
+Filling up with the ignition off is the usual case, and then nothing is read during the fill. Leave **Go on from here
+next time** off for `FuelSmooth`. Then it starts at the level that is there when the measurement starts again. With the
+switch on, it starts at the old level, for example 20 %. `FuelReference` starts at the new level as well, because its
+readings are not kept, or have dropped out of their window during the stop. The difference is then 0, nothing starts
+`FuelSmooth` again, and it would need about 20 minutes to climb from 20 % to 80 %.
+
+### Scope of RESET
+
+`RESET(expr:cond)` starts again only the functions over time that are written inside `expr`. It does not start again a
+separate value that `expr` refers to with `val{...}` or `[...]`, and it does not start again functions over time in
+`cond`.
+
+- In the example above, the `RESET` in `FuelSmooth` starts again only the `SLEW` inside `FuelSmooth`. It does not start
+  again the `TOT` in `FuelFillTime` or the `TMED` in `FuelReference`.
+- The `RESET` in `FuelFillTime` starts again only its own `TOT`.
+- If the smoothed input is a separate value, as in `FuelMedian = TMED(30:[012F])` and
+  `FuelSmooth = RESET(SLEW(0.05:val{FuelMedian}):...)`, starting `FuelSmooth` again starts again only `SLEW`, which then
+  follows the median that still holds the old readings. To start the median again as well, write `TMED` inside the same
+  `RESET`: `RESET(SLEW(0.05:TMED(30:[012F])):...)`.
+
+`RESET` starts again on every reading, as long as its condition is not 0. If the condition is missing in a round, it
+counts as not met, and nothing starts again.
+
+### Going on from here next time
+
+With **Go on from here next time**, a value goes on where it was when the measurement of the same car starts again.
+
+```text
+EngineTime = TOT(0:[0C] gt 0)
+FuelUsed   = INTEGRAL([015E] / 3600)
+```
+
+- `EngineTime` counts the seconds in which the engine speed `[0C]` is not 0. With the switch on, it is the running time
+  of the engine over all measurements of this car. Without it, every measurement starts at 0.
+- `FuelUsed` adds up the engine fuel rate `[015E]`, which is in litres per hour, divided by 3600 to get litres per
+  second. The result is the fuel used in litres. With the switch on, it goes on from the litres of the measurement
+  before.
+- The time between two measurements does not count for either of them.
+
+### HOLD and LATCH
+
+```text
+Steady = HOLD(val{Fuel level}:val{Sensor fault})
+AtStop = LATCH(val{Fuel level}:val{Speed} lt 1)
+```
+
+| Reading | Fuel level | Sensor fault | `Steady` | Speed | `AtStop` |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 60 | 0 | 60 | 0 | 60 |
+| 2 | 58 | 0 | 58 | 40 | 60 |
+| 3 | 95 | 1 | 58 | 50 | 60 |
+| 4 | 57 | 0 | 57 | 0 | 57 |
+| 5 | 56 | 0 | 56 | 30 | 57 |
+
+- `HOLD` gives the value, except while its condition is not 0: then it gives the last value from before. `Steady` keeps
+  58 while the sensor reports a fault.
+- `LATCH` takes the value while its condition is not 0, and gives the value it took last while the condition is 0.
+  `AtStop` keeps the level from the last stop while the vehicle moves.
+- If the condition of `HOLD` is missing, `HOLD` is missing as well. If the condition of `LATCH` is missing, it counts as
+  not met.
+
+### TMED with 0 seconds
+
+`TMED(0:x)` is the median of all readings since the start, at most the last 65,536. Single spikes do not change it, but
+it also forgets nothing: after a lasting change it moves to the new value only when more than half of all readings have
+it. With **Go on from here next time** the last 10,000 readings are kept for the next measurement as well. For a reference that
+follows a change, use a window in seconds, as `FuelReference` does.
+
+### Combining two tanks
+
+Some vehicles have two tanks, or a saddle tank with a sender on each side, and report each tank on its own, in litres or
+in percent. The dashboard needs one overall value in litres and one in percent. Derived values, with an empty ModeAndPID
+column, work both out from the readings of the two tanks. The overall percent can be set to stand in for the standard
+fuel level `012F`. To smooth it with the example above, use `val{FuelPercent}` in place of `[012F]` there.
+
+Two tanks in litres, with a total capacity of 70 l:
+
+```text
+FuelLitres  = val{TankLeft} + val{TankRight}
+FuelPercent = val{FuelLitres} * 100 / 70
+```
+
+- `FuelLitres` is the fuel in both tanks together.
+- `FuelPercent` is that amount as a share of the total capacity of 70 l. With 30 l on the left and 12 l on the right,
+  `FuelLitres` is 42 l and `FuelPercent` is 60 %.
+
+Two tanks in percent, with different capacities, for example a main tank of 60 l and an auxiliary tank of 40 l:
+
+```text
+FuelLitres  = (val{TankMain} * 60 + val{TankAux} * 40) / 100
+FuelPercent = (val{TankMain} * 60 + val{TankAux} * 40) / (60 + 40)
+```
+
+- Each percent is turned back into litres with the capacity of its own tank, and the two amounts are added. With the
+  main tank at 50 % and the auxiliary tank at 100 %, `FuelLitres` is 70 l and `FuelPercent` is 70 %.
+- The plain average of the two percentages, here 75 %, is right only when both tanks have the same capacity.
+- Put the capacities of your vehicle in place of 60, 40 and 70.
+
+If one of the tank readings is missing, a sum that needs it is missing as well, and so is a value worked out from that
+sum. The result does not drop to the reading of the other tank, which would look like half a tank.

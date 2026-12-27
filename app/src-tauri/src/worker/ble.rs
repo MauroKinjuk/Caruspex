@@ -16,12 +16,14 @@ pub(crate) fn scan(milliseconds: i32) -> (Vec<BleDeviceRow>, String) {
     }
 }
 
-/// The devices of a six second search that look like OBD adapters.
-pub(crate) fn candidates() -> Result<Vec<BleDevice>, String> {
-    Ok(scan_bluetooth_devices(6000)?
-        .into_iter()
-        .filter(|d| d.score >= 3)
-        .collect())
+/// The devices of a six second search that look like OBD adapters, and how
+/// many others there were.
+pub(crate) fn candidates() -> Result<(Vec<BleDevice>, usize), String> {
+    let mut found = scan_bluetooth_devices(6000)?;
+    let all = found.len();
+    found.retain(|d| d.score >= 3);
+    let others = all - found.len();
+    Ok((found, others))
 }
 
 pub(crate) fn device(id: &str, name: &str, kinds: i32) -> BleDevice {

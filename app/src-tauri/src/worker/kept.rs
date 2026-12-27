@@ -67,7 +67,7 @@ fn load(path: &Path) -> Option<Cars> {
             // damaged file next to it, as for the garage and the settings
             // (docs/cra/requirements.md, Annex I part I 2(f)). Without the
             // copy the file stays as it is, and is tried again.
-            match std::fs::copy(path, crate::garage::damaged_copy(path)) {
+            match crate::garage::keep_damaged(path) {
                 Ok(_) => Some(Cars::new()),
                 Err(copy) => {
                     eprintln!("{}: {copy}", crate::garage::damaged_copy(path).display());
@@ -396,7 +396,7 @@ mod tests {
     }
 
     #[test]
-    fn an_older_damaged_copy_is_replaced() {
+    fn an_older_damaged_copy_moves_back() {
         let files = Files::new("older");
         let path = files.path();
         let copy = damaged_copy(&path);
@@ -404,6 +404,26 @@ mod tests {
         std::fs::write(&path, "{newer").unwrap();
         assert_eq!(load(&path), Some(Cars::new()));
         assert_eq!(std::fs::read(&copy).unwrap(), b"{newer");
+        let older = path.with_file_name(format!("{}.damaged.1", files.name));
+        assert_eq!(std::fs::read(&older).unwrap(), b"older damage");
+        std::fs::remove_file(&older).unwrap();
+    }
+
+    #[test]
+    fn the_same_damaged_file_read_again_rotates_nothing() {
+        let files = Files::new("same");
+        let path = files.path();
+        let copy = damaged_copy(&path);
+        let older = path.with_file_name(format!("{}.damaged.1", files.name));
+        std::fs::write(&copy, "older damage").unwrap();
+        std::fs::write(&path, "{newer").unwrap();
+        // Read again at every write, as long as nothing is saved.
+        for _ in 0..5 {
+            assert_eq!(load(&path), Some(Cars::new()));
+        }
+        assert_eq!(std::fs::read(&copy).unwrap(), b"{newer");
+        assert_eq!(std::fs::read(&older).unwrap(), b"older damage");
+        std::fs::remove_file(&older).unwrap();
     }
 
     #[test]

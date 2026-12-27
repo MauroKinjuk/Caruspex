@@ -4,8 +4,10 @@
 //! directory so they survive restarts. The file uses the standard Torque CSV
 //! format written by `write_torque_csv` and validated on reload by
 //! `parse_torque_csv`. Missing or unreadable files fail safely without
-//! stopping startup; a damaged file is copied to `custom_pids.csv.damaged`
-//! before any later save can overwrite it.
+//! stopping startup; a damaged file is kept next to it as
+//! `custom_pids.csv.damaged` (older copies move to `.damaged.1` and
+//! `.damaged.2`, see `garage::keep_damaged`) before any later save can
+//! overwrite it.
 
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
@@ -15,7 +17,7 @@ use caruspex_record::{
     CustomPid, TorqueEquation, USER_KEY_BASE, parse_torque_csv, write_torque_csv,
 };
 
-use crate::garage::damaged_copy;
+use crate::garage::keep_damaged;
 use crate::rows::CustomRow;
 use crate::settings;
 
@@ -47,7 +49,7 @@ pub(crate) fn load(path: &Path) -> Vec<CustomPid> {
     let damaged =
         !utf8_ok || !errors.is_empty() || (pids.is_empty() && has_non_comment_lines(&text));
     if damaged {
-        let _ = std::fs::copy(path, damaged_copy(path));
+        let _ = keep_damaged(path);
     }
     for error in &errors {
         eprintln!("{}: {error}", path.display());
@@ -152,6 +154,7 @@ pub(crate) fn to_rows(pids: &[CustomPid], car_family: Option<&str>) -> Vec<Custo
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::garage::damaged_copy;
     use std::sync::atomic::{AtomicU64, Ordering};
 
     fn temp_dir(tag: &str) -> PathBuf {
