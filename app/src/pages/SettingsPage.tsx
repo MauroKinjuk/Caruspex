@@ -11,14 +11,14 @@ import { confirm, Modal } from "../components/Modal";
 import { Button, Card, Check, FieldLabel, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, locale, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
-import { isIos, isMobileApp, noKLineCable } from "../lib/platform";
+import { isIos, isMobileApp, noKLineCable, noKklCable } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { CURRENCIES, setUnits } from "../lib/units";
 import { aiStore, showAiCalls, switchAi } from "../state/aiAlong";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/ProblemDialog";
-import { proHintOnPhone, useKLinePages } from "../state/kLine";
+import { proHintOnPhone } from "../state/kLine";
 import { tickLogFile, writesLogFile } from "../state/logFile";
 import { problemStore, reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
@@ -188,7 +188,6 @@ function AiAlongGroup() {
 export default function SettingsPage() {
   const values = useSettings();
   const pro = useProMode();
-  const kLine = useKLinePages();
   // The path field reports on leaving it (editingFinished), not per key.
   const [logPath, setLogPath] = useState(values.logPath);
   useEffect(() => setLogPath(values.logPath), [values.logPath]);
@@ -498,7 +497,7 @@ export default function SettingsPage() {
         </Full>
       </Group>
 
-      {pro && kLine ? (
+      {pro && !noKklCable ? (
         <Group title={tr("K-Line und KKL-Kabel")}>
           <Row label={tr("Voreingestelltes Steuergerät")}>
             <Select value={pick(ecuOptions, values.kklEcuAddress)} options={ecuOptions} onChange={(v) => change({ kklEcuAddress: v })} />

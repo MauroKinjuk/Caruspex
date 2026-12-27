@@ -6,7 +6,7 @@ import { call } from "../api";
 import { Modal } from "../components/Modal";
 import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
-import { noKLineCable } from "../lib/platform";
+import { noKLineCable, noKklCable } from "../lib/platform";
 import { ReportButton } from "../shell/ProblemDialog";
 import { noWayOnPhone } from "../state/kLine";
 import { noteChips } from "../state/problem";
@@ -62,9 +62,7 @@ export function usePorts(tr: Translator, label: (device: string, description: st
   const [port, setPort] = useState("");
   const refresh = useCallback(async () => {
     let list: Option<string>[] = [];
-    // On a phone only TP 2.0 is left: what is on its USB socket is no K-line
-    // cable Caruspex could use.
-    if (!noKLineCable) list = await cablePorts(label);
+    if (!noKklCable) list = await cablePorts(label);
     if (rawCan) list.unshift({ value: TP20_DEVICE, label: ways("TP 2.0 über die CAN-Schnittstelle (VAG etwa 2004 bis 2012)") });
     if (list.length === 0) list = [{ value: "", label: tr("kein Anschluss gefunden") }];
     setOptions(list);

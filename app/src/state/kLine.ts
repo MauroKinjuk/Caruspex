@@ -6,19 +6,28 @@ import { useSession } from "./session";
 
 const tn = translator("caruspex::NoKLine");
 
-// A phone has no K-line cable. On Android older VW, Audi, Seat and Skoda
-// still answer over TP 2.0 while a CAN interface on the Wi-Fi is connected.
-export function useKLinePages(): boolean {
+// Basic settings write, and a KKL cable on Android only reads. TP 2.0 does
+// them there while a CAN interface on the Wi-Fi is connected.
+export function useBasicSettings(): boolean {
   const rawCan = useSession((s) => s.connected && s.rawCan);
   return !noKLineCable || (isAndroid && rawCan);
 }
 
 // To put behind a text that names such a cable; nothing on a computer.
-export const cableNote = () => (noKLineCable ? ` ${tn("KKL- und K+DCAN-Kabel gehen nur mit Caruspex am PC oder Mac, nicht am Handy.")}` : "");
+export const cableNote = () =>
+  isAndroid
+    ? ` ${tn("Am Android-Handy liest Caruspex über ein KKL-Kabel mit OTG-Adapter nur aus, und das ist noch an keinem Auto erprobt. Löschen geht am PC oder Mac, K+DCAN-Kabel für BMW gehen nur dort.")}`
+    : noKLineCable
+      ? ` ${tn("KKL- und K+DCAN-Kabel gehen nur mit Caruspex am PC oder Mac, nicht am Handy.")}`
+      : "";
+
+export const onlyReadsNote = () => tn("Am Handy liest Caruspex über ein KKL-Kabel nur. Löschen und Stellgliedtest gehen am PC oder Mac.");
 
 // Why the list of ways to an older car is empty on a phone.
 export const noWayOnPhone = () =>
-  tn("Erst über ein CAN-Interface im WLAN mit dem Auto verbinden, dann steht TP 2.0 in der Liste. Das geht bei VW, Audi, Seat und Skoda von etwa 2004 bis 2012.");
+  isAndroid
+    ? tn("Ein KKL-Kabel mit einem OTG-Adapter an das Handy stecken und auf Suchen drücken. Ohne Kabel geht es bei VW, Audi, Seat und Skoda von etwa 2004 bis 2012: über ein CAN-Interface im WLAN mit dem Auto verbinden, dann steht TP 2.0 in der Liste.")
+    : tn("Erst über ein CAN-Interface im WLAN mit dem Auto verbinden, dann steht TP 2.0 in der Liste. Das geht bei VW, Audi, Seat und Skoda von etwa 2004 bis 2012.");
 
 export const throttleOnPhone = () =>
   tn("Die Grundeinstellung der Drosselklappe braucht ein KKL-Kabel und Caruspex am PC oder Mac. Am Handy bleiben die Anzeige der Klappe und der Anlernversuch ohne Tester.");

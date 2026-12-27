@@ -14,9 +14,12 @@ export const isIos: boolean =
 // The app on a phone or tablet: no window frame, no COM ports.
 export const isMobileApp: boolean = isAndroid || isIos;
 
-// KKL and K+DCAN cables: iOS lets no app near a USB cable, and on Android
-// Caruspex has no driver for the timing of the K-line yet.
+// K+DCAN cables for BMW work on no phone: iOS lets no app near a USB cable,
+// and on Android Caruspex does not drive them yet. A KKL cable for VW, Audi,
+// Seat and Skoda does work there, for reading only (worker/kkl.rs).
 export const noKLineCable: boolean = isMobileApp;
+export const noKklCable: boolean = isIos;
+export const kklOnlyReads: boolean = isAndroid;
 
 // Windows and macOS open a page of their settings by its address; on Linux
 // every desktop has its own, and phones are described in words.

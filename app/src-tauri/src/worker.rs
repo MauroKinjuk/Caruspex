@@ -577,6 +577,8 @@ impl Job {
                 | Job::ScanUds(_)
                 | Job::BruteForceClear(_)
                 | Job::ReadCarValues(_)
+                | Job::ScanAllEcus { .. }
+                | Job::KklFirstTest(_)
         )
     }
 }

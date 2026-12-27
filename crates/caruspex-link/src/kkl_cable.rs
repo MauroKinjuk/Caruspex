@@ -192,7 +192,14 @@ pub(crate) fn read_latency_timer(device: &str) -> Option<u32> {
     text.trim().parse().ok()
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+/// On Android the app talks to the chip itself and sets the timer to 1 ms
+/// when it opens the cable (AdapterPlugin.kt).
+#[cfg(target_os = "android")]
+pub(crate) fn read_latency_timer(_device: &str) -> Option<u32> {
+    Some(1)
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "android")))]
 pub(crate) fn read_latency_timer(_device: &str) -> Option<u32> {
     None
 }

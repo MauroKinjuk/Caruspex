@@ -13,7 +13,7 @@ import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
-import { noKLineCable } from "../lib/platform";
+import { noKklCable } from "../lib/platform";
 import { isActive, unitName } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
@@ -283,7 +283,7 @@ export default function EcuPage() {
           "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über das KKL-Kabel.",
         ) + cableNote()}
       />
-      <TermStrip ids={noKLineCable ? ["ecu", "uds", "can", "elm327"] : ["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
+      <TermStrip ids={noKklCable ? ["ecu", "uds", "can", "elm327"] : ["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
 
       <div className="ecu-bar">
         <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={setFamily} />

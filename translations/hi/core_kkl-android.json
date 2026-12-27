@@ -1,3 +1,4 @@
 {
- "c-kkl-android-1": "KKL और K+DCAN केबल अभी Android पर काम नहीं करतीं। PC और Mac पर करती हैं।"
+ "c-kkl-android-1": "K+DCAN केबल अभी Android पर नहीं चलते। PC और Mac पर चलते हैं।",
+ "c-kkl-android-2": "Android फ़ोन पर KKL केबल से Caruspex फ़िलहाल सिर्फ़ पढ़ता है। मिटाना, एक्चुएटर परीक्षण और बेसिक सेटिंग PC या Mac पर होते हैं।"
 }

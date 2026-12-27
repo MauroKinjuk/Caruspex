@@ -1,3 +1,4 @@
 {
- "c-kkl-android-1": "KKL ケーブルと K+DCAN ケーブルは Android ではまだ使えません。PC と Mac では使えます。"
+ "c-kkl-android-1": "K+DCAN ケーブルは Android ではまだ使えません。PC と Mac では使えます。",
+ "c-kkl-android-2": "Android スマートフォンの KKL ケーブルでは、Caruspex は今のところ読み取りだけを行います。消去、アクチュエーターテスト、基本設定は PC または Mac で行えます。"
 }

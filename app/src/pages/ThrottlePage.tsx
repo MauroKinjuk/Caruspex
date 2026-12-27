@@ -11,7 +11,7 @@ import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from "../components/ui";
 import { fixed, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
-import { throttleOnPhone, useKLinePages } from "../state/kLine";
+import { throttleOnPhone, useBasicSettings } from "../state/kLine";
 import { useLiveValues } from "../state/liveView";
 import { useSession } from "../state/session";
 import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
@@ -34,7 +34,7 @@ export default function ThrottlePage() {
   const ports = usePorts(tr, (device, description) => (description ? `${device}  ${description}` : device));
   const [messageBox, showMessage] = useMessageBox();
   // Without a way to the engine unit only watching and the last card are left.
-  const kLine = useKLinePages();
+  const kLine = useBasicSettings();
 
   const [kklConnected, setKklConnected] = useState(false);
   const [identification, setIdentification] = useState("");

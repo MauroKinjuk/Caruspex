@@ -43,7 +43,25 @@ fn measured_rows(values: &[MeasuringValue]) -> Vec<LiveRow> {
     rows
 }
 
+/// A KKL cable on a phone only reads until somebody has tried it on a car:
+/// no clearing, no output test, no basic settings. TP 2.0 is not touched.
+fn only_reads(android: bool, on_can: bool) -> bool {
+    android && !on_can
+}
+
+fn only_reads_text() -> String {
+    l(
+        "Über ein KKL-Kabel am Android-Handy liest Caruspex vorerst nur. Löschen, Stellgliedtest und Grundeinstellung gehen am PC oder Mac.",
+        "Over a KKL cable on an Android phone Caruspex only reads for now. Clearing, the output test and basic settings work on a PC or Mac.",
+    )
+    .to_string()
+}
+
 impl Worker {
+    fn kkl_only_reads(&self) -> bool {
+        only_reads(cfg!(target_os = "android"), self.kkl_on_can)
+    }
+
     /// The VAG session for a choice of the port lists: a serial port with a
     /// KKL cable, "j2534:<driver>" for the K-line of a PassThru device, or
     /// "tp20" for TP 2.0 on the CAN interface of the current connection.
@@ -76,8 +94,14 @@ impl Worker {
             vag.set_baud_fallback(true);
             return Ok(Box::new(vag));
         }
-        let mut stream = KLineStream::new();
-        stream.open(device, 9600)?;
+        #[cfg(target_os = "android")]
+        let stream = KLineStream::over(crate::android::open_kkl_cable(device, 9600)?, 9600);
+        #[cfg(not(target_os = "android"))]
+        let stream = {
+            let mut stream = KLineStream::new();
+            stream.open(device, 9600)?;
+            stream
+        };
         // Some units answer at 10400 baud after the wake-up address (Audi A6
         // C5 1.8T, issue 69); the session tries it when the sync byte comes
         // garbled and keeps the rate per address.
@@ -250,6 +274,10 @@ impl Worker {
             );
             return;
         }
+        if self.kkl_only_reads() {
+            self.kkl_message(only_reads_text(), true);
+            return;
+        }
         // The driver refuses it as well; asked here, nothing says it runs.
         if self
             .kwp
@@ -348,6 +376,12 @@ impl Worker {
                 );
                 return;
             }
+        };
+        // The page has no such button there; this is the lock behind it.
+        let clear_attempts = if self.kkl_only_reads() {
+            0
+        } else {
+            clear_attempts
         };
         let (present, with_faults, silence) = self.scan_vag_units(probe.as_mut(), clear_attempts);
         drop(probe);
@@ -607,6 +641,10 @@ impl Worker {
             );
             return;
         }
+        if self.kkl_only_reads() {
+            self.kkl_message(only_reads_text(), true);
+            return;
+        }
         self.busy(true);
         let result = self.kwp.as_mut().map(|k| k.actuator_test());
         self.busy(false);
@@ -615,5 +653,17 @@ impl Worker {
             Some(Err(error)) => self.kkl_message(error, true),
             None => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::only_reads;
+
+    #[test]
+    fn a_cable_on_a_phone_only_reads() {
+        assert!(only_reads(true, false));
+        assert!(!only_reads(true, true), "TP 2.0 over Wi-Fi stays as it was");
+        assert!(!only_reads(false, false), "nothing changes on a computer");
     }
 }

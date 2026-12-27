@@ -44,6 +44,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
+import android.os.Process
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.provider.Settings
@@ -68,6 +69,7 @@ import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSArray
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import com.hoho.android.usbserial.driver.FtdiSerialDriver
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
 import com.hoho.android.usbserial.util.SerialInputOutputManager
@@ -81,6 +83,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.locks.LockSupport
 
 @InvokeArg
 class LinkArgs {
@@ -149,6 +152,30 @@ class BleSetupArgs {
 class UsbArgs {
   var device: String = ""
   var baud: Int = 38400
+  // A KKL cable: single bytes have to come through at once.
+  var kline: Boolean = false
+}
+
+@InvokeArg
+class UsbLineArgs {
+  var id: Int = 0
+  var baud: Int = 9600
+  var even: Boolean = false
+}
+
+@InvokeArg
+class UsbBreakArgs {
+  var id: Int = 0
+  var on: Boolean = false
+}
+
+/** Switches of the break line: when, in microseconds, and whether it goes low. */
+@InvokeArg
+class UsbClockArgs {
+  var id: Int = 0
+  var at: LongArray = LongArray(0)
+  var low: BooleanArray = BooleanArray(0)
+  var total: Long = 0
 }
 
 @InvokeArg
@@ -190,9 +217,8 @@ private class Inbox {
     }
   }
 
-  fun clear() {
-    synchronized(lock) { buffer.reset() }
-  }
+  /** Forgets what is there and says how much it was. */
+  fun clear(): Int = synchronized(lock) { buffer.size().also { buffer.reset() } }
 
   fun close() {
     synchronized(lock) {
@@ -501,6 +527,71 @@ private class UsbLink(private val port: UsbSerialPort) : Link(), SerialInputOutp
     } catch (_: Exception) {
       false
     }
+
+  fun setLine(baud: Int, even: Boolean): Boolean =
+    try {
+      val parity = if (even) UsbSerialPort.PARITY_EVEN else UsbSerialPort.PARITY_NONE
+      port.setParameters(baud, 8, UsbSerialPort.STOPBITS_1, parity)
+      true
+    } catch (_: Exception) {
+      false
+    }
+
+  fun setBreak(on: Boolean): Boolean =
+    try {
+      port.setBreak(on)
+      true
+    } catch (_: Exception) {
+      // Gone, or a chip whose driver has no break.
+      false
+    }
+
+  /**
+   * Switches the break line at fixed times. The 5-baud wake-up address of
+   * the K-line allows 10 ms per bit, and a call from the Rust side waits for
+   * the main thread each time, so the whole pattern runs here. What came in
+   * meanwhile is the echo of the breaks and is dropped.
+   */
+  fun clockBreaks(at: LongArray, low: BooleanArray, total: Long): JSObject {
+    val began = JSArray()
+    val done = JSArray()
+    var ok = at.size == low.size
+    val thread = Process.myTid()
+    val priority = Process.getThreadPriority(thread)
+    Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
+    val start = System.nanoTime()
+    val since = { (System.nanoTime() - start) / 1000 }
+    try {
+      for (i in at.indices) {
+        if (!ok) break
+        waitUntil(start + at[i] * 1000)
+        began.put(since())
+        ok = setBreak(low[i])
+        done.put(since())
+      }
+      if (ok) waitUntil(start + total * 1000) else setBreak(false)
+    } finally {
+      Process.setThreadPriority(priority)
+    }
+    val end = since()
+    val result = JSObject()
+    result.put("echo", inbox.clear())
+    result.put("began", began)
+    result.put("done", done)
+    result.put("end", end)
+    result.put("ok", ok)
+    result.put("sinceEnd", since() - end)
+    return result
+  }
+
+  /** Sleeps most of the way and spins the rest: a sleep ends late. */
+  private fun waitUntil(nanos: Long) {
+    while (true) {
+      val left = nanos - System.nanoTime()
+      if (left <= 0) return
+      if (left > 3_000_000) LockSupport.parkNanos(left - 2_000_000) else Thread.yield()
+    }
+  }
 
   override fun close() {
     try { io.stop() } catch (_: Exception) {}
@@ -1157,9 +1248,45 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
       } catch (_: Exception) {
         // Not every chip has the lines.
       }
+      if (args.kline) {
+        // An FTDI chip collects bytes for 16 ms otherwise, and KWP1281
+        // answers every single one.
+        try { (port as? FtdiSerialDriver.FtdiSerialPort)?.setLatencyTimer(1) } catch (_: Exception) {}
+      }
       val result = JSObject()
       result.put("id", remember(UsbLink(port)))
       invoke.resolve(result)
+    }
+  }
+
+  private fun usbLink(id: Int): UsbLink? = links[id] as? UsbLink
+
+  @Command
+  fun usbLine(invoke: Invoke) {
+    val args = invoke.parseArgs(UsbLineArgs::class.java)
+    background(invoke) {
+      val result = JSObject()
+      result.put("ok", usbLink(args.id)?.setLine(args.baud, args.even) ?: false)
+      invoke.resolve(result)
+    }
+  }
+
+  @Command
+  fun usbBreak(invoke: Invoke) {
+    val args = invoke.parseArgs(UsbBreakArgs::class.java)
+    background(invoke) {
+      val result = JSObject()
+      result.put("ok", usbLink(args.id)?.setBreak(args.on) ?: false)
+      invoke.resolve(result)
+    }
+  }
+
+  @Command
+  fun usbClock(invoke: Invoke) {
+    val args = invoke.parseArgs(UsbClockArgs::class.java)
+    background(invoke) {
+      val link = usbLink(args.id) ?: throw IllegalStateException("not found")
+      invoke.resolve(link.clockBreaks(args.at, args.low, args.total))
     }
   }
 

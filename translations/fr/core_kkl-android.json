@@ -1,3 +1,4 @@
 {
- "c-kkl-android-1": "Les câbles KKL et K+DCAN ne fonctionnent pas encore sur Android. Sur un PC et un Mac, oui."
+ "c-kkl-android-1": "Les câbles K+DCAN ne fonctionnent pas encore sur Android. Sur un PC et un Mac, oui.",
+ "c-kkl-android-2": "Avec un câble KKL sur un téléphone Android, Caruspex ne fait que lire pour l'instant. L'effacement, le test des actionneurs et les réglages de base se font sur PC ou Mac."
 }

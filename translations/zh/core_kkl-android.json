@@ -1,3 +1,4 @@
 {
- "c-kkl-android-1": "KKL 和 K+DCAN 线缆在 Android 上还不能用。在电脑和 Mac 上可以用。"
+ "c-kkl-android-1": "K+DCAN 线缆在 Android 上还不能使用。在 PC 和 Mac 上可以。",
+ "c-kkl-android-2": "在 Android 手机上通过 KKL 线缆，Caruspex 目前只能读取。清除、执行器测试和基本设定需要在 PC 或 Mac 上进行。"
 }

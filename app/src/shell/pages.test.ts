@@ -29,12 +29,14 @@ test("pages built on demand hear only what they started themselves", () => {
   }
 });
 
-test("iOS leaves out the pages that need a cable, and no group loses its heading", () => {
+test("phones leave out the pages whose cable they cannot use, and no group loses its heading", () => {
   const lines = list.split("\n").filter((line) => /^  \{ id: "/.test(line));
   const id = (line: string) => /id: "([^"]+)"/.exec(line)![1]!;
-  expect(lines.filter((line) => /cable: true/.test(line)).map(id)).toEqual(["scan", "first-test", "kkl", "bmw"]);
-  const all = lines.map((line) => ({ id: id(line), cable: /cable: true/.test(line), bottom: /bottom: true/.test(line), section: /section: /.test(line) ? () => id(line) : undefined }) as unknown as PageEntry);
-  expect(leaveOut(all, (p) => p.cable === true).filter((p) => p.section).map((p) => [p.id, p.section!()])).toEqual([
+  const cable = (line: string) => /cable: "(\w+)"/.exec(line)?.[1];
+  expect(lines.filter((line) => cable(line) === "kkl").map(id)).toEqual(["scan", "first-test", "kkl"]);
+  expect(lines.filter((line) => cable(line) === "kdcan").map(id)).toEqual(["bmw"]);
+  const all = lines.map((line) => ({ id: id(line), cable: cable(line), bottom: /bottom: true/.test(line), section: /section: /.test(line) ? () => id(line) : undefined }) as unknown as PageEntry);
+  expect(leaveOut(all, (p) => p.cable !== undefined).filter((p) => p.section).map((p) => [p.id, p.section!()])).toEqual([
     ["todo", "todo"],
     ["live", "live"],
     ["ecus", "ecus"],

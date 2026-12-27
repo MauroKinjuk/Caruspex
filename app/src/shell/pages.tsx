@@ -4,7 +4,7 @@ import { lazy, type ComponentType } from "react";
 import type { IconName } from "../components/Icon";
 import { t } from "../i18n";
 import { leaveOut } from "./navGroups";
-import { isIos, noKLineCable } from "../lib/platform";
+import { noKLineCable, noKklCable } from "../lib/platform";
 import DashboardPage from "../pages/DashboardPage";
 import ConnectPage from "../pages/ConnectPage";
 import HealthPage from "../pages/HealthPage";
@@ -15,10 +15,8 @@ import XrayPage from "../pages/XrayPage";
 import ToolsPage from "../pages/ToolsPage";
 import MonitorPage from "../pages/MonitorPage";
 import ServicePage from "../pages/ServicePage";
-import BoardPage from "../pages/BoardPage";
 import LivePage from "../pages/LivePage";
 import TripPage from "../pages/TripPage";
-import PerformancePage from "../pages/PerformancePage";
 import TunePage from "../pages/TunePage";
 import BatteryPage from "../pages/BatteryPage";
 import EvPage from "../pages/EvPage";
@@ -30,16 +28,18 @@ import KklToolsPage from "../pages/KklToolsPage";
 import KklFirstTestPage from "../pages/KklFirstTestPage";
 import BmwPage from "../pages/BmwPage";
 import VehiclesPage from "../pages/VehiclesPage";
-import LexiconPage from "../pages/LexiconPage";
 import GlossaryPage from "../pages/GlossaryPage";
 import DrivePage from "../pages/DrivePage";
 import GaragePage from "../pages/GaragePage";
 import AdapterPage from "../pages/AdapterPage";
 import SettingsPage from "../pages/SettingsPage";
 
-// Loaded when it is opened: it needs a recording, and hears no event that
-// could come before it is there.
+// Loaded when they are opened: they hear no event that could come before they
+// are there, and not everybody opens them.
+const BoardPage = lazy(() => import("../pages/BoardPage"));
 const ComparePage = lazy(() => import("../pages/ComparePage"));
+const LexiconPage = lazy(() => import("../pages/LexiconPage"));
+const PerformancePage = lazy(() => import("../pages/PerformancePage"));
 
 const MW = "caruspex::MainWindow";
 const US = "caruspex::Usability";
@@ -93,11 +93,9 @@ export interface PageEntry {
   // stores or from what it started itself. All others are built at start,
   // because they collect while nobody looks at them.
   onDemand?: boolean;
-  // Talks over a KKL cable or K+DCAN, which no phone has (noKLineCable).
-  cable?: boolean;
-  // Such a page that also works over TP 2.0 on a CAN interface: on Android it
-  // is there while one is connected (useKLinePages).
-  tp20?: boolean;
+  // Talks over a KKL cable, or over K+DCAN: left out where the cable has no
+  // way to the car (platform.ts).
+  cable?: "kkl" | "kdcan";
   component: ComponentType;
 }
 
@@ -123,11 +121,11 @@ const ALL_PAGES: PageEntry[] = [
   { id: "tools", icon: "shield", label: () => t(MW, "Prüfen und AU"), component: ToolsPage, pro: true },
   { id: "monitor", icon: "stethoscope", label: () => t(MW, "Bauteilprüfung"), component: MonitorPage, pro: true },
   { id: "service", icon: "wrench", label: () => t("caruspex::ServicePage", "Service"), component: ServicePage, onDemand: true },
-  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), section: () => t(MW, "Ältere Autos (K-Line)"), component: ScanPage, pro: true, cable: true, tp20: true },
-  { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, onDemand: true, pro: true, cable: true },
+  { id: "scan", icon: "cable", label: () => t(MW, "Steuergeräte über KKL"), section: () => t(MW, "Ältere Autos (K-Line)"), component: ScanPage, pro: true, cable: "kkl" },
+  { id: "first-test", icon: "check-circle", label: () => t(MW, "Erster Test am Auto"), component: KklFirstTestPage, onDemand: true, pro: true, cable: "kkl" },
   { id: "throttle", icon: "throttle", label: () => t(MW, "Drosselklappe"), component: ThrottlePage, pro: true },
-  { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true, cable: true, tp20: true },
-  { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, onDemand: true, pro: true, cable: true },
+  { id: "kkl", icon: "sliders", label: () => t(MW, "Anpassung und Stellglieder"), component: KklToolsPage, pro: true, cable: "kkl" },
+  { id: "bmw", icon: "car", label: () => t(MW, "BMW über K-Line"), component: BmwPage, onDemand: true, pro: true, cable: "kdcan" },
   { id: "vehicles", icon: "car", label: () => t(MW, "Fahrzeuge"), section: () => t(MW, "Wissen"), component: VehiclesPage, onDemand: true, pro: true },
   { id: "lexicon", icon: "book", label: () => t(MW, "Fehlercode-Lexikon"), component: LexiconPage, onDemand: true, pro: true },
   { id: "glossary", icon: "help", label: () => t(US, "Glossar"), component: GlossaryPage, onDemand: true },
@@ -136,7 +134,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "settings", icon: "settings", label: () => t(MW, "Einstellungen"), bottom: true, component: SettingsPage, onDemand: true },
 ];
 
-export const PAGES: PageEntry[] = noKLineCable ? leaveOut(ALL_PAGES, (p) => p.cable === true && (isIos || !p.tp20)) : ALL_PAGES;
+export const PAGES: PageEntry[] = noKLineCable ? leaveOut(ALL_PAGES, (p) => p.cable === "kdcan" || (noKklCable && p.cable === "kkl")) : ALL_PAGES;
 
 export function isPageId(name: string): name is PageId {
   return PAGES.some((p) => p.id === name);

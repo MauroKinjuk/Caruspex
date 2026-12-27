@@ -14,6 +14,7 @@ import { Icon, type IconName } from "../components/Icon";
 import { toast } from "../components/Toast";
 import { Button, Card, Check, Note, Page, PageHeader, Select, Spinner, type Option } from "../components/ui";
 import { translator } from "../i18n";
+import { isAndroid } from "../lib/platform";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { ISSUE_PAGE, SecurityLink } from "../shell/ShareRecording";
@@ -295,7 +296,7 @@ export default function KklFirstTestPage() {
     if (report?.kind === "car") {
       lines.push(
         `Checklist: ignition on and engine off ${checks.ignition ? "yes" : "no"}, cable in the socket ${checks.plugged ? "yes" : "no"}, ` +
-          `directly on the computer ${checks.direct ? "yes" : "no"}, no other diagnostic program ${checks.alone ? "yes" : "no"}`,
+          `directly on the ${isAndroid ? "phone" : "computer"} ${checks.direct ? "yes" : "no"}, no other diagnostic program ${checks.alone ? "yes" : "no"}`,
       );
     }
     return lines;
@@ -366,7 +367,9 @@ export default function KklFirstTestPage() {
               {tr("Das Kabel steckt fest in der OBD-Buchse")}
             </Check>
             <Check checked={checks.direct} onChange={(v) => setChecks((c) => ({ ...c, direct: v }))}>
-              {tr("Das Kabel hängt direkt am Rechner, nicht an einem USB-Hub")}
+              {isAndroid
+                ? tr("Das Kabel steckt mit einem OTG-Adapter direkt am Handy, nicht an einem USB-Hub")
+                : tr("Das Kabel hängt direkt am Rechner, nicht an einem USB-Hub")}
             </Check>
             <Check checked={checks.alone} onChange={(v) => setChecks((c) => ({ ...c, alone: v }))}>
               {tr("Kein anderes Diagnoseprogramm ist offen")}
@@ -430,7 +433,9 @@ export default function KklFirstTestPage() {
       {report ? (
         <Card title={tr("Bericht")} icon="file">
           <p className="subtle wrap">
-            {tr(
+            {isAndroid
+              ? tr("Schick mir das Ergebnis über das Formular auf GitHub, das hilft am meisten. Ohne Haken sind FIN und Wegfahrsperren-Nummer gekürzt.")
+              : tr(
               "Der Bericht kommt als Text und als JSON in den Einstellungsordner von Caruspex. Schick ihn mir über das Formular auf GitHub, das hilft am meisten. Ohne Haken sind FIN und Wegfahrsperren-Nummer gekürzt.",
             )}
           </p>
@@ -438,9 +443,12 @@ export default function KklFirstTestPage() {
             {tr("FIN und Wegfahrsperren-Nummer vollständig mitschicken")}
           </Check>
           <div className="ws-bar">
-            <Button variant="primary" icon="download" onClick={() => void save()}>
-              {tr("Bericht speichern")}
-            </Button>
+            {/* A phone shows nobody the folder the files would go to. */}
+            {isAndroid ? null : (
+              <Button variant="primary" icon="download" onClick={() => void save()}>
+                {tr("Bericht speichern")}
+              </Button>
+            )}
             {saved ? (
               <Button icon="file" onClick={() => void call("kkl_test_reveal", { path: saved.text })}>
                 {tr("Im Ordner zeigen")}
