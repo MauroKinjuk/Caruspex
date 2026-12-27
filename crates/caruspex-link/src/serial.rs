@@ -409,6 +409,40 @@ fn temporary(error: &std::io::Error) -> bool {
     )
 }
 
+/// fRtsControl is bits 12 and 13 of the DCB flag word. serialport sets it to
+/// RTS_CONTROL_DISABLE for FlowControl::None, and with that setting the
+/// adapter's replies do not reach the port: on an OpenDIAG adapter the probe
+/// got no answer to ATZ, and the same port read the banner once the bits were
+/// RTS_CONTROL_ENABLE. Only these bits change; flow control stays off.
+#[cfg(any(windows, test))]
+const RTS_CONTROL_MASK: u32 = 0b11 << 12;
+#[cfg(any(windows, test))]
+const RTS_CONTROL_ENABLE: u32 = 1 << 12;
+
+#[cfg(any(windows, test))]
+fn with_rts_control_enabled(flags: u32) -> u32 {
+    (flags & !RTS_CONTROL_MASK) | RTS_CONTROL_ENABLE
+}
+
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn enable_rts_control(port: &serialport::COMPort) {
+    use std::os::windows::io::AsRawHandle;
+
+    use windows_sys::Win32::Devices::Communication::{DCB, GetCommState, SetCommState};
+    use windows_sys::Win32::Foundation::HANDLE;
+
+    let handle = port.as_raw_handle() as HANDLE;
+    // SAFETY: a DCB is plain data, and GetCommState fills in the whole struct.
+    let mut dcb: DCB = unsafe { std::mem::zeroed() };
+    dcb.DCBlength = std::mem::size_of::<DCB>() as u32;
+    if unsafe { GetCommState(handle, &mut dcb) } == 0 {
+        return;
+    }
+    dcb._bitfield = with_rts_control_enabled(dcb._bitfield);
+    unsafe { SetCommState(handle, &dcb) };
+}
+
 impl Serial {
     pub fn new() -> Self {
         Self::default()
@@ -428,14 +462,25 @@ impl Serial {
         if !baud_supported(baud) {
             return Err(unsupported_baud(baud));
         }
-        let opened = serialport::new(device, baud)
+        let builder = serialport::new(device, baud)
             .data_bits(DataBits::Eight)
             .parity(Parity::None)
             .stop_bits(StopBits::One)
             .flow_control(FlowControl::None)
             .dtr_on_open(true)
-            .timeout(Duration::from_millis(60))
-            .open();
+            .timeout(Duration::from_millis(60));
+        // Windows: the port is opened natively so that its RTS control can be
+        // changed before the first byte goes out (see enable_rts_control).
+        #[cfg(windows)]
+        let opened = builder.open_native().map(|mut port| {
+            enable_rts_control(&port);
+            // SetCommState lowers the DTR line that dtr_on_open raised, and the
+            // adapter sends nothing while DTR is low, so DTR goes up again.
+            let _ = port.write_data_terminal_ready(true);
+            Box::new(port) as Box<dyn SerialPort>
+        });
+        #[cfg(not(windows))]
+        let opened = builder.open();
         let mut port = match opened {
             Ok(port) => port,
             Err(e) => return Err(open_error(device, baud, &e)),
@@ -688,6 +733,22 @@ impl Transport for SerialTransport {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rts_control_is_enabled_and_other_dcb_bits_are_kept() {
+        // fBinary (bit 0) and DTR control enabled (bits 4 and 5) stay as they are.
+        let before = 1 | (1 << 4);
+        assert_eq!(with_rts_control_enabled(before), 1 | (1 << 4) | (1 << 12));
+        // RTS_CONTROL_HANDSHAKE (2) is replaced, not added to.
+        assert_eq!(
+            with_rts_control_enabled(2 << 12) & RTS_CONTROL_MASK,
+            RTS_CONTROL_ENABLE
+        );
+        assert_eq!(
+            with_rts_control_enabled(RTS_CONTROL_ENABLE),
+            RTS_CONTROL_ENABLE
+        );
+    }
 
     #[test]
     fn usb_ids_come_out_of_the_hardware_id() {
