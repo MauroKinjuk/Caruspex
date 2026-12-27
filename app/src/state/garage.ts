@@ -968,9 +968,6 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
   };
 }
 
-// What the owner said about a car and how it was connected, out of a backup.
-// The file may come from anywhere: a wrong type would make the backend refuse
-// the whole garage, and a path on another computer would be asked for.
 // The tank size of a backup, only when it is a positive number of litres.
 function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
   if (typeof c.tankLitres !== "number" || !Number.isFinite(c.tankLitres) || c.tankLitres <= 0) return {};
@@ -978,6 +975,9 @@ function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
   return { tankLitres: c.tankLitres, ...source };
 }
 
+// What the owner said about a car and how it was connected, out of a backup.
+// The file may come from anywhere: a wrong type would make the backend refuse
+// the whole garage, and a path on another computer would be asked for.
 function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   const out: Partial<GarageCar> = {};
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";
