@@ -369,8 +369,52 @@ pub(crate) struct GarageCar {
     pub dedicated_adapters: Vec<AdapterKey>,
     /// Named tables of points `[x, y]` of this car, which an equation looks
     /// up with `INTERP(expr:'name')`.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(
+        default,
+        skip_serializing_if = "BTreeMap::is_empty",
+        deserialize_with = "lenient_lookup_tables"
+    )]
     pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
+}
+
+/// Reads `lookupTables` leniently so a hand-edited or malformed table does not
+/// make the whole car fail to load. A non-object becomes empty, and any entry
+/// whose value is not a list of finite `[x, y]` pairs is skipped while valid
+/// tables are kept.
+pub(crate) fn lenient_lookup_tables<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<BTreeMap<String, Vec<[f64; 2]>>, D::Error> {
+    let raw = serde_json::Value::deserialize(deserializer)?;
+    let Some(obj) = raw.as_object() else {
+        return Ok(BTreeMap::new());
+    };
+    let mut out = BTreeMap::new();
+    for (name, value) in obj {
+        let Some(points) = value.as_array() else {
+            continue;
+        };
+        let mut table = Vec::with_capacity(points.len());
+        let mut valid = true;
+        for point in points {
+            let Some(pair) = point.as_array().filter(|p| p.len() == 2) else {
+                valid = false;
+                break;
+            };
+            let (Some(x), Some(y)) = (pair[0].as_f64(), pair[1].as_f64()) else {
+                valid = false;
+                break;
+            };
+            if !x.is_finite() || !y.is_finite() {
+                valid = false;
+                break;
+            }
+            table.push([x, y]);
+        }
+        if valid {
+            out.insert(name.clone(), table);
+        }
+    }
+    Ok(out)
 }
 
 #[derive(Serialize, Deserialize)]
@@ -1233,5 +1277,33 @@ mod lookup_tables_tests {
             hand[0].lookup_tables["sender"],
             vec![[0.5, 100.0], [4.5, -0.25]]
         );
+    }
+
+    #[test]
+    fn malformed_lookup_tables_do_not_drop_the_car() {
+        let (cars, lost) = parse(
+            r#"{ "version": 2, "cars": [
+                { "id": "null-tables", "name": "Null", "lookupTables": null },
+                { "id": "str-tables", "name": "Str", "lookupTables": "not-an-object" },
+                { "id": "mixed", "name": "Mixed", "lookupTables": {
+                    "good": [[0, 0], [100, 100]],
+                    "empty": [],
+                    "triple": [[0, 0, 0]],
+                    "a": "x",
+                    "non_array": "nope",
+                    "non_number": [["a", 1]]
+                } }
+            ] }"#,
+        );
+        assert!(!lost);
+        assert_eq!(cars.len(), 3);
+        assert!(cars[0].lookup_tables.is_empty());
+        assert!(cars[1].lookup_tables.is_empty());
+        assert_eq!(cars[2].lookup_tables.len(), 2);
+        assert_eq!(
+            cars[2].lookup_tables["good"],
+            vec![[0.0, 0.0], [100.0, 100.0]]
+        );
+        assert_eq!(cars[2].lookup_tables["empty"], Vec::<[f64; 2]>::new());
     }
 }

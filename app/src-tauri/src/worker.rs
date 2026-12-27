@@ -44,7 +44,6 @@ mod kkl;
 pub(crate) mod kkl_test;
 mod link;
 mod live;
-mod lookup_tables;
 mod own_values;
 mod reconnect;
 mod truck;
@@ -323,10 +322,8 @@ pub(crate) fn spawn_with_user_pids(
     writes: Option<PathBuf>,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
-    garage_path: Option<PathBuf>,
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
-    worker.garage_path = garage_path;
     worker.writes.keep_in(writes);
     worker.user_pids = user_pids;
     worker
@@ -470,8 +467,8 @@ pub struct Worker {
     custom_turn: bool,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
-    /// The garage, for the named lookup tables of the connected car.
-    garage_path: Option<PathBuf>,
+    /// Checked and sorted named lookup tables of the connected car.
+    lookup_tables: caruspex_record::LookupTables,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -626,7 +623,7 @@ impl Worker {
             custom_turn: false,
             user_pids: Arc::new(Mutex::new(Vec::new())),
             user_pids_path: None,
-            garage_path: None,
+            lookup_tables: caruspex_record::LookupTables::new(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             kept: kept::Kept::default(),

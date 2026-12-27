@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-interp-lookup-tables-1",
+  "de": "Eine INTERP-Tabelle braucht mindestens zwei Punkte.",
+  "en": "An INTERP table needs at least two points."
+ },
+ {
+  "id": "c-interp-lookup-tables-2",
+  "de": "Unbekannte INTERP-Tabelle",
+  "en": "Unknown INTERP table"
+ }
+]

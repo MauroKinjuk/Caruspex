@@ -265,7 +265,7 @@ impl Worker {
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
             // between ticks.
-            let lookup_tables = self.lookup_tables();
+            let lookup_tables = self.lookup_tables.clone();
             let sessions = &mut self.sessions;
             let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
