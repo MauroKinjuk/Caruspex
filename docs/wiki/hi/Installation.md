@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # इंस्टॉल करना
 
 हर वर्शन [रिलीज़ पेज](https://github.com/SenseiIssei/Caruspex/releases/latest) पर है। नीचे के लिंक हमेशा सबसे नया वर्शन
@@ -11,7 +11,7 @@
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | लगभग हर डिस्ट्रीब्यूशन पर चलता है |
 | Debian, Ubuntu | [.deb पैकेज](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 और नया | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bit ARM, यानी लगभग हर फ़ोन |
-| iPhone, iPad | अभी कोई नहीं | TestFlight से टेस्ट में है, App Store में नहीं |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight से टेस्ट में है, App Store में नहीं |
 
 Windows और macOS के पैकेज **किसी पेड सर्टिफ़िकेट से साइन नहीं हैं**, इसलिए पहली बार चलाने से पहले सिस्टम एक बार पूछता है।
 फ़ाइल असली है यह कैसे पक्का करें, यह [अपडेट और डाउनलोड की जाँच](Updates-and-verifying-downloads.md) पर है।
@@ -61,8 +61,8 @@ APK खोलें और अपने ब्राउज़र को एक �
 
 ## iPhone और iPad
 
-ऐप मौजूद है और Apple के TestFlight से टेस्ट में है। यह **अभी App Store में नहीं है**, इसलिए कोई सार्वजनिक डाउनलोड नहीं है।
-यह क्या कर पाएगा और क्या नहीं, यह [फ़ोन और टैबलेट](Phones-and-tablets.md#iphone-and-ipad) पर है।
+ऐप मौजूद है और Apple के [TestFlight](https://testflight.apple.com/join/R3R5avF2) से टेस्ट में है। यह **अभी App Store में नहीं है**।
+यह क्या कर सकता है और क्या नहीं, यह [फ़ोन और टैबलेट](Phones-and-tablets.md#iphone-and-ipad) पर है।
 
 ## सिर्फ़ कमांड लाइन टूल
 

@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Handys und Tablets
 
 Die Handy-App ist dasselbe Programm wie am Computer, mit einem Aufbau für kleine Bildschirme. **Weder die Android- noch die
@@ -25,7 +25,7 @@ Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wi
 
 ## iPhone und iPad
 
-Die App ist über TestFlight im Test und **noch nicht im App Store**.
+Die App ist über [TestFlight](https://testflight.apple.com/join/R3R5avF2) im Test und **noch nicht im App Store**.
 
 | Geht | Geht nicht |
 |---|---|

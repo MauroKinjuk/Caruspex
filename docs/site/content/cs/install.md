@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone a iPad
 
-Aplikace pro iPhone se testuje přes TestFlight a v App Storu zatím není.
+Aplikace pro iPhone se testuje přes [TestFlight](iphone.md) a v App Storu zatím není.
 
 ## Jen nástroj pro příkazový řádek
 

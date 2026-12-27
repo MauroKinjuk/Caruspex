@@ -97,7 +97,7 @@ DESCRIPTION_WIDTH = 155
 
 # The menu: (group key in _site.json, [pages]). The order is the reading order.
 GROUPS = [
-    ("group_start", ["index", "install", "first-steps", "connect"]),
+    ("group_start", ["index", "install", "iphone", "first-steps", "connect"]),
     (
         "group_interfaces",
         [
@@ -610,7 +610,8 @@ def catalogue() -> tuple[int, int]:
 
 
 def home(
-    lang: str, site: dict[str, str], titles: dict[str, str], body: str, thanked: list[sponsors.Sponsor], problems: Problems
+    lang: str, site: dict[str, str], titles: dict[str, str], body: str, iphone: str, thanked: list[sponsors.Sponsor],
+    problems: Problems,
 ) -> dict[str, str]:
     """The parts of home.html from the rendered index.md. The page must have
     its five sections and, under "What it does", one point per FEATURES."""
@@ -667,6 +668,13 @@ def home(
         )
         panels.append(f'<div class="panel"><h3><span>{number}</span>{title}</h3>{text}</div>')
 
+    # The part for iPhone and iPad: the first paragraph and the button of iphone.md.
+    apple = re.search(r'(<p>.*?</p>)\s*<p class="go">(.*?)</p>', iphone, re.S)
+    how = re.search(r"<h2 [^>]*>(.*?)(?:<a |</h2>)", iphone, re.S)
+    if not apple or not how:
+        problems.add(f"content/{lang}/iphone.md", "the page needs a paragraph, the TestFlight link and a heading below them")
+        return {}
+
     makes, models = catalogue()
     known = len(set(re.findall(r"3[ .,\u00a0\u202f']?400", ways[1])))
     if not known:
@@ -700,6 +708,8 @@ def home(
         "rows": "".join(rows),
         "start_heading": re.match(heading, start).group(1),  # type: ignore[union-attr]
         "panels": "".join(panels),
+        "iphone": f"<h2>{html.escape(titles['iphone'])}</h2>{apple.group(1)}"
+                  f'<p class="go">{apple.group(2)}<a class="button quiet" href="iphone.html">{how.group(1).strip()}</a></p>',
         "begin": begin_heading + begin_list,
         "note": '<div class="note">' + begin_note,
         "without_heading": re.match(heading, without).group(1),  # type: ignore[union-attr]
@@ -933,6 +943,10 @@ def build(out: str) -> Problems:
                 problems.add(page.where, "must start with '# ' and the page title")
             text_problems(page.where, text, problems)
             bodies[slug] = page.render(text)
+            if slug == "iphone":
+                # The line that is nothing but the invitation becomes a button.
+                bodies[slug] = re.sub(r'<p><a (href="https://testflight\.apple\.com/[^>]*)>([^<]*)</a></p>',
+                                      r'<p class="go"><a class="button" \1>\2</a></p>', bodies[slug])
             rendered[slug] = page
         if len(rendered) != len(PAGES) or any(not site.get(k) for k in SITE_KEYS):
             continue
@@ -951,7 +965,7 @@ def build(out: str) -> Problems:
             description = page_description(rendered[slug], site)
             with open(os.path.join(out, code, f"{slug}.html"), "w", encoding="utf-8", newline="\n") as f:
                 if slug == "index":
-                    more = home(code, site, titles, bodies[slug], thanked, problems)
+                    more = home(code, site, titles, bodies[slug], bodies["iphone"], thanked, problems)
                     f.write(page_html(home_template, code, slug, site, titles, "", description, release, more))
                 else:
                     f.write(page_html(template, code, slug, site, titles, bodies[slug], description, release))

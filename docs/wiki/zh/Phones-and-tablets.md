@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # 手机和平板
 
 手机应用和电脑版是同一个程序，只是布局适配了小屏幕。**Android 版和 iPhone 版都还没有用真实适配器在真实车辆上得到确认**，所以每一份报告都有帮助。
@@ -21,7 +21,7 @@
 
 ## iPhone 和 iPad
 
-应用通过 TestFlight 测试中，**还没有上架 App Store**。
+应用通过 [TestFlight](https://testflight.apple.com/join/R3R5avF2) 测试中，**还没有上架 App Store**。
 
 | 能用 | 不能用 |
 |---|---|

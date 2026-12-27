@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # Installation
 
 Toutes les versions sont sur la [page des versions](https://github.com/SenseiIssei/Caruspex/releases/latest). Les liens ci-dessous vont toujours chercher la plus récente. Ne téléchargez Caruspex que de là : les copies venant d'ailleurs peuvent avoir été modifiées.
@@ -10,7 +10,7 @@ Toutes les versions sont sur la [page des versions](https://github.com/SenseiIss
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | fonctionne sur presque toutes les distributions |
 | Debian, Ubuntu | [Paquet .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 et plus récent | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM 64 bits, soit presque tous les téléphones |
-| iPhone, iPad | aucun pour l'instant | en test via TestFlight, pas sur l'App Store |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | en test via TestFlight, pas sur l'App Store |
 
 Les paquets Windows et macOS **ne sont pas signés avec un certificat payant**, le système demande donc confirmation une fois avant le premier démarrage. Pour vous assurer qu'un fichier est bien le bon, voir [Mises à jour et vérification](Updates-and-verifying-downloads.md).
 
@@ -55,7 +55,7 @@ Ouvrez l'APK et autorisez une fois votre navigateur à installer des application
 
 ## iPhone et iPad
 
-L'application existe et est en test via TestFlight d'Apple. Elle n'est **pas encore sur l'App Store**, il n'y a donc pas de téléchargement public. Ce qu'elle saura faire ou non, c'est dans [Téléphones et tablettes](Phones-and-tablets.md#iphone-and-ipad).
+L'application existe et est en test via [TestFlight](https://testflight.apple.com/join/R3R5avF2) d'Apple. Elle n'est **pas encore sur l'App Store**. Ce qu'elle sait faire ou non, c'est dans [Téléphones et tablettes](Phones-and-tablets.md#iphone-and-ipad).
 
 ## Seulement l'outil en ligne de commande
 

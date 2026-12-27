@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # Instalacja
 
 Każda wersja jest na [stronie wydań](https://github.com/SenseiIssei/Caruspex/releases/latest). Poniższe linki zawsze
@@ -11,7 +11,7 @@ pobierają najnowszą. Pobieraj Caruspex tylko stamtąd: kopie z innych miejsc m
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | działa na prawie każdej dystrybucji |
 | Debian, Ubuntu | [Pakiet .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 i nowszy | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bitowy ARM, czyli prawie każdy telefon |
-| iPhone, iPad | jeszcze brak | w testach przez TestFlight, nie ma go w App Store |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | w testach przez TestFlight, nie ma go w App Store |
 
 Pakiety dla Windows i macOS **nie są podpisane płatnym certyfikatem**, więc system pyta raz przed pierwszym
 uruchomieniem. Jak się upewnić, że plik jest prawdziwy, opisuje strona
@@ -62,8 +62,8 @@ Sklepu Play. Co działa na telefonie, a co nie, opisuje strona [Telefony i table
 
 ## iPhone i iPad
 
-Aplikacja istnieje i jest testowana przez TestFlight od Apple. **Nie ma jej jeszcze w App Store**, więc nie można jej
-publicznie pobrać. Co będzie, a czego nie będzie umiała, opisuje strona [Telefony i tablety](Phones-and-tablets.md#iphone-and-ipad).
+Aplikacja istnieje i jest testowana przez [TestFlight](https://testflight.apple.com/join/R3R5avF2) od Apple. **Nie ma jej jeszcze w App Store**.
+Co umie, a czego nie, opisuje strona [Telefony i tablety](Phones-and-tablets.md#iphone-and-ipad).
 
 ## Tylko narzędzie wiersza poleceń
 

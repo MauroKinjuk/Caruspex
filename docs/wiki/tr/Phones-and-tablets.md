@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Telefonlar ve tabletler
 
 Telefon uygulaması, küçük ekranlara uygun bir düzenle bilgisayardakiyle aynı programdır. **Ne Android ne de iPhone
@@ -24,7 +24,7 @@ uygulaması henüz gerçek bir araçta gerçek bir adaptörle doğrulandı**, bu
 
 ## iPhone ve iPad
 
-Uygulama TestFlight üzerinden test ediliyor ve **henüz App Store'da değil**.
+Uygulama [TestFlight](https://testflight.apple.com/join/R3R5avF2) üzerinden test ediliyor ve **henüz App Store'da değil**.
 
 | Çalışan | Çalışmayan |
 |---|---|

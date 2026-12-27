@@ -31,13 +31,13 @@ Windows, Linux, macOS और Android के लिए ओपन-सोर्स 
 
 **2. डाउनलोड, मुफ़्त और बिना खाते के**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [सभी फ़ाइलें](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [सभी फ़ाइलें](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"। Android: फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता।
 
 **3. लगाएँ, इग्निशन चालू करें, "अडैप्टर खोजें"**
 
-Caruspex दिखाता है कि उसे क्या मिला, एक क्लिक से कनेक्ट होता है। यह केवल पढ़ता है; फ़ॉल्ट मिटाना या कोई पुर्ज़ा चलाना आपसे पूछने के बाद ही करता है। iPhone ऐप TestFlight से जाँचा जा रहा है और अभी App Store में नहीं है। अब तक इसे कुछ ही असली कारों पर आज़माया गया है, इसलिए [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) सबकी मदद करती है।
+Caruspex दिखाता है कि उसे क्या मिला, एक क्लिक से कनेक्ट होता है। यह केवल पढ़ता है; फ़ॉल्ट मिटाना या कोई पुर्ज़ा चलाना आपसे पूछने के बाद ही करता है। iPhone ऐप [TestFlight](https://testflight.apple.com/join/R3R5avF2) से जाँचा जा रहा है और अभी App Store में नहीं है। अब तक इसे कुछ ही असली कारों पर आज़माया गया है, इसलिए [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) सबकी मदद करती है।
 <!-- /start -->
 
 <!-- docs -->

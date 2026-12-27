@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone e iPad
 
-L'app per iPhone è in prova con TestFlight e non è ancora nell'App Store.
+L'app per iPhone è in prova con [TestFlight](iphone.md) e non è ancora nell'App Store.
 
 ## Solo lo strumento a riga di comando
 

@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # Instalace
 
 Všechny verze najdete na [stránce vydání](https://github.com/SenseiIssei/Caruspex/releases/latest). Odkazy níže vždy
@@ -11,7 +11,7 @@ stáhnou tu nejnovější. Caruspex stahujte jen odtud: kopie odjinud mohou být
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | běží téměř na každé distribuci |
 | Debian, Ubuntu | [balíček .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 a novější | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64bitový ARM, tedy téměř každý telefon |
-| iPhone, iPad | zatím nic | testuje se přes TestFlight, v App Storu není |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | testuje se přes TestFlight, v App Storu není |
 
 Balíčky pro Windows a macOS **nejsou podepsané placeným certifikátem**, takže se systém před prvním spuštěním jednou
 zeptá. Jak si ověřit, že je soubor pravý, najdete na stránce
@@ -62,8 +62,8 @@ z Obchodu Play. Co na telefonu funguje a co ne, najdete na stránce [Telefony a 
 
 ## iPhone a iPad
 
-Aplikace existuje a testuje se přes Apple TestFlight. **V App Storu zatím není**, takže veřejné stažení neexistuje.
-Co bude a nebude umět, najdete na stránce [Telefony a tablety](Phones-and-tablets.md#iphone-and-ipad).
+Aplikace existuje a testuje se přes Apple [TestFlight](https://testflight.apple.com/join/R3R5avF2). **V App Storu zatím není**.
+Co umí a neumí, najdete na stránce [Telefony a tablety](Phones-and-tablets.md#iphone-and-ipad).
 
 ## Jen nástroj pro příkazový řádek
 

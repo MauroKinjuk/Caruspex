@@ -1,0 +1,26 @@
+# Caruspex auf iPhone und iPad
+
+Die App ist kostenlos und über Apples TestFlight im Test. Im App Store ist sie noch nicht.
+
+[Bei TestFlight mitmachen](https://testflight.apple.com/join/R3R5avF2)
+
+## So bekommst du sie
+
+1. Installiere Apples kostenlose App [TestFlight](https://apps.apple.com/app/testflight/id899247664). Caruspex braucht iOS 15 oder neuer.
+2. Öffne [die Einladung](https://testflight.apple.com/join/R3R5avF2) auf demselben Gerät und installiere Caruspex von dort.
+3. Starte Caruspex. Das eingebaute Demo-Auto geht ohne Adapter.
+
+Neue Versionen kommen über TestFlight. Jede Testversion läuft 90 Tage.
+
+## Welche Adapter gehen
+
+| Geht | Geht nicht |
+|---|---|
+| Bluetooth LE, zum Beispiel Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE | Klassisches Bluetooth: billige Stecker mit PIN, OBDLink MX+ und LX |
+| WLAN-Adapter | USB-, KKL- und Netzwerkkabel |
+
+iOS fragt einmal nach Bluetooth und einmal nach dem lokalen Netzwerk. Je nach Adapter braucht Caruspex eines davon.
+
+Kopple den Adapter nicht in den iOS-Einstellungen, Caruspex findet ihn selbst. Nur der OBDLink CX fragt nach einer Kopplung.
+
+Mit einem iPhone im Auto ist die App noch nicht ausprobiert. Ein [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) hilft allen, auch wenn etwas nicht klappt.

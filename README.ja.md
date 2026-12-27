@@ -31,13 +31,13 @@ Windows、Linux、macOS、Android で使えるオープンソースの車両診�
 
 **2. ダウンロード、無料でアカウント不要**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [すべてのファイル](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [すべてのファイル](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 パッケージにはまだ署名がないため、システムが一度だけ確認してきます。Windows："詳細情報"、次に"実行"。macOS：一度開こうとした後、システム設定、プライバシーとセキュリティ、"このまま開く"。Android：ファイルを開き、ブラウザーに不明なアプリのインストールを一度許可します。Play ストアのアプリではないため、Android が確認してきます。
 
 **3. 差し込み、イグニッションをオン、"アダプターを探す"**
 
-見つかったものが一覧に出て、クリックするだけで接続します。Caruspex は読み取るだけで、故障コードの消去や部品の作動は必ず確認してから行います。iPhone アプリは TestFlight でテスト中で、App Store にはまだありません。実車で試したのはまだ数台だけなので、[テスト報告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)は皆の助けになります。
+見つかったものが一覧に出て、クリックするだけで接続します。Caruspex は読み取るだけで、故障コードの消去や部品の作動は必ず確認してから行います。iPhone アプリは [TestFlight](https://testflight.apple.com/join/R3R5avF2) でテスト中で、App Store にはまだありません。実車で試したのはまだ数台だけなので、[テスト報告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)は皆の助けになります。
 <!-- /start -->
 
 <!-- docs -->

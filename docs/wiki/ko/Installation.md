@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # 설치
 
 모든 버전은 [릴리스 페이지](https://github.com/SenseiIssei/Caruspex/releases/latest)에 있어요. 아래 링크는 항상 최신 버전을 받아요. Caruspex는 꼭 거기서만 받으세요: 다른 곳의 사본은 변조됐을 수 있어요.
@@ -10,7 +10,7 @@
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | 거의 모든 배포판에서 실행 |
 | Debian, Ubuntu | [.deb 패키지](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 이상 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64비트 ARM, 거의 모든 휴대폰 |
-| iPhone, iPad | 아직 없음 | TestFlight로 테스트 중, App Store에는 없음 |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight로 테스트 중, App Store에는 없음 |
 
 Windows와 macOS 패키지는 **유료 인증서로 서명되어 있지 않아서**, 처음 실행하기 전에 시스템이 한 번 물어봐요. 파일이 진짜인지 확인하는 방법은 [업데이트와 다운로드 검증](Updates-and-verifying-downloads.md)에 있어요.
 
@@ -55,7 +55,7 @@ APK를 열고, 브라우저가 알 수 없는 앱을 설치할 수 있도록 한
 
 ## iPhone과 iPad
 
-앱은 있고 Apple의 TestFlight로 테스트 중이에요. **아직 App Store에는 없어서** 공개 다운로드는 없어요. 무엇이 되고 안 될지는 [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)에 있어요.
+앱은 있고 Apple의 [TestFlight](https://testflight.apple.com/join/R3R5avF2)로 테스트 중이에요. **아직 App Store에는 없어요.** 무엇이 되고 안 되는지는 [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)에 있어요.
 
 ## 명령줄 도구만
 

@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone i iPad
 
-Aplikacja na iPhone'a jest testowana przez TestFlight i nie ma jej jeszcze w App Store.
+Aplikacja na iPhone'a jest testowana przez [TestFlight](iphone.md) i nie ma jej jeszcze w App Store.
 
 ## Tylko narzędzie wiersza poleceń
 

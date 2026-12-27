@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone و iPad
 
-تطبيق iPhone قيد الاختبار عبر TestFlight، وليس في App Store بعد.
+تطبيق iPhone قيد الاختبار عبر [TestFlight](iphone.md)، وليس في App Store بعد.
 
 ## أداة سطر الأوامر فقط
 

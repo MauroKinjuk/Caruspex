@@ -31,13 +31,13 @@ Belum punya adaptor? Mobil demo bawaan menunjukkan semuanya tanpa adaptor. Semua
 
 **2. Unduh, gratis dan tanpa akun**
 
-[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [semua berkas](https://github.com/SenseiIssei/Caruspex/releases/latest)
+[Windows](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-windows-x64-setup.exe) · [macOS (Apple Silicon)](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) · [Linux AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) · [Debian, Ubuntu](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) · [Android](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) · [iPhone, iPad (TestFlight)](https://testflight.apple.com/join/R3R5avF2) · [semua berkas](https://github.com/SenseiIssei/Caruspex/releases/latest)
 
 Paket belum ditandatangani, jadi sistem bertanya sekali. Windows: "Info selengkapnya", lalu "Tetap jalankan". macOS: setelah percobaan pertama, Pengaturan Sistem, Privasi & Keamanan, "Tetap Buka". Android: buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store.
 
 **3. Pasang, nyalakan kontak, "Cari adaptor"**
 
-Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini membaca; menghapus kode kesalahan atau menggerakkan komponen hanya setelah bertanya kepada Anda. Aplikasi iPhone sedang diuji lewat TestFlight dan belum ada di App Store. Sejauh ini baru dicoba pada sedikit mobil sungguhan, jadi [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) membantu semua orang.
+Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini membaca; menghapus kode kesalahan atau menggerakkan komponen hanya setelah bertanya kepada Anda. Aplikasi iPhone sedang diuji lewat [TestFlight](https://testflight.apple.com/join/R3R5avF2) dan belum ada di App Store. Sejauh ini baru dicoba pada sedikit mobil sungguhan, jadi [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) membantu semua orang.
 <!-- /start -->
 
 <!-- docs -->

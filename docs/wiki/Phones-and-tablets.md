@@ -23,7 +23,7 @@ Needs Android 7 or newer on a 64-bit ARM device. Install it as described on [Ins
 
 ## iPhone and iPad
 
-The app is in test through TestFlight and **not in the App Store yet**.
+The app is in test through [TestFlight](https://testflight.apple.com/join/R3R5avF2) and **not in the App Store yet**.
 
 | Works | Does not work |
 |---|---|

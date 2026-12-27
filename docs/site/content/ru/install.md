@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone и iPad
 
-Приложение для iPhone проходит проверку через TestFlight, в App Store его пока нет.
+Приложение для iPhone проходит проверку через [TestFlight](iphone.md), в App Store его пока нет.
 
 ## Только консольная утилита
 

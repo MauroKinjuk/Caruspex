@@ -1,4 +1,4 @@
-<!-- en: 0dab13ce -->
+<!-- en: 7073a050 -->
 # Telefony a tablety
 
 Aplikace pro telefon je stejný program jako na počítači, jen s rozložením pro malé obrazovky. **Ani aplikace pro
@@ -24,7 +24,7 @@ Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte
 
 ## iPhone a iPad
 
-Aplikace se testuje přes TestFlight a **v App Storu zatím není**.
+Aplikace se testuje přes [TestFlight](https://testflight.apple.com/join/R3R5avF2) a **v App Storu zatím není**.
 
 | Funguje | Nefunguje |
 |---|---|

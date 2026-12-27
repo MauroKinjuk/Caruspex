@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # Installation
 
 Alle Versionen findest du auf der [Release-Seite](https://github.com/SenseiIssei/Caruspex/releases/latest). Die Links unten
@@ -11,7 +11,7 @@ holen immer die neueste. Lade Caruspex nur von dort herunter: Kopien von andersw
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | läuft auf fast jeder Distribution |
 | Debian, Ubuntu | [.deb-Paket](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 und neuer | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-Bit-ARM, also fast jedes Handy |
-| iPhone, iPad | noch keine | im Test über TestFlight, nicht im App Store |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | im Test über TestFlight, nicht im App Store |
 
 Die Pakete für Windows und macOS sind **nicht mit einem bezahlten Zertifikat signiert**, deshalb fragt das System vor dem
 ersten Start einmal nach. Wie du sicherstellst, dass eine Datei die echte ist, steht unter
@@ -63,8 +63,8 @@ Play Store kommt. Was auf dem Handy geht und was nicht, steht unter [Handys und 
 
 ## iPhone und iPad
 
-Die App gibt es schon und wird über Apples TestFlight getestet. Sie ist **noch nicht im App Store**, es gibt also keinen
-öffentlichen Download. Was sie einmal können wird und was nicht, steht unter
+Die App gibt es schon und wird über Apples [TestFlight](https://testflight.apple.com/join/R3R5avF2) getestet. Sie ist **noch nicht im App Store**.
+Was sie kann und was nicht, steht unter
 [Handys und Tablets](Phones-and-tablets.md#iphone-and-ipad).
 
 ## Nur das Kommandozeilenwerkzeug

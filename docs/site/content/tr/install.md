@@ -36,7 +36,7 @@ sudo usermod -aG dialout $USER
 
 ## iPhone ve iPad
 
-iPhone uygulaması TestFlight üzerinden test ediliyor ve henüz App Store'da değil.
+iPhone uygulaması [TestFlight](iphone.md) üzerinden test ediliyor ve henüz App Store'da değil.
 
 ## Yalnızca komut satırı aracı
 

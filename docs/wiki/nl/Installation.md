@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # Installatie
 
 Elke versie staat op de [releasepagina](https://github.com/SenseiIssei/Caruspex/releases/latest). De links hieronder halen
@@ -11,7 +11,7 @@ altijd de nieuwste op. Download Caruspex alleen daar: kopieën van elders kunnen
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | draait op bijna elke distributie |
 | Debian, Ubuntu | [.deb-pakket](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 en nieuwer | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bits ARM, dat is bijna elke telefoon |
-| iPhone, iPad | nog geen | in test via TestFlight, niet in de App Store |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | in test via TestFlight, niet in de App Store |
 
 De pakketten voor Windows en macOS zijn **niet ondertekend met een betaald certificaat**, dus het systeem vraagt het één keer
 voor de eerste start. Hoe je controleert dat een bestand echt is, staat bij
@@ -62,8 +62,8 @@ Store komt. Wat op een telefoon werkt en wat niet, staat bij [Telefoons en table
 
 ## iPhone en iPad
 
-De app bestaat en is in test via Apples TestFlight. Ze staat **nog niet in de App Store**, dus er is geen openbare download.
-Wat ze wel en niet zal kunnen, staat bij [Telefoons en tablets](Phones-and-tablets.md#iphone-and-ipad).
+De app bestaat en is in test via Apples [TestFlight](https://testflight.apple.com/join/R3R5avF2). Ze staat **nog niet in de App Store**.
+Wat ze wel en niet kan, staat bij [Telefoons en tablets](Phones-and-tablets.md#iphone-and-ipad).
 
 ## Alleen het opdrachtregelprogramma
 

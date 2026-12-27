@@ -1,4 +1,4 @@
-<!-- en: 4451f4e6 -->
+<!-- en: 021c3c13 -->
 # Kurulum
 
 Tüm sürümler [sürümler sayfasındadır](https://github.com/SenseiIssei/Caruspex/releases/latest). Aşağıdaki bağlantılar her
@@ -11,7 +11,7 @@ zaman en yenisini indirir. Caruspex'i yalnızca oradan indirin: başka yerlerdek
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | neredeyse her dağıtımda çalışır |
 | Debian, Ubuntu | [.deb paketi](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
 | Android 7 ve üzeri | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 bit ARM, yani neredeyse her telefon |
-| iPhone, iPad | henüz yok | TestFlight üzerinden test aşamasında, App Store'da değil |
+| iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight üzerinden test aşamasında, App Store'da değil |
 
 Windows ve macOS paketleri **ücretli bir sertifikayla imzalanmamıştır**, bu yüzden sistem ilk açılıştan önce bir kez
 sorar. Bir dosyanın gerçek dosya olduğundan nasıl emin olacağınız
@@ -63,8 +63,8 @@ sayfasındadır.
 
 ## iPhone ve iPad
 
-Uygulama hazır ve Apple'ın TestFlight'ı üzerinden test ediliyor. **Henüz App Store'da değil**, yani herkese açık bir
-indirme yok. Neleri yapabileceği ve neleri yapamayacağı
+Uygulama hazır ve Apple'ın [TestFlight](https://testflight.apple.com/join/R3R5avF2)'ı üzerinden test ediliyor. **Henüz App Store'da değil**.
+Neleri yapabildiği ve neleri yapamadığı
 [Telefonlar ve tabletler](Phones-and-tablets.md#iphone-and-ipad) sayfasındadır.
 
 ## Yalnızca komut satırı aracı
