@@ -34,6 +34,7 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
     let damaged_settings = garage::damaged_copy(&settings);
     let custom = custom_pids::path(places.config_dir);
     let damaged_custom = garage::damaged_copy(&custom);
+    let kept = crate::worker::kept_values_path(places.config_dir);
     let mut left: Vec<PathBuf> = [
         places.garage.to_path_buf(),
         // write_atomically leaves these when it is interrupted.
@@ -49,6 +50,9 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
         custom,
         garage::seen_copy(&damaged_custom),
         damaged_custom,
+        kept.with_extension("tmp"),
+        garage::damaged_copy(&kept),
+        kept,
     ]
     .into_iter()
     .filter(|path| !gone(std::fs::remove_file(path)))
@@ -161,6 +165,9 @@ mod tests {
             "custom_pids.tmp",
             "custom_pids.csv.damaged",
             "custom_pids.csv.damaged.seen",
+            "kept_values.json",
+            "kept_values.tmp",
+            "kept_values.json.damaged",
         ] {
             write(&config.join(name));
         }

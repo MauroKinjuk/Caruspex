@@ -17,7 +17,7 @@ Tudo fica no seu computador:
 | Arquivo de log | só se você ativar nas configurações | o caminho que você escolher |
 | Relatórios de travamento | só se o Caruspex travar | a pasta `crash-reports` ao lado da garagem |
 | Relatórios de problemas | só se um relatório tiver de esperar pela internet, e os números dos relatórios enviados | a pasta `problem-reports` ao lado da garagem |
-| Valores ao vivo próprios | só se você importar uma lista | `custom_pids.csv`, ao lado das configurações |
+| Valores ao vivo próprios | só se você importar uma lista | `custom_pids.csv`, `kept_values.json`, ao lado das configurações |
 | Relatórios do primeiro teste KKL | só quando guarda um | a pasta `test-reports` dentro da pasta das definições; o VIN e o número do imobilizador são encurtados, a menos que marque a caixa |
 
 Você pode apagar qualquer um desses arquivos a qualquer momento.

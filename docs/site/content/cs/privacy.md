@@ -17,7 +17,7 @@ Všechno zůstává ve vašem počítači:
 | Soubor protokolu | jen pokud ho zapnete v nastavení | cesta, kterou si zvolíte |
 | Zprávy o pádu | jen když Caruspex spadne | složka `crash-reports` vedle garáže |
 | Hlášení problémů | jen když hlášení musí čekat na internet, a čísla odeslaných hlášení | složka `problem-reports` vedle garáže |
-| Vlastní živé hodnoty | jen když importujete seznam | `custom_pids.csv`, vedle nastavení |
+| Vlastní živé hodnoty | jen když importujete seznam | `custom_pids.csv`, `kept_values.json`, vedle nastavení |
 | Zprávy z prvního testu KKL | jen když nějakou uložíte | složka `test-reports` ve složce nastavení; VIN a číslo imobilizéru se zkracují, pokud nezaškrtnete políčko |
 
 Kterýkoli z těchto souborů můžete kdykoli smazat.

@@ -17,7 +17,7 @@ Wszystko zostaje na twoim komputerze:
 | Plik dziennika | tylko jeśli włączysz go w ustawieniach | ścieżka, którą wybierzesz |
 | Raporty awarii | tylko jeśli Caruspex się zawiesi | folder `crash-reports` obok garażu |
 | Raporty o problemach | tylko gdy zgłoszenie musi czekać na internet, oraz numery wysłanych zgłoszeń | folder `problem-reports` obok garażu |
-| Własne wartości na żywo | tylko gdy zaimportujesz listę | `custom_pids.csv`, obok ustawień |
+| Własne wartości na żywo | tylko gdy zaimportujesz listę | `custom_pids.csv`, `kept_values.json`, obok ustawień |
 | Raporty z pierwszego testu KKL | tylko gdy zapiszesz raport | folder `test-reports` w folderze ustawień; numer VIN i numer immobilizera są skracane, chyba że zaznaczysz pole |
 
 Każdy z tych plików możesz w dowolnej chwili usunąć.

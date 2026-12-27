@@ -17,7 +17,7 @@ Her şey bilgisayarınızda kalır:
 | Günlük dosyası | yalnızca ayarlarda açarsanız | seçtiğiniz yol |
 | Çökme raporları | yalnızca Caruspex çökerse | garajın yanındaki `crash-reports` klasörü |
 | Sorun raporları | yalnızca bir bildirim interneti beklemek zorundaysa, ayrıca gönderilen bildirimlerin numaraları | garajın yanındaki `problem-reports` klasörü |
-| Kendi canlı değerlerin | yalnızca bir liste içe aktarırsan | `custom_pids.csv`, ayarların yanında |
+| Kendi canlı değerlerin | yalnızca bir liste içe aktarırsan | `custom_pids.csv`, `kept_values.json`, ayarların yanında |
 | İlk KKL testinin raporları | yalnızca bir rapor kaydettiğinizde | ayarlar klasöründeki `test-reports` klasörü; kutuyu işaretlemezseniz VIN ve immobilizer numarası kısaltılır |
 
 Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz.

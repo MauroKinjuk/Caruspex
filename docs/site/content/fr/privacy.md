@@ -17,7 +17,7 @@ Tout reste sur votre ordinateur :
 | Fichier journal | seulement si vous l'activez dans les réglages | le chemin que vous choisissez |
 | Rapports de plantage | seulement si Caruspex plante | le dossier `crash-reports` à côté du garage |
 | Rapports de problème | seulement si un rapport doit attendre internet, ainsi que les numéros des rapports envoyés | le dossier `problem-reports` à côté du garage |
-| Valeurs en direct personnelles | seulement si vous importez une liste | `custom_pids.csv`, à côté des réglages |
+| Valeurs en direct personnelles | seulement si vous importez une liste | `custom_pids.csv`, `kept_values.json`, à côté des réglages |
 | Rapports du premier test KKL | seulement quand vous en enregistrez un | le dossier `test-reports` dans le dossier des réglages ; le VIN et le numéro d'antidémarrage sont raccourcis, sauf si vous cochez la case |
 
 Vous pouvez supprimer n'importe lequel de ces fichiers à tout moment.

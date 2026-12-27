@@ -105,9 +105,14 @@ fn change(path: &Path, edit: impl FnOnce(&mut Cars)) {
     }
 }
 
+/// Where the kept values are.
+pub(crate) fn path(config_dir: &Path) -> PathBuf {
+    config_dir.join(FILE_NAME)
+}
+
 /// Forgets the cars that are not in the garage any more.
 pub(crate) fn only_cars(config_dir: &Path, is_there: impl Fn(&str) -> bool) {
-    let path = config_dir.join(FILE_NAME);
+    let path = path(config_dir);
     if path.exists() {
         change(&path, |cars| cars.retain(|id, _| is_there(id)));
     }
@@ -132,7 +137,7 @@ pub(super) struct Kept {
 
 impl Kept {
     pub(super) fn keep_in(&mut self, config_dir: Option<&Path>) {
-        self.path = config_dir.map(|dir| dir.join(FILE_NAME));
+        self.path = config_dir.map(path);
     }
 }
 

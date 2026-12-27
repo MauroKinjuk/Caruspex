@@ -17,7 +17,7 @@ Semuanya tetap di komputermu:
 | File log | hanya kalau kamu menyalakannya di pengaturan | jalur yang kamu pilih |
 | Laporan crash | hanya kalau Caruspex crash | folder `crash-reports` di sebelah garasi |
 | Laporan masalah | hanya kalau laporan harus menunggu internet, dan nomor laporan yang sudah dikirim | folder `problem-reports` di sebelah garasi |
-| Nilai langsung milik sendiri | hanya kalau Anda mengimpor daftar | `custom_pids.csv`, di sebelah pengaturan |
+| Nilai langsung milik sendiri | hanya kalau Anda mengimpor daftar | `custom_pids.csv`, `kept_values.json`, di sebelah pengaturan |
 | Laporan uji KKL pertama | hanya saat Anda menyimpannya | folder `test-reports` di folder pengaturan; VIN dan nomor imobilizer dipendekkan kecuali Anda mencentang kotaknya |
 
 Kamu bisa menghapus file-file ini kapan saja.
