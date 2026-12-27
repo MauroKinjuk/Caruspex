@@ -109,6 +109,19 @@ fn parse_protocol_value(v: &Value, what: &str) -> R<Protocol> {
     Protocol::from_number(n).ok_or_else(|| format!("{what}: unknown protocol \"{text}\""))
 }
 
+fn parse_seed(v: &Value, what: &str) -> R<SeedChoice> {
+    match v {
+        Value::Number(n) => {
+            if let Some(u) = n.as_u64() {
+                Ok(SeedChoice::Fixed(u))
+            } else {
+                Err(format!("{what}: seed must be an unsigned 64-bit integer"))
+            }
+        }
+        _ => Err(format!("{what}: seed must be an unsigned 64-bit integer")),
+    }
+}
+
 fn parse_encode(text: &str, what: &str) -> R<Encode> {
     Ok(match text {
         "u8" => Encode::U8,
@@ -133,7 +146,9 @@ fn parse_reply(v: &Value, what: &str) -> R<Reply> {
     let map = obj(v, what)?;
     deny_unknown(
         map,
-        &["bytes", "prefix", "signal", "encode", "negative"],
+        &[
+            "bytes", "prefix", "signal", "encode", "negative", "lines", "sequence", "repeat",
+        ],
         what,
     )?;
     if let Some(b) = map.get("bytes") {
@@ -147,6 +162,31 @@ fn parse_reply(v: &Value, what: &str) -> R<Reply> {
             .as_str()
             .ok_or_else(|| format!("{what}: negative must be a string"))?;
         return Ok(Reply::Negative(hex_bytes(s, what)?));
+    }
+    if let Some(lines) = map.get("lines") {
+        let arr = lines
+            .as_array()
+            .ok_or_else(|| format!("{what}: lines must be an array"))?;
+        let mut out = Vec::new();
+        for line in arr {
+            out.push(
+                line.as_str()
+                    .ok_or_else(|| format!("{what}: lines must be strings"))?
+                    .to_string(),
+            );
+        }
+        return Ok(Reply::Lines(out));
+    }
+    if let Some(seq) = map.get("sequence") {
+        let arr = seq
+            .as_array()
+            .ok_or_else(|| format!("{what}: sequence must be an array"))?;
+        let mut replies = Vec::new();
+        for (i, item) in arr.iter().enumerate() {
+            replies.push(parse_reply(item, &format!("{what}.sequence[{i}]"))?);
+        }
+        let repeat = map.get("repeat").and_then(|v| v.as_bool()).unwrap_or(true);
+        return Ok(Reply::Sequence { replies, repeat });
     }
     if map.contains_key("signal") || map.contains_key("prefix") {
         let signal = string_field(map, "signal", what)?;
@@ -192,6 +232,39 @@ fn parse_points(v: &Value, what: &str) -> R<Vec<(f64, f64)>> {
     Ok(points)
 }
 
+fn parse_steps(v: &Value, what: &str) -> R<Vec<(f64, f64)>> {
+    let arr = v
+        .as_array()
+        .ok_or_else(|| format!("{what}: steps must be an array"))?;
+    let mut steps = Vec::new();
+    for (i, p) in arr.iter().enumerate() {
+        let m = obj(p, &format!("{what}[{i}]"))?;
+        deny_unknown(m, &["at_s", "value"], &format!("{what}[{i}]"))?;
+        let at = m
+            .get("at_s")
+            .ok_or_else(|| format!("{what}[{i}]: missing at_s"))?;
+        let value = m
+            .get("value")
+            .ok_or_else(|| format!("{what}[{i}]: missing value"))?;
+        steps.push((
+            number(at, &format!("{what}[{i}].at_s"))?,
+            number(value, &format!("{what}[{i}].value"))?,
+        ));
+    }
+    Ok(steps)
+}
+
+fn opt_seed(map: &Map<String, Value>, what: &str) -> R<Option<u64>> {
+    match map.get("seed") {
+        None => Ok(None),
+        Some(Value::Number(n)) => n
+            .as_u64()
+            .map(Some)
+            .ok_or_else(|| format!("{what}: seed must be an unsigned 64-bit integer")),
+        Some(_) => Err(format!("{what}: seed must be an unsigned 64-bit integer")),
+    }
+}
+
 fn parse_modifier(v: &Value, what: &str) -> R<Modifier> {
     let map = obj(v, what)?;
     if let Some(c) = map.get("curve") {
@@ -203,6 +276,36 @@ fn parse_modifier(v: &Value, what: &str) -> R<Modifier> {
         )?;
         let step = cm.get("interp").and_then(|v| v.as_str()) == Some("step");
         return Ok(Modifier::Curve { points, step });
+    }
+    if let Some(n) = map.get("noise") {
+        let nm = obj(n, what)?;
+        let amplitude = number(
+            nm.get("amplitude")
+                .ok_or_else(|| format!("{what}: noise needs amplitude"))?,
+            what,
+        )?;
+        return Ok(Modifier::Noise {
+            amplitude,
+            seed: opt_seed(nm, what)?,
+        });
+    }
+    if let Some(s) = map.get("slosh") {
+        let sm = obj(s, what)?;
+        return Ok(Modifier::Slosh {
+            amplitude: number(
+                sm.get("amplitude")
+                    .ok_or_else(|| format!("{what}: slosh needs amplitude"))?,
+                what,
+            )?,
+            period_s: opt_number(sm, "period_s", what)?.unwrap_or(2.5),
+            seed: opt_seed(sm, what)?,
+            damping: opt_number(sm, "damping", what)?.unwrap_or(0.0),
+        });
+    }
+    if let Some(s) = map.get("steps") {
+        return Ok(Modifier::Steps {
+            steps: parse_steps(s, what)?,
+        });
     }
     if let Some(c) = map.get("clamp") {
         let arr = c
@@ -230,7 +333,8 @@ fn parse_signal(v: &Value, what: &str) -> R<Signal> {
     deny_unknown(
         map,
         &[
-            "const", "builtin", "ramp", "curve", "repeat", "then", "clamp", "quantize",
+            "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence",
+            "repeat", "hold", "then", "clamp", "quantize",
         ],
         what,
     )?;
@@ -273,6 +377,71 @@ fn parse_signal(v: &Value, what: &str) -> R<Signal> {
                 what,
             )?,
             step: cm.get("interp").and_then(|v| v.as_str()) == Some("step"),
+        }
+    } else if let Some(n) = map.get("noise") {
+        let nm = obj(n, what)?;
+        Signal::Noise {
+            input: nm
+                .get("input")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string()),
+            amplitude: number(
+                nm.get("amplitude")
+                    .ok_or_else(|| format!("{what}: noise needs amplitude"))?,
+                what,
+            )?,
+            seed: opt_seed(nm, what)?,
+        }
+    } else if let Some(s) = map.get("slosh") {
+        let sm = obj(s, what)?;
+        Signal::Slosh {
+            input: sm
+                .get("input")
+                .and_then(|v| v.as_str())
+                .map(|s| s.to_string()),
+            amplitude: number(
+                sm.get("amplitude")
+                    .ok_or_else(|| format!("{what}: slosh needs amplitude"))?,
+                what,
+            )?,
+            period_s: opt_number(sm, "period_s", what)?.unwrap_or(2.5),
+            seed: opt_seed(sm, what)?,
+            damping: opt_number(sm, "damping", what)?.unwrap_or(0.0),
+        }
+    } else if let Some(s) = map.get("steps") {
+        let base = match map.get("base") {
+            None => None,
+            Some(Value::String(name)) => Some(Box::new(SignalOrName::Name(name.clone()))),
+            Some(n @ Value::Number(_)) => Some(Box::new(SignalOrName::Signal(Signal::Const(
+                number(n, &format!("{what}.base"))?,
+            )))),
+            Some(other) => Some(Box::new(SignalOrName::Signal(parse_signal(other, what)?))),
+        };
+        Signal::Steps {
+            base,
+            steps: parse_steps(s, what)?,
+        }
+    } else if let Some(s) = map.get("sequence") {
+        let arr = s
+            .as_array()
+            .ok_or_else(|| format!("{what}: sequence must be an array"))?;
+        let mut values = Vec::new();
+        for item in arr {
+            values.push(number(item, what)?);
+        }
+        Signal::Sequence {
+            values,
+            repeat: map.get("repeat").and_then(|v| v.as_bool()).unwrap_or(true),
+        }
+    } else if let Some(h) = map.get("hold") {
+        let hm = obj(h, what)?;
+        Signal::Hold {
+            signal: string_field(hm, "signal", what)?,
+            seconds: number(
+                hm.get("seconds")
+                    .ok_or_else(|| format!("{what}: hold needs seconds"))?,
+                what,
+            )?,
         }
     } else if map.contains_key("then") || map.contains_key("clamp") || map.contains_key("quantize")
     {
@@ -468,17 +637,149 @@ fn parse_unit(v: &Value, protocols: &[Protocol], index: usize) -> R<Unit> {
     })
 }
 
+fn parse_event(v: &Value, index: usize) -> R<Event> {
+    let what = format!("events[{index}]");
+    let map = obj(v, &what)?;
+    deny_unknown(
+        map,
+        &[
+            "at_s",
+            "at_request",
+            "disconnect",
+            "cable_off",
+            "dtc",
+            "silence",
+            "delay",
+            "set_signal",
+            "raw_line",
+        ],
+        &what,
+    )?;
+    let mut triggers = Vec::new();
+    if let Some(v) = map.get("at_s") {
+        triggers.push(Trigger::AtS(number(v, &what)?));
+    }
+    if let Some(v) = map.get("at_request") {
+        let n = number(v, &what)?;
+        if n < 0.0 {
+            return Err(format!("{what}: at_request must not be negative"));
+        }
+        triggers.push(Trigger::AtRequest(n as u64));
+    }
+    if triggers.len() != 1 {
+        return Err(format!(
+            "{what}: an event needs exactly one trigger (at_s or at_request)"
+        ));
+    }
+    let trigger = triggers.remove(0);
+    let mut actions = Vec::new();
+    if let Some(d) = map.get("disconnect") {
+        let dm = obj(d, &what)?;
+        let seconds = number(
+            dm.get("seconds")
+                .ok_or_else(|| format!("{what}: disconnect needs seconds"))?,
+            &what,
+        )?;
+        actions.push(Action::Disconnect { seconds });
+    }
+    if map.get("cable_off").and_then(|v| v.as_bool()) == Some(true) {
+        actions.push(Action::CableOff);
+    }
+    if let Some(d) = map.get("dtc") {
+        let dm = obj(d, &what)?;
+        deny_unknown(dm, &["unit", "add_stored", "add_pending", "remove"], &what)?;
+        let unit = string_field(dm, "unit", &what)?;
+        let code = |key: &str| -> R<Option<String>> {
+            match dm.get(key) {
+                None => Ok(None),
+                Some(v) => Ok(Some(parse_dtc_code(v, &what)?)),
+            }
+        };
+        actions.push(Action::Dtc {
+            unit,
+            add_stored: code("add_stored")?,
+            add_pending: code("add_pending")?,
+            remove: code("remove")?,
+        });
+    }
+    if let Some(s) = map.get("silence") {
+        let sm = obj(s, &what)?;
+        actions.push(Action::Silence {
+            unit: string_field(sm, "unit", &what)?,
+            seconds: number(
+                sm.get("seconds")
+                    .ok_or_else(|| format!("{what}: silence needs seconds"))?,
+                &what,
+            )?,
+        });
+    }
+    if let Some(d) = map.get("delay") {
+        let dm = obj(d, &what)?;
+        actions.push(Action::Delay {
+            unit: string_field(dm, "unit", &what)?,
+            ms: number(
+                dm.get("ms")
+                    .ok_or_else(|| format!("{what}: delay needs ms"))?,
+                &what,
+            )?,
+        });
+    }
+    if let Some(s) = map.get("set_signal") {
+        let sm = obj(s, &what)?;
+        actions.push(Action::SetSignal {
+            signal: string_field(sm, "signal", &what)?,
+            value: number(
+                sm.get("value")
+                    .ok_or_else(|| format!("{what}: set_signal needs value"))?,
+                &what,
+            )?,
+        });
+    }
+    if let Some(r) = map.get("raw_line") {
+        let s = r
+            .as_str()
+            .ok_or_else(|| format!("{what}: raw_line must be a string"))?;
+        actions.push(Action::RawLine(s.to_string()));
+    }
+    if actions.len() != 1 {
+        return Err(format!("{what}: an event needs exactly one action"));
+    }
+    Ok(Event {
+        trigger,
+        action: actions.remove(0),
+    })
+}
+
 fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
     match signal {
         Signal::Curve { input, .. } => out.push(input.clone()),
+        Signal::Noise {
+            input: Some(input), ..
+        }
+        | Signal::Slosh {
+            input: Some(input), ..
+        } => out.push(input.clone()),
+        Signal::Hold { signal, .. } => out.push(signal.clone()),
+        Signal::Steps {
+            base: Some(base), ..
+        } => match base.as_ref() {
+            SignalOrName::Name(name) => out.push(name.clone()),
+            SignalOrName::Signal(s) => collect_signal_refs(s, out),
+        },
         Signal::Chain { base, .. } => collect_signal_refs(base, out),
         _ => {}
     }
 }
 
 fn collect_reply_refs(reply: &Reply, out: &mut Vec<String>) {
-    if let Reply::Signal { signal, .. } = reply {
-        out.push(signal.clone());
+    match reply {
+        Reply::Signal { signal, .. } => out.push(signal.clone()),
+        Reply::Sequence { replies, .. } => {
+            for r in replies {
+                collect_reply_refs(r, out);
+            }
+        }
+        _ => {}
     }
 }
 
@@ -542,6 +843,7 @@ pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
             "format",
             "id",
             "name",
+            "seed",
             "protocol",
             "protocols",
             "battery_volts",
@@ -549,6 +851,7 @@ pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
             "bus_init",
             "units",
             "signals",
+            "events",
         ],
         "pack",
     )?;
@@ -568,6 +871,10 @@ pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
             name.insert(k.clone(), s.to_string());
         }
     }
+    let seed = match map.get("seed") {
+        None => None,
+        Some(v) => Some(parse_seed(v, "pack")?),
+    };
     let mut protocols = Vec::new();
     if let Some(p) = map.get("protocol") {
         protocols.push(parse_protocol_value(p, "pack.protocol")?);
@@ -613,6 +920,16 @@ pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
             signals.insert(key.clone(), parse_signal(value, &format!("signals.{key}"))?);
         }
     }
+    let mut events = Vec::new();
+    if let Some(e) = map.get("events") {
+        let arr = e
+            .as_array()
+            .ok_or_else(|| "pack.events: expected an array".to_string())?;
+        for (i, item) in arr.iter().enumerate() {
+            events.push(parse_event(item, i)?);
+        }
+    }
+
     let mut refs = Vec::new();
     for signal in signals.values() {
         collect_signal_refs(signal, &mut refs);
@@ -641,14 +958,32 @@ pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
         let mut path = Vec::new();
         check_signal_cycle(name, &signals, &mut path)?;
     }
+    for event in &events {
+        match &event.action {
+            Action::Dtc { unit, .. }
+            | Action::Silence { unit, .. }
+            | Action::Delay { unit, .. }
+                if !units.iter().any(|u| &u.name == unit) =>
+            {
+                return Err(format!("event names unknown unit \"{unit}\""));
+            }
+            Action::SetSignal { signal, .. } if !signals.contains_key(signal) => {
+                return Err(format!("event names unknown signal \"{signal}\""));
+            }
+            _ => {}
+        }
+    }
+
     Ok(VehiclePack {
         id,
         name,
+        seed,
         protocols,
         battery_volts,
         vin,
         bus_init,
         units,
         signals,
+        events,
     })
 }

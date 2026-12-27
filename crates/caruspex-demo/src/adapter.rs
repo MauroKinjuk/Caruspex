@@ -238,6 +238,16 @@ pub(crate) struct Impl {
     pub(crate) pack: Option<crate::pack::PackRuntime>,
     pack_header: Vec<u8>,
     pack_header_set: bool,
+    resolved_seed: Option<u64>,
+    seed_error: Option<String>,
+}
+
+/// The seed of a pack when CARUSPEX_DEMO_SEED is not consulted: the pack's
+/// own setting, or the seed derived from its id.
+fn pack_seed_without_environment(pack: &crate::pack::VehiclePack) -> u64 {
+    match pack.default_seed() {
+        crate::pack::SeedChoice::Fixed(n) => n,
+    }
 }
 
 impl Impl {
@@ -246,6 +256,7 @@ impl Impl {
         let options_vehicle = options.vehicle;
         let odometer_mismatch = options.truck_odometer_mismatch;
         let pack_choice = options.pack.clone();
+        let seed_override = options.seed;
         let engine_start = options.engine_start_seconds;
         let mut built = Impl {
             options,
@@ -300,11 +311,35 @@ impl Impl {
             pack: None,
             pack_header: Vec::new(),
             pack_header_set: false,
+            resolved_seed: None,
+            seed_error: None,
         };
         if let Some(pack) = pack_choice {
-            built.pack = Some(pack::new_runtime(pack, engine_start));
+            match crate::pack::resolve_seed(&pack, seed_override, None) {
+                Ok(seed) => {
+                    built.resolved_seed = Some(seed);
+                    built.pack = Some(pack::new_runtime(pack, seed, engine_start));
+                }
+                Err(message) => {
+                    // Only an invalid CARUSPEX_DEMO_SEED gets here. The pack
+                    // runs with its own seed setting, and the caller reports
+                    // the error from seed_error() instead of using it.
+                    built.seed_error = Some(message);
+                    let seed = pack_seed_without_environment(&pack);
+                    built.resolved_seed = Some(seed);
+                    built.pack = Some(pack::new_runtime(pack, seed, engine_start));
+                }
+            }
         }
         built
+    }
+
+    pub(crate) fn resolved_seed(&self) -> Option<u64> {
+        self.resolved_seed
+    }
+
+    pub(crate) fn seed_error(&self) -> Option<&str> {
+        self.seed_error.as_deref()
     }
 
     fn now(&self) -> f64 {

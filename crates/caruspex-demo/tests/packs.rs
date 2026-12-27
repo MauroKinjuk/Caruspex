@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use caruspex_demo::pack::{VehiclePack, builtin, builtin_packs, j1850_crc};
-use caruspex_demo::{DemoClock, DemoOptions, DemoTransport};
+use caruspex_demo::{DemoClock, DemoOptions, DemoSeed, DemoTransport};
 use caruspex_link::Transport;
 use caruspex_link::elm327::{HeaderFormat, split_messages};
 
@@ -15,6 +15,16 @@ struct Rig {
 impl Rig {
     fn pack(id: &str) -> Rig {
         Rig::with(builtin(id).unwrap_or_else(|| panic!("missing pack {id}")))
+    }
+
+    fn seeded(id: &str, seed: u64) -> Rig {
+        let clock = DemoClock::new(0.0);
+        let mut options = DemoOptions::with_clock(&clock);
+        options.pack = Some(builtin(id).unwrap_or_else(|| panic!("missing pack {id}")));
+        options.seed = Some(DemoSeed::Fixed(seed));
+        let mut demo = DemoTransport::new(options);
+        demo.flush_input();
+        Rig { clock, demo }
     }
 
     fn json(text: &str) -> Rig {
@@ -60,7 +70,7 @@ fn lines_with(answer: &str, needle: &str) -> usize {
 }
 
 #[test]
-fn builtin_packs_are_the_four_profiles() {
+fn builtin_packs_are_the_shipped_profiles() {
     let ids: Vec<&str> = builtin_packs().iter().map(|p| p.id).collect();
     assert_eq!(
         ids,
@@ -68,7 +78,8 @@ fn builtin_packs_are_the_four_profiles() {
             "j1850-pwm-no-vin",
             "j1850-vpw",
             "iso9141-no-vin",
-            "can29-two-units"
+            "can29-two-units",
+            "refuel-and-disconnect"
         ]
     );
     for pack in builtin_packs() {
@@ -83,12 +94,6 @@ fn loader_rejects_unknown_fields_and_bad_headers() {
     )
     .unwrap_err();
     assert!(err.contains("unknown field \"nope\""), "{err}");
-    // Fields this version does not know are named in the error.
-    for field in ["\"seed\": 1", "\"events\": []"] {
-        let text = format!("{{\"format\":1,\"id\":\"x\",\"protocol\":\"6\",\"units\":[],{field}}}");
-        let err = VehiclePack::from_json(&text).unwrap_err();
-        assert!(err.contains("unknown field"), "{field}: {err}");
-    }
     let err = VehiclePack::from_json(
         "{\"format\":1,\"id\":\"x\",\"protocol\":\"1\",\"units\":[{\"name\":\"a\",\"request_header\":\"7E0\",\"response_header\":\"7E8\"}]}",
     )
@@ -172,13 +177,26 @@ fn pwm_fuel_level_follows_the_curve_of_the_ramp() {
     rig.ask("ATSP1");
     rig.ask("ATSH C410F1");
     // At the start the ramp is 80, and the curve maps 50 to 75 and 100 to 100,
-    // so 80 gives 90 (0x5A).
+    // so 80 gives 90; the slosh moves it by at most 4.
     let start = rig.ask("2216C1");
-    assert!(start.contains("6216C1005A"), "{start}");
-    // After one hour the ramp is 42.5, which the curve maps to 61.5 (0x3E).
+    let level = |answer: &str| {
+        u16::from_str_radix(
+            answer
+                .trim()
+                .trim_end_matches('>')
+                .trim()
+                .get(6..10)
+                .expect("level"),
+            16,
+        )
+        .expect("hex")
+    };
+    assert!(start.starts_with("6216C1"), "{start}");
+    assert!((86..=94).contains(&level(&start)), "{start}");
+    // After 30 minutes the step sets the level to 98.
     rig.clock.set(3600.0);
     let later = rig.ask("2216C1");
-    assert!(later.contains("6216C1003E"), "{later}");
+    assert!((94..=102).contains(&level(&later)), "{later}");
 }
 
 #[test]
@@ -709,4 +727,176 @@ mod mock_parity {
         let differences = compare(false, "mock-kwp-a2", &commands);
         assert!(differences.is_empty(), "{}", differences.join("\n"));
     }
+}
+
+#[test]
+fn disconnect_event_uses_the_demo_clock() {
+    let mut rig = Rig::pack("refuel-and-disconnect");
+    rig.ask("ATE0");
+    rig.ask("ATSP6");
+    rig.ask("0100");
+    assert!(!rig.demo.lost());
+    rig.clock.set(301.0);
+    rig.ask("0100");
+    assert!(rig.demo.lost());
+    rig.clock.set(307.0);
+    assert!(!rig.demo.lost());
+}
+
+#[test]
+fn same_seed_repeats_the_slosh() {
+    let mut a = Rig::seeded("j1850-pwm-no-vin", 99);
+    let mut b = Rig::seeded("j1850-pwm-no-vin", 99);
+    let mut c = Rig::seeded("j1850-pwm-no-vin", 12345);
+    assert_eq!(a.demo.resolved_seed(), Some(99));
+    for rig in [&mut a, &mut b, &mut c] {
+        rig.ask("ATE0");
+        rig.ask("ATS0");
+        rig.ask("ATSP1");
+        rig.ask("ATSH C410F1");
+    }
+    let mut differ = false;
+    for t in [1.0, 1.7, 2.3, 3.1, 4.4] {
+        for rig in [&mut a, &mut b, &mut c] {
+            rig.clock.set(t);
+        }
+        let ra = a.ask("2216C1");
+        let rb = b.ask("2216C1");
+        let rc = c.ask("2216C1");
+        assert_eq!(ra, rb, "same seed at {t}");
+        if ra != rc {
+            differ = true;
+        }
+    }
+    assert!(differ, "different seeds give different slosh");
+}
+
+#[test]
+fn invalid_environment_seed_is_reported() {
+    use caruspex_demo::pack::resolve_seed_with_env;
+    let pack = builtin("j1850-pwm-no-vin").expect("pack");
+    let bad = || Ok("not-a-seed".to_string());
+    let error = resolve_seed_with_env(&pack, None, None, bad()).expect_err("invalid seed");
+    assert!(error.contains("invalid seed"), "{error}");
+    let error = resolve_seed_with_env(&pack, None, None, Ok("random".to_string()))
+        .expect_err("random is not a fixed seed here");
+    assert!(error.contains("invalid seed"), "{error}");
+    let error = resolve_seed_with_env(
+        &pack,
+        None,
+        None,
+        Err(std::env::VarError::NotUnicode("x".into())),
+    )
+    .expect_err("seed that is not text");
+    assert!(error.contains("not valid text"), "{error}");
+    // An explicit seed wins over the environment, so it is not consulted.
+    assert_eq!(
+        resolve_seed_with_env(&pack, Some(DemoSeed::Fixed(99)), None, bad()),
+        Ok(99)
+    );
+    assert_eq!(
+        resolve_seed_with_env(&pack, None, Some(DemoSeed::Fixed(7)), bad()),
+        Ok(7)
+    );
+    assert_eq!(
+        resolve_seed_with_env(&pack, None, None, Ok("42".to_string())),
+        Ok(42)
+    );
+}
+
+#[test]
+fn inline_pack_step_changes_a_value() {
+    let text = r#"{
+      "format": 1,
+      "id": "step",
+      "protocol": "6",
+      "vin": null,
+      "units": [{
+        "name": "ECM",
+        "request_header": "7E0",
+        "response_header": "7E8",
+        "functional": true,
+        "mode01": {
+          "supported": ["00", "2F"],
+          "values": { "2F": { "signal": "fuel", "encode": "u8" } }
+        }
+      }],
+      "signals": {
+        "fuel": { "const": 10, "then": [ { "steps": [ { "at_s": 5, "value": 90 } ] } ] }
+      }
+    }"#;
+    let mut rig = Rig::json(text);
+    rig.ask("ATE0");
+    rig.ask("ATSP6");
+    let before = rig.ask("012F");
+    assert!(before.contains("0A"), "{before}");
+    rig.clock.set(6.0);
+    let after = rig.ask("012F");
+    assert!(after.contains("5A"), "{after}");
+}
+
+#[test]
+fn inline_pack_events_silence_a_unit_and_change_fault_memory() {
+    let text = r#"{
+      "format": 1,
+      "id": "events",
+      "protocol": "6",
+      "vin": null,
+      "units": [{
+        "name": "ECM",
+        "request_header": "7E0",
+        "response_header": "7E8",
+        "functional": true,
+        "mode01": { "supported": ["00", "0C"], "values": { "0C": { "bytes": "0FA0" } } },
+        "dtcs": { "stored": [], "pending": [], "permanent": [] }
+      }],
+      "events": [
+        { "at_request": 4, "silence": { "unit": "ECM", "seconds": 10 } },
+        { "at_s": 20, "dtc": { "unit": "ECM", "add_stored": "P0304" } }
+      ]
+    }"#;
+    let mut rig = Rig::json(text);
+    rig.ask("ATE0");
+    rig.ask("ATSP6");
+    let codes = rig.ask("03");
+    assert!(!codes.contains("43 03 04"), "{codes}");
+    // Requests so far: 03 is the first. Three more reach request 4.
+    rig.ask("0100");
+    rig.ask("0100");
+    rig.ask("0100");
+    let silent = rig.ask("010C");
+    assert!(silent.contains("NO DATA"), "{silent}");
+    rig.clock.set(15.0);
+    let back = rig.ask("010C");
+    assert!(back.contains("41 0C"), "{back}");
+    rig.clock.set(21.0);
+    let codes = rig.ask("03");
+    assert!(
+        codes.contains("43 01 03 04") || codes.contains("43 03 04"),
+        "{codes}"
+    );
+}
+
+#[test]
+fn random_seed_and_probabilistic_fields_are_rejected() {
+    for field in [
+        "\"seed\": \"random\"",
+        "\"events\": [{ \"rate_per_minute\": 1, \"cable_off\": true }]",
+        "\"events\": [{ \"chance_per_request\": 0.5, \"cable_off\": true }]",
+    ] {
+        let text = format!("{{\"format\":1,\"id\":\"x\",\"protocol\":\"6\",\"units\":[],{field}}}");
+        let err = VehiclePack::from_json(&text).expect_err(field);
+        assert!(
+            err.contains("invalid")
+                || err.contains("unknown")
+                || err.contains("trigger")
+                || err.contains("must be an unsigned"),
+            "{field}: {err}"
+        );
+    }
+    let err = VehiclePack::from_json(
+        "{\"format\":1,\"id\":\"x\",\"protocol\":\"6\",\"units\":[{\"name\":\"a\",\"request_header\":\"7E0\",\"response_header\":\"7E8\",\"collision\":\"garbled\"}]}",
+    )
+    .expect_err("collision");
+    assert!(err.contains("unknown field \"collision\""), "{err}");
 }

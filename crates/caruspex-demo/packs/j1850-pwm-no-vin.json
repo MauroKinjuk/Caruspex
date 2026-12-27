@@ -1,6 +1,7 @@
 {
   "format": 1,
   "id": "j1850-pwm-no-vin",
+  "seed": 42,
   "name": { "de": "J1850 PWM ohne VIN", "en": "J1850 PWM without VIN" },
   "protocol": "1",
   "battery_volts": 14.1,
@@ -36,7 +37,12 @@
     "speed": { "builtin": "drive_cycle.speed" },
     "level_base": { "ramp": { "from": 80, "to": 5, "seconds": 7200 } },
     "level": {
-      "curve": { "input": "level_base", "points": [[0, 0], [10, 3], [50, 75], [100, 100]], "interp": "linear" }
+      "curve": { "input": "level_base", "points": [[0, 0], [10, 3], [50, 75], [100, 100]], "interp": "linear" },
+      "then": [
+        { "slosh": { "amplitude": 4, "period_s": 2.5 } },
+        { "steps": [{ "at_s": 1800, "value": 98 }] }
+      ]
     }
-  }
+  },
+  "events": []
 }

@@ -79,6 +79,30 @@ impl Protocol {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SeedChoice {
+    Fixed(u64),
+}
+
+/// How a runtime seed is chosen from outside the pack.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DemoSeed {
+    Fixed(u64),
+}
+
+impl DemoSeed {
+    /// Parses a seed written as a decimal number.
+    pub fn parse(text: &str) -> Result<DemoSeed, String> {
+        let text = text.trim();
+        match text.parse::<u64>() {
+            Ok(n) => Ok(DemoSeed::Fixed(n)),
+            Err(_) => Err(format!(
+                "invalid seed {text:?}: expected a decimal number from 0 to 18446744073709551615"
+            )),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Encode {
     U8,
     U16,
@@ -100,6 +124,11 @@ pub enum Reply {
     Negative(Vec<u8>),
     NoData,
     None,
+    Lines(Vec<String>),
+    Sequence {
+        replies: Vec<Reply>,
+        repeat: bool,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -149,6 +178,30 @@ pub enum Signal {
         points: Vec<(f64, f64)>,
         step: bool,
     },
+    Noise {
+        input: Option<String>,
+        amplitude: f64,
+        seed: Option<u64>,
+    },
+    Slosh {
+        input: Option<String>,
+        amplitude: f64,
+        period_s: f64,
+        seed: Option<u64>,
+        damping: f64,
+    },
+    Steps {
+        base: Option<Box<SignalOrName>>,
+        steps: Vec<(f64, f64)>,
+    },
+    Sequence {
+        values: Vec<f64>,
+        repeat: bool,
+    },
+    Hold {
+        signal: String,
+        seconds: f64,
+    },
     /// A base signal followed by modifiers.
     Chain {
         base: Box<Signal>,
@@ -159,22 +212,85 @@ pub enum Signal {
 }
 
 #[derive(Clone, Debug)]
+pub enum SignalOrName {
+    Name(String),
+    Signal(Signal),
+}
+
+#[derive(Clone, Debug)]
 pub enum Modifier {
-    Curve { points: Vec<(f64, f64)>, step: bool },
+    Curve {
+        points: Vec<(f64, f64)>,
+        step: bool,
+    },
+    Noise {
+        amplitude: f64,
+        seed: Option<u64>,
+    },
+    Slosh {
+        amplitude: f64,
+        period_s: f64,
+        seed: Option<u64>,
+        damping: f64,
+    },
+    Steps {
+        steps: Vec<(f64, f64)>,
+    },
     Clamp(f64, f64),
     Quantize(f64),
+}
+
+#[derive(Clone, Debug)]
+pub enum Trigger {
+    AtS(f64),
+    AtRequest(u64),
+}
+
+#[derive(Clone, Debug)]
+pub enum Action {
+    Disconnect {
+        seconds: f64,
+    },
+    CableOff,
+    Dtc {
+        unit: String,
+        add_stored: Option<String>,
+        add_pending: Option<String>,
+        remove: Option<String>,
+    },
+    Silence {
+        unit: String,
+        seconds: f64,
+    },
+    Delay {
+        unit: String,
+        ms: f64,
+    },
+    SetSignal {
+        signal: String,
+        value: f64,
+    },
+    RawLine(String),
+}
+
+#[derive(Clone, Debug)]
+pub struct Event {
+    pub trigger: Trigger,
+    pub action: Action,
 }
 
 #[derive(Clone, Debug)]
 pub struct VehiclePack {
     pub id: String,
     pub name: BTreeMap<String, String>,
+    pub seed: Option<SeedChoice>,
     pub protocols: Vec<Protocol>,
     pub battery_volts: f64,
     pub vin: Option<String>,
     pub bus_init: bool,
     pub units: Vec<Unit>,
     pub signals: BTreeMap<String, Signal>,
+    pub events: Vec<Event>,
 }
 
 impl VehiclePack {
@@ -188,5 +304,11 @@ impl VehiclePack {
             .or_else(|| self.name.get("en"))
             .cloned()
             .unwrap_or_else(|| self.id.clone())
+    }
+
+    /// The seed a run uses when nothing outside overrides it.
+    pub fn default_seed(&self) -> SeedChoice {
+        self.seed
+            .unwrap_or(SeedChoice::Fixed(super::random::fnv1a64(&self.id)))
     }
 }

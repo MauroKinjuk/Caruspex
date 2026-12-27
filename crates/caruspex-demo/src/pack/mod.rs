@@ -2,13 +2,14 @@
 
 mod load;
 mod model;
+pub mod random;
 mod signal;
 mod vehicle;
 
 use std::path::Path;
 use std::sync::Arc;
 
-pub use model::{Protocol, VehiclePack};
+pub use model::{DemoSeed, Protocol, SeedChoice, VehiclePack};
 pub use vehicle::{BusReply, PackRuntime, Source};
 
 /// A built-in pack shipped with the program.
@@ -33,6 +34,10 @@ const BUILTIN: &[BuiltinPack] = &[
     BuiltinPack {
         id: "can29-two-units",
         json: include_str!("../../packs/can29-two-units.json"),
+    },
+    BuiltinPack {
+        id: "refuel-and-disconnect",
+        json: include_str!("../../packs/refuel-and-disconnect.json"),
     },
 ];
 
@@ -80,6 +85,55 @@ pub fn builtin_checked(id: &str) -> Option<Result<Arc<VehiclePack>, String>> {
             .map(Arc::new)
             .map_err(|e| format!("built-in pack {id}: {e}")),
     )
+}
+
+/// Resolves the seed of a run.
+///
+/// Precedence: `cli`, then `ui`, then `CARUSPEX_DEMO_SEED`, then the pack,
+/// then the seed derived from the pack id.
+pub fn resolve_seed(
+    pack: &VehiclePack,
+    cli: Option<DemoSeed>,
+    ui: Option<DemoSeed>,
+) -> Result<u64, String> {
+    resolve_seed_with_env(pack, cli, ui, std::env::var("CARUSPEX_DEMO_SEED"))
+}
+
+/// [`resolve_seed`] with the value of `CARUSPEX_DEMO_SEED` given by the
+/// caller, so tests do not have to change the process environment.
+pub fn resolve_seed_with_env(
+    pack: &VehiclePack,
+    cli: Option<DemoSeed>,
+    ui: Option<DemoSeed>,
+    env_var: Result<String, std::env::VarError>,
+) -> Result<u64, String> {
+    // The environment is only consulted when neither the command line nor
+    // the app chose a seed, so an invalid value there does not matter then.
+    let env_var = if cli.is_some() || ui.is_some() {
+        Err(std::env::VarError::NotPresent)
+    } else {
+        env_var
+    };
+    let env = match env_var {
+        Ok(text) if !text.is_empty() => Some(DemoSeed::parse(&text)?),
+        Ok(_) | Err(std::env::VarError::NotPresent) => None,
+        Err(std::env::VarError::NotUnicode(_)) => {
+            return Err("CARUSPEX_DEMO_SEED is not valid text".to_string());
+        }
+    };
+    let choice = if let Some(seed) = cli {
+        seed
+    } else if let Some(seed) = ui {
+        seed
+    } else if let Some(seed) = env {
+        seed
+    } else {
+        match pack.default_seed() {
+            SeedChoice::Fixed(n) => DemoSeed::Fixed(n),
+        }
+    };
+    let DemoSeed::Fixed(n) = choice;
+    Ok(n)
 }
 
 /// SAE J1850 CRC-8 (polynomial 0x1D, init 0xFF, xorout 0xFF).

@@ -33,6 +33,14 @@ impl Impl {
         }
     }
 
+    pub(crate) fn pack_lost(&mut self) -> bool {
+        let t = self.now();
+        if let Some(runtime) = &mut self.pack {
+            return runtime.lost(t);
+        }
+        false
+    }
+
     pub(super) fn pack_set_header(&mut self, digits: &str) -> bool {
         if self.pack.is_none() {
             return false;
@@ -166,6 +174,14 @@ impl Impl {
         } else {
             Vec::new()
         };
+        let raw_pending = if let Some(runtime) = &mut self.pack {
+            std::mem::take(&mut runtime.pending_raw)
+        } else {
+            Vec::new()
+        };
+        let had_raw = !raw_pending.is_empty();
+        response.lines.extend(raw_pending);
+
         let bus_init = self.pack.as_ref().is_some_and(|r| r.pack.bus_init);
         let already = self.pack.as_ref().is_some_and(|r| r.bus_init_sent);
         if protocol.is_kline() && bus_init && self.headers && !already {
@@ -178,7 +194,9 @@ impl Impl {
         if replies.is_empty() {
             // SEARCHING... may already be in the lines; the request still
             // ends with NO DATA when no unit answers it.
-            response.lines.push("NO DATA".to_string());
+            if !had_raw {
+                response.lines.push("NO DATA".to_string());
+            }
             response.delay_ms += 40.0;
             return response;
         }
@@ -188,12 +206,17 @@ impl Impl {
                 break;
             }
             self.format_pack_reply(protocol, reply, &mut response.lines);
+            response.delay_ms += reply.delay_ms;
         }
         response.delay_ms += 8.0;
         response
     }
 
     fn format_pack_reply(&self, protocol: Protocol, reply: &BusReply, lines: &mut Vec<String>) {
+        if let Some(raw) = &reply.raw_lines {
+            lines.extend(raw.iter().cloned());
+            return;
+        }
         let gap = if self.spaces { " " } else { "" };
         match &reply.source {
             Source::Legacy(header) => {
@@ -256,7 +279,8 @@ impl Impl {
 
 pub(super) fn new_runtime(
     pack: std::sync::Arc<crate::pack::VehiclePack>,
+    seed: u64,
     engine_start: f64,
 ) -> PackRuntime {
-    PackRuntime::new(pack, engine_start)
+    PackRuntime::new(pack, seed, engine_start)
 }

@@ -75,7 +75,7 @@ use caruspex_i18n::l;
 use caruspex_link::Transport;
 
 use adapter::Impl;
-pub use pack::{VehiclePack, builtin, builtin_packs};
+pub use pack::{DemoSeed, VehiclePack, builtin, builtin_packs, resolve_seed};
 pub use serial_sim::{LineCounts, LineStats, LineTiming, SimulatedSerial};
 pub use service::DemoService;
 pub use unplugged::Unplugged;
@@ -188,6 +188,9 @@ pub struct DemoOptions {
 
     /// A vehicle pack instead of the built-in car. `None`: built-in car.
     pub pack: Option<std::sync::Arc<VehiclePack>>,
+
+    /// Overrides the pack seed. `None`: the pack setting or its default.
+    pub seed: Option<DemoSeed>,
 }
 
 impl Default for DemoOptions {
@@ -204,6 +207,7 @@ impl Default for DemoOptions {
             refuse_extended_session: false,
             service: DemoService::default(),
             pack: None,
+            seed: None,
         }
     }
 }
@@ -274,6 +278,20 @@ impl DemoTransport {
     }
 }
 
+impl DemoTransport {
+    /// The seed resolved for this pack session, if a pack is loaded.
+    pub fn resolved_seed(&self) -> Option<u64> {
+        self.d.resolved_seed()
+    }
+
+    /// Why the seed could not be resolved, when CARUSPEX_DEMO_SEED is invalid.
+    /// A caller that starts a demo session reports this and does not use the
+    /// transport.
+    pub fn seed_error(&self) -> Option<&str> {
+        self.d.seed_error()
+    }
+}
+
 impl Default for DemoTransport {
     fn default() -> Self {
         DemoTransport::new(DemoOptions::default())
@@ -288,7 +306,7 @@ impl Transport for DemoTransport {
     }
 
     fn lost(&mut self) -> bool {
-        self.d.cable_off()
+        self.d.cable_off() || self.d.pack_lost()
     }
 
     fn write(&mut self, data: &[u8]) -> bool {
