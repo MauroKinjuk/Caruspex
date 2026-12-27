@@ -29,34 +29,27 @@ pub(crate) struct Places<'a> {
 /// Deletes all of it and returns what could not be deleted, usually because
 /// another program holds the file.
 pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
-    let damaged = garage::damaged_copy(places.garage);
     let settings = settings::settings_path(places.config_dir);
-    let damaged_settings = garage::damaged_copy(&settings);
     let custom = custom_pids::path(places.config_dir);
-    let damaged_custom = garage::damaged_copy(&custom);
     let kept = crate::worker::kept_values_path(places.config_dir);
-    let mut left: Vec<PathBuf> = [
+    let mut files = vec![
         places.garage.to_path_buf(),
         // write_atomically leaves these when it is interrupted.
         places.garage.with_extension("tmp"),
-        garage::seen_copy(&damaged),
-        damaged,
-        settings.with_extension("tmp"),
-        settings,
-        garage::seen_copy(&damaged_settings),
-        damaged_settings,
-        places.config_dir.join("window.json"),
-        custom.with_extension("tmp"),
-        custom,
-        garage::seen_copy(&damaged_custom),
-        damaged_custom,
-        kept.with_extension("tmp"),
-        garage::damaged_copy(&kept),
-        kept,
-    ]
-    .into_iter()
-    .filter(|path| !gone(std::fs::remove_file(path)))
-    .collect();
+    ];
+    // The copies of a damaged file, and one that was interrupted.
+    files.extend(garage::damaged_copies(places.garage));
+    files.extend([settings.with_extension("tmp"), settings.clone()]);
+    files.extend(garage::damaged_copies(&settings));
+    files.push(places.config_dir.join("window.json"));
+    files.extend([custom.with_extension("tmp"), custom.clone()]);
+    files.extend(garage::damaged_copies(&custom));
+    files.extend([kept.with_extension("tmp"), kept.clone()]);
+    files.extend(garage::damaged_copies(&kept));
+    let mut left: Vec<PathBuf> = files
+        .into_iter()
+        .filter(|path| !gone(std::fs::remove_file(path)))
+        .collect();
     if let Some(dir) = places.crash_reports {
         delete_ours(dir, |name| name.starts_with("crash-"), &mut left);
     }
@@ -149,7 +142,10 @@ mod tests {
             "garage.json",
             "garage.tmp",
             "garage.json.damaged",
+            "garage.json.damaged.1",
+            "garage.json.damaged.2",
             "garage.json.damaged.seen",
+            "garage.json.damaged.tmp",
         ] {
             write(&data.join(name));
         }
@@ -159,15 +155,25 @@ mod tests {
             "settings.json",
             "settings.tmp",
             "settings.json.damaged",
+            "settings.json.damaged.1",
+            "settings.json.damaged.2",
             "settings.json.damaged.seen",
+            "settings.json.damaged.tmp",
             "window.json",
             "custom_pids.csv",
             "custom_pids.tmp",
             "custom_pids.csv.damaged",
+            "custom_pids.csv.damaged.1",
+            "custom_pids.csv.damaged.2",
             "custom_pids.csv.damaged.seen",
+            "custom_pids.csv.damaged.tmp",
             "kept_values.json",
             "kept_values.tmp",
             "kept_values.json.damaged",
+            "kept_values.json.damaged.1",
+            "kept_values.json.damaged.2",
+            "kept_values.json.damaged.seen",
+            "kept_values.json.damaged.tmp",
         ] {
             write(&config.join(name));
         }

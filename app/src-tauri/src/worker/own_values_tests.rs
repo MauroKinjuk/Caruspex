@@ -405,3 +405,34 @@ fn switched_off_or_out_of_the_garage_nothing_stays() {
     worker.handle(Job::StopLive);
     assert_eq!(read(&mut worker), 3.0);
 }
+
+#[test]
+fn own_values_delivers_and_updates_lookup_tables_without_reading_garage() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "car-a".into(),
+        lookup_tables: [(
+            "fuel_level".to_string(),
+            vec![[255.0, 100.0], [0.0, 0.0], [64.0, 40.0]],
+        )]
+        .into_iter()
+        .collect(),
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        worker.lookup_tables.points("fuel_level"),
+        Some(&[[0.0, 0.0], [64.0, 40.0], [255.0, 100.0]][..])
+    );
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "car-a".into(),
+        lookup_tables: [("fuel_level".to_string(), vec![[0.0, 0.0], [100.0, 50.0]])]
+            .into_iter()
+            .collect(),
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        worker.lookup_tables.points("fuel_level"),
+        Some(&[[0.0, 0.0], [100.0, 50.0]][..])
+    );
+}

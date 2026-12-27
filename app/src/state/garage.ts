@@ -1069,6 +1069,13 @@ function lookupTables(v: unknown): Record<string, [number, number][]> | undefine
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
+// The tank size of a backup, only when it is a positive number of litres.
+function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
+  if (typeof c.tankLitres !== "number" || !Number.isFinite(c.tankLitres) || c.tankLitres <= 0) return {};
+  const source = c.tankSizeSource === "user" || c.tankSizeSource === "derived" ? { tankSizeSource: c.tankSizeSource } : {};
+  return { tankLitres: c.tankLitres, ...source };
+}
+
 // What the owner said about a car and how it was connected, out of a backup.
 // The file may come from anywhere: a wrong type would make the backend refuse
 // the whole garage, and a path on another computer would be asked for.

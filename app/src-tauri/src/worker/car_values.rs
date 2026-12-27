@@ -55,7 +55,7 @@ impl Worker {
                 "car_values_progress",
                 json!({ "name": name, "index": index, "total": units.len() }),
             );
-            let lookup_tables = self.lookup_tables();
+            let lookup_tables = self.lookup_tables.clone();
             let (answer, readings) = {
                 let mut reader = CustomPidReader::new(&mut self.elm);
                 reader.set_lookup_tables(lookup_tables);

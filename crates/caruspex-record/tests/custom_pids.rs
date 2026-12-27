@@ -3275,9 +3275,18 @@ fn interp_refuses_broken_tables() {
     assert!(!parses("INTERP(A:0=0:1)"));
     assert!(!parses("INTERP(A:'')"));
     assert!(!parses("INTERP(A:'fuel_level':1=1)"));
-    // Checked when worked out: the same x, also written in another order.
-    assert!(interp("INTERP(A:0=0:5=1:5=2)", &[1], &none).is_err());
-    assert!(interp("INTERP(A:5=2:0=0:5=1)", &[1], &none).is_err());
+    // Plain-number inline tables are checked and sorted once at parse time.
+    assert!(!parses("INTERP(A:0=0:5=1:5=2)"));
+    assert!(!parses("INTERP(A:5=2:0=0:5=1)"));
+    // Dynamic inline points that end up with the same x are rejected on evaluation.
+    assert!(interp("INTERP(A:0=0:(A+4)=1:5=2)", &[1], &none).is_err());
+    // Named tables are sorted once when stored.
+    let mut unsorted = caruspex_record::LookupTables::new();
+    unsorted.insert("u".into(), vec![[255.0, 100.0], [0.0, 0.0], [64.0, 40.0]]);
+    assert_eq!(
+        unsorted.points("u"),
+        Some(&[[0.0, 0.0], [64.0, 40.0], [255.0, 100.0]][..])
+    );
     // A point that is not a finite number.
     assert!(interp("INTERP(A:0=0:5=(1/0))", &[1], &none).is_err());
     // LOOKUP is unchanged.
@@ -3313,7 +3322,8 @@ fn interp_named_tables_reach_the_reader() {
             })
             .expect("raw")
     };
-    let points = &interp_tables()["fuel_level"];
+    let tables = interp_tables();
+    let points = tables.points("fuel_level").expect("sorted table");
     let x = raw.value;
     let want = if x <= points[0][0] {
         points[0][1]

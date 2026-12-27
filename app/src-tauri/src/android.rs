@@ -568,21 +568,23 @@ pub(crate) mod ble {
         (rows.collect(), error)
     }
 
-    /// The devices of a six second search that look like OBD adapters. One
-    /// that has to be paired first is only looked for when there is no
+    /// The devices of a six second search that look like OBD adapters, and
+    /// how many others there were. One that has to be paired first is only looked for when there is no
     /// other: it takes longer, Android asks for its PIN, and it may be the
     /// adapter in the car next door.
-    pub(crate) fn candidates() -> Result<Vec<BleDevice>, String> {
+    pub(crate) fn candidates() -> Result<(Vec<BleDevice>, usize), String> {
         usable()?;
-        let (found, error) = devices(6000);
-        let mut adapters: Vec<BleDevice> = found.into_iter().filter(|d| d.score >= 3).collect();
+        let (mut adapters, error) = devices(6000);
+        let all = adapters.len();
+        adapters.retain(|d| d.score >= 3);
+        let others = all - adapters.len();
         if adapters.is_empty() {
             adapters = unpaired_adapters(&[], nearby_classic(0));
         }
         if adapters.is_empty() && !error.is_empty() {
             return Err(error);
         }
-        Ok(adapters)
+        Ok((adapters, others))
     }
 
     pub(crate) fn device(id: &str, name: &str, kinds: i32) -> BleDevice {

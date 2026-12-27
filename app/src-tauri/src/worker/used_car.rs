@@ -463,7 +463,7 @@ impl Worker {
                 30,
             );
             let readings = {
-                let lookup_tables = self.lookup_tables();
+                let lookup_tables = self.lookup_tables.clone();
                 let mut reader = CustomPidReader::new(&mut self.elm);
                 reader.set_lookup_tables(lookup_tables);
                 reader.read_all(&odometers)
@@ -608,7 +608,7 @@ impl Worker {
     fn read_battery(&mut self, pack: String, values: &[(&'static str, CustomPid)]) -> BatteryFacts {
         let pids: Vec<CustomPid> = values.iter().map(|(_, pid)| pid.clone()).collect();
         let readings = {
-            let lookup_tables = self.lookup_tables();
+            let lookup_tables = self.lookup_tables.clone();
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_lookup_tables(lookup_tables);
             reader.read_all(&pids)
