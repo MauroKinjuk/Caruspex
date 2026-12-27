@@ -2,7 +2,7 @@
 // never asked, and which stand in for a standard PID the car does not answer
 // or answers worse. The interface keeps it with the car (state/ownValues.ts)
 // and hands it over by the keys of this start.
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_data::pids::find_pid;
@@ -27,6 +27,9 @@ pub struct OwnValues {
     pub keep: HashSet<i32>,
     /// The id of the car in the garage, empty for one that is not in it.
     pub car: String,
+    /// Named lookup tables of the car, for INTERP(expr:'name').
+    #[serde(deserialize_with = "crate::garage::lenient_lookup_tables")]
+    pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
 }
 
 /// The value `key` is delivered as the standard PID `pid`.
@@ -91,6 +94,9 @@ impl Worker {
             .map(|s| s.pid)
             .collect();
         self.put_by();
+        if own.lookup_tables != self.own.lookup_tables {
+            self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
+        }
         let was = std::mem::replace(&mut self.own, own);
         self.keep_others(&was);
         self.share_out();

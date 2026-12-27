@@ -55,7 +55,12 @@ impl Worker {
                 "car_values_progress",
                 json!({ "name": name, "index": index, "total": units.len() }),
             );
-            let (answer, readings) = CustomPidReader::new(&mut self.elm).read_unit(unit);
+            let lookup_tables = self.lookup_tables.clone();
+            let (answer, readings) = {
+                let mut reader = CustomPidReader::new(&mut self.elm);
+                reader.set_lookup_tables(lookup_tables);
+                reader.read_unit(unit)
+            };
             let read: Vec<i32> = unit
                 .iter()
                 .zip(&readings)

@@ -758,6 +758,9 @@ export interface GarageCar {
   connection?: ConnectRoute;
   // Observed identification signals for recognising cars without a VIN.
   fingerprint?: CarFingerprint;
+  // Named tables of points [x, y] of this car, looked up by an equation
+  // with INTERP(expr:'name'); absent without any.
+  lookupTables?: Record<string, [number, number][]>;
   // Adapters bound as Dedicated ("stays in this vehicle") to this car.
   dedicatedAdapters?: AdapterKey[];
   // The fuel tank size in litres; absent while the owner left it undefined.

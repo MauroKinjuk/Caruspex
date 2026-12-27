@@ -1,7 +1,7 @@
 //! Torque equations: the parser into a small tree and its evaluation on the
 //! bytes of an answer.
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -38,6 +38,7 @@ enum Op {
     BitOr,
     Power,
     Lookup,
+    Interp,
     Baro,
     /// val{Name}
     Named,
@@ -509,6 +510,10 @@ struct Node {
     height: usize,
     /// Lookup
     lookup: Option<Box<LookupTable>>,
+    /// Interp: dynamic inline points whose `x` or `y` is an expression.
+    interp: Vec<(usize, usize)>,
+    /// Interp: constant inline points validated and sorted once at parse time.
+    interp_const: Option<Vec<[f64; 2]>>,
     /// Named, PidRef: the name or the ModeAndPID, as written. Text: the text.
     text: String,
 }
@@ -522,6 +527,8 @@ impl Node {
             args: Vec::new(),
             height: 1,
             lookup: None,
+            interp: Vec::new(),
+            interp_const: None,
             text: String::new(),
         }
     }
@@ -566,6 +573,9 @@ struct Program {
 ///            | function '(' expr (':' expr)* ')' | lookup | quoted
 ///            | 'if' expr 'then' expr ('else' expr)?
 ///   lookup  := 'LOOKUP' '(' expr ':' default (':' entry)* ')'
+///   interp  := 'INTERP' '(' expr ':' point (':' point)* ')'
+///            | 'INTERP' '(' expr ':' quoted ')'
+///   point   := expr '=' expr
 ///   default := empty | expr
 ///   entry   := expr '=' value | expr '~' expr '=' value
 ///   value   := expr
@@ -1045,6 +1055,95 @@ impl<'a> Parser<'a> {
         self.add(call)
     }
 
+    /// `INTERP(expr:x1=y1:x2=y2:...)` or `INTERP(expr:'name')`, `start` at
+    /// the name.
+    fn interp(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let input = self.expression(depth + 1)?;
+        if self.peek() != b':' {
+            self.pos = start;
+            return self.fail(l("Doppelpunkt erwartet", "Colon expected"));
+        }
+        self.pos += 1;
+        let mut call = Node::new(Op::Interp);
+        call.args = vec![input];
+        if self.peek() == b'\'' {
+            // A table stored for the car, by its name.
+            let quoted = self.quoted()?;
+            call.text = self.nodes[quoted].text.trim().to_string();
+            if call.text.is_empty() {
+                self.pos = start;
+                return self.fail(l("Unbekannter Name", "Unknown name"));
+            }
+        } else {
+            loop {
+                let x = self.expression(depth + 1)?;
+                if self.peek() != b'=' {
+                    return self.fail(l("Unerwartetes Zeichen", "Unexpected character"));
+                }
+                self.pos += 1;
+                let y = self.expression(depth + 1)?;
+                call.interp.push((x, y));
+                call.args.push(x);
+                call.args.push(y);
+                let sep = self.peek();
+                if sep == b')' {
+                    break;
+                }
+                if sep != b':' {
+                    return self.fail(l(
+                        "Schliessende Klammer fehlt",
+                        "Missing closing parenthesis",
+                    ));
+                }
+                self.pos += 1;
+            }
+            if call.interp.len() < 2 {
+                self.pos = start;
+                return self.fail(l(
+                    "Eine INTERP-Tabelle braucht mindestens zwei Punkte.",
+                    "An INTERP table needs at least two points.",
+                ));
+            }
+            if let Some(const_points) = call
+                .interp
+                .iter()
+                .map(|&(px, py)| {
+                    Some([
+                        const_number(&self.nodes, px)?,
+                        const_number(&self.nodes, py)?,
+                    ])
+                })
+                .collect::<Option<Vec<[f64; 2]>>>()
+            {
+                match prepare_points(const_points) {
+                    Ok(sorted) => {
+                        call.interp_const = Some(sorted);
+                        call.interp.clear();
+                    }
+                    Err((de, en)) => {
+                        self.pos = start;
+                        return self.fail(l(de, en));
+                    }
+                }
+            }
+        }
+        if self.peek() != b')' {
+            return self.fail(l(
+                "Schliessende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        self.pos += 1;
+        self.add(call)
+    }
+
     fn identifier(&mut self) -> String {
         let start = self.pos;
         while self.pos < self.s.len() && self.s[self.pos].is_ascii_alphanumeric() {
@@ -1168,6 +1267,9 @@ impl<'a> Parser<'a> {
             if name == "LOOKUP" {
                 return self.lookup(start, depth);
             }
+            if name == "INTERP" {
+                return self.interp(start, depth);
+            }
             if name == "BARO" {
                 self.pos += 1; // '('
                 if self.peek() != b')' {
@@ -1234,6 +1336,76 @@ struct Evaluator<'a> {
     state: Option<&'a mut EquationState>,
     pid_key: i32,
     now_secs: f64,
+    /// The named tables of the car, for `INTERP(expr:'name')`.
+    tables: &'a BTreeMap<String, PreparedTable>,
+}
+
+/// A named table checked and sorted once when stored.
+#[derive(Clone, Debug, PartialEq)]
+enum PreparedTable {
+    Sorted(Vec<[f64; 2]>),
+    Invalid(&'static str, &'static str),
+}
+
+/// No named tables.
+static NO_TABLES: BTreeMap<String, PreparedTable> = BTreeMap::new();
+
+/// The named tables of a car: each table is checked and sorted once when
+/// stored so every reading only searches a sorted list.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct LookupTables {
+    tables: Arc<BTreeMap<String, PreparedTable>>,
+}
+
+impl LookupTables {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn from_raw(raw: BTreeMap<String, Vec<[f64; 2]>>) -> Self {
+        let tables = raw
+            .into_iter()
+            .map(|(name, points)| (name, prepare_table(points)))
+            .collect();
+        Self {
+            tables: Arc::new(tables),
+        }
+    }
+
+    pub fn insert(&mut self, name: String, points: Vec<[f64; 2]>) {
+        Arc::make_mut(&mut self.tables).insert(name, prepare_table(points));
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.tables.is_empty()
+    }
+
+    /// The validated, x-sorted points of a named table, or `None` when
+    /// absent or invalid.
+    pub fn points(&self, name: &str) -> Option<&[[f64; 2]]> {
+        match self.tables.get(name) {
+            Some(PreparedTable::Sorted(points)) => Some(points),
+            _ => None,
+        }
+    }
+}
+
+impl From<BTreeMap<String, Vec<[f64; 2]>>> for LookupTables {
+    fn from(raw: BTreeMap<String, Vec<[f64; 2]>>) -> Self {
+        Self::from_raw(raw)
+    }
+}
+
+impl<const N: usize> From<[(String, Vec<[f64; 2]>); N]> for LookupTables {
+    fn from(items: [(String, Vec<[f64; 2]>); N]) -> Self {
+        let tables = items
+            .into_iter()
+            .map(|(name, points)| (name, prepare_table(points)))
+            .collect();
+        Self {
+            tables: Arc::new(tables),
+        }
+    }
 }
 
 type Evaluated = Result<EquationValue, EquationFault>;
@@ -1382,6 +1554,7 @@ impl Evaluator<'_> {
             }
             Op::Text => Ok(EquationValue::text(node.text.clone())),
             Op::Lookup => self.lookup(node),
+            Op::Interp => self.interp(node),
             Op::If => {
                 if self.is_true(node.args[0])? {
                     self.eval(node.args[1])
@@ -1986,6 +2159,43 @@ impl Evaluator<'_> {
         }
     }
 
+    /// INTERP: the input looked up in the inline points or in the named
+    /// table of the car, interpolated between the points and held at the
+    /// `y` of the nearest end outside them. A named table without points
+    /// passes the input through.
+    fn interp(&mut self, node: &Node) -> Evaluated {
+        let input = self.eval(node.args[0])?;
+        let x = as_number(&input)?;
+        if !node.text.is_empty() {
+            return match self.tables.get(&node.text) {
+                None => Err(EquationFault::Invalid(format!(
+                    "{}: {}",
+                    l("Unbekannte INTERP-Tabelle", "Unknown INTERP table"),
+                    node.text
+                ))),
+                Some(PreparedTable::Invalid(de, en)) => Err(EquationFault::Invalid(format!(
+                    "{}: {}",
+                    l(de, en),
+                    node.text
+                ))),
+                Some(PreparedTable::Sorted(points)) => {
+                    Ok(EquationValue::Number(interpolate_sorted(x, points)))
+                }
+            };
+        }
+        if let Some(points) = &node.interp_const {
+            return Ok(EquationValue::Number(interpolate_sorted(x, points)));
+        }
+        let mut points = Vec::with_capacity(node.interp.len());
+        for &(px, py) in &node.interp {
+            points.push([self.number(px)?, self.number(py)?]);
+        }
+        match prepare_points(points) {
+            Ok(sorted) => Ok(EquationValue::Number(interpolate_sorted(x, &sorted))),
+            Err((de, en)) => Err(EquationFault::Invalid(l(de, en).to_string())),
+        }
+    }
+
     /// The result of a LOOKUP. A quoted text keeps the number of the input.
     fn lookup_result(&mut self, node: usize, input: &EquationValue) -> Evaluated {
         let result = &self.program.nodes[node];
@@ -2033,6 +2243,77 @@ impl Evaluator<'_> {
             None => Ok(input),
         }
     }
+}
+
+/// Value of a plain constant number node (including unary negation), or
+/// `None` when the node is a general expression.
+fn const_number(nodes: &[Node], id: usize) -> Option<f64> {
+    let node = &nodes[id];
+    match node.op {
+        Op::Number => Some(node.number),
+        Op::Negate => const_number(nodes, node.args[0]).map(|v| -v),
+        _ => None,
+    }
+}
+
+/// Validates and sorts a table of `[x, y]` points once.
+fn prepare_points(
+    mut points: Vec<[f64; 2]>,
+) -> Result<Vec<[f64; 2]>, (&'static str, &'static str)> {
+    if points.is_empty() {
+        return Ok(points);
+    }
+    if points.len() < 2 {
+        return Err((
+            "Eine INTERP-Tabelle braucht mindestens zwei Punkte.",
+            "An INTERP table needs at least two points.",
+        ));
+    }
+    if points.iter().flatten().any(|v| !v.is_finite()) {
+        return Err((
+            "Eine INTERP-Tabelle hat einen Punkt, der keine endliche Zahl ist.",
+            "An INTERP table has a point that is not a finite number.",
+        ));
+    }
+    points.sort_by(|a, b| a[0].total_cmp(&b[0]));
+    if points.windows(2).any(|w| w[0][0] == w[1][0]) {
+        return Err((
+            "Eine INTERP-Tabelle hat zwei Punkte mit demselben x.",
+            "An INTERP table has two points with the same x.",
+        ));
+    }
+    Ok(points)
+}
+
+fn prepare_table(points: Vec<[f64; 2]>) -> PreparedTable {
+    match prepare_points(points) {
+        Ok(sorted) => PreparedTable::Sorted(sorted),
+        Err((de, en)) => PreparedTable::Invalid(de, en),
+    }
+}
+
+/// The value of a pre-validated, x-sorted table at `x`: linear between the
+/// two points around `x`, the `y` of the nearest end outside them. No points
+/// pass `x` through.
+fn interpolate_sorted(x: f64, sorted: &[[f64; 2]]) -> f64 {
+    if sorted.is_empty() {
+        return x;
+    }
+    let first = sorted[0];
+    let last = sorted[sorted.len() - 1];
+    if x <= first[0] {
+        return first[1];
+    }
+    if x >= last[0] {
+        return last[1];
+    }
+    let upper = sorted.partition_point(|p| p[0] < x);
+    let [x0, y0] = sorted[upper - 1];
+    let [x1, y1] = sorted[upper];
+    if x == x0 {
+        return y0;
+    }
+    y0 + (x - x0) * (y1 - y0) / (x1 - x0)
 }
 
 fn only_number(value: Evaluated) -> Result<f64, String> {
@@ -2126,6 +2407,32 @@ impl TorqueEquation {
         pid_key: i32,
         now_secs: f64,
     ) -> Result<EquationValue, EquationFault> {
+        self.evaluate_with_tables(data, values, state, pid_key, now_secs, &NO_TABLES)
+    }
+
+    /// [`Self::value`], with the named tables of the car for
+    /// `INTERP(expr:'name')`.
+    pub fn value_with_tables(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+        tables: &LookupTables,
+    ) -> Result<EquationValue, EquationFault> {
+        self.evaluate_with_tables(data, values, state, pid_key, now_secs, &tables.tables)
+    }
+
+    fn evaluate_with_tables(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+        tables: &BTreeMap<String, PreparedTable>,
+    ) -> Result<EquationValue, EquationFault> {
         let Some(program) = &self.program else {
             return Err(EquationFault::Invalid(self.error.clone()));
         };
@@ -2136,6 +2443,7 @@ impl TorqueEquation {
             state,
             pid_key,
             now_secs,
+            tables,
         };
         let result = ev.eval(program.root)?;
         if result.number().is_some_and(|n| !n.is_finite()) {

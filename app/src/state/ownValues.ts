@@ -189,7 +189,8 @@ async function tellBackend(): Promise<void> {
   });
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));
   const keep = car ? values.keep.flatMap((ref) => byRef.get(ref)?.key ?? []) : [];
-  const payload = { off, standIns, keep, car: car ? carKey(car) : "" };
+  const lookupTables = car?.lookupTables ?? {};
+  const payload = { off, standIns, keep, car: car ? carKey(car) : "", lookupTables };
   const text = JSON.stringify(payload);
   if (text === sent) return;
   sent = text;
@@ -197,13 +198,14 @@ async function tellBackend(): Promise<void> {
 }
 
 export function startOwnValues(): void {
-  sent = JSON.stringify({ off: [], standIns: [], keep: [], car: "" });
+  sent = JSON.stringify({ off: [], standIns: [], keep: [], car: "", lookupTables: {} });
   const tell = () => void tellBackend();
   let seen: unknown[] = [];
   const check = () => {
     const { carId, vin, identity } = session.get();
     const generation = identity?.generation?.id ?? null;
-    const now = [carId || vin, generation, identity?.year ?? 0, storedOf(carId || vin)?.ownValues, loose.get().values, imported.get().rows];
+    const stored = storedOf(carId || vin);
+    const now = [carId || vin, generation, identity?.year ?? 0, stored?.ownValues, stored?.lookupTables, loose.get().values, imported.get().rows];
     if (now.every((v, i) => v === seen[i])) return;
     const otherCar = seen.length > 0 && now[1] !== seen[1];
     seen = now;

@@ -3,7 +3,7 @@
 // and written in the format and at the place of the Qt version, so existing
 // garages load: garage.json in QStandardPaths::AppDataLocation, which is
 // <data dir>/Caruspex/Caruspex (organisation and application name).
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -367,6 +367,14 @@ pub(crate) struct GarageCar {
     /// Adapters marked as Dedicated ("stays in this vehicle") to this car.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub dedicated_adapters: Vec<AdapterKey>,
+    /// Named tables of points `[x, y]` of this car, which an equation looks
+    /// up with `INTERP(expr:'name')`.
+    #[serde(
+        default,
+        skip_serializing_if = "BTreeMap::is_empty",
+        deserialize_with = "lenient_lookup_tables"
+    )]
+    pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
     /// The fuel tank size in litres. Absent while the owner left it
     /// undefined: a calculation that needs the tank size then has no value.
     #[serde(
@@ -383,6 +391,46 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub tank_size_source: Option<TankSizeSource>,
+}
+
+/// Reads `lookupTables` leniently so a hand-edited or malformed table does not
+/// make the whole car fail to load. A non-object becomes empty, and any entry
+/// whose value is not a list of finite `[x, y]` pairs is skipped while valid
+/// tables are kept.
+pub(crate) fn lenient_lookup_tables<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<BTreeMap<String, Vec<[f64; 2]>>, D::Error> {
+    let raw = serde_json::Value::deserialize(deserializer)?;
+    let Some(obj) = raw.as_object() else {
+        return Ok(BTreeMap::new());
+    };
+    let mut out = BTreeMap::new();
+    for (name, value) in obj {
+        let Some(points) = value.as_array() else {
+            continue;
+        };
+        let mut table = Vec::with_capacity(points.len());
+        let mut valid = true;
+        for point in points {
+            let Some(pair) = point.as_array().filter(|p| p.len() == 2) else {
+                valid = false;
+                break;
+            };
+            let (Some(x), Some(y)) = (pair[0].as_f64(), pair[1].as_f64()) else {
+                valid = false;
+                break;
+            };
+            if !x.is_finite() || !y.is_finite() {
+                valid = false;
+                break;
+            }
+            table.push([x, y]);
+        }
+        if valid {
+            out.insert(name.clone(), table);
+        }
+    }
+    Ok(out)
 }
 
 /// Where the tank size of a car came from.
@@ -1638,5 +1686,79 @@ mod tests {
         assert!(!lost);
         assert_eq!(cars[0].tank_litres, Some(60.0));
         assert_eq!(cars[0].tank_size_source, None);
+    }
+}
+
+#[cfg(test)]
+mod lookup_tables_tests {
+    use super::*;
+
+    #[test]
+    fn a_garage_without_lookup_tables_loads_and_is_written_unchanged() {
+        let (cars, lost) = parse(r#"{ "version": 2, "cars": [ { "id": "van", "name": "Van" } ] }"#);
+        assert!(!lost);
+        assert!(cars[0].lookup_tables.is_empty());
+        let text = serialise(&cars);
+        assert!(!text.contains("lookupTables"), "{text}");
+    }
+
+    #[test]
+    fn lookup_tables_survive_a_round_trip() {
+        let (mut cars, lost) =
+            parse(r#"{ "version": 2, "cars": [ { "id": "van", "name": "Van" } ] }"#);
+        assert!(!lost);
+        cars[0].lookup_tables.insert(
+            "fuel_level".to_string(),
+            vec![[0.0, 0.0], [64.0, 40.0], [255.0, 100.0]],
+        );
+        cars[0]
+            .lookup_tables
+            .insert("passthrough".to_string(), Vec::new());
+        let text = serialise(&cars);
+        assert!(
+            text.contains("\"lookupTables\"") && text.contains("\"passthrough\": []"),
+            "{text}"
+        );
+        let (again, lost) = parse(&text);
+        assert!(!lost);
+        assert_eq!(again[0].lookup_tables, cars[0].lookup_tables);
+
+        // As written by hand, with fractions and negative points.
+        let (hand, lost) = parse(
+            r#"{ "cars": [ { "id": "van", "lookupTables": { "sender": [[0.5, 100], [4.5, -0.25]] } } ] }"#,
+        );
+        assert!(!lost);
+        assert_eq!(
+            hand[0].lookup_tables["sender"],
+            vec![[0.5, 100.0], [4.5, -0.25]]
+        );
+    }
+
+    #[test]
+    fn malformed_lookup_tables_do_not_drop_the_car() {
+        let (cars, lost) = parse(
+            r#"{ "version": 2, "cars": [
+                { "id": "null-tables", "name": "Null", "lookupTables": null },
+                { "id": "str-tables", "name": "Str", "lookupTables": "not-an-object" },
+                { "id": "mixed", "name": "Mixed", "lookupTables": {
+                    "good": [[0, 0], [100, 100]],
+                    "empty": [],
+                    "triple": [[0, 0, 0]],
+                    "a": "x",
+                    "non_array": "nope",
+                    "non_number": [["a", 1]]
+                } }
+            ] }"#,
+        );
+        assert!(!lost);
+        assert_eq!(cars.len(), 3);
+        assert!(cars[0].lookup_tables.is_empty());
+        assert!(cars[1].lookup_tables.is_empty());
+        assert_eq!(cars[2].lookup_tables.len(), 2);
+        assert_eq!(
+            cars[2].lookup_tables["good"],
+            vec![[0.0, 0.0], [100.0, 100.0]]
+        );
+        assert_eq!(cars[2].lookup_tables["empty"], Vec::<[f64; 2]>::new());
     }
 }

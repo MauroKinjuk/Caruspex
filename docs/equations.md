@@ -21,6 +21,27 @@ Upper and lower case make no difference, except inside a text and in what a text
 | `INT16(a:b)`, `INT24(a:b:c)`, `INT32(a:b:c:d)` | bytes joined, the highest first |
 | `MIN(a:b)`, `MAX(a:b)`, `ABS(a)`, `INT(a)` | `INT` drops the fraction |
 | `LOOKUP(a:default:1=x:5~9=y)` | the entry for a, else the default, else a |
+| `INTERP(a:x1=y1:x2=y2:...)` | the value of a between the points, on the straight line between two of them |
+| `INTERP(a:'name')` | the same with the table `name` of the car |
+
+## Lookup tables with interpolation
+
+`LOOKUP` gives the entry of one key or range. `INTERP` gives the value between two points of a table:
+
+```text
+INTERP(a:0=0:64=40:255=100)
+INTERP(a:'fuel_level')
+```
+
+- Between two points, the result lies on the straight line between them: `y0 + (a - x0) * (y1 - y0) / (x1 - x0)`.
+- Below the lowest `x` and above the highest `x`, the result is the `y` of that end point. This holds for every table, also for one whose points lie on the line `y = x`, such as `INTERP(a:0=0:255=255)`: a reading of 300 gives 255.
+- The points may be written in any order of `x`. `y` may rise, fall or stay the same from point to point, so a sensor whose output falls as the measured value rises works as entered, for example `INTERP(A/51:0.5=100:4.5=0)`.
+- `x` and `y` may be negative or have fractions.
+- The result is in the unit of the `y` values. `INTERP` does not convert units.
+- If `a` has no value, the result has none either.
+- The named form takes the table from `lookupTables` of the car in the Garage, where each table is a list of points `[x, y]`. A table without points, `[]`, gives `a` unchanged, also outside any range.
+- A name that the car has no table for, and a table with one point, with two points of the same `x`, or with a point that is not a finite number, give no valid result (`#`).
+- Points written in the equation need at least two points.
 
 ## Other values
 

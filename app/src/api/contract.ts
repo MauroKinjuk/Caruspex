@@ -254,7 +254,7 @@ export interface Commands {
   // hold over time goes on at the next measurement of this car (its id in the
   // garage, empty for one that is not in it).
   set_own_values: Cmd<
-    { values: { off: number[]; standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string } },
+    { values: { off: number[]; standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][]> } },
     void
   >;
   remove_custom_pid: Cmd<{ key: number }, boolean>;

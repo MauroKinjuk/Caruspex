@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, HashMap};
 
 use super::csv::parse_request_hex;
 use super::equation::{
-    EquationFault, EquationState, EquationValue, EquationValues, NoValues, TorqueEquation,
+    EquationFault, EquationState, EquationValue, EquationValues, LookupTables, NoValues,
+    TorqueEquation,
 };
 use caruspex_i18n::l;
 use caruspex_link::{Elm327, ElmStatus};
@@ -328,6 +329,8 @@ pub struct CustomPidReader<'a> {
     /// whether 0133 was already asked in this round.
     baro_psi: Option<f64>,
     baro_asked: bool,
+    /// The named tables of the car, for `INTERP(expr:'name')`.
+    lookup_tables: LookupTables,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
 }
@@ -379,8 +382,15 @@ impl<'a> CustomPidReader<'a> {
             signals: HashMap::new(),
             baro_psi: None,
             baro_asked: false,
+            lookup_tables: LookupTables::new(),
             unit: None,
         }
+    }
+
+    /// Gives the reader the named tables of the car, which
+    /// `INTERP(expr:'name')` looks up.
+    pub fn set_lookup_tables(&mut self, tables: LookupTables) {
+        self.lookup_tables = tables;
     }
 
     /// Tells the reader the brand family of the car, empty when it is not
@@ -728,7 +738,9 @@ impl<'a> CustomPidReader<'a> {
         let eq = self.equation(&pid.equation);
         let result = match answer {
             Ok(data) if says_nothing(data) => Ok(EquationValue::Number(f64::NAN)),
-            Ok(data) => eq.value(data, values, state, pid.key, now_secs),
+            Ok(data) => {
+                eq.value_with_tables(data, values, state, pid.key, now_secs, &self.lookup_tables)
+            }
             // Without an answer only an equation that says what to take then
             // has a value.
             Err(why) => {
@@ -736,7 +748,14 @@ impl<'a> CustomPidReader<'a> {
                 if !eq.catches_missing() {
                     return Err(silent());
                 }
-                match eq.value(&[], values, state, pid.key, now_secs) {
+                match eq.value_with_tables(
+                    &[],
+                    values,
+                    state,
+                    pid.key,
+                    now_secs,
+                    &self.lookup_tables,
+                ) {
                     Err(fault) if fault.is_missing() => Err(silent()),
                     result => result,
                 }
@@ -1237,7 +1256,14 @@ impl CustomPidReader<'_> {
                         )
                     }
                     Later::Derived => take(
-                        eq.value(&[], &values, state.as_deref_mut(), pids[i].key, now_secs),
+                        eq.value_with_tables(
+                            &[],
+                            &values,
+                            state.as_deref_mut(),
+                            pids[i].key,
+                            now_secs,
+                            &self.lookup_tables,
+                        ),
                         &pids[i],
                         &mut value,
                     ),
