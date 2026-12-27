@@ -16,6 +16,7 @@ mod at;
 mod extended;
 mod j1939;
 mod obd;
+mod pack;
 mod uds;
 
 use uds::{Bus, UdsUnit, is_uds_service, make_uds_units};
@@ -232,6 +233,11 @@ pub(crate) struct Impl {
     stn_rate: u32,  // STN: STPBR, 0 for the rate of the protocol
     jhf: bool,      // ATJHF: J1939 header formatting
     js: bool,       // ATJS: J1939 bytes as typed (ATJE reverses requests)
+
+    // Vehicle pack, when one is loaded instead of the built-in car.
+    pub(crate) pack: Option<crate::pack::PackRuntime>,
+    pack_header: Vec<u8>,
+    pack_header_set: bool,
 }
 
 impl Impl {
@@ -239,7 +245,9 @@ impl Impl {
         let profile = profile_for(options.adapter);
         let options_vehicle = options.vehicle;
         let odometer_mismatch = options.truck_odometer_mismatch;
-        Impl {
+        let pack_choice = options.pack.clone();
+        let engine_start = options.engine_start_seconds;
+        let mut built = Impl {
             options,
             profile,
             origin: Instant::now(),
@@ -289,7 +297,14 @@ impl Impl {
             stn_rate: 0,
             jhf: true,
             js: false,
+            pack: None,
+            pack_header: Vec::new(),
+            pack_header_set: false,
+        };
+        if let Some(pack) = pack_choice {
+            built.pack = Some(pack::new_runtime(pack, engine_start));
         }
+        built
     }
 
     fn now(&self) -> f64 {
@@ -358,6 +373,9 @@ impl Impl {
         self.auto_search = true;
         self.active = false;
         self.header = 0x7DF;
+        // ATZ and ATD restore the default header, for a pack as well.
+        self.pack_header.clear();
+        self.pack_header_set = false;
         self.receive_filter = -1;
         self.can_filter = -1;
         self.can_mask = 0x7FF;
@@ -438,6 +456,9 @@ impl Impl {
     // ---- OBD requests ----------------------------------------------------
 
     fn obd_request(&mut self, hex: &str) -> Response {
+        if self.pack.is_some() {
+            return self.pack_obd_request(hex);
+        }
         if self.is_truck() {
             // The truck speaks J1939 only.
             return Response::new(&["NO DATA"], 120.0);

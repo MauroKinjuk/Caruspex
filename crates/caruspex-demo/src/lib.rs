@@ -59,6 +59,7 @@ pub mod a2;
 mod adapter;
 pub mod bmw;
 mod codec;
+pub mod pack;
 mod serial_sim;
 pub mod service;
 mod sim;
@@ -74,6 +75,7 @@ use caruspex_i18n::l;
 use caruspex_link::Transport;
 
 use adapter::Impl;
+pub use pack::{VehiclePack, builtin, builtin_packs};
 pub use serial_sim::{LineCounts, LineStats, LineTiming, SimulatedSerial};
 pub use service::DemoService;
 pub use unplugged::Unplugged;
@@ -183,6 +185,9 @@ pub struct DemoOptions {
     /// engine and battery. A caller that keeps a clone finds the value again
     /// after a new connection.
     pub service: DemoService,
+
+    /// A vehicle pack instead of the built-in car. `None`: built-in car.
+    pub pack: Option<std::sync::Arc<VehiclePack>>,
 }
 
 impl Default for DemoOptions {
@@ -198,6 +203,7 @@ impl Default for DemoOptions {
             truck_odometer_mismatch: false,
             refuse_extended_session: false,
             service: DemoService::default(),
+            pack: None,
         }
     }
 }
@@ -276,6 +282,8 @@ impl Default for DemoTransport {
 
 impl Transport for DemoTransport {
     fn is_demo_car(&self) -> bool {
+        // Pack transports are in-process simulations, never a real car.
+        // Writes stay guarded by the CAN checks in the link layer.
         !self.d.is_truck()
     }
 

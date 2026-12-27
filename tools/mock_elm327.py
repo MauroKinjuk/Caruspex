@@ -372,7 +372,9 @@ def main() -> None:
     srv.bind((ARGS.host, ARGS.port))
     srv.listen(2)
     kind = "CAN 11 bit, engine 7E8 + transmission 7E9" if ARGS.can else "K-line KWP, engine only"
-    print(f"Mock ELM327 running on {ARGS.host}:{ARGS.port} ({kind}, Ctrl+C to quit)")
+    # --port 0 lets the system choose a free port; report the port actually bound.
+    port = srv.getsockname()[1]
+    print(f"Mock ELM327 running on {ARGS.host}:{port} ({kind}, Ctrl+C to quit)", flush=True)
     while True:
         conn, _ = srv.accept()
         threading.Thread(target=serve_client, args=(conn,), daemon=True).start()
