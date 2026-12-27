@@ -579,7 +579,7 @@ fn known_tank_litres(car: &GarageCar) -> Option<f64> {
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn fuel_percent_of_tank(car: &GarageCar, litres: f64) -> Option<f64> {
     let tank = known_tank_litres(car)?;
-    litres.is_finite().then(|| litres * 100.0 / tank)
+    litres.is_finite().then_some(litres * 100.0 / tank)
 }
 
 /// A fuel percentage as litres in the tank. None without a tank size, so a
@@ -587,7 +587,7 @@ pub(crate) fn fuel_percent_of_tank(car: &GarageCar, litres: f64) -> Option<f64> 
 #[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn fuel_litres_of_tank(car: &GarageCar, percent: f64) -> Option<f64> {
     let tank = known_tank_litres(car)?;
-    percent.is_finite().then(|| percent / 100.0 * tank)
+    percent.is_finite().then_some(percent / 100.0 * tank)
 }
 
 #[derive(Serialize, Deserialize)]
