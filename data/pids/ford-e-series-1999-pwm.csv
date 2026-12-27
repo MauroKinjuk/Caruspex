@@ -1,0 +1,18 @@
+# Ford E-Series (Econoline) of model year 1999 on J1850 PWM: fuel level.
+#
+# Source:
+#   David Lang, measured on his own 1999 Ford E-350 V10: the van does not
+#   answer the standard fuel level 01 2F; 22 16 C1 sent to the engine control
+#   unit at C410F1 answers with two bytes.
+# The reading is not linear with the fuel in the tank. A correction curve is
+# not part of this pack.
+# Only model year 1999 is named, because only that year was measured.
+#
+#@ id: ford-e-series-1999-pwm
+#@ title_de: Ford E-Serie (1999), Kraftstoffstand
+#@ title_en: Ford E-Series (1999), fuel level
+#@ category: custom
+#@ match: Ford|E-Series|1999-1999
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: David Lang, measurement on his own 1999 Ford E-350 V10 (J1850 PWM, C410F1)
+Fuel level,Fuel,2216C1,((A*256)+B)*(1/328),0,200,%,C410F1,,Kraftstoffstand,Kraftstoff

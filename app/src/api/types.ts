@@ -768,49 +768,44 @@ export interface GarageCar {
   // Where tankLitres came from: entered by the owner, or estimated from
   // litres and percentage readings; absent without a tank size.
   tankSizeSource?: "user" | "derived";
-  // Fuel level source detected when the car was added to the Garage, or
-  // overridden by the owner in the Garage.
+  // Fuel level source found for this car, or chosen by the owner.
   fuelSource?: GarageFuelSource;
 }
 
-export type FuelUnit = "percent" | "litres" | "volts" | "unitless";
-
-export interface GarageFuelChoice {
-  id: string;
-  label: string;
+export interface GarageFuelSource {
+  pack?: string;
+  key: number;
+  name: string;
   header?: string;
   request: string;
-  unit: FuelUnit;
-  equation: string;
-  linearizedEquation: string;
-  defaultIdentityTable: [[number, number], [number, number]];
+  response?: string;
+  unit: string;
+  source: string;
+  unconfirmed?: boolean;
+  otherModels?: boolean;
+  enabled: boolean;
+  needsConfirmation?: boolean;
+  standard?: boolean;
+  reading?: number | null;
 }
 
-export interface GarageFuelSource {
-  primary: GarageFuelChoice;
-  companionLitres?: GarageFuelChoice;
-  linearized: boolean;
-  userOverride: boolean;
-}
-
-export type FuelDiscoveryOutcome =
+export type FuelSearchOutcome =
   | {
       kind: "selected";
-      config: GarageFuelSource;
-      percentReading?: number | null;
-      litresReading?: number | null;
-      defaultFuelTable?: [number, number][] | null;
+      hit: GarageFuelSource;
+      companion?: GarageFuelSource | null;
+      enabled: boolean;
+      needsConfirmation: boolean;
     }
-  | {
-      kind: "ambiguous";
-      choices: GarageFuelChoice[];
-      linearized: boolean;
-    }
-  | { kind: "noneFound" };
+  | { kind: "choose"; choices: GarageFuelSource[] }
+  | { kind: "offerFamily" }
+  | { kind: "noneFound" }
+  | { kind: "needModel" };
 
 export interface FuelSourceDetectedEvent {
   carId: string;
-  outcome: FuelDiscoveryOutcome;
+  family: boolean;
+  outcome: FuelSearchOutcome;
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",

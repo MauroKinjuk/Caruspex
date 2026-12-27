@@ -246,8 +246,9 @@ def parse_id(text: str, what: str) -> str:
     if not text:
         return ""
     value = text.upper()
-    if not HEX.match(value) or len(value) not in (3, 8):
-        raise DataError(f"{what} '{text}' is not a CAN id like 7E4 or 18DA44F1")
+    # 6 hex digits: a 3-byte legacy header (J1850, ISO 9141-2, KWP2000).
+    if not HEX.match(value) or len(value) not in (3, 6, 8):
+        raise DataError(f"{what} '{text}' is not a CAN id like 7E4 or 18DA44F1, or a 3-byte legacy header")
     if len(value) == 3 and int(value, 16) > 0x7FF:
         raise DataError(f"{what} {value} does not fit into 11 bits")
     return value

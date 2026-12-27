@@ -397,59 +397,48 @@ pub(crate) struct GarageCar {
     pub fuel_source: Option<GarageFuelSource>,
 }
 
-/// One fuel level source definition stored on a Garage car.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct GarageFuelChoice {
-    pub id: String,
-    pub label: String,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    pub header: String,
-    pub request: String,
-    /// "percent" | "litres" | "volts" | "unitless"
-    pub unit: String,
-    pub equation: String,
-    pub linearized_equation: String,
-    pub default_identity_table: [[f64; 2]; 2],
-}
-
-impl From<&caruspex_record::FuelSourceChoice> for GarageFuelChoice {
-    fn from(c: &caruspex_record::FuelSourceChoice) -> Self {
-        Self {
-            id: c.id.clone(),
-            label: c.label.clone(),
-            header: c.header.clone(),
-            request: c.request.clone(),
-            unit: c.unit.as_str().to_string(),
-            equation: c.equation.clone(),
-            linearized_equation: c.linearized_equation.clone(),
-            default_identity_table: c.default_identity_table,
-        }
-    }
-}
-
-/// Fuel level source configuration stored on a Garage car.
+/// Fuel level source stored on a Garage car. The definition itself stays in
+/// the pack; this records which value was found and where it comes from.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct GarageFuelSource {
-    pub primary: GarageFuelChoice,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub companion_litres: Option<GarageFuelChoice>,
+    /// Pack id, empty for standard 012F.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pack: String,
+    /// Key of the value in the pack, 0 for standard 012F.
     #[serde(default)]
-    pub linearized: bool,
+    pub key: i32,
     #[serde(default)]
-    pub user_override: bool,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub header: String,
+    #[serde(default)]
+    pub request: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub response: String,
+    #[serde(default)]
+    pub unit: String,
+    /// Where the definition comes from, shown next to the value.
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub unconfirmed: bool,
+    /// Taken from other models of the same maker, not confirmed for this car
+    /// until the owner confirms it.
+    #[serde(default)]
+    pub other_models: bool,
+    /// False when the owner switched it off, or before a family suggestion
+    /// is confirmed.
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default)]
+    pub needs_confirmation: bool,
+    #[serde(default)]
+    pub standard: bool,
 }
 
-impl From<&caruspex_record::FuelSourceConfig> for GarageFuelSource {
-    fn from(c: &caruspex_record::FuelSourceConfig) -> Self {
-        Self {
-            primary: GarageFuelChoice::from(&c.primary),
-            companion_litres: c.companion_litres.as_ref().map(GarageFuelChoice::from),
-            linearized: c.linearized,
-            user_override: c.user_override,
-        }
-    }
+fn default_true() -> bool {
+    true
 }
 
 /// Reads `lookupTables` leniently so a hand-edited or malformed table does not
@@ -575,40 +564,6 @@ pub(crate) fn apply_derived_tank_size(car: &mut GarageCar, litres: f64, percent:
     };
     car.tank_litres = Some(capacity);
     car.tank_size_source = Some(TankSizeSource::Derived);
-    true
-}
-
-/// Applies a fuel source discovery result to a newly added Garage car.
-///
-/// Never overwrites an already-configured fuel source, never overwrites an
-/// existing `fuel_level` lookup table, and never overwrites an owner-entered
-/// tank size. Returns whether the car changed.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn apply_fuel_discovery(
-    car: &mut GarageCar,
-    outcome: &caruspex_record::FuelDiscoveryOutcome,
-) -> bool {
-    if car.fuel_source.is_some() {
-        return false;
-    }
-    let caruspex_record::FuelDiscoveryOutcome::Selected {
-        config,
-        percent_reading,
-        litres_reading,
-        default_fuel_table,
-    } = outcome
-    else {
-        return false;
-    };
-    car.fuel_source = Some(GarageFuelSource::from(config.as_ref()));
-    if let Some(table) = default_fuel_table {
-        car.lookup_tables
-            .entry(caruspex_record::FUEL_LEVEL_TABLE_NAME.to_string())
-            .or_insert_with(|| table.clone());
-    }
-    if let (Some(litres), Some(percent)) = (*litres_reading, *percent_reading) {
-        apply_derived_tank_size(car, litres, percent);
-    }
     true
 }
 
@@ -2026,107 +1981,36 @@ mod lookup_tables_tests {
 #[cfg(test)]
 mod fuel_source_garage_tests {
     use super::*;
-    use caruspex_record::{
-        FUEL_LEVEL_TABLE_NAME, FuelDiscoveryOutcome, FuelSourceChoice, FuelSourceConfig, FuelUnit,
-        STANDARD_012F,
-    };
-
-    fn empty_car() -> GarageCar {
-        let (mut cars, lost) =
-            parse(r#"{ "version": 2, "cars": [ { "id": "car1", "name": "Car" } ] }"#);
-        assert!(!lost);
-        cars.remove(0)
-    }
 
     #[test]
-    fn fuel_source_round_trips_and_omits_when_absent() {
-        let mut car = empty_car();
-        let text = serialise(std::slice::from_ref(&car));
+    fn fuel_source_round_trips_and_is_omitted_when_absent() {
+        let (cars, lost) = parse(r#"{ "version": 2, "cars": [ { "id": "van", "name": "Van" } ] }"#);
+        assert!(!lost);
+        assert!(cars[0].fuel_source.is_none());
+        let text = serialise(&cars);
         assert!(!text.contains("fuelSource"), "{text}");
 
-        let outcome = FuelDiscoveryOutcome::Selected {
-            config: Box::new(FuelSourceConfig {
-                primary: FuelSourceChoice::from(&STANDARD_012F),
-                companion_litres: None,
-                linearized: true,
-                user_override: false,
-            }),
-            percent_reading: Some(50.0),
-            litres_reading: None,
-            default_fuel_table: Some(vec![[0.0, 0.0], [100.0, 100.0]]),
-        };
-        assert!(apply_fuel_discovery(&mut car, &outcome));
-        let text = serialise(std::slice::from_ref(&car));
-        assert!(text.contains("\"fuelSource\""), "{text}");
+        let mut cars = cars;
+        cars[0].fuel_source = Some(GarageFuelSource {
+            pack: "ford-e-series-1999-pwm".into(),
+            key: 1,
+            name: "Fuel level".into(),
+            header: "C410F1".into(),
+            request: "2216C1".into(),
+            response: String::new(),
+            unit: "%".into(),
+            source: "David Lang, measurement on his own 1999 Ford E-350 V10 (J1850 PWM, C410F1)"
+                .into(),
+            unconfirmed: false,
+            other_models: false,
+            enabled: true,
+            needs_confirmation: false,
+            standard: false,
+        });
+        let text = serialise(&cars);
+        assert!(text.contains("fuelSource"), "{text}");
         let (again, lost) = parse(&text);
         assert!(!lost);
-        assert_eq!(again[0].fuel_source, car.fuel_source);
-        assert_eq!(
-            again[0].lookup_tables[FUEL_LEVEL_TABLE_NAME],
-            vec![[0.0, 0.0], [100.0, 100.0]]
-        );
-    }
-
-    #[test]
-    fn apply_fuel_discovery_never_overwrites_existing_source_table_or_user_tank() {
-        let mut car = empty_car();
-        car.lookup_tables.insert(
-            FUEL_LEVEL_TABLE_NAME.to_string(),
-            vec![[0.0, 0.0], [50.0, 35.0], [100.0, 100.0]],
-        );
-        car.tank_litres = Some(80.0);
-        car.tank_size_source = Some(TankSizeSource::User);
-
-        let outcome = FuelDiscoveryOutcome::Selected {
-            config: Box::new(FuelSourceConfig {
-                primary: FuelSourceChoice::from(&STANDARD_012F),
-                companion_litres: Some(FuelSourceChoice {
-                    id: "222206_7e0".into(),
-                    label: "222206 @ 7E0 (l)".into(),
-                    header: "7E0".into(),
-                    request: "222206".into(),
-                    unit: FuelUnit::Litres,
-                    equation: "A".into(),
-                    linearized_equation: "INTERP(A:'fuel_level')".into(),
-                    default_identity_table: [[0.0, 0.0], [255.0, 255.0]],
-                }),
-                linearized: true,
-                user_override: false,
-            }),
-            percent_reading: Some(50.0),
-            litres_reading: Some(30.0),
-            default_fuel_table: Some(vec![[0.0, 0.0], [100.0, 100.0]]),
-        };
-        assert!(apply_fuel_discovery(&mut car, &outcome));
-        // Existing fuel_level table preserved.
-        assert_eq!(
-            car.lookup_tables[FUEL_LEVEL_TABLE_NAME],
-            vec![[0.0, 0.0], [50.0, 35.0], [100.0, 100.0]]
-        );
-        // User tank size preserved.
-        assert_eq!(car.tank_litres, Some(80.0));
-        assert_eq!(car.tank_size_source, Some(TankSizeSource::User));
-        // Re-running discovery on an already-configured car is a no-op.
-        assert!(!apply_fuel_discovery(&mut car, &outcome));
-    }
-
-    #[test]
-    fn can_012f_plus_litres_derives_tank_size_without_creating_fuel_table() {
-        let mut car = empty_car();
-        let outcome = FuelDiscoveryOutcome::Selected {
-            config: Box::new(FuelSourceConfig {
-                primary: FuelSourceChoice::from(&STANDARD_012F),
-                companion_litres: None,
-                linearized: false,
-                user_override: false,
-            }),
-            percent_reading: Some(60.0),
-            litres_reading: Some(42.0),
-            default_fuel_table: None,
-        };
-        assert!(apply_fuel_discovery(&mut car, &outcome));
-        assert!(!car.lookup_tables.contains_key(FUEL_LEVEL_TABLE_NAME));
-        assert_eq!(car.tank_litres, Some(70.0));
-        assert_eq!(car.tank_size_source, Some(TankSizeSource::Derived));
+        assert_eq!(again[0].fuel_source, cars[0].fuel_source);
     }
 }

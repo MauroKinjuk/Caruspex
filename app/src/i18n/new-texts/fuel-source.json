@@ -3,96 +3,90 @@
   "context": "caruspex::GaragePage",
   "de": "Kraftstoffquelle",
   "en": "Fuel level source",
-  "tr": {
-   "es": "Fuente de nivel de combustible",
-   "fr": "Source du niveau de carburant",
-   "pt": "Fonte do nível de combustível",
-   "it": "Sorgente del livello carburante",
-   "nl": "Brandstofniveaubron",
-   "pl": "Źródło poziomu paliwa",
-   "cs": "Zdroj hladiny paliva",
-   "ru": "Источник уровня топлива",
-   "uk": "Джерело рівня палива",
-   "tr": "Yakıt seviyesi kaynağı",
-   "ar": "مصدر مستوى الوقود",
-   "zh": "油量数据源",
-   "ja": "燃料残量ソース",
-   "ko": "연료 잔량 소스",
-   "hi": "ईंधन स्तर स्रोत",
-   "id": "Sumber level bahan bakar",
-   "he": "מקור מפלס הדלק"
-  }
- },
- {
-  "context": "caruspex::GaragePage",
-  "de": "Automatisch",
-  "en": "Automatic",
-  "tr": {
-   "es": "Automático",
-   "fr": "Automatique",
-   "pt": "Automático",
-   "it": "Automatico",
-   "nl": "Automatisch",
-   "pl": "Automatycznie",
-   "cs": "Automaticky",
-   "ru": "Автоматически",
-   "uk": "Автоматично",
-   "tr": "Otomatik",
-   "ar": "تلقائي",
-   "zh": "自动",
-   "ja": "自動",
-   "ko": "자동",
-   "hi": "स्वचालित",
-   "id": "Otomatis",
-   "he": "אוטומטי"
-  }
+  "tr": {"es":"Fuente de nivel de combustible","fr":"Source du niveau de carburant","pt":"Fonte do nível de combustível","it":"Sorgente del livello carburante","nl":"Brandstofniveaubron","pl":"Źródło poziomu paliwa","cs":"Zdroj hladiny paliva","ru":"Источник уровня топлива","uk":"Джерело рівня палива","tr":"Yakıt seviyesi kaynağı","ar":"مصدر مستوى الوقود","zh":"油量数据源","ja":"燃料残量ソース","ko":"연료 잔량 소스","hi":"ईंधन स्तर स्रोत","id":"Sumber level bahan bakar","he":"מקור מפלס הדלק"}
  },
  {
   "context": "caruspex::GaragePage",
   "de": "Mehrere Kraftstoffquellen passen – bitte auswählen.",
   "en": "Several fuel sources match — please choose one.",
-  "tr": {
-   "es": "Coinciden varias fuentes de combustible; elige una.",
-   "fr": "Plusieurs sources de carburant correspondent — veuillez en choisir une.",
-   "pt": "Várias fontes de combustível correspondem — escolha uma.",
-   "it": "Corrispondono più sorgenti di carburante: scegline una.",
-   "nl": "Er passen meerdere brandstofbronnen — kies er een.",
-   "pl": "Pasuje kilka źródeł paliwa — wybierz jedno.",
-   "cs": "Odpovídá více zdrojů paliva — vyberte jeden.",
-   "ru": "Подходят несколько источников топлива — выберите один.",
-   "uk": "Підходять кілька джерел палива — виберіть одне.",
-   "tr": "Birden fazla yakıt kaynağı eşleşiyor — lütfen birini seçin.",
-   "ar": "تتطابق عدة مصادر للوقود — يرجى اختيار واحد.",
-   "zh": "匹配到多个油量数据源，请选择一个。",
-   "ja": "複数の燃料ソースが一致します — 1つ選択してください。",
-   "ko": "여러 연료 소스가 일치합니다 — 하나를 선택하세요.",
-   "hi": "कई ईंधन स्रोत मेल खाते हैं — कृपया एक चुनें।",
-   "id": "Beberapa sumber bahan bakar cocok — silakan pilih satu.",
-   "he": "כמה מקורות דלק מתאימים — יש לבחור אחד."
-  }
+  "tr": {"es":"Varias fuentes de combustible coinciden; elija una.","fr":"Plusieurs sources de carburant correspondent — veuillez en choisir une.","pt":"Várias fontes de combustível correspondem — escolha uma.","it":"Più sorgenti carburante corrispondono: sceglierne una.","nl":"Meerdere brandstofbronnen passen – kies er een.","pl":"Pasuje kilka źródeł paliwa — wybierz jedno.","cs":"Odpovídá více zdrojů paliva – vyberte jeden.","ru":"Подходит несколько источников топлива — выберите один.","uk":"Підходить кілька джерел палива — виберіть одне.","tr":"Birden fazla yakıt kaynağı uyuyor — lütfen birini seçin.","ar":"هناك عدة مصادر للوقود مطابقة — يرجى اختيار واحد.","zh":"有多个油量数据源匹配，请选择一个。","ja":"複数の燃料ソースが該当します。1つ選んでください。","ko":"여러 연료 소스가 맞습니다. 하나를 선택하세요.","hi":"कई ईंधन स्रोत मेल खाते हैं — कृपया एक चुनें।","id":"Beberapa sumber bahan bakar cocok — pilih salah satu.","he":"כמה מקורות דלק מתאימים — יש לבחור אחד."}
  },
  {
   "context": "caruspex::GaragePage",
-  "de": "Linearisierung über Tabelle fuel_level aktiv",
-  "en": "Linearized via fuel_level lookup table",
-  "tr": {
-   "es": "Linealizado mediante la tabla fuel_level",
-   "fr": "Linéarisé via la table fuel_level",
-   "pt": "Linearizado pela tabela fuel_level",
-   "it": "Linearizzato tramite la tabella fuel_level",
-   "nl": "Gelineariseerd via tabel fuel_level",
-   "pl": "Linearyzacja przez tabelę fuel_level",
-   "cs": "Linearizováno tabulkou fuel_level",
-   "ru": "Линеаризация по таблице fuel_level",
-   "uk": "Лінеаризація за таблицею fuel_level",
-   "tr": "fuel_level tablosu ile doğrusallaştırıldı",
-   "ar": "التحويل الخطي عبر جدول fuel_level مفعل",
-   "zh": "已通过 fuel_level 查找表线性化",
-   "ja": "fuel_level テーブルで線形化中",
-   "ko": "fuel_level 조회 테이블로 선형화됨",
-   "hi": "fuel_level तालिका से रैखिककृत",
-   "id": "Dilinearisasi melalui tabel fuel_level",
-   "he": "ליניאריזציה פעילה דרך טבלת fuel_level"
-  }
+  "de": "Quelle: %1",
+  "en": "Source: %1",
+  "tr": {"es":"Fuente: %1","fr":"Source : %1","pt":"Fonte: %1","it":"Fonte: %1","nl":"Bron: %1","pl":"Źródło: %1","cs":"Zdroj: %1","ru":"Источник: %1","uk":"Джерело: %1","tr":"Kaynak: %1","ar":"المصدر: %1","zh":"来源：%1","ja":"出典: %1","ko":"출처: %1","hi":"स्रोत: %1","id":"Sumber: %1","he":"מקור: %1"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "unbestätigt",
+  "en": "unconfirmed",
+  "tr": {"es":"sin confirmar","fr":"non confirmé","pt":"não confirmado","it":"non confermato","nl":"niet bevestigd","pl":"niepotwierdzone","cs":"nepotvrzeno","ru":"не подтверждено","uk":"не підтверджено","tr":"doğrulanmadı","ar":"غير مؤكد","zh":"未确认","ja":"未確認","ko":"확인되지 않음","hi":"अपुष्ट","id":"belum dikonfirmasi","he":"לא מאושר"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Von anderen Modellen dieses Herstellers, für dieses Auto nicht bestätigt",
+  "en": "From other models of this maker, not confirmed for this one",
+  "tr": {"es":"De otros modelos de este fabricante, no confirmado para este","fr":"D'autres modèles de ce constructeur, non confirmé pour celui-ci","pt":"De outros modelos deste fabricante, não confirmado para este","it":"Da altri modelli di questo costruttore, non confermato per questo","nl":"Van andere modellen van deze fabrikant, niet bevestigd voor deze auto","pl":"Z innych modeli tego producenta, niepotwierdzone dla tego auta","cs":"Z jiných modelů tohoto výrobce, pro toto auto nepotvrzeno","ru":"От других моделей этого производителя, для этого автомобиля не подтверждено","uk":"З інших моделей цього виробника, для цього авто не підтверджено","tr":"Bu üreticinin diğer modellerinden, bu araç için doğrulanmadı","ar":"من طرازات أخرى لهذه الشركة، غير مؤكد لهذه السيارة","zh":"来自该制造商的其他车型，尚未针对本车确认","ja":"このメーカーの他のモデルから。この車では未確認","ko":"이 제조사의 다른 모델에서 가져옴, 이 차량에서는 확인되지 않음","hi":"इस निर्माता के अन्य मॉडलों से, इस वाहन के लिए पुष्ट नहीं","id":"Dari model lain pabrikan ini, belum dikonfirmasi untuk mobil ini","he":"מדגמים אחרים של יצרן זה, לא אושר לרכב זה"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Diese Kraftstoffquelle verwenden",
+  "en": "Use this fuel level source",
+  "tr": {"es":"Usar esta fuente de nivel de combustible","fr":"Utiliser cette source de niveau de carburant","pt":"Usar esta fonte de nível de combustível","it":"Usa questa sorgente del livello carburante","nl":"Deze brandstofniveaubron gebruiken","pl":"Używaj tego źródła poziomu paliwa","cs":"Použít tento zdroj hladiny paliva","ru":"Использовать этот источник уровня топлива","uk":"Використовувати це джерело рівня палива","tr":"Bu yakıt seviyesi kaynağını kullan","ar":"استخدام مصدر مستوى الوقود هذا","zh":"使用此油量数据源","ja":"この燃料残量ソースを使う","ko":"이 연료 잔량 소스 사용","hi":"इस ईंधन स्तर स्रोत का उपयोग करें","id":"Gunakan sumber level bahan bakar ini","he":"להשתמש במקור מפלס הדלק הזה"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Bestätigen",
+  "en": "Confirm",
+  "tr": {"es":"Confirmar","fr":"Confirmer","pt":"Confirmar","it":"Conferma","nl":"Bevestigen","pl":"Potwierdź","cs":"Potvrdit","ru":"Подтвердить","uk":"Підтвердити","tr":"Onayla","ar":"تأكيد","zh":"确认","ja":"確認","ko":"확인","hi":"पुष्टि करें","id":"Konfirmasi","he":"אישור"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Kraftstoffquelle entfernen",
+  "en": "Remove fuel level source",
+  "tr": {"es":"Quitar la fuente de nivel de combustible","fr":"Retirer la source de niveau de carburant","pt":"Remover a fonte de nível de combustível","it":"Rimuovi la sorgente del livello carburante","nl":"Brandstofniveaubron verwijderen","pl":"Usuń źródło poziomu paliwa","cs":"Odebrat zdroj hladiny paliva","ru":"Удалить источник уровня топлива","uk":"Прибрати джерело рівня палива","tr":"Yakıt seviyesi kaynağını kaldır","ar":"إزالة مصدر مستوى الوقود","zh":"移除油量数据源","ja":"燃料残量ソースを外す","ko":"연료 잔량 소스 제거","hi":"ईंधन स्तर स्रोत हटाएँ","id":"Hapus sumber level bahan bakar","he":"הסרת מקור מפלס הדלק"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Kraftstoffstand suchen",
+  "en": "Find fuel level",
+  "tr": {"es":"Buscar el nivel de combustible","fr":"Chercher le niveau de carburant","pt":"Procurar o nível de combustível","it":"Cerca il livello carburante","nl":"Brandstofniveau zoeken","pl":"Szukaj poziomu paliwa","cs":"Najít hladinu paliva","ru":"Найти уровень топлива","uk":"Знайти рівень палива","tr":"Yakıt seviyesini bul","ar":"البحث عن مستوى الوقود","zh":"查找油量","ja":"燃料残量を探す","ko":"연료 잔량 찾기","hi":"ईंधन स्तर खोजें","id":"Cari level bahan bakar","he":"חיפוש מפלס הדלק"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Marke und Baujahr sind nicht bekannt. Bitte das Auto im Katalog wählen.",
+  "en": "The brand and year are not known. Please pick the car in the catalog.",
+  "tr": {"es":"No se conocen la marca y el año. Elija el coche en el catálogo.","fr":"La marque et l'année ne sont pas connues. Veuillez choisir la voiture dans le catalogue.","pt":"A marca e o ano não são conhecidos. Escolha o carro no catálogo.","it":"Marca e anno non sono noti. Scegliere l'auto nel catalogo.","nl":"Merk en bouwjaar zijn niet bekend. Kies de auto in de catalogus.","pl":"Marka i rok nie są znane. Wybierz samochód z katalogu.","cs":"Značka a rok nejsou známy. Vyberte auto v katalogu.","ru":"Марка и год неизвестны. Выберите автомобиль в каталоге.","uk":"Марка і рік невідомі. Виберіть авто в каталозі.","tr":"Marka ve yıl bilinmiyor. Lütfen aracı katalogdan seçin.","ar":"العلامة والسنة غير معروفتين. يرجى اختيار السيارة من الكتالوج.","zh":"品牌和年份未知。请在目录中选择车辆。","ja":"メーカーと年式がわかりません。カタログから車を選んでください。","ko":"제조사와 연식을 알 수 없습니다. 카탈로그에서 차량을 선택하세요.","hi":"ब्रांड और वर्ष ज्ञात नहीं हैं। कृपया कैटलॉग में वाहन चुनें।","id":"Merek dan tahun tidak diketahui. Pilih mobil di katalog.","he":"היצרן והשנה אינם ידועים. יש לבחור את הרכב בקטלוג."}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Für dieses Modell wurde kein Kraftstoffstand gefunden.",
+  "en": "No fuel level was found for this model.",
+  "tr": {"es":"No se encontró un nivel de combustible para este modelo.","fr":"Aucun niveau de carburant n'a été trouvé pour ce modèle.","pt":"Nenhum nível de combustível foi encontrado para este modelo.","it":"Nessun livello carburante trovato per questo modello.","nl":"Voor dit model is geen brandstofniveau gevonden.","pl":"Nie znaleziono poziomu paliwa dla tego modelu.","cs":"Pro tento model nebyla nalezena hladina paliva.","ru":"Для этой модели уровень топлива не найден.","uk":"Для цієї моделі рівень палива не знайдено.","tr":"Bu model için yakıt seviyesi bulunamadı.","ar":"لم يتم العثور على مستوى وقود لهذا الطراز.","zh":"未找到该车型的油量。","ja":"このモデルの燃料残量は見つかりませんでした。","ko":"이 모델의 연료 잔량을 찾지 못했습니다.","hi":"इस मॉडल के लिए ईंधन स्तर नहीं मिला।","id":"Level bahan bakar untuk model ini tidak ditemukan.","he":"לא נמצא מפלס דלק לדגם זה."}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Die Suche fragt Werte anderer Modelle dieses Herstellers aus denselben Jahren. Zündung einschalten und das Auto aufschließen. Steuergeräte, die die Alarmanlage auslösen können, werden nicht gefragt.",
+  "en": "The search asks values of other models of this maker from the same years. Switch the ignition on and unlock the car. Control units that can set off the alarm are not asked.",
+  "tr": {"es":"La búsqueda consulta valores de otros modelos de este fabricante de los mismos años. Encienda el contacto y abra el coche. No se consultan las unidades que pueden activar la alarma.","fr":"La recherche interroge des valeurs d'autres modèles de ce constructeur des mêmes années. Mettez le contact et déverrouillez la voiture. Les calculateurs qui peuvent déclencher l'alarme ne sont pas interrogés.","pt":"A busca consulta valores de outros modelos deste fabricante dos mesmos anos. Ligue a ignição e destrave o carro. Unidades que podem disparar o alarme não são consultadas.","it":"La ricerca chiede valori di altri modelli di questo costruttore degli stessi anni. Inserire l'accensione e sbloccare l'auto. Le centraline che possono far scattare l'allarme non vengono chieste.","nl":"De zoekactie vraagt waarden van andere modellen van deze fabrikant uit dezelfde jaren. Zet het contact aan en ontgrendel de auto. Regeleenheden die het alarm kunnen laten afgaan worden niet gevraagd.","pl":"Wyszukiwanie pyta o wartości innych modeli tego producenta z tych samych lat. Włącz zapłon i otwórz samochód. Sterowniki, które mogą uruchomić alarm, nie są pytane.","cs":"Hledání se ptá na hodnoty jiných modelů tohoto výrobce ze stejných let. Zapněte zapalování a odemkněte auto. Jednotky, které mohou spustit alarm, se nedotazují.","ru":"Поиск запрашивает значения других моделей этого производителя тех же лет. Включите зажигание и откройте автомобиль. Блоки, которые могут включить сигнализацию, не опрашиваются.","uk":"Пошук запитує значення інших моделей цього виробника тих самих років. Увімкніть запалювання і відімкніть авто. Блоки, які можуть увімкнути сигналізацію, не опитуються.","tr":"Arama, aynı yıllardaki bu üreticinin diğer modellerinin değerlerini sorar. Kontağı açın ve aracın kilidini açın. Alarmı çalıştırabilecek kontrol üniteleri sorulmaz.","ar":"يبحث الطلب عن قيم طرازات أخرى لهذه الشركة من السنوات نفسها. شغّل الإشعال وافتح السيارة. لا يتم سؤال وحدات التحكم التي قد تطلق الإنذار.","zh":"搜索会询问同一制造商同年份其他车型的数值。请打开点火开关并解锁车辆。不会询问可能触发警报的控制单元。","ja":"検索は同じ年式のこのメーカーの他モデルの値を尋ねます。イグニッションを入れ、車のロックを解除してください。警報を作動させうる制御ユニットには尋ねません。","ko":"검색은 같은 연식의 이 제조사 다른 모델 값을 묻습니다. 시동을 켜고 차량 잠금을 해제하세요. 경보를 울릴 수 있는 제어 장치는 묻지 않습니다.","hi":"खोज इसी निर्माता के उन्हीं वर्षों के अन्य मॉडलों के मान पूछती है। इग्निशन चालू करें और कार खोलें। अलार्म बजा सकने वाली नियंत्रण इकाइयों से नहीं पूछा जाता।","id":"Pencarian menanyakan nilai model lain pabrikan ini dari tahun yang sama. Nyalakan kunci kontak dan buka kunci mobil. Unit kontrol yang dapat memicu alarm tidak ditanya.","he":"החיפוש שואל ערכים של דגמים אחרים של יצרן זה מאותן שנים. יש להפעיל את ההצתה ולפתוח את הרכב. יחידות בקרה שעלולות להפעיל את האזעקה אינן נשאלות."}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Andere Modelle dieses Herstellers fragen",
+  "en": "Ask other models of this maker",
+  "tr": {"es":"Consultar otros modelos de este fabricante","fr":"Interroger d'autres modèles de ce constructeur","pt":"Consultar outros modelos deste fabricante","it":"Chiedi ad altri modelli di questo costruttore","nl":"Andere modellen van deze fabrikant vragen","pl":"Zapytaj inne modele tego producenta","cs":"Zeptat se jiných modelů tohoto výrobce","ru":"Спросить другие модели этого производителя","uk":"Запитати інші моделі цього виробника","tr":"Bu üreticinin diğer modellerine sor","ar":"اسأل طرازات أخرى لهذه الشركة","zh":"询问该制造商的其他车型","ja":"このメーカーの他のモデルに尋ねる","ko":"이 제조사의 다른 모델에 묻기","hi":"इस निर्माता के अन्य मॉडलों से पूछें","id":"Tanya model lain pabrikan ini","he":"לשאול דגמים אחרים של יצרן זה"}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Kein Kraftstoffstand gefunden. Bitte melden, wenn dieses Auto keinen zeigt.",
+  "en": "No fuel level found. Please report it if this car shows none.",
+  "tr": {"es":"No se encontró nivel de combustible. Infórmelo si este coche no muestra ninguno.","fr":"Aucun niveau de carburant trouvé. Merci de le signaler si cette voiture n'en affiche pas.","pt":"Nenhum nível de combustível encontrado. Informe se este carro não mostra nenhum.","it":"Nessun livello carburante trovato. Segnalarlo se questa auto non ne mostra.","nl":"Geen brandstofniveau gevonden. Meld het als deze auto er geen toont.","pl":"Nie znaleziono poziomu paliwa. Zgłoś, jeśli ten samochód go nie pokazuje.","cs":"Hladina paliva nebyla nalezena. Nahlaste to, pokud ji toto auto neukazuje.","ru":"Уровень топлива не найден. Сообщите, если этот автомобиль его не показывает.","uk":"Рівень палива не знайдено. Повідомте, якщо це авто його не показує.","tr":"Yakıt seviyesi bulunamadı. Bu araç göstermiyorsa lütfen bildirin.","ar":"لم يتم العثور على مستوى الوقود. يرجى الإبلاغ إذا لم تعرض هذه السيارة أي مستوى.","zh":"未找到油量。如果这辆车没有显示油量，请报告。","ja":"燃料残量が見つかりませんでした。この車が表示しない場合は報告してください。","ko":"연료 잔량을 찾지 못했습니다. 이 차량이 표시하지 않으면 알려 주세요.","hi":"ईंधन स्तर नहीं मिला। यदि यह वाहन कोई नहीं दिखाता तो कृपया बताएँ।","id":"Level bahan bakar tidak ditemukan. Laporkan jika mobil ini tidak menampilkannya.","he":"לא נמצא מפלס דלק. נא לדווח אם רכב זה אינו מציג אותו."}
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Übernehmen",
+  "en": "Use this value",
+  "tr": {"es":"Usar este valor","fr":"Utiliser cette valeur","pt":"Usar este valor","it":"Usa questo valore","nl":"Deze waarde gebruiken","pl":"Użyj tej wartości","cs":"Použít tuto hodnotu","ru":"Использовать это значение","uk":"Використати це значення","tr":"Bu değeri kullan","ar":"استخدام هذه القيمة","zh":"使用此值","ja":"この値を使う","ko":"이 값 사용","hi":"इस मान का उपयोग करें","id":"Gunakan nilai ini","he":"להשתמש בערך זה"}
  }
 ]

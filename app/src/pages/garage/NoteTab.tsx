@@ -1,11 +1,15 @@
 // The note tab.
-import { useEffect, useRef, useState } from "react";
-import type { GarageCar, GarageFuelChoice } from "../../api";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import type { GarageCar } from "../../api";
 import { translator } from "../../i18n";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
-import { carKey, setFuelSource, setManualVin, setNote, setTankLitres, useGarage } from "../../state/garage";
+import { carKey, setManualVin, setNote, setTankLitres } from "../../state/garage";
 
 const tr = translator("caruspex::GaragePage");
+
+const FuelSourceControl = lazy(() =>
+  import("./FuelSourceControl").then((m) => ({ default: m.FuelSourceControl })),
+);
 
 // The note is saved shortly after typing stops, and right away when another
 // car is picked, so nothing typed gets lost.
@@ -45,7 +49,9 @@ export function NoteTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <TankSize car={car} />
-      <FuelSourceControl car={car} />
+      <Suspense fallback={null}>
+        <FuelSourceControl car={car} />
+      </Suspense>
       {!detected ? (
         <label className="garage-manual-vin">
           {tr("VIN (optional)")}
@@ -149,112 +155,6 @@ function TankSize({ car }: { car: GarageCar }) {
         </div>
       ) : car.tankLitres !== undefined && car.tankSizeSource === "derived" ? (
         <div className="small subtle garage-tank-size-hint">{tr("Aus Litern und Prozent geschätzt")}</div>
-      ) : null}
-    </div>
-  );
-}
-
-const PRESET_FUEL_SOURCES: readonly GarageFuelChoice[] = [
-  {
-    id: "sae_012f",
-    label: "012F (SAE %)",
-    request: "012F",
-    unit: "percent",
-    equation: "[012F]",
-    linearizedEquation: "INTERP([012F]:'fuel_level')",
-    defaultIdentityTable: [[0, 0], [100, 100]],
-  },
-  {
-    id: "22f42f_7e0",
-    label: "22F42F @ 7E0 (%)",
-    header: "7E0",
-    request: "22F42F",
-    unit: "percent",
-    equation: "A*100/255",
-    linearizedEquation: "INTERP(A:'fuel_level')*100/255",
-    defaultIdentityTable: [[0, 0], [255, 255]],
-  },
-  {
-    id: "2216c1_c410f1",
-    label: "2216C1 @ C410F1 (%)",
-    header: "C410F1",
-    request: "2216C1",
-    unit: "percent",
-    equation: "INT16(A:B)*200/65535",
-    linearizedEquation: "INTERP(INT16(A:B):'fuel_level')*200/65535",
-    defaultIdentityTable: [[0, 0], [65535, 65535]],
-  },
-  {
-    id: "221114_18da18f1",
-    label: "221114 @ 18DA18F1 (V)",
-    header: "18DA18F1",
-    request: "221114",
-    unit: "volts",
-    equation: "A/25",
-    linearizedEquation: "INTERP(A/25:'fuel_level')",
-    defaultIdentityTable: [[0, 0], [10.2, 10.2]],
-  },
-];
-
-function FuelSourceControl({ car }: { car: GarageCar }) {
-  const id = carKey(car);
-  const pending = useGarage((s) => s.pendingFuelChoices[id]);
-  const current = car.fuelSource;
-  const options: GarageFuelChoice[] = [];
-  const addOpt = (c: GarageFuelChoice) => {
-    if (!options.some((o) => o.id === c.id)) options.push(c);
-  };
-  if (current) addOpt(current.primary);
-  if (pending) for (const c of pending.choices) addOpt(c);
-  for (const c of PRESET_FUEL_SOURCES) addOpt(c);
-
-  const selectedId = current ? current.primary.id : "";
-
-  return (
-    <div className="garage-tank-size">
-      <label className="garage-manual-vin">
-        {tr("Kraftstoffquelle")}
-        <select
-          className="input"
-          value={selectedId}
-          onChange={(e) => {
-            const val = e.target.value;
-            if (!val) {
-              setFuelSource(id, undefined);
-              return;
-            }
-            const picked = options.find((o) => o.id === val);
-            if (!picked) return;
-            const linearized =
-              picked.unit === "volts"
-                ? true
-                : pending
-                  ? pending.linearized
-                  : current?.linearized ?? false;
-            setFuelSource(id, {
-              primary: picked,
-              ...(current?.companionLitres ? { companionLitres: current.companionLitres } : {}),
-              linearized,
-              userOverride: true,
-            });
-          }}
-        >
-          <option value="">{tr("Automatisch")}</option>
-          {options.map((opt) => (
-            <option key={opt.id} value={opt.id}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {pending && !current ? (
-        <div className="small garage-tank-size-hint" role="alert">
-          {tr("Mehrere Kraftstoffquellen passen – bitte auswählen.")}
-        </div>
-      ) : current?.linearized ? (
-        <div className="small subtle garage-tank-size-hint">
-          {tr("Linearisierung über Tabelle fuel_level aktiv")}
-        </div>
       ) : null}
     </div>
   );

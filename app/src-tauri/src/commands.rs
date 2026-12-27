@@ -1459,8 +1459,29 @@ pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::
 
 /// Runs protocol-aware fuel level source discovery for a newly added Garage car.
 #[tauri::command]
-pub(crate) fn detect_fuel_source(state: State<'_, AppState>, car_id: String) {
-    job(&state, Job::DetectFuelSource { car_id });
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn detect_fuel_source(
+    state: State<'_, AppState>,
+    car_id: String,
+    brand: String,
+    model: String,
+    year: i32,
+    year_from: i32,
+    year_to: i32,
+    family: bool,
+) {
+    job(
+        &state,
+        Job::DetectFuelSource {
+            car_id,
+            brand,
+            model,
+            year,
+            year_from,
+            year_to,
+            family,
+        },
+    );
 }
 
 /// The imported values. With the car (catalog id of its generation) the ones

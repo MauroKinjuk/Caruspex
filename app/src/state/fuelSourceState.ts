@@ -1,0 +1,88 @@
+// The fuel level source chosen for a car, and the last search for one.
+// Loaded with the Garage note tab and when a search answers, not at start.
+import type { FuelSearchOutcome, GarageFuelSource } from "../api";
+import { carKey, changeCar, findCar, garageStore } from "./garage";
+
+// Stores or clears the fuel level source of a car.
+export function setFuelSource(id: string, source: GarageFuelSource | undefined): void {
+  const fuelSearch = { ...garageStore.get().fuelSearch };
+  delete fuelSearch[id];
+  garageStore.set({ fuelSearch });
+  changeCar(id, (car) => {
+    const { fuelSource: _prev, ...rest } = car;
+    if (!source) return rest;
+    return { ...rest, fuelSource: source };
+  });
+}
+
+export function setFuelSourceEnabled(id: string, enabled: boolean): void {
+  changeCar(id, (car) => {
+    if (!car.fuelSource) return null;
+    return { ...car, fuelSource: { ...car.fuelSource, enabled, needsConfirmation: enabled ? false : car.fuelSource.needsConfirmation } };
+  });
+}
+
+export function confirmFuelSource(id: string): void {
+  changeCar(id, (car) => {
+    if (!car.fuelSource) return null;
+    return { ...car, fuelSource: { ...car.fuelSource, enabled: true, needsConfirmation: false } };
+  });
+}
+
+function storedHit(hit: GarageFuelSource, enabled: boolean, needsConfirmation: boolean): GarageFuelSource {
+  return {
+    ...(hit.pack ? { pack: hit.pack } : {}),
+    key: hit.key ?? 0,
+    name: hit.name ?? "",
+    ...(hit.header ? { header: hit.header } : {}),
+    request: hit.request ?? "",
+    ...(hit.response ? { response: hit.response } : {}),
+    unit: hit.unit ?? "",
+    source: hit.source ?? "",
+    unconfirmed: hit.unconfirmed === true,
+    otherModels: hit.otherModels === true,
+    enabled,
+    needsConfirmation,
+    standard: hit.standard === true,
+  };
+}
+
+// Keeps the last search result for the Garage, and stores a value of this
+// model and year. A value from other models is stored only after the owner
+// confirms it. A search does not replace a source the owner already has,
+// unless the owner started it again.
+export function applyFuelSearch(id: string, outcome: FuelSearchOutcome): void {
+  const existing = findCar(id);
+  if (!existing) return;
+  garageStore.set({
+    fuelSearch: { ...garageStore.get().fuelSearch, [carKey(existing)]: { outcome } },
+  });
+  if (outcome.kind !== "selected") return;
+  if (outcome.needsConfirmation) return;
+  changeCar(id, (car) => ({
+    ...car,
+    fuelSource: storedHit(outcome.hit, outcome.enabled, false),
+  }));
+}
+
+export function chooseFuelHit(id: string, hit: GarageFuelSource): void {
+  const needs = hit.otherModels === true;
+  setFuelSource(id, storedHit(hit, !needs, needs));
+}
+
+
+// The stand-in that lets an enabled manufacturer fuel source answer for 012F.
+export function fuelStandIn(
+  fuel: GarageFuelSource,
+  tankLitres: number | undefined,
+): { pid: number; key: number; always: boolean; factor: number; offset: number } | undefined {
+  const unit = (fuel.unit ?? "").toLowerCase();
+  let factor = 1;
+  if (unit === "l" || unit === "gal") {
+    if (!tankLitres || tankLitres <= 0) return undefined;
+    factor = unit === "l" ? 100 / tankLitres : 100 / (tankLitres / 3.785411784);
+  } else if (unit !== "%" && unit !== "") {
+    return undefined;
+  }
+  return { pid: 0x2f, key: fuel.key, always: true, factor, offset: 0 };
+}

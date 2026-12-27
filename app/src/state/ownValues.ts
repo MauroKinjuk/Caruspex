@@ -181,7 +181,7 @@ async function tellBackend(): Promise<void> {
     return row && !row.alarm && !isOff(values, row) ? row : undefined;
   };
   const off = rows.filter((r) => isOff(values, r)).map((r) => r.key);
-  const standIns = values.standIns.flatMap(({ pid, value, always }) => {
+  let standIns = values.standIns.flatMap(({ pid, value, always }) => {
     const row = free(value);
     const info = pids.find((p) => p.key === pid);
     const by = row && info && !info.isText ? conversion(row.unit, info.unit) : null;
@@ -189,6 +189,11 @@ async function tellBackend(): Promise<void> {
   });
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));
   const keep = car ? values.keep.flatMap((ref) => byRef.get(ref)?.key ?? []) : [];
+  const fuel = car?.fuelSource;
+  if (fuel && fuel.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.key) {
+    const standIn = (await import("./fuelSourceState")).fuelStandIn(fuel, car?.tankLitres);
+    if (standIn && !standIns.some((s) => s.pid === 0x2f)) standIns.push(standIn);
+  }
   const lookupTables = car?.lookupTables ?? {};
   const payload = { off, standIns, keep, car: car ? carKey(car) : "", lookupTables };
   const text = JSON.stringify(payload);
@@ -205,7 +210,7 @@ export function startOwnValues(): void {
     const { carId, vin, identity } = session.get();
     const generation = identity?.generation?.id ?? null;
     const stored = storedOf(carId || vin);
-    const now = [carId || vin, generation, identity?.year ?? 0, stored?.ownValues, stored?.lookupTables, loose.get().values, imported.get().rows];
+    const now = [carId || vin, generation, identity?.year ?? 0, stored?.ownValues, stored?.lookupTables, stored?.fuelSource, stored?.tankLitres, loose.get().values, imported.get().rows];
     if (now.every((v, i) => v === seen[i])) return;
     const otherCar = seen.length > 0 && now[1] !== seen[1];
     seen = now;
