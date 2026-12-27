@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::garage::damaged_copy;
+use crate::garage::keep_damaged;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -225,7 +225,7 @@ fn replace_damaged(config_dir: &Path, path: &Path) -> AppSettings {
     };
     // Written right away, so the next start does not find the damaged file
     // again; never without the copy.
-    if std::fs::copy(path, damaged_copy(path)).is_ok() {
+    if keep_damaged(path).is_ok() {
         let _ = save_settings(config_dir, &values);
     }
     values

@@ -759,16 +759,111 @@ pub(crate) fn load(path: &Path) -> Result<Vec<GarageCar>, String> {
         // the next save: keep the damaged file next to it, so nothing is lost
         // without a trace (docs/cra/requirements.md, Annex I part I 2(f)).
         // Without the copy the file stays as it is, and is tried again.
-        std::fs::copy(path, damaged_copy(path)).map_err(|e| e.to_string())?;
+        keep_damaged(path).map_err(|e| e.to_string())?;
     }
     Ok(cars)
 }
 
-/// garage.json -> garage.json.damaged (an older copy is replaced).
-pub(crate) fn damaged_copy(path: &Path) -> PathBuf {
+/// How many copies of a damaged file are kept: `<file>.damaged`,
+/// `<file>.damaged.1` and `<file>.damaged.2`.
+const DAMAGED_COPIES: usize = 3;
+
+fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut name = path.as_os_str().to_owned();
-    name.push(".damaged");
+    name.push(suffix);
     PathBuf::from(name)
+}
+
+/// garage.json -> garage.json.damaged, the newest copy.
+pub(crate) fn damaged_copy(path: &Path) -> PathBuf {
+    with_suffix(path, ".damaged")
+}
+
+/// The older copies, garage.json.damaged.1 and garage.json.damaged.2.
+fn older_copy(path: &Path, n: usize) -> PathBuf {
+    with_suffix(path, &format!(".damaged.{n}"))
+}
+
+/// Keeps a damaged file next to it, for the garage, the settings, the custom
+/// PIDs and the kept values alike. The newest copy is `<file>.damaged`, the
+/// older ones are `<file>.damaged.1` and `<file>.damaged.2`; a fourth one
+/// drops the oldest. A copy the user has read about (`.damaged.seen`) counts
+/// as well.
+///
+/// The same content is not kept twice: the damaged file stays in place until
+/// the next save, and kept_values.json is read again at every write. If the
+/// newest copy already has these bytes, nothing is written or rotated.
+pub(crate) fn keep_damaged(path: &Path) -> std::io::Result<()> {
+    let newest = damaged_copy(path);
+    // Something that is not a file in the way: the copy cannot be made.
+    if newest.exists() && !newest.is_file() {
+        std::fs::copy(path, &newest)?;
+    }
+    let bytes = std::fs::read(path)?;
+    let copies = saved_copies(path)?;
+    if copies.first().is_some_and(|(_, saved)| *saved == bytes) {
+        return Ok(());
+    }
+    // The copies so far move one place back; what does not fit is dropped.
+    let older: Vec<&Vec<u8>> = copies
+        .iter()
+        .map(|(_, saved)| saved)
+        .take(DAMAGED_COPIES - 1)
+        .collect();
+    for (i, saved) in older.iter().enumerate() {
+        std::fs::write(older_copy(path, i + 1), saved)?;
+    }
+    for n in older.len() + 1..DAMAGED_COPIES {
+        remove_file(&older_copy(path, n))?;
+    }
+    remove_file(&seen_copy(&newest))?;
+    std::fs::copy(path, &newest)?;
+    Ok(())
+}
+
+/// The copies of a damaged file that are there, newest first, with their
+/// bytes: `<file>.damaged`, then a dismissed copy `<file>.damaged.seen`
+/// (which is the newest while `<file>.damaged` is not there), then the
+/// numbered ones.
+fn saved_copies(path: &Path) -> std::io::Result<Vec<(PathBuf, Vec<u8>)>> {
+    let newest = damaged_copy(path);
+    let mut paths = Vec::new();
+    if newest.is_file() {
+        paths.push(newest.clone());
+    }
+    let seen = seen_copy(&newest);
+    if seen.is_file() {
+        paths.push(seen);
+    }
+    for n in 1..DAMAGED_COPIES {
+        let older = older_copy(path, n);
+        if older.is_file() {
+            paths.push(older);
+        }
+    }
+    paths
+        .into_iter()
+        .map(|p| std::fs::read(&p).map(|bytes| (p, bytes)))
+        .collect()
+}
+
+fn remove_file(path: &Path) -> std::io::Result<()> {
+    match std::fs::remove_file(path) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+/// Every copy a damaged file can have left: `.damaged`, `.damaged.1`,
+/// `.damaged.2` and `.damaged.seen`.
+pub(crate) fn damaged_copies(path: &Path) -> [PathBuf; 4] {
+    let newest = damaged_copy(path);
+    [
+        newest.clone(),
+        older_copy(path, 1),
+        older_copy(path, 2),
+        seen_copy(&newest),
+    ]
 }
 
 /// A damaged copy the user has been told about.
@@ -787,7 +882,24 @@ pub(crate) fn damaged_notice(path: &Path) -> Option<PathBuf> {
 /// asked for again.
 pub(crate) fn damaged_seen(path: &Path) -> Result<(), String> {
     let copy = damaged_copy(path);
-    std::fs::rename(&copy, seen_copy(&copy)).map_err(|e| e.to_string())
+    let seen = seen_copy(&copy);
+    // An earlier dismissed copy is not written over: it moves back to the
+    // numbered copies, and the oldest one goes if there is no room.
+    if seen.is_file() {
+        let mut older = vec![std::fs::read(&seen).map_err(|e| e.to_string())?];
+        for n in 1..DAMAGED_COPIES {
+            let numbered = older_copy(path, n);
+            if numbered.is_file() {
+                older.push(std::fs::read(&numbered).map_err(|e| e.to_string())?);
+            }
+        }
+        older.truncate(DAMAGED_COPIES - 1);
+        for (i, saved) in older.iter().enumerate() {
+            std::fs::write(older_copy(path, i + 1), saved).map_err(|e| e.to_string())?;
+        }
+        remove_file(&seen).map_err(|e| e.to_string())?;
+    }
+    std::fs::rename(&copy, &seen).map_err(|e| e.to_string())
 }
 
 pub(crate) fn save(path: &Path, cars: &[GarageCar]) -> Result<(), String> {
@@ -991,6 +1103,219 @@ mod tests {
         std::fs::write(&path, [0xff, 0xfe, b'{']).unwrap();
         assert!(load(&path).unwrap().is_empty());
         assert_eq!(std::fs::read(&copy).unwrap(), [0xff, 0xfe, b'{']);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn read(path: &Path) -> Option<Vec<u8>> {
+        path.is_file().then(|| std::fs::read(path).unwrap())
+    }
+
+    #[test]
+    fn damaged_copies_rotate_and_the_oldest_of_four_goes() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("garage.json");
+        let (newest, first, second) = (
+            damaged_copy(&path),
+            older_copy(&path, 1),
+            older_copy(&path, 2),
+        );
+        assert_eq!(first, dir.join("garage.json.damaged.1"));
+        assert_eq!(second, dir.join("garage.json.damaged.2"));
+
+        std::fs::write(&path, "{first").unwrap();
+        keep_damaged(&path).unwrap();
+        assert_eq!(read(&newest).as_deref(), Some(&b"{first"[..]));
+        assert_eq!(read(&first), None);
+
+        std::fs::write(&path, "{second").unwrap();
+        keep_damaged(&path).unwrap();
+        assert_eq!(read(&newest).as_deref(), Some(&b"{second"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{first"[..]));
+        assert_eq!(read(&second), None);
+
+        std::fs::write(&path, "{third").unwrap();
+        keep_damaged(&path).unwrap();
+        assert_eq!(read(&newest).as_deref(), Some(&b"{third"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{second"[..]));
+        assert_eq!(read(&second).as_deref(), Some(&b"{first"[..]));
+
+        std::fs::write(&path, "{fourth").unwrap();
+        keep_damaged(&path).unwrap();
+        assert_eq!(read(&newest).as_deref(), Some(&b"{fourth"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{third"[..]));
+        assert_eq!(read(&second).as_deref(), Some(&b"{second"[..]));
+        assert!(!dir.join("garage.json.damaged.3").exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_same_damaged_bytes_rotate_nothing() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("garage.json");
+        let (newest, first, second) = (
+            damaged_copy(&path),
+            older_copy(&path, 1),
+            older_copy(&path, 2),
+        );
+        for broken in ["{one", "{two", "{three"] {
+            std::fs::write(&path, broken).unwrap();
+            assert!(load(&path).unwrap().is_empty());
+        }
+        // Read again and again, as kept_values.json is at every write.
+        for _ in 0..5 {
+            assert!(load(&path).unwrap().is_empty());
+            keep_damaged(&path).unwrap();
+        }
+        assert_eq!(read(&newest).as_deref(), Some(&b"{three"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{two"[..]));
+        assert_eq!(read(&second).as_deref(), Some(&b"{one"[..]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dismissing_a_new_copy_keeps_the_dismissed_one_before_it() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("garage.json");
+        let newest = damaged_copy(&path);
+        let seen = seen_copy(&newest);
+        let (first, second) = (older_copy(&path, 1), older_copy(&path, 2));
+
+        // The first damaged file, told about and dismissed.
+        std::fs::write(&path, "{one").unwrap();
+        assert!(load(&path).unwrap().is_empty());
+        damaged_seen(&path).unwrap();
+        assert_eq!(read(&seen).as_deref(), Some(&b"{one"[..]));
+        // The same damaged file again, before the next save: nothing new to
+        // tell about, the dismissed copy stays as it is.
+        assert!(load(&path).unwrap().is_empty());
+        assert_eq!(damaged_notice(&path), None);
+        assert_eq!(read(&seen).as_deref(), Some(&b"{one"[..]));
+
+        // A second damaged file, dismissed as well.
+        std::fs::write(&path, "{two").unwrap();
+        assert!(load(&path).unwrap().is_empty());
+        assert_eq!(damaged_notice(&path), Some(newest.clone()));
+        assert_eq!(read(&newest).as_deref(), Some(&b"{two"[..]));
+        damaged_seen(&path).unwrap();
+        assert_eq!(damaged_notice(&path), None);
+        assert_eq!(read(&seen).as_deref(), Some(&b"{two"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{one"[..]));
+
+        // A third one, and a fourth: the oldest dismissed copy goes last.
+        std::fs::write(&path, "{three").unwrap();
+        assert!(load(&path).unwrap().is_empty());
+        damaged_seen(&path).unwrap();
+        assert_eq!(read(&seen).as_deref(), Some(&b"{three"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{two"[..]));
+        assert_eq!(read(&second).as_deref(), Some(&b"{one"[..]));
+
+        std::fs::write(&path, "{four").unwrap();
+        assert!(load(&path).unwrap().is_empty());
+        // Not dismissed yet: the new copy is the newest, the dismissed one
+        // before it moved back.
+        assert_eq!(read(&newest).as_deref(), Some(&b"{four"[..]));
+        assert_eq!(read(&seen), None);
+        assert_eq!(read(&first).as_deref(), Some(&b"{three"[..]));
+        assert_eq!(read(&second).as_deref(), Some(&b"{two"[..]));
+        damaged_seen(&path).unwrap();
+        assert_eq!(read(&seen).as_deref(), Some(&b"{four"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{three"[..]));
+        assert_eq!(read(&second).as_deref(), Some(&b"{two"[..]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_dismissed_copy_older_than_a_newer_one_keeps_its_place() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("garage.json");
+        let newest = damaged_copy(&path);
+        let seen = seen_copy(&newest);
+        let (first, second) = (older_copy(&path, 1), older_copy(&path, 2));
+
+        // Dismissed, then damaged again, then damaged again before the
+        // notice was read: newest, dismissed, older.
+        std::fs::write(&path, "{one").unwrap();
+        keep_damaged(&path).unwrap();
+        damaged_seen(&path).unwrap();
+        std::fs::write(&path, "{two").unwrap();
+        keep_damaged(&path).unwrap();
+        std::fs::write(&path, "{three").unwrap();
+        keep_damaged(&path).unwrap();
+        assert_eq!(read(&newest).as_deref(), Some(&b"{three"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{two"[..]));
+        assert_eq!(read(&second).as_deref(), Some(&b"{one"[..]));
+        assert_eq!(read(&seen), None);
+
+        // The same with the notice read in between, from files left by an
+        // earlier version: .damaged and .damaged.seen side by side.
+        for p in [&newest, &first, &second] {
+            std::fs::remove_file(p).unwrap();
+        }
+        std::fs::write(&newest, "{two").unwrap();
+        std::fs::write(&seen, "{one").unwrap();
+        damaged_seen(&path).unwrap();
+        assert_eq!(read(&seen).as_deref(), Some(&b"{two"[..]));
+        assert_eq!(read(&first).as_deref(), Some(&b"{one"[..]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_settings_and_the_custom_pids_rotate_alike() {
+        let dir = std::env::temp_dir().join(format!("caruspex-garage-{}", new_id()));
+        std::fs::create_dir_all(&dir).unwrap();
+
+        // settings.json: replaced by the defaults at once, so every load of
+        // a damaged file is a new damage.
+        let settings = crate::settings::settings_path(&dir);
+        for broken in ["{one", "{two", "{three", "{four"] {
+            std::fs::write(&settings, broken).unwrap();
+            crate::settings::load_settings(&dir);
+        }
+        assert_eq!(
+            read(&damaged_copy(&settings)).as_deref(),
+            Some(&b"{four"[..])
+        );
+        assert_eq!(
+            read(&older_copy(&settings, 1)).as_deref(),
+            Some(&b"{three"[..])
+        );
+        assert_eq!(
+            read(&older_copy(&settings, 2)).as_deref(),
+            Some(&b"{two"[..])
+        );
+
+        // custom_pids.csv: the damaged file stays until the next save.
+        let custom = dir.join("custom_pids.csv");
+        for broken in [&b"\xff one"[..], b"\xff two", b"\xff three", b"\xff three"] {
+            std::fs::write(&custom, broken).unwrap();
+            crate::custom_pids::load(&custom);
+        }
+        assert_eq!(
+            read(&damaged_copy(&custom)).as_deref(),
+            Some(&b"\xff three"[..])
+        );
+        assert_eq!(
+            read(&older_copy(&custom, 1)).as_deref(),
+            Some(&b"\xff two"[..])
+        );
+        assert_eq!(
+            read(&older_copy(&custom, 2)).as_deref(),
+            Some(&b"\xff one"[..])
+        );
+        std::fs::write(&custom, b"\xff four").unwrap();
+        crate::custom_pids::load(&custom);
+        assert_eq!(
+            read(&damaged_copy(&custom)).as_deref(),
+            Some(&b"\xff four"[..])
+        );
+        assert_eq!(
+            read(&older_copy(&custom, 2)).as_deref(),
+            Some(&b"\xff two"[..])
+        );
         let _ = std::fs::remove_dir_all(&dir);
     }
 
