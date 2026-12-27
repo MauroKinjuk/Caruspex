@@ -72,7 +72,10 @@ impl Doorbell {
             .name("first-window".into())
             .stack_size(128 * 1024)
             .spawn(move || {
-                while self.listener.accept().is_ok() {
+                // All of it: with the listener alone the lock would be
+                // released here, and the next start would open a window.
+                let bell = self;
+                while bell.listener.accept().is_ok() {
                     ring();
                 }
             });
