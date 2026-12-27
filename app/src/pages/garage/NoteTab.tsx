@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { GarageCar } from "../../api";
 import { translator } from "../../i18n";
-import { carKey, setManualVin, setNote } from "../../state/garage";
+import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
+import { carKey, setManualVin, setNote, setTankLitres } from "../../state/garage";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -43,6 +44,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
 
   return (
     <div className="garage-tab">
+      <TankSize car={car} />
       {!detected ? (
         <label className="garage-manual-vin">
           {tr("VIN (optional)")}
@@ -66,6 +68,87 @@ export function NoteTab({ car }: { car: GarageCar }) {
           timer.current = setTimeout(flush, 700);
         }}
       />
+    </div>
+  );
+}
+
+// The tank size as it is shown: in the volume unit of the user, with at most
+// two decimals.
+function shownTankSize(litres: number | undefined): string {
+  if (litres === undefined) return "";
+  return String(Number(toShown(litres, "l").toFixed(2)));
+}
+
+// What the owner typed, in litres: undefined for an empty field, null for
+// something that is no tank size. A decimal comma is read like a point.
+export function parseTankSize(text: string): number | undefined | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return undefined;
+  if (!/^\+?(\d+([.,]\d*)?|[.,]\d+)$/.test(trimmed)) return null;
+  const shown = Number(trimmed.replace(",", "."));
+  const litres = fromShown(shown, "l");
+  return Number.isFinite(litres) && litres > 0 ? litres : null;
+}
+
+// The fuel tank size of the car, kept in litres and entered in the volume
+// unit of the user. It may stay empty: calculations that need it then have
+// no value.
+function TankSize({ car }: { car: GarageCar }) {
+  useUnits();
+  const stored = shownTankSize(car.tankLitres);
+  const [text, setText] = useState(stored);
+  const [invalid, setInvalid] = useState(false);
+
+  useEffect(() => {
+    setText(stored);
+    setInvalid(false);
+  }, [stored, carKey(car)]);
+
+  const commit = () => {
+    // Unchanged text keeps the stored size exactly, also when it was shown
+    // rounded, and keeps an estimated size an estimate.
+    if (text.trim() === stored) {
+      setText(stored);
+      setInvalid(false);
+      return;
+    }
+    const litres = parseTankSize(text);
+    if (litres === null) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    setTankLitres(carKey(car), litres);
+    if (litres === undefined) setText("");
+  };
+
+  return (
+    <div className="garage-tank-size">
+      <label className="garage-manual-vin">
+        {tr("Tankgröße")}
+        <span className="garage-tank-size-input">
+          <input
+            className="input"
+            inputMode="decimal"
+            value={text}
+            placeholder={tr("nicht angegeben")}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
+          />
+          <span className="subtle">{shownUnit("l")}</span>
+        </span>
+      </label>
+      {invalid ? (
+        <div className="small garage-tank-size-hint" role="alert">
+          {tr("Bitte eine Tankgröße größer als 0 eingeben oder das Feld leer lassen.")}
+        </div>
+      ) : car.tankLitres !== undefined && car.tankSizeSource === "derived" ? (
+        <div className="small subtle garage-tank-size-hint">{tr("Aus Litern und Prozent geschätzt")}</div>
+      ) : null}
     </div>
   );
 }
