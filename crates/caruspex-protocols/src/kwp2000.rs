@@ -375,9 +375,9 @@ pub(crate) fn decode_kwp2000_fault(
     Kwp1281Fault {
         code,
         status,
-        // Bit 7 set means the fault is currently present. Otherwise it is
-        // intermittent.
-        sporadic: (status & 0x80) == 0,
+        // Bits 5 and 6 are the storage state of ISO 14230-3, both set means
+        // present right now. Bit 7 is the warning lamp, whatever the state.
+        sporadic: (status & 0x60) != 0x60,
         text: describe_vag_fault(code, ecu_address),
     }
 }
@@ -392,6 +392,19 @@ pub(crate) fn identification_text(reply: &[u8]) -> String {
         .filter(|&c| (0x20..0x7F).contains(&c))
         .map(char::from)
         .collect()
+}
+
+/// Whether a ReadDTCByStatus answer has all the entries it announces.
+pub(crate) fn list_is_whole(reply: &[u8]) -> bool {
+    reply
+        .get(1)
+        .is_none_or(|&count| reply.len() >= 2 + usize::from(count) * 3)
+}
+
+/// [`cut_list_error`] with the codes of `faults`.
+pub(crate) fn cut_kwp_list(faults: &[Kwp1281Fault]) -> String {
+    let codes: Vec<String> = faults.iter().map(|f| format!("{:05}", f.code)).collect();
+    cut_list_error(codes.iter().map(String::as_str))
 }
 
 /// The entries of a ReadDTCByStatus answer (0x58, count, three bytes per
@@ -542,20 +555,6 @@ pub fn read_kwp_rest<S: ByteStream + ?Sized>(
         ));
     }
     Ok((target, source, payload))
-}
-
-/// Faults from a further ReadDTCByStatus message. How units continue a long
-/// list is not documented, so only a message that is laid out like the first
-/// one, with a count that fits its length, is taken.
-fn more_faults(message: &[u8], ecu_address: u8) -> Vec<Kwp1281Fault> {
-    let fits = message
-        .get(1)
-        .is_some_and(|&count| message.len() == 2 + usize::from(count) * 3);
-    if fits {
-        faults_from_reply(message, ecu_address)
-    } else {
-        Vec::new()
-    }
 }
 
 /// Whether `reply` is the positive response to `request`. A measuring group
@@ -925,16 +924,25 @@ impl<S: ByteStream> Kwp2000<S> {
             // 0xFF 0x00 means: all faults, regardless of status.
             let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])?;
             faults = faults_from_reply(&reply, self.ecu_address);
-            let (more, whole) = self.more_messages(service::READ_DTC_BY_STATUS);
+            let (more, mut whole) = self.more_messages(service::READ_DTC_BY_STATUS);
+            whole &= list_is_whole(&reply);
             for message in more {
-                faults.extend(more_faults(&message, self.ecu_address));
+                // How units continue a long list is not documented, so only a
+                // message laid out like the first one is taken. Any other one
+                // is a part of the list nobody has read.
+                let fits = message
+                    .get(1)
+                    .is_some_and(|&count| message.len() == 2 + usize::from(count) * 3);
+                if fits {
+                    faults.extend(faults_from_reply(&message, self.ecu_address));
+                }
+                whole &= fits;
             }
             if whole {
                 return Ok(faults);
             }
         }
-        let codes: Vec<String> = faults.iter().map(|f| format!("{:05}", f.code)).collect();
-        Err(cut_list_error(codes.iter().map(String::as_str)))
+        Err(cut_kwp_list(&faults))
     }
 
     pub fn clear_faults(&mut self) -> Result<(), String> {

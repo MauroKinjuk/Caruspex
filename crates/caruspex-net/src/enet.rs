@@ -352,6 +352,17 @@ const PENDING_EXTRA_MS: u64 = 5000;
 const PENDING_LIMIT_MS: u64 = 30000;
 /// More answers after the first one.
 const FUNCTIONAL_QUIET_MS: u64 = 250;
+/// How long to go on listening after an answer to a request to every unit.
+/// A unit that said "response pending" keeps the wait it was given: without
+/// its answer an empty list of another unit would pass for "no faults".
+fn after_an_answer(deadline: u64, working: &[u16]) -> u64 {
+    if working.is_empty() {
+        deadline.min(now_ms() + FUNCTIONAL_QUIET_MS)
+    } else {
+        deadline
+    }
+}
+
 /// Reads of what waits from earlier requests, at most, before the next one.
 const DRAIN_READS: usize = 16;
 
@@ -507,6 +518,7 @@ impl DiagLink for HsfzSession {
         let mut deadline = start + timeout_ms.max(300);
         let mut acknowledged = false;
         let mut resent = 0;
+        let mut working = Vec::new();
         while let Some(input) = self.read_frame(deadline) {
             match input.control {
                 hsfz::ACK => acknowledged = true,
@@ -547,13 +559,15 @@ impl DiagLink for HsfzSession {
                     if d.len() >= 3 && d[0] == 0x7F && d[2] == 0x78 {
                         // Still working: wait longer, up to an overall limit.
                         deadline = (now_ms() + PENDING_EXTRA_MS).min(start + PENDING_LIMIT_MS);
+                        working.push(source);
                         continue;
                     }
                     answers.push(answer);
                     if !functional {
                         return Ok(answers);
                     }
-                    deadline = deadline.min(now_ms() + FUNCTIONAL_QUIET_MS);
+                    working.retain(|unit| *unit != source);
+                    deadline = after_an_answer(deadline, &working);
                 }
                 control => {
                     // 0x40 to 0x4F are the gateway's error telegrams (unknown
@@ -760,6 +774,7 @@ impl DiagLink for DoipSession {
             return Err(l("Senden über DoIP ging nicht.", "Sending over DoIP failed.").into());
         }
         let functional = target >= 0xE000;
+        let mut working = Vec::new();
         let start = now_ms();
         let mut deadline = start + timeout_ms.max(300);
         while let Some(input) = self.read_message(deadline) {
@@ -800,13 +815,15 @@ impl DiagLink for DoipSession {
             let d = &answer.data;
             if d.len() >= 3 && d[0] == 0x7F && d[2] == 0x78 {
                 deadline = (now_ms() + PENDING_EXTRA_MS).min(start + PENDING_LIMIT_MS);
+                working.push(source);
                 continue;
             }
             answers.push(answer);
             if !functional {
                 return Ok(answers);
             }
-            deadline = deadline.min(now_ms() + FUNCTIONAL_QUIET_MS);
+            working.retain(|unit| *unit != source);
+            deadline = after_an_answer(deadline, &working);
         }
         if !answers.is_empty() {
             return Ok(answers);

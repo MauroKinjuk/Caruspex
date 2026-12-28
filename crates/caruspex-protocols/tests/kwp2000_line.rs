@@ -196,12 +196,8 @@ fn faults_in_two_messages_are_all_read() {
     let _clock = VirtualClock::start();
     let mut unit = mk60();
     let sid = service::READ_DTC_BY_STATUS;
-    // One more fault, and a message whose count does not fit its length:
-    // that one is not guessed at.
     unit.more_messages
         .push((sid, vec![sid + 0x40, 1, 0x01, 0x1D, 0x60]));
-    unit.more_messages
-        .push((sid, vec![sid + 0x40, 9, 0x01, 0x1E]));
     let mut line = connected(Wire::new(unit, 25));
     let codes: Vec<i32> = line
         .read_faults()
@@ -313,5 +309,22 @@ fn an_answer_after_response_pending_is_waited_for() {
     assert!(line.stream().unit.clear_was_called);
     // The line is free for the next request.
     sleep_ms(FTDI_LATENCY_MS);
+    assert_eq!(line.read_group(1).expect("group").len(), 4);
+}
+
+/// The count of the second message does not fit its length: it is not
+/// guessed at, and the list is not handed on as if it were the whole one.
+#[test]
+fn a_second_message_that_is_cut_short_is_said() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut unit = mk60();
+    let sid = service::READ_DTC_BY_STATUS;
+    unit.more_messages
+        .push((sid, vec![sid + 0x40, 9, 0x01, 0x1E]));
+    let mut line = connected(Wire::new(unit, 25));
+    let error = line.read_faults().expect_err("cut short");
+    // What was read is named.
+    assert!(error.contains("16486"), "{error}");
     assert_eq!(line.read_group(1).expect("group").len(), 4);
 }

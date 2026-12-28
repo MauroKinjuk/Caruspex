@@ -287,3 +287,119 @@ fn a_checksum_of_7f_is_no_refusal() {
         assert!(matches!(answer, Err(BmwError::Failed(_))), "{answer:?}");
     }
 }
+
+/// A line whose units answer when they like: `replies` holds what comes after
+/// the echo of each request, `late` what comes only once nobody listens any
+/// more.
+#[derive(Default)]
+struct Slow {
+    line: VecDeque<u8>,
+    heard: Vec<u8>,
+    replies: Vec<(u8, Vec<u8>)>,
+    late: Vec<(u8, Vec<u8>)>,
+    waiting: Vec<u8>,
+}
+
+impl ByteStream for Slow {
+    fn write_byte(&mut self, value: u8) -> bool {
+        self.line.push_back(value);
+        self.heard.push(value);
+        let whole = self
+            .heard
+            .get(1)
+            .is_some_and(|&n| self.heard.len() == usize::from(n));
+        if whole {
+            let to = self.heard[0];
+            self.heard.clear();
+            for (address, bytes) in &self.replies {
+                if *address == to {
+                    self.line.extend(bytes);
+                }
+            }
+            for (address, bytes) in &self.late {
+                if *address == to {
+                    self.waiting.extend(bytes);
+                }
+            }
+        }
+        true
+    }
+    fn read_byte(&mut self, _timeout_ms: u64) -> Option<u8> {
+        let byte = self.line.pop_front();
+        if byte.is_none() {
+            self.line.extend(self.waiting.drain(..));
+        }
+        byte
+    }
+    fn slow_init(&mut self, _address: u8) -> bool {
+        false
+    }
+    fn set_line(&mut self, _baud: u32, _parity: LineParity) -> bool {
+        self.line.clear();
+        true
+    }
+}
+
+const FROM_12: [u8; 7] = [0x12, 0x07, 0xA0, b'7', b'5', b'1', 0x86];
+
+/// The answer of one unit after its time was up belongs neither to the next
+/// address nor says that somebody is there.
+#[test]
+fn a_late_answer_does_not_invent_the_next_unit() {
+    let sum = FROM_12.iter().fold(0, |x, b| x ^ b);
+    assert_eq!(sum, 0, "a frame like that is valid");
+    let mut link = BmwKLine::new(
+        Slow {
+            late: vec![(0x12, FROM_12.to_vec())],
+            ..Slow::default()
+        },
+        None,
+    );
+    assert_eq!(link.probe(BmwProtocol::Ds2, 0x12), Ok(None));
+    assert_eq!(link.probe(BmwProtocol::Ds2, 0x56), Ok(None));
+
+    // It may also come while the next unit has the word.
+    let mut link = BmwKLine::new(
+        Slow {
+            replies: vec![(0x56, FROM_12.to_vec())],
+            ..Slow::default()
+        },
+        None,
+    );
+    assert_eq!(link.probe(BmwProtocol::Ds2, 0x56), Ok(None));
+}
+
+#[test]
+fn a_bmw_list_shorter_than_its_count_is_not_the_whole_one() {
+    // 58, three codes announced, one there; BMW-FAST needs no fast init.
+    let mut frame = vec![0x85, 0xF1, 0x12, 0x58, 3, 0x2A, 0x82, 0x60];
+    frame.push(frame.iter().fold(0u8, |s, b| s.wrapping_add(*b)));
+    let mut link = BmwKLine::new(Fast(VecDeque::new(), 0, frame), None);
+    let error = link
+        .read_faults(BmwProtocol::BmwFast, 0x12)
+        .expect_err("two are missing");
+    assert!(error.contains("0x2A82"), "{error}");
+}
+
+/// Echo, and after the last byte of a request of eight bytes the answer.
+struct Fast(VecDeque<u8>, usize, Vec<u8>);
+
+impl ByteStream for Fast {
+    fn write_byte(&mut self, value: u8) -> bool {
+        self.0.push_back(value);
+        self.1 += 1;
+        if self.1.is_multiple_of(8) {
+            self.0.extend(&self.2);
+        }
+        true
+    }
+    fn read_byte(&mut self, _timeout_ms: u64) -> Option<u8> {
+        self.0.pop_front()
+    }
+    fn slow_init(&mut self, _address: u8) -> bool {
+        false
+    }
+    fn set_line(&mut self, _baud: u32, _parity: LineParity) -> bool {
+        true
+    }
+}

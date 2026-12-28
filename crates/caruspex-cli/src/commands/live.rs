@@ -7,9 +7,14 @@ use caruspex_record::JsonWriter;
 use super::{json_adapter, json_value, print_value};
 use crate::out::say;
 
+const NO_VALUES: &str = "The car gave no live values. Is the ignition on?";
+
+/// Ends with code 4 when the car gave no value.
 pub(crate) fn live(elm: &mut Elm327, as_json: bool) -> i32 {
     let mut obd = Obd2::new(elm);
     let values = obd.read_live_values(caruspex_data::pids::default_live_pids());
+    // Like the other commands the car could not serve.
+    let code = if values.is_empty() { 4 } else { 0 };
     if as_json {
         let mut json = JsonWriter::new();
         json.begin_object();
@@ -18,14 +23,21 @@ pub(crate) fn live(elm: &mut Elm327, as_json: bool) -> i32 {
         for v in &values {
             json_value(&mut json, v);
         }
-        json.end_array().end_object();
+        json.end_array();
+        if values.is_empty() {
+            json.field("error", NO_VALUES);
+        }
+        json.end_object();
         say(&json.text());
-        return 0;
+        return code;
+    }
+    if values.is_empty() {
+        say(&format!("{NO_VALUES}\n"));
     }
     for v in &values {
         print_value(v);
     }
-    0
+    code
 }
 
 /// Ends with code 4 when nothing was cleared, like the other commands the car
