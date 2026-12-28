@@ -232,6 +232,24 @@ pub fn safety_advice(system: DtcSystem, severity: Severity, soon: bool) -> Optio
     })
 }
 
+/// What a check says about driving with this fault, where its general
+/// sentence ("You can keep driving") would be wrong: safety parts, and
+/// misfires, whose own advice names the flashing lamp. `soon` as in
+/// [`safety_advice`].
+pub fn driving_advice(info: &DtcInfo, soon: bool) -> Option<String> {
+    if is_misfire(&info.code) {
+        return Some(info.advice.clone());
+    }
+    safety_advice(info.system, info.severity, soon)
+}
+
+/// P0300 to P0314 and P0316. P0315 is about learning the crankshaft.
+fn is_misfire(code: &str) -> bool {
+    code.strip_prefix("P03")
+        .and_then(|n| n.parse::<u8>().ok())
+        .is_some_and(|n| n <= 14 || n == 16)
+}
+
 /// General "may I keep driving?" advice for a code that has no specific
 /// advice of its own, by its weight and the part it is about.
 fn general_advice(severity: Severity, system: DtcSystem) -> String {

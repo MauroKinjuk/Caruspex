@@ -58,7 +58,7 @@
       "area": "faults",
       "title": "P0300 Random/multiple cylinder misfire detected",
       "explanation": "This fault is only pending: the control unit noticed it once but has not confirmed it yet. If it shows up again on the next trips, it gets stored for good.",
-      "advice": "You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes."
+      "advice": "If the check engine light is flashing, ease off at once and stop soon: unburnt fuel can destroy the catalytic converter within a short time. If it is only lit steadily, drive gently and without full load to a workshop."
     },
     {
       "id": "mil",

@@ -432,7 +432,11 @@ fn safety_parts_have_their_own_advice() {
             .starts_with("Kann warten, solange")
     );
     assert!(advice("B0001", "permanent").unwrap().contains("Unfall"));
-    assert_eq!(advice("P0300", "stored"), None);
+    // With misfires a flashing lamp means: stop. Confirmed or not.
+    for kind in ["stored", "intermittent"] {
+        assert!(advice("P0300", kind).unwrap().starts_with("Blinkt die"));
+    }
+    assert_eq!(advice("P0171", "stored"), None);
 }
 
 #[test]
