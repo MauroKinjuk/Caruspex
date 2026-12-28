@@ -15,8 +15,50 @@ import { onlyReadsNote } from "../state/kLine";
 import { PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ScanPage");
+const te = translator("caruspex::EcuPage");
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+// One line per unit, with its faults below it.
+export function ScanRows({ rows }: { rows: EcuScanRow[] }) {
+  return (
+    <>
+      {rows.map((row) => {
+        if (!row.present) {
+          return (
+            <tr key={row.address} className="absent fade-in">
+              <td>{row.name}</td>
+              <td className="state">{row.note || tr("nicht verbaut")}</td>
+              <td className="ident">{row.identification}</td>
+            </tr>
+          );
+        }
+        const count = row.faults.length;
+        return (
+          <Fragment key={row.address}>
+            <tr className="unit fade-in">
+              <td>{row.name}</td>
+              <td className={!row.faultsRead ? "state" : count === 0 ? "state ok" : "state bad"}>
+                {!row.faultsRead ? te("Fehlerspeicher nicht lesbar") : count === 0 ? tr("in Ordnung") : count === 1 ? tr("1 Fehler") : tr("%1 Fehler", count)}
+              </td>
+              <td className="ident">
+                <span className="ltr">{row.identification}</span>
+                {!row.faultsRead && row.note ? <div className="hint">{row.note}</div> : null}
+              </td>
+            </tr>
+            {row.faults.map((fault, i) => (
+              <tr key={`${row.address}-${fault.code}-${i}`} className="fault fade-in">
+                <td className="ltr">{fault.code}</td>
+                <td className="state">{fault.kind}</td>
+                <td>{fault.text}</td>
+              </tr>
+            ))}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
 
 export default function ScanPage() {
   const settings = useSettings();
@@ -34,6 +76,9 @@ export default function ScanPage() {
   // Units asked in this run, for the "cancelled" line; by address, since a
   // silent engine or ABS is asked twice.
   const checked = useRef(new Set<number>());
+  // The units that did not hand out their fault memory: "none reports a
+  // fault" must not speak for them.
+  const unread = useRef(new Map<number, string>());
 
   useEffect(() => {
     const el = logRef.current;
@@ -43,6 +88,7 @@ export default function ScanPage() {
   useBackendEvent("scan_started", ({ total }) => {
     setRunning(true);
     checked.current = new Set();
+    unread.current = new Map();
     setResults([]);
     setProgress({ value: 0, total });
   });
@@ -67,6 +113,8 @@ export default function ScanPage() {
 
   useBackendEvent("scan_ecu_result", ({ row }) => {
     checked.current.add(row.address);
+    if (row.present && !row.faultsRead) unread.current.set(row.address, row.name);
+    else unread.current.delete(row.address);
     setResults((list) => {
       const at = list.findIndex((r) => r.address === row.address);
       if (at < 0) return [...list, row];
@@ -87,6 +135,13 @@ export default function ScanPage() {
     // "0 found, none reports a fault" would read as good news.
     if (error) {
       setStatus(error);
+      return;
+    }
+    const silent = [...unread.current.values()];
+    if (silent.length > 0) {
+      setStatus(
+        `${tr("Fertig. %1 Steuergeräte gefunden, %2 davon mit Einträgen im Speicher.", present, withFaults)} ${te("Fehlerspeicher nicht lesbar")}: ${silent.join(", ")}.`,
+      );
       return;
     }
     setStatus(
@@ -163,7 +218,7 @@ export default function ScanPage() {
     for (const row of results) {
       lines.push(row.name);
       if (!row.present) {
-        lines.push(`   ${tr("nicht verbaut oder meldet sich nicht")}`, "");
+        lines.push(`   ${row.note || tr("nicht verbaut oder meldet sich nicht")}`, "");
         continue;
       }
       if (row.identification) lines.push(`   ${tr("Kennung: %1", row.identification)}`);
@@ -245,36 +300,7 @@ export default function ScanPage() {
               </tr>
             </thead>
             <tbody>
-              {results.map((row) => {
-                if (!row.present) {
-                  return (
-                    <tr key={row.address} className="absent fade-in">
-                      <td>{row.name}</td>
-                      <td className="state">{tr("nicht verbaut")}</td>
-                      <td className="ident">{row.identification}</td>
-                    </tr>
-                  );
-                }
-                const count = row.faults.length;
-                return (
-                  <Fragment key={row.address}>
-                    <tr className="unit fade-in">
-                      <td>{row.name}</td>
-                      <td className={count === 0 ? "state ok" : "state bad"}>
-                        {count === 0 ? tr("in Ordnung") : count === 1 ? tr("1 Fehler") : tr("%1 Fehler", count)}
-                      </td>
-                      <td className="ident ltr">{row.identification}</td>
-                    </tr>
-                    {row.faults.map((fault, i) => (
-                      <tr key={`${row.address}-${fault.code}-${i}`} className="fault fade-in">
-                        <td className="ltr">{fault.code}</td>
-                        <td className="state">{fault.kind}</td>
-                        <td>{fault.text}</td>
-                      </tr>
-                    ))}
-                  </Fragment>
-                );
-              })}
+              <ScanRows rows={results} />
             </tbody>
           </table>
         </div>

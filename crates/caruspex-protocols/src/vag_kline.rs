@@ -42,6 +42,17 @@ fn rate_after_garbled(baud: u32, sync: u8) -> u32 {
     }
 }
 
+/// The rate to try after a device that does the wake-up itself (J2534) said
+/// that `ecu` stayed silent at `baud`: it reports a sync byte it could not
+/// read the same way. On a plain cable silence says nothing about the rate.
+fn rate_after_silence(ecu: Ecu, baud: u32) -> u32 {
+    let usual = KLINE_BAUDS.into_iter().find(|&b| b != baud);
+    second_round_baud(ecu)
+        .filter(|&b| b != baud)
+        .or(usual)
+        .unwrap_or(baud)
+}
+
 /// VAG units listen for a new address about two and a half seconds after a
 /// failed one (the same pause as the guided first test).
 const REST_AFTER_FAIL_MS: u64 = 2600;
@@ -53,7 +64,7 @@ const REST_AFTER_FAIL_MS: u64 = 2600;
 /// left alone for longer than that before the last try.
 const REST_AFTER_SESSION_MS: u64 = 5500;
 
-/// The baud rate to try first for `ecu` on a plain cable. The ABS units
+/// The baud rate to try first for `ecu`. The ABS units
 /// seen so far (MK60 of the Audi TT 8N, Audi A6 C5) talk at 10400, and the
 /// MK60 does not take a second address soon after one at the wrong rate.
 fn first_baud(ecu: Ecu) -> u32 {
@@ -80,6 +91,11 @@ pub trait VagDiagnosis: Send {
     fn read_group(&mut self, group: u8) -> Result<Vec<MeasuringValue>, String>;
     /// KWP1281 only, see [`no_basic_setting`].
     fn basic_setting(&mut self, group: u8) -> Result<Vec<MeasuringValue>, String>;
+    /// Whether the last [`VagDiagnosis::connect`] heard the unit at all. If
+    /// it failed all the same, the unit is fitted and the start went wrong.
+    fn heard(&self) -> bool {
+        self.connected()
+    }
     /// Keeps the session open while nothing else is asked.
     fn keep_alive(&mut self) -> Result<(), String>;
     fn read_adaptation(&mut self, channel: u8) -> Result<i32, String>;
@@ -134,6 +150,8 @@ pub struct VagKLine<S: ByteStream> {
     baud_fallback: bool,
     /// The baud rate each address last answered at, tried first next time.
     bauds: HashMap<u8, u32>,
+    /// See [`VagDiagnosis::heard`].
+    heard: bool,
 }
 
 impl<S: ByteStream> VagKLine<S> {
@@ -144,6 +162,7 @@ impl<S: ByteStream> VagKLine<S> {
             protocol: KLineProtocol::Unknown,
             baud_fallback: false,
             bauds: HashMap::new(),
+            heard: false,
         }
     }
 
@@ -178,34 +197,34 @@ impl<S: ByteStream> VagKLine<S> {
 
     /// The baud rate to try first for `ecu`: the rate it answered at before,
     /// otherwise the usual one for its address.
-    fn baud_for(&self, ecu: Ecu, plain_cable: bool) -> u32 {
-        match self.bauds.get(&ecu.address()) {
-            Some(&known) => known,
-            // A J2534 device does the wake-up itself and cannot tell a
-            // garbled sync byte from silence, so nothing would lead back
-            // to the usual rate there.
-            None if !plain_cable => KLINE_BAUDS[0],
-            None => first_baud(ecu),
-        }
+    fn baud_for(&self, ecu: Ecu) -> u32 {
+        let known = self.bauds.get(&ecu.address()).copied();
+        known.unwrap_or_else(|| first_baud(ecu))
     }
 
     /// Wakes `ecu`, with the baud fallback in up to three tries: the likely
     /// rate, the other one if the answer came garbled, and that one again
     /// after a long rest if the unit then said nothing. It is there, it
-    /// answered before.
+    /// answered before. A device that does the wake-up itself (J2534) gets
+    /// two tries, as its silence may be a wrong rate.
     fn wake(&mut self, stream: &mut S, ecu: Ecu) -> Result<(u8, u8, KLineProtocol), String> {
+        self.heard = false;
         if !self.baud_fallback {
-            return wake_up_kline_detailed(stream, ecu, self.log.as_ref())
-                .map_err(WakeFailure::into_text);
+            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref());
+            self.heard = !matches!(found, Err(WakeFailure::Silent(_)));
+            return found.map_err(WakeFailure::into_text);
         }
-        let mut baud = self.baud_for(ecu, stream.echoes_own_bytes());
+        let plain_cable = stream.echoes_own_bytes();
+        let mut baud = self.baud_for(ecu);
         let rests = [0, REST_AFTER_FAIL_MS, REST_AFTER_SESSION_MS];
         let mut garbled: Option<String> = None;
         for (index, rest_ms) in rests.into_iter().enumerate() {
             sleep_ms(rest_ms);
             // A line that cannot switch gets one wake-up as it is.
             let switched = stream.set_line(baud, LineParity::None);
-            let failure = match wake_up_kline_detailed(stream, ecu, self.log.as_ref()) {
+            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref());
+            self.heard |= !matches!(found, Err(WakeFailure::Silent(_)));
+            let failure = match found {
                 Ok(found) => {
                     if switched {
                         self.bauds.insert(ecu.address(), baud);
@@ -218,7 +237,14 @@ impl<S: ByteStream> VagKLine<S> {
                 WakeFailure::WrongSync(sync, _) if switched && index == 0 => {
                     Some(rate_after_garbled(baud, sync))
                 }
-                WakeFailure::Other(_) if switched && index == 1 => Some(baud),
+                WakeFailure::Silent(_) if switched && index == 0 && !plain_cable => {
+                    Some(rate_after_silence(ecu, baud))
+                }
+                WakeFailure::Silent(_) | WakeFailure::Other(_)
+                    if switched && index == 1 && garbled.is_some() =>
+                {
+                    Some(baud)
+                }
                 _ => None,
             };
             let text = failure.into_text();
@@ -233,7 +259,9 @@ impl<S: ByteStream> VagKLine<S> {
                 l("neuer Versuch mit ", "trying again at "),
                 l(" Baud", " baud")
             ));
-            garbled.get_or_insert(text);
+            if self.heard {
+                garbled.get_or_insert(text);
+            }
             baud = next;
         }
         unreachable!("the last try returns")
@@ -434,6 +462,9 @@ impl<S: ByteStream> VagDiagnosis for VagKLine<S> {
     }
     fn connected(&self) -> bool {
         VagKLine::connected(self)
+    }
+    fn heard(&self) -> bool {
+        self.heard
     }
     fn protocol(&self) -> KLineProtocol {
         VagKLine::protocol(self)

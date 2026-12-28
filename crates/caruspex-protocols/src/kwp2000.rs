@@ -198,13 +198,16 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
 pub enum WakeFailure {
     /// A byte came back, but not 0x55: the byte and the text about it.
     WrongSync(u8, String),
+    /// Nothing came back at all.
+    Silent(String),
+    /// The unit answered, but the start went wrong after that.
     Other(String),
 }
 
 impl WakeFailure {
     pub fn into_text(self) -> String {
         match self {
-            Self::WrongSync(_, text) | Self::Other(text) => text,
+            Self::WrongSync(_, text) | Self::Silent(text) | Self::Other(text) => text,
         }
     }
 }
@@ -226,7 +229,7 @@ pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
 ) -> Result<(u8, u8, KLineProtocol), WakeFailure> {
     let other = |text: &str| WakeFailure::Other(text.to_string());
     if !stream.slow_init(ecu.address()) {
-        return Err(WakeFailure::Other(format!(
+        return Err(WakeFailure::Silent(format!(
             "{}{}{}",
             l("Steuergerät ", "Control unit "),
             ecu_name(ecu),
@@ -255,10 +258,13 @@ pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
         // Silence, told apart from a garbled byte: the two point to
         // different causes.
         None => {
-            return Err(other(l(
-                "Steuergerät antwortet nicht",
-                "Control unit does not respond",
-            )));
+            return Err(WakeFailure::Silent(
+                l(
+                    "Steuergerät antwortet nicht",
+                    "Control unit does not respond",
+                )
+                .to_string(),
+            ));
         }
     }
     let Some((key1, key2)) = read_key_bytes(stream) else {

@@ -40,6 +40,8 @@ pub struct VagTp20<L: MessageLink> {
     ecu: Ecu,
     identification: Vec<String>,
     started: bool,
+    /// See [`VagDiagnosis::heard`].
+    heard: bool,
 }
 
 impl<L: MessageLink> VagTp20<L> {
@@ -50,6 +52,7 @@ impl<L: MessageLink> VagTp20<L> {
             ecu: Ecu::Engine,
             identification: Vec::new(),
             started: false,
+            heard: false,
         }
     }
 
@@ -131,7 +134,9 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
             ),
             ecu_name(ecu)
         ));
+        self.heard = false;
         self.link.open_channel(ecu.address())?;
+        self.heard = true;
         if let Err(error) = self.request(&[service::START_DIAGNOSTIC_SESSION, session::DIAGNOSTICS])
         {
             self.link.close_channel();
@@ -155,6 +160,10 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
 
     fn connected(&self) -> bool {
         self.started && self.link.channel_open()
+    }
+
+    fn heard(&self) -> bool {
+        self.heard
     }
 
     fn protocol(&self) -> KLineProtocol {
