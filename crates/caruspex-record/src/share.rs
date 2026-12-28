@@ -345,8 +345,20 @@ fn identifies(command: &[u8]) -> Option<String> {
     let private = |did: &str| {
         matches!(
             did,
-            "F183" | "F184" | "F185" | "F18B" | "F18C" | "F198" | "F199" | "F19A" | "F19B"
-                | "F19D" | "F80D" | "F15A" | "F15B" | "F17C"
+            "F183"
+                | "F184"
+                | "F185"
+                | "F18B"
+                | "F18C"
+                | "F198"
+                | "F199"
+                | "F19A"
+                | "F19B"
+                | "F19D"
+                | "F80D"
+                | "F15A"
+                | "F15B"
+                | "F17C"
         )
     };
     let begins = |service: &str, id: &str| Some(format!("{service}{id}"));
@@ -412,7 +424,11 @@ fn blank_answer(answer: &mut [u8], begins: &str) -> bool {
         };
         // Behind the length on CAN, at the start or behind the header of a
         // K-line.
-        let places = if header > 0 { [header + 2; 3] } else { [0, 6, 8] };
+        let places = if header > 0 {
+            [header + 2; 3]
+        } else {
+            [0, 6, 8]
+        };
         if places
             .iter()
             .any(|&at| text.get(at..).is_some_and(|t| t.starts_with(&refusal)))
@@ -450,7 +466,15 @@ fn refused_service(begins: &str) -> String {
 /// make it listen (ATMA): what comes then is the traffic of the car.
 fn asks_the_adapter(command: &[u8]) -> bool {
     [
-        &b"ATZ"[..], b"ATI", b"ATWS", b"AT@", b"STI", b"STDI", b"STSN", b"STMFR", b"STBT",
+        &b"ATZ"[..],
+        b"ATI",
+        b"ATWS",
+        b"AT@",
+        b"STI",
+        b"STDI",
+        b"STSN",
+        b"STMFR",
+        b"STBT",
     ]
     .iter()
     .any(|c| command.starts_with(c))
@@ -624,7 +648,9 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
             }
             RecordedDirection::Rx => {
                 rx.extend_from_slice(&e.data);
-                if asked.is_some() && let Some((_, answer)) = answers.last_mut() {
+                if asked.is_some()
+                    && let Some((_, answer)) = answers.last_mut()
+                {
                     answer.end = rx.len();
                 }
                 if goes && let Some((_, answer)) = blank.last_mut() {
@@ -634,7 +660,10 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
             RecordedDirection::Note => {}
         }
     }
-    let original: Vec<Vec<u8>> = answers.iter().map(|(_, a)| rx[a.clone()].to_vec()).collect();
+    let original: Vec<Vec<u8>> = answers
+        .iter()
+        .map(|(_, a)| rx[a.clone()].to_vec())
+        .collect();
     let mut places = 0;
     for vin in &vins {
         places += mask_hex(&mut rx, vin.as_bytes());

@@ -64,7 +64,11 @@ fn lines(rng: &mut Rng, message: &[u8]) -> Vec<String> {
         for (n, part) in message[6..].chunks(7).enumerate() {
             let mut part = part.to_vec();
             part.resize(7, [0x00, 0x55, 0xAA][length % 3]);
-            out.push(head(format!("2{:X}{space}{}", (n + 1) % 16, hex(&part, space))));
+            out.push(head(format!(
+                "2{:X}{space}{}",
+                (n + 1) % 16,
+                hex(&part, space)
+            )));
         }
         out
     };
@@ -262,7 +266,10 @@ fn nothing_private_is_in_a_report_or_in_the_log_window() {
         for line in &out {
             let parts: Vec<String> = line.split(['|', '>']).map(str::to_string).collect();
             let found = leak(&parts, &secret);
-            assert!(found.is_none(), "round {round}: {found:?} of {raw} in {line}");
+            assert!(
+                found.is_none(),
+                "round {round}: {found:?} of {raw} in {line}"
+            );
             assert!(!line.contains(&name), "round {round}: {line}");
         }
         assert!(out[0].contains("410C1AF8"), "{}", out[0]);
@@ -290,7 +297,10 @@ fn nothing_private_is_left_in_a_text() {
             LogView::default().line(&text),
         ] {
             let found = leak(std::slice::from_ref(&clean), tail);
-            assert!(found.is_none(), "round {round}: {found:?} of {text} in {clean}");
+            assert!(
+                found.is_none(),
+                "round {round}: {found:?} of {text} in {clean}"
+            );
         }
     }
 }

@@ -444,9 +444,18 @@ fn a_copy_of_the_window_names_no_adapter() {
         ..Known::default()
     };
     for (line, copied) in [
-        ("09:14:05    > 01 0C -> 410C1AF8", "09:14:05    > 01 0C -> 410C1AF8"),
-        ("09:14:05  Verbinde mit OBDII von Jakob ...", "09:14:05  Verbinde mit <removed> ..."),
-        ("09:14:05    > ATI -> OBDII von Jakob", "09:14:05    [line hidden]"),
+        (
+            "09:14:05    > 01 0C -> 410C1AF8",
+            "09:14:05    > 01 0C -> 410C1AF8",
+        ),
+        (
+            "09:14:05  Verbinde mit OBDII von Jakob ...",
+            "09:14:05  Verbinde mit <removed> ...",
+        ),
+        (
+            "09:14:05    > ATI -> OBDII von Jakob",
+            "09:14:05    [line hidden]",
+        ),
         ("Verbunden", "Verbunden"),
     ] {
         assert_eq!(clean_shown(line, &known), copied);

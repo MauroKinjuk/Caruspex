@@ -340,10 +340,7 @@ fn serial_numbers_and_workshop_codes_are_blanked() {
         // Fingerprint on a K-line.
         ("1A98", "5A98313233343536"),
         // The part number of a VW group unit stays, the workshop goes.
-        (
-            "1A9B",
-            "5A9B384C30393036303138204D20303131300412D687",
-        ),
+        ("1A9B", "5A9B384C30393036303138204D20303131300412D687"),
         ("2703", "67 03 A1 B2 C3 D4"),
     ]);
     assert_eq!(

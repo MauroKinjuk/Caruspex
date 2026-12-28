@@ -42,11 +42,7 @@ fn hidden_from(run: &[char]) -> Option<usize> {
     // VAG immobiliser ids: 14 characters, the maker's letters, Z, then
     // mostly digits.
     let letter = |i: usize| run[i].is_ascii_alphabetic();
-    (run.len() == 14
-        && letter(0)
-        && letter(1)
-        && run[2].eq_ignore_ascii_case(&'Z')
-        && count >= 6)
+    (run.len() == 14 && letter(0) && letter(1) && run[2].eq_ignore_ascii_case(&'Z') && count >= 6)
         .then_some(IMMO_KEEP)
 }
 
@@ -101,12 +97,16 @@ pub fn mask_private(text: &str) -> String {
 /// Linux it may hold the serial number of the cable
 /// (/dev/cu.usbserial-A50285BI) or the name of a Bluetooth device.
 pub fn plain_port(name: &str) -> bool {
-    ["COM", "/dev/ttyUSB", "/dev/ttyACM", "/dev/ttyS", "/dev/rfcomm"]
-        .iter()
-        .filter_map(|start| name.strip_prefix(start))
-        .any(|number| {
-            (1..=3).contains(&number.len()) && number.bytes().all(|b| b.is_ascii_digit())
-        })
+    [
+        "COM",
+        "/dev/ttyUSB",
+        "/dev/ttyACM",
+        "/dev/ttyS",
+        "/dev/rfcomm",
+    ]
+    .iter()
+    .filter_map(|start| name.strip_prefix(start))
+    .any(|number| (1..=3).contains(&number.len()) && number.bytes().all(|b| b.is_ascii_digit()))
 }
 
 #[cfg(test)]
