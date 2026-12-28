@@ -122,7 +122,7 @@ fn known_profiles() -> Vec<KnownProfile> {
     ]
 }
 
-fn is_standard_service(uuid: &str) -> bool {
+pub(crate) fn is_standard_service(uuid: &str) -> bool {
     ["1800", "1801", "180a", "180f", "1805", "180d", "fe59"]
         .iter()
         .any(|s| uuid == short_uuid(s))
@@ -328,7 +328,8 @@ pub fn scan_score(name: &str, profile: Option<&str>) -> i32 {
 /// adapters and label printers the E781 service, and an ATZ sent to them may
 /// switch, reconfigure or print something. So the device has to look like an
 /// OBD adapter by its name. Nothing, not even switching on notifications,
-/// goes to any other device.
+/// goes to any other device, unless the user said that it is the adapter;
+/// then [`crate::introduction::ask_who`] comes first.
 pub(crate) fn is_obd_adapter(name: &str, channel: &BleChannel) -> bool {
     channel.valid() && obd_adapter_name_score(name) >= 3
 }

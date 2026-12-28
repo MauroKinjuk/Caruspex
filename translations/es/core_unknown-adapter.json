@@ -1,0 +1,5 @@
+{
+ "c-unknown-adapter-1": "El aparato dice que es %1.",
+ "c-unknown-adapter-2": "El aparato no responde como un adaptador OBD. Caruspex solo le preguntó quién es y se desconectó enseguida. ¿Es la entrada correcta de la lista?",
+ "c-unknown-adapter-3": "Este aparato no acepta por Bluetooth LE órdenes como las que necesita un adaptador OBD. Caruspex no le envió nada. ¿Es de verdad el adaptador OBD?"
+}

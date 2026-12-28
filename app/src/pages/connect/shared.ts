@@ -1,6 +1,6 @@
 // What the connection page and its parts share: the kinds of adapter, the
 // remembered Bluetooth adapter and a few small helpers.
-import { call, type SerialPortInfo, type VehicleGenerationInfo } from "../../api";
+import { call, type GarageCar, type SerialPortInfo, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
 
 const tr = translator("caruspex::ConnectPage");
@@ -94,6 +94,26 @@ function readStored(key: string): string {
   } catch {
     return "";
   }
+}
+
+// Adapters whose name says nothing, which the user confirmed and which then
+// answered like an adapter. They are not asked about again.
+const CONFIRMED_KEY = "caruspex.connect.bleConfirmed";
+const MOST_CONFIRMED = 8;
+
+function confirmedBle(): string[] {
+  const ids = readStored(CONFIRMED_KEY);
+  return ids ? ids.split("\n") : [];
+}
+
+export function rememberConfirmed(id: string): void {
+  writeStored(CONFIRMED_KEY, [id, ...confirmedBle().filter((i) => i !== id)].slice(0, MOST_CONFIRMED).join("\n"));
+}
+
+// Whether this device was an adapter before: confirmed, the last one, or the
+// way to a car in the garage.
+export function provenBle(id: string, cars: GarageCar[]): boolean {
+  return confirmedBle().includes(id) || readStored(BLE_KEYS.id) === id || cars.some(({ connection: c }) => c?.kind === "ble" && c.device === id);
 }
 
 export function writeStored(key: string, value: string): void {

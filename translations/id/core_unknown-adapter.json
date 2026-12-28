@@ -1,0 +1,5 @@
+{
+ "c-unknown-adapter-1": "Perangkat menyebut dirinya %1.",
+ "c-unknown-adapter-2": "Perangkat tidak menjawab seperti adaptor OBD. Caruspex hanya menanyakan identitasnya lalu langsung memutuskan sambungan. Apakah ini entri yang benar dalam daftar?",
+ "c-unknown-adapter-3": "Perangkat ini tidak menerima perintah lewat Bluetooth LE seperti yang dibutuhkan adaptor OBD. Caruspex tidak mengirim apa pun kepadanya. Apakah ini benar-benar adaptor OBD?"
+}

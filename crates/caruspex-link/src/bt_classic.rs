@@ -87,6 +87,7 @@ fn classic_device(address: u64, name: &str) -> BleDevice {
         low_energy: false,
         classic: true,
         profile: String::new(),
+        confirmed: false,
     }
 }
 
@@ -307,6 +308,7 @@ pub(crate) fn mac_ports(ports: &[(String, MacPort)]) -> Vec<BleDevice> {
                 low_energy: false,
                 classic: true,
                 profile: String::new(),
+                confirmed: false,
             })
         })
         .collect()

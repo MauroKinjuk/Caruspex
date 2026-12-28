@@ -31,7 +31,8 @@ use tokio::runtime::Runtime;
 use tokio::task::JoinHandle;
 
 use crate::ble_gatt::{
-    CONFIRM_MS, Confirmation, PAIRING_MS, after_switching_on, pairs_first, plan_channel,
+    CONFIRM_MS, Confirmation, NotOpened, PAIRING_MS, after_switching_on, describe_services,
+    pairs_first, plan_channel,
 };
 use crate::ble_profile::{BleCharacteristicDesc, BleServiceDesc, advertised_profile, scan_score};
 use crate::transport::Transport;
@@ -161,6 +162,7 @@ async fn device_of(p: &Peripheral) -> Option<BleDevice> {
         low_energy: true,
         classic: false,
         profile: profile.unwrap_or_default().to_string(),
+        confirmed: false,
     })
 }
 
@@ -347,18 +349,19 @@ pub struct BleTransport {
     tasks: Vec<JoinHandle<()>>,
     name: String,
     profile: String,
+    services: String,
 }
 
 impl BleTransport {
     /// Connects, finds the serial channel and switches notifications on.
-    /// Refuses every device that is not recognised as an OBD adapter, before
-    /// anything is written to it.
-    pub fn open(device: &BleDevice) -> Result<Self, String> {
+    /// Refuses every device that is neither recognised as an OBD adapter nor
+    /// confirmed by the user, before anything is written to it.
+    pub fn open(device: &BleDevice) -> Result<Self, NotOpened> {
         let device = device.clone();
         run(OPEN_LIMIT, Self::open_async(device))?
     }
 
-    async fn open_async(device: BleDevice) -> Result<Self, String> {
+    async fn open_async(device: BleDevice) -> Result<Self, NotOpened> {
         let label = format!(
             "Bluetooth LE {}",
             if device.name.is_empty() {
@@ -368,12 +371,17 @@ impl BleTransport {
             }
         );
         let c = connect_and_discover(device.clone()).await?;
+        let services = describe_services(&device, &c.services);
+        let not_opened = |text: String| NotOpened {
+            text,
+            services: services.clone(),
+        };
         // The same choice and the same refusal as on Android.
-        let plan = match plan_channel(&c.name, &c.services) {
+        let plan = match plan_channel(&c.name, device.confirmed, &c.services) {
             Ok(plan) => plan,
             Err(e) => {
                 let _ = c.peripheral.disconnect().await;
-                return Err(e);
+                return Err(not_opened(e));
             }
         };
         let notify_char = c.characteristics[plan.service][plan.notify].clone();
@@ -392,7 +400,7 @@ impl BleTransport {
             Ok(s) => s,
             Err(e) => {
                 let _ = peripheral.disconnect().await;
-                return Err(could_not_connect(&label, &describe_error(&e)));
+                return Err(not_opened(could_not_connect(&label, &describe_error(&e))));
             }
         };
         let pump_shared = shared.clone();
@@ -446,14 +454,14 @@ impl BleTransport {
                 t.abort();
             }
             let _ = peripheral.disconnect().await;
-            return Err(e);
+            return Err(not_opened(e));
         }
 
         if shared.disconnected.load(Ordering::SeqCst) {
             for t in &tasks {
                 t.abort();
             }
-            return Err(could_not_connect(&label, ""));
+            return Err(not_opened(could_not_connect(&label, "")));
         }
         Ok(Self {
             peripheral,
@@ -470,7 +478,13 @@ impl BleTransport {
             tasks,
             name: label,
             profile: plan.profile,
+            services,
         })
+    }
+
+    /// What the device offers ([`describe_services`]).
+    pub fn services(&self) -> &str {
+        &self.services
     }
 
     /// Which channel was used ("FFF0", "18F0", "generic", ...), for the log.

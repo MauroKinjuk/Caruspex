@@ -1,6 +1,7 @@
 import { demoPackArgs } from "./demoPackChoice";
 // Connecting: the attempt for the chosen way, and the state of the
 // connection from the backend events.
+import { confirm } from "../../components/Modal";
 import { isIos } from "../../lib/platform";
 import { useState, type RefObject } from "react";
 import { call, type ConnectHelp, type ConnectRoute } from "../../api";
@@ -9,13 +10,32 @@ import { useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore, useSession } from "../../state/session";
-import { autoBle, CAN_WIFI, canFdPossible, protocolOrderFor, rememberMode, wifiAddress, type ConnectLatest, type ConnectOverride } from "./shared";
+import { type BleChoice, autoBle, CAN_WIFI, canFdPossible, protocolOrderFor, rememberMode, wifiAddress, type ConnectLatest, type ConnectOverride } from "./shared";
 import type { Bluetooth } from "./useBluetooth";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts of the truck option (SAE J1939).
 const tk = translator("caruspex::Truck");
 const MW = "caruspex::MainWindow";
+// Texts of a Bluetooth device with an unknown name.
+const tb = translator("caruspex::Bluetooth");
+
+const chosenBle = (s: ConnectLatest, override?: ConnectOverride): BleChoice =>
+  s.ble.items.find((i) => i.id === (override?.bleId ?? s.ble.selected)) ?? autoBle();
+
+// A name nobody knows: lamps and printers have the same serial modules as
+// cheap adapters, so nothing goes out before the user said yes.
+const isTheAdapter = (item: BleChoice) =>
+  confirm({
+    title: tb("Ist das dein OBD-Adapter?"),
+    icon: "bluetooth",
+    text: tb(
+      "Caruspex kennt den Namen %1 nicht. In der Liste stehen auch Lampen, Drucker und andere Geräte aus der Nähe. Nur verbinden, wenn es wirklich der Adapter an der OBD-Buchse ist. Caruspex fragt das Gerät dann zuerst nur, wer es ist, und trennt sofort, wenn es nicht wie ein Adapter antwortet.",
+      item.name || item.id,
+    ),
+    confirm: tb("Ja, verbinden"),
+    cancel: tr("Abbrechen"),
+  });
 
 export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: Bluetooth["withBluetooth"]) {
   // Connection state
@@ -61,8 +81,10 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
       return;
     }
     // Without a chosen adapter it searches first.
-    const search = !(override?.bleId ?? s.ble.selected);
-    withBluetooth(search, () => attempt(override));
+    const item = chosenBle(s, override);
+    const go = () => withBluetooth(!item.id, () => attempt(override));
+    if (!item.id || item.adapter) go();
+    else void isTheAdapter(item).then((yes) => yes && go());
   };
 
   const attempt = (override?: ConnectOverride) => {
@@ -141,12 +163,12 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         break;
       }
       case "ble": {
-        const item = s.ble.items.find((i) => i.id === (override?.bleId ?? s.ble.selected)) ?? autoBle();
+        const item = chosenBle(s, override);
         markConnecting(
           item.id ? t(MW, "Verbinde über Bluetooth mit %1 ...", item.name || item.id) : t(MW, "Suche einen Bluetooth-Adapter ..."),
         );
         const route = remembered("ble", (r) => !item.id || r.device === item.id);
-        void call("open_ble", { id: item.id, name: item.name, kinds: item.kinds, protocolOrder: order, remembered: route, truck: truckRateArg });
+        void call("open_ble", { id: item.id, name: item.name, kinds: item.kinds, confirmed: !!item.id, protocolOrder: order, remembered: route, truck: truckRateArg });
         break;
       }
       case "replay": {

@@ -47,6 +47,8 @@ pub struct Problems {
     /// Names of the adapters and files tried last. An error names them, also
     /// when it never came to a connection the garage would know.
     tried: Mutex<Vec<String>>,
+    /// The Bluetooth LE services of the device tried last.
+    services: Mutex<String>,
     /// One report at a time on its way.
     sending: Mutex<()>,
     /// How often everything was deleted. Held while a file is written, so
@@ -70,6 +72,7 @@ impl Problems {
             draft: Mutex::new(String::new()),
             queue: Queue::new(dir),
             tried: Mutex::new(Vec::new()),
+            services: Mutex::new(String::new()),
             sending: Mutex::new(()),
             wiped: Mutex::new(0),
         }
@@ -77,6 +80,11 @@ impl Problems {
 
     /// Every job for the worker comes by here.
     pub fn on_job(&self, job: &Job) {
+        if job.opens_something()
+            && let Ok(mut services) = self.services.lock()
+        {
+            services.clear();
+        }
         let names = names_of(job);
         if names.is_empty() {
             return;
@@ -95,6 +103,13 @@ impl Problems {
             "log_line" => {
                 if let (Some(line), Ok(mut trace)) = (payload["line"].as_str(), self.trace.lock()) {
                     trace.push(line);
+                }
+            }
+            "ble_services" => {
+                if let (Some(text), Ok(mut services)) =
+                    (payload["services"].as_str(), self.services.lock())
+                {
+                    text.clone_into(&mut services);
                 }
             }
             "failed" => self.set_aside(),
@@ -160,6 +175,9 @@ impl Problems {
         }
         if let Ok(mut tried) = self.tried.lock() {
             tried.clear();
+        }
+        if let Ok(mut services) = self.services.lock() {
+            services.clear();
         }
         if let Ok(mut failure) = self.failure.lock() {
             *failure = Failure::default();
@@ -360,6 +378,12 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
             app: env!("CARGO_PKG_VERSION").to_string(),
             system: unless_repair(device::system),
             bluetooth: unless_repair(device::bluetooth),
+            services: if repair {
+                String::new()
+            } else {
+                let services = problems.services.lock();
+                services.map(|s| s.clone()).unwrap_or_default()
+            },
             language: input.language,
             page: input.page,
             error: input.error,
@@ -482,6 +506,7 @@ mod tests {
             id: "id-1".into(),
             name: "Jakobs OBD".into(),
             kinds: 0,
+            confirmed: true,
             protocol_order: String::new(),
         });
         let path: PathBuf = ["Kunden", "Meier GmbH", "golf.rec"].iter().collect();
@@ -508,6 +533,20 @@ mod tests {
             p.on_job(&Job::StartRecording(format!("file-{n}.rec")));
         }
         assert_eq!(p.tried.lock().unwrap().len(), TRIED);
+    }
+
+    #[test]
+    fn the_services_belong_to_the_last_attempt() {
+        let p = problems("services");
+        let services = |p: &Problems| p.services.lock().unwrap().clone();
+        let offered = "fff0 (fff1 notify, fff2 write)";
+        p.on_event("ble_services", &json!({ "services": offered }));
+        assert_eq!(services(&p), offered);
+        p.on_job(&Job::OpenDemo);
+        assert_eq!(services(&p), "");
+        p.on_event("ble_services", &json!({ "services": offered }));
+        p.wipe(|| ());
+        assert_eq!(services(&p), "");
     }
 
     #[test]

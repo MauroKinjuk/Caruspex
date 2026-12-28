@@ -1,5 +1,6 @@
 use caruspex_link::Transport;
 use caruspex_link::ble::BleTransport;
+use caruspex_link::ble_gatt::NotOpened;
 use caruspex_link::bluetooth::{BleDevice, bluetooth_kinds, scan_bluetooth_devices};
 use caruspex_link::bt_classic::RfcommTransport;
 
@@ -40,10 +41,12 @@ pub(crate) fn device(id: &str, name: &str, kinds: i32) -> BleDevice {
     d
 }
 
-pub(crate) fn open(d: &BleDevice) -> Result<(Box<dyn Transport>, String), String> {
+/// The way to the adapter, its channel and the services of the device.
+pub(crate) fn open(d: &BleDevice) -> Result<(Box<dyn Transport>, String, String), NotOpened> {
     let transport = BleTransport::open(d)?;
     let profile = transport.profile().to_string();
-    Ok((Box::new(transport), profile))
+    let services = transport.services().to_string();
+    Ok((Box::new(transport), profile, services))
 }
 
 /// The serial port of a classic adapter (RFCOMM), without a COM port.

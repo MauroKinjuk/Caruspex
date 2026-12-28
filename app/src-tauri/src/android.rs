@@ -457,7 +457,8 @@ pub(crate) mod ble {
     use caruspex_i18n::l;
     use caruspex_link::Transport;
     use caruspex_link::ble_gatt::{
-        GattLink, GattTransport, PAIRING_MS, WANTED_MTU, characteristic, pairing_text, plan_channel,
+        GattLink, GattTransport, NotOpened, PAIRING_MS, WANTED_MTU, characteristic,
+        describe_services, pairing_text, plan_channel,
     };
     use caruspex_link::ble_profile::{
         BleServiceDesc, advertised_profile, obd_adapter_name_score, scan_score,
@@ -614,6 +615,7 @@ pub(crate) mod ble {
                     low_energy: true,
                     classic: false,
                     profile: profile.unwrap_or_default().to_string(),
+                    confirmed: false,
                 }
             })
             .collect())
@@ -766,10 +768,11 @@ pub(crate) mod ble {
         )
     }
 
-    /// Connects, reads the services and, only for a recognised OBD adapter,
-    /// switches the notifications on. Any other device is disconnected
-    /// again without a single write.
-    pub(crate) fn open(d: &BleDevice) -> Result<(Box<dyn Transport>, String), String> {
+    /// Connects, reads the services and, only for a recognised OBD adapter or
+    /// one the user confirmed, switches the notifications on. Any other
+    /// device is disconnected again without a single write. Returns the
+    /// channel and the services too.
+    pub(crate) fn open(d: &BleDevice) -> Result<(Box<dyn Transport>, String, String), NotOpened> {
         let shown = if d.name.is_empty() { &d.id } else { &d.name };
         let opened: GattOpened = call("bleConnect", json!({ "address": d.id, "timeout": 15000 }))
             .map_err(|e| {
@@ -802,7 +805,12 @@ pub(crate) mod ble {
         } else {
             d.name.clone()
         };
-        let plan = plan_channel(&name, &services)?;
+        let offered = describe_services(d, &services);
+        let not_opened = |text: String| NotOpened {
+            text,
+            services: offered.clone(),
+        };
+        let plan = plan_channel(&name, d.confirmed, &services).map_err(not_opened)?;
         let ready: GattReady = call(
             "bleSetup",
             json!({
@@ -816,7 +824,7 @@ pub(crate) mod ble {
                 "pairing": PAIRING_MS,
             }),
         )
-        .map_err(|e| explain(&e, |_| could_not_connect(shown)))?;
+        .map_err(|e| not_opened(explain(&e, |_| could_not_connect(shown))))?;
         let transport = GattTransport::new(
             AndroidGatt { link },
             ready.mtu,
@@ -825,6 +833,7 @@ pub(crate) mod ble {
         Ok((
             Box::new(transport),
             format!("{}, MTU {}", plan.profile, ready.mtu),
+            offered,
         ))
     }
 

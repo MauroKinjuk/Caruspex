@@ -19,6 +19,9 @@ pub struct BleDevice {
     /// The known adapter profile the device advertised in the scan
     /// ([`crate::ble_profile::advertised_profile`]), empty if none.
     pub profile: String,
+    /// The user said that this is the OBD adapter. Without that, a device
+    /// with an unknown name is never connected to.
+    pub confirmed: bool,
 }
 
 /// Bit mask for passing the two flags around: 1 = LE, 2 = classic.
@@ -157,8 +160,8 @@ mod tests {
             rssi,
             score,
             low_energy: true,
-            classic: false,
             profile: String::new(),
+            ..BleDevice::default()
         }
     }
 
@@ -252,8 +255,8 @@ mod tests {
             rssi: -60,
             score: 0,
             low_energy: true,
-            classic: false,
             profile: "FFF0".into(),
+            ..BleDevice::default()
         }];
         let classic = vec![
             BleDevice {

@@ -1234,11 +1234,13 @@ pub(crate) async fn open_app_settings() -> Result<()> {
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn open_ble(
     state: State<'_, AppState>,
     id: String,
     name: String,
     kinds: i32,
+    confirmed: bool,
     protocol_order: String,
     remembered: Option<ConnectRoute>,
     truck: Option<u32>,
@@ -1252,6 +1254,7 @@ pub(crate) fn open_ble(
             id,
             name,
             kinds,
+            confirmed,
             protocol_order,
         },
     );
@@ -2063,6 +2066,7 @@ fn start_cli_tasks(app: &AppHandle, state: &State<'_, AppState>) {
             id,
             name: String::new(),
             kinds: 3,
+            confirmed: true,
             protocol_order: order_from_setting(&values.protocol_order),
         })
     } else {

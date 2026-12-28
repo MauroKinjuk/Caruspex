@@ -547,6 +547,7 @@ fn full_report() -> ProblemReport {
         app: "0.31.0".into(),
         system: "android 14 (API 34) aarch64".into(),
         bluetooth: "not allowed, on".into(),
+        services: "fff0 (fff1 notify, 6e400002-b5a3-f393-e0a9-e50e24dcca9e write)".into(),
         language: "de".into(),
         page: "connect".into(),
         error: format!("Car {VIN} did not answer at 192.168.0.10"),
@@ -579,6 +580,10 @@ fn the_report_is_json_and_names_the_problem() {
     assert_eq!(json["app"], "0.31.0");
     assert_eq!(json["system"], "android 14 (API 34) aarch64");
     assert_eq!(json["bluetooth"], "not allowed, on");
+    assert_eq!(
+        json["services"],
+        "fff0 (fff1 notify, 6e400002-b5a3-f393-e0a9-e50e24dcca9e write)"
+    );
     assert_eq!(json["error"], "Car <VIN> did not answer at <address>");
     assert_eq!(json["words"], "Ich wollte \"Fehler lesen\"\nund nichts kam");
     assert_eq!(json["protocol"], "ISO 15765-4 (CAN 11/500)");
