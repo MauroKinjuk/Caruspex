@@ -81,8 +81,11 @@ fn builtin_packs_are_the_shipped_profiles() {
             "j1850-pwm-no-vin",
             "j1850-vpw",
             "iso9141-no-vin",
+            "kwp-fast",
             "can29-two-units",
-            "refuel-and-disconnect"
+            "multi-ecu-legacy",
+            "refuel-and-disconnect",
+            "intermittent-faults"
         ]
     );
     for pack in builtin_packs() {
@@ -995,9 +998,7 @@ fn invalid_environment_seed_is_reported() {
     let bad = || Ok("not-a-seed".to_string());
     let error = resolve_seed_with_env(&pack, None, None, bad()).expect_err("invalid seed");
     assert!(error.contains("invalid seed"), "{error}");
-    let error = resolve_seed_with_env(&pack, None, None, Ok("random".to_string()))
-        .expect_err("random is not a fixed seed here");
-    assert!(error.contains("invalid seed"), "{error}");
+    assert!(resolve_seed_with_env(&pack, None, None, Ok("random".to_string())).is_ok());
     let error = resolve_seed_with_env(
         &pack,
         None,
@@ -1095,27 +1096,161 @@ fn inline_pack_events_silence_a_unit_and_change_fault_memory() {
 }
 
 #[test]
-fn random_seed_and_probabilistic_fields_are_rejected() {
-    for field in [
-        "\"seed\": \"random\"",
-        "\"events\": [{ \"rate_per_minute\": 1, \"cable_off\": true }]",
-        "\"events\": [{ \"chance_per_request\": 0.5, \"cable_off\": true }]",
-    ] {
-        let text = format!("{{\"format\":1,\"id\":\"x\",\"protocol\":\"6\",\"units\":[],{field}}}");
-        let err = VehiclePack::from_json(&text).expect_err(field);
-        assert!(
-            err.contains("invalid")
-                || err.contains("unknown")
-                || err.contains("trigger")
-                || err.contains("must be an unsigned"),
-            "{field}: {err}"
-        );
-    }
-    let err = VehiclePack::from_json(
-        "{\"format\":1,\"id\":\"x\",\"protocol\":\"6\",\"units\":[{\"name\":\"a\",\"request_header\":\"7E0\",\"response_header\":\"7E8\",\"collision\":\"garbled\"}]}",
-    )
-    .expect_err("collision");
-    assert!(err.contains("unknown field \"collision\""), "{err}");
+fn random_seed_and_probabilistic_events_are_accepted() {
+    let pack = builtin("intermittent-faults").expect("intermittent-faults");
+    assert_eq!(pack.default_seed(), caruspex_demo::pack::SeedChoice::Random);
+    let a = caruspex_demo::resolve_seed(&pack, Some(DemoSeed::Random), None);
+    assert!(a.is_ok());
+    assert_eq!(DemoSeed::parse("random"), Ok(DemoSeed::Random));
+    assert_eq!(DemoSeed::parse("RANDOM"), Ok(DemoSeed::Random));
+    assert_eq!(DemoSeed::parse("12"), Ok(DemoSeed::Fixed(12)));
+}
+
+#[test]
+fn multi_unit_collision_marks_the_answer() {
+    let mut rig = Rig::pack("multi-ecu-legacy");
+    rig.ask("ATE0");
+    rig.ask("ATH1");
+    rig.ask("ATSP2");
+    let answer = rig.ask("010D");
+    let lines: Vec<&str> = answer.split('\r').filter(|l| l.contains("41")).collect();
+    assert!(lines.len() >= 2, "{answer}");
+    assert!(answer.contains("DATA ERROR"), "{answer}");
+}
+
+#[test]
+fn collision_marks_raw_lines_replies_too() {
+    let text = r#"{
+      "format": 1,
+      "id": "lines-collision",
+      "protocol": "2",
+      "vin": null,
+      "units": [{
+        "name": "PCM",
+        "request_header": "686AF1",
+        "response_header": "486B10",
+        "functional": true,
+        "mode01": { "supported": ["00"], "values": {} },
+        "requests": [
+          { "request": "220001", "collision": "data_error", "reply": { "lines": ["48 6B 10 62 00 01 AA"] } },
+          { "request": "220002", "collision": "duplicate", "reply": { "lines": ["48 6B 10 62 00 02 BB"] } },
+          { "request": "220003", "collision": "garbled", "reply": { "lines": ["48 6B 10 62 00 03 CC"] } }
+        ]
+      }]
+    }"#;
+    let mut rig = Rig::json(text);
+    rig.ask("ATE0");
+    rig.ask("ATSP2");
+    let a1 = rig.ask("220001");
+    assert!(
+        a1.contains("<DATA ERROR"),
+        "data_error missing on lines reply: {a1}"
+    );
+    let a2 = rig.ask("220002");
+    let dup_lines: Vec<&str> = a2
+        .split('\r')
+        .filter(|l| l.contains("62 00 02 BB"))
+        .collect();
+    assert_eq!(dup_lines.len(), 2, "duplicate missing on lines reply: {a2}");
+    let a3 = rig.ask("220003");
+    assert!(a3.contains('?'), "garbled missing on lines reply: {a3}");
+}
+
+#[test]
+fn probabilistic_event_with_a_fixed_seed_repeats() {
+    let text = r#"{
+      "format": 1,
+      "id": "chance",
+      "seed": 5,
+      "protocol": "6",
+      "vin": null,
+      "units": [{
+        "name": "ECM",
+        "request_header": "7E0",
+        "response_header": "7E8",
+        "functional": true,
+        "mode01": { "supported": ["00", "0C"], "values": { "0C": { "bytes": "0FA0" } } },
+        "dtcs": { "stored": [], "pending": [], "permanent": [] }
+      }],
+      "events": [
+        { "chance_per_request": 0.5, "dtc": { "unit": "ECM", "add_pending": "P0304" } }
+      ]
+    }"#;
+    let run = || {
+        let mut rig = Rig::json(text);
+        rig.ask("ATE0");
+        rig.ask("ATSP6");
+        let mut seen = Vec::new();
+        for _ in 0..6 {
+            seen.push(rig.ask("07"));
+        }
+        seen
+    };
+    assert_eq!(run(), run());
+}
+
+#[test]
+fn rate_per_minute_and_window_use_demo_clock() {
+    let text = r#"{
+      "format": 1,
+      "id": "rate-window",
+      "seed": 9,
+      "protocol": "6",
+      "vin": null,
+      "units": [{
+        "name": "ECM",
+        "request_header": "7E0",
+        "response_header": "7E8",
+        "functional": true,
+        "mode01": { "supported": ["00"], "values": {} },
+        "dtcs": { "stored": [], "pending": [], "permanent": [] }
+      }],
+      "events": [
+        { "rate_per_minute": 600, "after_s": 5, "before_s": 10, "max_times": 1, "dtc": { "unit": "ECM", "add_pending": "P0304" } }
+      ]
+    }"#;
+    let mut rig = Rig::json(text);
+    rig.ask("ATE0");
+    rig.ask("ATSP6");
+    rig.clock.set(4.0);
+    let before = rig.ask("07");
+    assert!(!before.contains("03 04"), "fired before after_s: {before}");
+    rig.clock.set(9.0);
+    let during = rig.ask("07");
+    assert!(
+        during.contains("03 04"),
+        "did not fire inside window: {during}"
+    );
+}
+
+#[test]
+fn probabilistic_event_validation_reports_repairable_problems() {
+    let bad = r#"{
+      "format": 1,
+      "id": "bad-prob",
+      "protocol": "6",
+      "units": [{
+        "name": "ECM",
+        "request_header": "7E0",
+        "response_header": "7E8",
+        "collision": "bogus",
+        "mode01": { "supported": ["00"], "values": {} }
+      }],
+      "events": [
+        { "chance_per_request": 1.5, "cooldown_s": -2, "max_times": 0, "after_s": 10, "before_s": 5, "cable_off": true },
+        { "at_s": 5, "cooldown_s": 10, "cable_off": true }
+      ]
+    }"#;
+    let err = VehiclePack::from_json_with(bad, false).expect_err("refused by default");
+    let msg = err.to_string();
+    assert!(msg.contains("units[0].collision"), "{msg}");
+    assert!(msg.contains("events[0].chance_per_request"), "{msg}");
+    assert!(msg.contains("events[0].cooldown_s"), "{msg}");
+    assert!(msg.contains("events[0].max_times"), "{msg}");
+    assert!(msg.contains("before_s"), "{msg}");
+    assert!(msg.contains("only for probabilistic triggers"), "{msg}");
+    let loaded = VehiclePack::from_json_with(bad, true).expect("repaired when accepted");
+    assert!(loaded.problems.len() >= 6, "{:?}", loaded.problems);
 }
 
 // ---------------------------------------------------------------------------

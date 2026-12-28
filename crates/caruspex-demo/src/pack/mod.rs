@@ -10,7 +10,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 pub use load::{LoadedPack, PackErrors, PackProblem};
-pub use model::{DemoSeed, Protocol, SeedChoice, VehiclePack};
+pub use model::{Collision, DemoSeed, Protocol, SeedChoice, VehiclePack};
 pub use vehicle::{BusReply, PackRuntime, Source};
 
 /// A built-in pack shipped with the program.
@@ -33,12 +33,24 @@ const BUILTIN: &[BuiltinPack] = &[
         json: include_str!("../../packs/iso9141-no-vin.json"),
     },
     BuiltinPack {
+        id: "kwp-fast",
+        json: include_str!("../../packs/kwp-fast.json"),
+    },
+    BuiltinPack {
         id: "can29-two-units",
         json: include_str!("../../packs/can29-two-units.json"),
     },
     BuiltinPack {
+        id: "multi-ecu-legacy",
+        json: include_str!("../../packs/multi-ecu-legacy.json"),
+    },
+    BuiltinPack {
         id: "refuel-and-disconnect",
         json: include_str!("../../packs/refuel-and-disconnect.json"),
+    },
+    BuiltinPack {
+        id: "intermittent-faults",
+        json: include_str!("../../packs/intermittent-faults.json"),
     },
 ];
 
@@ -216,10 +228,13 @@ pub fn resolve_seed_with_env(
     } else {
         match pack.default_seed() {
             SeedChoice::Fixed(n) => DemoSeed::Fixed(n),
+            SeedChoice::Random => DemoSeed::Random,
         }
     };
-    let DemoSeed::Fixed(n) = choice;
-    Ok(n)
+    match choice {
+        DemoSeed::Fixed(n) => Ok(n),
+        DemoSeed::Random => Ok(random::os_seed()),
+    }
 }
 
 /// SAE J1850 CRC-8 (polynomial 0x1D, init 0xFF, xorout 0xFF).
