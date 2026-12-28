@@ -380,6 +380,8 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
     joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
     if (before.scans && now.scans) joined.scans = joinScans(before.scans, now.scans);
     if (before.limits && now.limits) joined.limits = joinLimits(before.limits, now.limits);
+    if (before.repairs && now.repairs) joined.repairs = joinRepairs(before.repairs, now.repairs);
+    if (before.fingerprint && now.fingerprint) joined.fingerprint = mergeFingerprint(before.fingerprint, now.fingerprint);
     cars[i] = joined;
   }
   return cars;
