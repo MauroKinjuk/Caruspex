@@ -75,7 +75,10 @@ use caruspex_i18n::l;
 use caruspex_link::Transport;
 
 use adapter::Impl;
-pub use pack::{DemoSeed, VehiclePack, builtin, builtin_packs, resolve_seed};
+pub use pack::{
+    DemoSeed, LoadedPack, PackErrors, PackProblem, VehiclePack, builtin, builtin_packs,
+    resolve_seed,
+};
 pub use serial_sim::{LineCounts, LineStats, LineTiming, SimulatedSerial};
 pub use service::DemoService;
 pub use unplugged::Unplugged;

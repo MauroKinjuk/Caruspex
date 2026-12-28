@@ -384,8 +384,15 @@ impl Impl {
     }
 
     pub(crate) fn emit(&mut self, text: Vec<u8>, delay_ms: f64) {
-        let micros = (delay_ms * self.options.latency_scale * 1000.0) as i64;
-        let mut ready = Instant::now() + Duration::from_micros(micros.max(0) as u64);
+        let micros = delay_ms * self.options.latency_scale * 1000.0;
+        // A delay that is not a number, or longer than an hour, is capped so
+        // that adding it to an Instant cannot overflow.
+        let micros = if micros.is_finite() {
+            micros.clamp(0.0, 3_600_000_000.0)
+        } else {
+            0.0
+        };
+        let mut ready = Instant::now() + Duration::from_micros(micros as u64);
         if let Some(back) = self.output.back()
             && back.ready_at > ready
         {

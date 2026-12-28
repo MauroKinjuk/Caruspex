@@ -2,7 +2,7 @@
   "format": 1,
   "id": "j1850-pwm-no-vin",
   "seed": 42,
-  "name": { "de": "J1850 PWM ohne VIN", "en": "J1850 PWM without VIN" },
+  "name": { "de": "J1850 PWM ohne Fahrgestellnummer", "en": "J1850 PWM without VIN" },
   "protocol": "1",
   "battery_volts": 14.1,
   "vin": null,

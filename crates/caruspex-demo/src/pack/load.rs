@@ -1,72 +1,280 @@
 //! Reading and validating vehicle pack JSON.
-
-use std::collections::BTreeMap;
+//!
+//! A pack is untrusted input. The loader checks every object against the
+//! schema, collects every problem with its path in the file, and never
+//! recurses over pack data whose depth the file controls. A pack with
+//! problems is refused unless the caller accepts the repaired pack, and a
+//! pack with a problem that has no safe repair is refused either way.
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::{Map, Value};
 
 use super::model::*;
 
-type R<T> = Result<T, String>;
+pub(super) const MAX_PACK_BYTES: usize = 1024 * 1024;
 
-const MAX_PACK_BYTES: usize = 1024 * 1024;
+/// Largest reply payload that CAN ISO-TP can announce with its 12 bit length.
+const MAX_CAN_PAYLOAD: usize = 4095;
+/// Largest number of data bytes in one legacy (J1850, ISO 9141-2, KWP) message.
+const MAX_LEGACY_PAYLOAD: usize = 7;
 
-fn obj<'a>(v: &'a Value, what: &str) -> R<&'a Map<String, Value>> {
-    v.as_object()
-        .ok_or_else(|| format!("{what}: expected an object"))
+/// One problem found in a pack.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PackProblem {
+    /// Where in the file, for example "signals.fuel.then[1].clamp".
+    pub path: String,
+    /// What is wrong.
+    pub message: String,
+    /// How the pack is repaired when the user insists, or None when the
+    /// problem has no safe repair.
+    pub repair: Option<String>,
 }
 
-fn deny_unknown(map: &Map<String, Value>, allowed: &[&str], what: &str) -> R<()> {
-    for key in map.keys() {
-        if !allowed.contains(&key.as_str()) {
-            return Err(format!("{what}: unknown field \"{key}\""));
+impl PackProblem {
+    /// True when the pack can still run with the repair.
+    pub fn repairable(&self) -> bool {
+        self.repair.is_some()
+    }
+}
+
+impl std::fmt::Display for PackProblem {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}: {}", self.path, self.message)?;
+        match &self.repair {
+            Some(repair) => write!(f, " (repair: {repair})"),
+            None => write!(f, " (cannot be repaired)"),
         }
     }
-    Ok(())
 }
 
-fn string_field(map: &Map<String, Value>, key: &str, what: &str) -> R<String> {
+/// A pack that could not be used, with every problem found in it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PackErrors {
+    pub problems: Vec<PackProblem>,
+    /// True when the user asked to use the repaired pack.
+    pub insisted: bool,
+}
+
+impl PackErrors {
+    /// True when every problem has a repair, so insisting can load the pack.
+    pub fn repairable(&self) -> bool {
+        self.problems.iter().all(PackProblem::repairable)
+    }
+}
+
+impl std::fmt::Display for PackErrors {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.problems.len() == 1 && !self.insisted {
+            let p = &self.problems[0];
+            write!(f, "{}: {}", p.path, p.message)?;
+        } else {
+            write!(f, "the pack has {} problem(s):", self.problems.len())?;
+            for p in &self.problems {
+                write!(f, "\n  {p}")?;
+            }
+        }
+        if self.insisted && !self.repairable() {
+            write!(
+                f,
+                "\nthe pack cannot be repaired, so it is refused even though the problems were accepted"
+            )?;
+        } else if self.repairable() && !self.insisted {
+            write!(
+                f,
+                "\nthe pack is not used; --accept-pack-problems runs it with the repairs listed above"
+            )?;
+        }
+        Ok(())
+    }
+}
+
+/// A loaded pack and the problems that were repaired to load it.
+#[derive(Clone, Debug)]
+pub struct LoadedPack {
+    pub pack: VehiclePack,
+    pub problems: Vec<PackProblem>,
+}
+
+#[derive(Default)]
+struct Problems {
+    list: Vec<PackProblem>,
+}
+
+impl Problems {
+    fn repairable(&mut self, path: &str, message: impl Into<String>, repair: impl Into<String>) {
+        self.list.push(PackProblem {
+            path: path.to_string(),
+            message: message.into(),
+            repair: Some(repair.into()),
+        });
+    }
+
+    fn fatal(&mut self, path: &str, message: impl Into<String>) {
+        self.list.push(PackProblem {
+            path: path.to_string(),
+            message: message.into(),
+            repair: None,
+        });
+    }
+
+    /// Turns the newest problem into a repairable one, when a broken part
+    /// can simply be dropped.
+    fn soften_last(&mut self, repair: &str) {
+        if let Some(last) = self.list.last_mut()
+            && last.repair.is_none()
+        {
+            last.repair = Some(repair.to_string());
+        }
+    }
+}
+
+fn kind(v: &Value) -> &'static str {
+    match v {
+        Value::Null => "null",
+        Value::Bool(_) => "a boolean",
+        Value::Number(_) => "a number",
+        Value::String(_) => "a string",
+        Value::Array(_) => "an array",
+        Value::Object(_) => "an object",
+    }
+}
+
+/// Reports keys that the schema does not know. They are ignored.
+fn known_keys(map: &Map<String, Value>, allowed: &[&str], path: &str, p: &mut Problems) {
+    for key in map.keys() {
+        if !allowed.contains(&key.as_str()) {
+            p.repairable(
+                &format!("{path}.{key}"),
+                format!("unknown field \"{key}\""),
+                "ignore the field",
+            );
+        }
+    }
+}
+
+/// An object, or None after reporting the wrong type.
+fn object<'a>(v: &'a Value, path: &str, p: &mut Problems) -> Option<&'a Map<String, Value>> {
+    match v.as_object() {
+        Some(map) => Some(map),
+        None => {
+            p.fatal(path, format!("expected an object, found {}", kind(v)));
+            None
+        }
+    }
+}
+
+/// A required string field.
+fn req_string(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<String> {
     match map.get(key) {
-        Some(Value::String(s)) => Ok(s.clone()),
-        Some(_) => Err(format!("{what}: \"{key}\" must be a string")),
-        None => Err(format!("{what}: missing \"{key}\"")),
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(v) => {
+            p.fatal(
+                &format!("{path}.{key}"),
+                format!("\"{key}\" must be a string, found {}", kind(v)),
+            );
+            None
+        }
+        None => {
+            p.fatal(path, format!("missing \"{key}\""));
+            None
+        }
     }
 }
 
-fn number(v: &Value, what: &str) -> R<f64> {
-    let n = v
-        .as_f64()
-        .ok_or_else(|| format!("{what}: expected a number"))?;
-    if !n.is_finite() {
-        return Err(format!("{what}: number must be finite"));
+/// A finite number, or None after reporting the problem.
+fn number(v: &Value, path: &str, p: &mut Problems) -> Option<f64> {
+    match v.as_f64() {
+        Some(n) if n.is_finite() => Some(n),
+        Some(_) => {
+            p.fatal(path, "number must be finite");
+            None
+        }
+        None => {
+            p.fatal(path, format!("expected a number, found {}", kind(v)));
+            None
+        }
     }
-    Ok(n)
 }
 
-fn opt_number(map: &Map<String, Value>, key: &str, what: &str) -> R<Option<f64>> {
+/// An optional number. null and wrong types are problems; the field is then
+/// treated as absent.
+fn opt_number(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<f64> {
     match map.get(key) {
-        None | Some(Value::Null) => Ok(None),
-        Some(v) => Ok(Some(number(v, &format!("{what}.{key}"))?)),
+        None => None,
+        Some(Value::Null) => {
+            p.repairable(
+                &format!("{path}.{key}"),
+                format!("\"{key}\" is null"),
+                "treat the field as absent",
+            );
+            None
+        }
+        Some(v) => {
+            let n = number(v, &format!("{path}.{key}"), p);
+            if n.is_none() {
+                p.soften_last("treat the field as absent");
+            }
+            n
+        }
     }
 }
 
-fn hex_bytes(text: &str, what: &str) -> R<Vec<u8>> {
+/// An optional boolean. A wrong type is a problem and gives the default.
+fn opt_bool(
+    map: &Map<String, Value>,
+    key: &str,
+    default: bool,
+    path: &str,
+    p: &mut Problems,
+) -> bool {
+    match map.get(key) {
+        None => default,
+        Some(Value::Bool(b)) => *b,
+        Some(v) => {
+            p.repairable(
+                &format!("{path}.{key}"),
+                format!("\"{key}\" must be true or false, found {}", kind(v)),
+                format!("use {default}"),
+            );
+            default
+        }
+    }
+}
+
+fn hex_bytes(text: &str, path: &str, p: &mut Problems) -> Option<Vec<u8>> {
     let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    if compact.is_empty()
+    let bad = compact.is_empty()
         || !compact.len().is_multiple_of(2)
-        || !compact.chars().all(|c| c.is_ascii_hexdigit())
-    {
-        return Err(format!("{what}: \"{text}\" is not a hex byte string"));
+        || !compact.chars().all(|c| c.is_ascii_hexdigit());
+    if bad {
+        p.fatal(path, format!("\"{text}\" is not a hex byte string"));
+        return None;
     }
-    let mut out = Vec::new();
-    let chars: Vec<char> = compact.chars().collect();
-    let mut i = 0;
-    while i < chars.len() {
-        let byte = u8::from_str_radix(&format!("{}{}", chars[i], chars[i + 1]), 16)
-            .map_err(|_| format!("{what}: bad hex"))?;
-        out.push(byte);
-        i += 2;
+    let mut out = Vec::with_capacity(compact.len() / 2);
+    let bytes = compact.as_bytes();
+    for pair in bytes.chunks(2) {
+        let hi = (pair[0] as char).to_digit(16).unwrap_or(0);
+        let lo = (pair[1] as char).to_digit(16).unwrap_or(0);
+        out.push((hi * 16 + lo) as u8);
     }
-    Ok(out)
+    Some(out)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Family {
+    Legacy,
+    Can11,
+    Can29,
+}
+
+fn family(protocol: Protocol) -> Family {
+    if protocol.is_can11() {
+        Family::Can11
+    } else if protocol.is_can29() {
+        Family::Can29
+    } else {
+        Family::Legacy
+    }
 }
 
 fn header_len_ok(protocol: Protocol, digits: usize) -> bool {
@@ -79,51 +287,90 @@ fn header_len_ok(protocol: Protocol, digits: usize) -> bool {
     }
 }
 
-fn parse_header(text: &str, protocols: &[Protocol], what: &str) -> R<Vec<u8>> {
+fn parse_header(
+    text: &str,
+    protocols: &[Protocol],
+    path: &str,
+    p: &mut Problems,
+) -> Option<Vec<u8>> {
     let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
-    if !compact.chars().all(|c| c.is_ascii_hexdigit()) {
-        return Err(format!("{what}: header \"{text}\" is not hex"));
+    if compact.is_empty() || !compact.chars().all(|c| c.is_ascii_hexdigit()) {
+        p.fatal(path, format!("header \"{text}\" is not hex"));
+        return None;
     }
-    if !protocols.iter().any(|p| header_len_ok(*p, compact.len())) {
-        return Err(format!(
-            "{what}: header \"{text}\" has the wrong length for the protocol"
-        ));
+    if !protocols.iter().any(|pr| header_len_ok(*pr, compact.len())) {
+        p.fatal(
+            path,
+            format!("header \"{text}\" has the wrong length for the protocol"),
+        );
+        return None;
     }
     let padded = if compact.len() % 2 == 1 {
         format!("0{compact}")
     } else {
         compact
     };
-    hex_bytes(&padded, what)
+    hex_bytes(&padded, path, p)
 }
 
-fn parse_protocol_value(v: &Value, what: &str) -> R<Protocol> {
+fn parse_protocol_value(v: &Value, path: &str, p: &mut Problems) -> Option<Protocol> {
     let text = match v {
         Value::String(s) => s.clone(),
         Value::Number(n) => n.to_string(),
-        _ => return Err(format!("{what}: protocol must be a string")),
-    };
-    let n: i32 = text
-        .parse()
-        .map_err(|_| format!("{what}: unknown protocol \"{text}\""))?;
-    Protocol::from_number(n).ok_or_else(|| format!("{what}: unknown protocol \"{text}\""))
-}
-
-fn parse_seed(v: &Value, what: &str) -> R<SeedChoice> {
-    match v {
-        Value::Number(n) => {
-            if let Some(u) = n.as_u64() {
-                Ok(SeedChoice::Fixed(u))
-            } else {
-                Err(format!("{what}: seed must be an unsigned 64-bit integer"))
-            }
+        _ => {
+            p.fatal(
+                path,
+                format!("protocol must be a string, found {}", kind(v)),
+            );
+            return None;
         }
-        _ => Err(format!("{what}: seed must be an unsigned 64-bit integer")),
+    };
+    match text.parse::<i32>().ok().and_then(Protocol::from_number) {
+        Some(protocol) => Some(protocol),
+        None => {
+            p.fatal(path, format!("unknown protocol \"{text}\""));
+            None
+        }
     }
 }
 
-fn parse_encode(text: &str, what: &str) -> R<Encode> {
-    Ok(match text {
+/// A seed written as an unsigned 64-bit number.
+fn parse_seed(v: &Value, path: &str, p: &mut Problems) -> Option<SeedChoice> {
+    if let Some(u) = v.as_u64()
+        && v.is_number()
+    {
+        return Some(SeedChoice::Fixed(u));
+    }
+    p.repairable(
+        path,
+        format!(
+            "seed must be an unsigned 64-bit integer, found {}",
+            match v {
+                Value::Number(n) => n.to_string(),
+                other => kind(other).to_string(),
+            }
+        ),
+        "use the default seed",
+    );
+    None
+}
+
+/// An optional seed field of a noise or slosh object.
+fn opt_seed(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<u64> {
+    let v = map.get("seed")?;
+    if v.is_null() {
+        p.repairable(
+            &format!("{path}.seed"),
+            "\"seed\" is null",
+            "treat the field as absent",
+        );
+        return None;
+    }
+    parse_seed(v, &format!("{path}.seed"), p).map(|SeedChoice::Fixed(n)| n)
+}
+
+fn parse_encode(text: &str, path: &str, p: &mut Problems) -> Encode {
+    match text {
         "u8" => Encode::U8,
         "u16" => Encode::U16,
         "u16*4" => Encode::U16Times4,
@@ -131,347 +378,853 @@ fn parse_encode(text: &str, what: &str) -> R<Encode> {
         "i16" => Encode::I16,
         "u32" => Encode::U32,
         "ascii" => Encode::Ascii,
-        _ => return Err(format!("{what}: unknown encoding \"{text}\"")),
-    })
+        _ => {
+            p.repairable(
+                path,
+                format!("unknown encoding \"{text}\""),
+                "use the encoding u16",
+            );
+            Encode::U16
+        }
+    }
 }
 
-fn parse_reply(v: &Value, what: &str) -> R<Reply> {
+fn encode_len(encode: Encode) -> Option<usize> {
+    match encode {
+        Encode::U8 | Encode::Percent => Some(1),
+        Encode::U16 | Encode::U16Times4 | Encode::I16 => Some(2),
+        Encode::U32 => Some(4),
+        Encode::Ascii => None,
+    }
+}
+
+/// The protocol family decides how long a reply may be.
+#[derive(Clone, Copy)]
+struct Limits {
+    legacy: bool,
+}
+
+const REPLY_FORMS: &[&str] = &[
+    "bytes", "negative", "signal", "prefix", "encode", "lines", "sequence", "repeat",
+];
+
+/// Parses a reply. request is the request it answers, when known.
+fn parse_reply(
+    v: &Value,
+    request: Option<&[u8]>,
+    limits: Limits,
+    path: &str,
+    p: &mut Problems,
+) -> Option<Reply> {
     if let Some(s) = v.as_str() {
         return match s {
-            "no_data" => Ok(Reply::NoData),
-            "none" => Ok(Reply::None),
-            _ => Err(format!("{what}: unknown reply \"{s}\"")),
+            "no_data" => Some(Reply::NoData),
+            "none" => Some(Reply::None),
+            _ => {
+                p.fatal(path, format!("unknown reply \"{s}\""));
+                None
+            }
         };
     }
-    let map = obj(v, what)?;
-    deny_unknown(
-        map,
-        &[
-            "bytes", "prefix", "signal", "encode", "negative", "lines", "sequence", "repeat",
-        ],
-        what,
-    )?;
-    if let Some(b) = map.get("bytes") {
-        let s = b
-            .as_str()
-            .ok_or_else(|| format!("{what}: bytes must be a string"))?;
-        return Ok(Reply::Bytes(hex_bytes(s, what)?));
+    let map = object(v, path, p)?;
+    known_keys(map, REPLY_FORMS, path, p);
+    let forms: Vec<&str> = ["bytes", "negative", "signal", "lines", "sequence"]
+        .into_iter()
+        .filter(|k| map.contains_key(*k))
+        .collect();
+    if forms.len() > 1 {
+        p.repairable(
+            path,
+            format!("reply names more than one form: {}", forms.join(", ")),
+            format!("use \"{}\"", forms[0]),
+        );
     }
-    if let Some(n) = map.get("negative") {
-        let s = n
-            .as_str()
-            .ok_or_else(|| format!("{what}: negative must be a string"))?;
-        return Ok(Reply::Negative(hex_bytes(s, what)?));
-    }
-    if let Some(lines) = map.get("lines") {
-        let arr = lines
-            .as_array()
-            .ok_or_else(|| format!("{what}: lines must be an array"))?;
-        let mut out = Vec::new();
-        for line in arr {
-            out.push(
-                line.as_str()
-                    .ok_or_else(|| format!("{what}: lines must be strings"))?
-                    .to_string(),
-            );
+    let form = forms.first().copied().or_else(|| {
+        if map.contains_key("prefix") || map.contains_key("encode") {
+            Some("signal")
+        } else {
+            None
         }
-        return Ok(Reply::Lines(out));
-    }
-    if let Some(seq) = map.get("sequence") {
-        let arr = seq
-            .as_array()
-            .ok_or_else(|| format!("{what}: sequence must be an array"))?;
-        let mut replies = Vec::new();
-        for (i, item) in arr.iter().enumerate() {
-            replies.push(parse_reply(item, &format!("{what}.sequence[{i}]"))?);
+    });
+    let reply = match form {
+        Some("lines") => {
+            let lpath = format!("{path}.lines");
+            let lines_value = map.get("lines")?;
+            let Some(arr) = lines_value.as_array() else {
+                p.fatal(
+                    &lpath,
+                    format!("lines must be an array, found {}", kind(lines_value)),
+                );
+                return None;
+            };
+            if arr.is_empty() {
+                p.repairable(&lpath, "lines is empty", "answer NO DATA");
+            }
+            let mut out = Vec::new();
+            for (i, line) in arr.iter().enumerate() {
+                let at = format!("{lpath}[{i}]");
+                let Some(text) = line.as_str() else {
+                    p.fatal(&at, format!("lines must be strings, found {}", kind(line)));
+                    return None;
+                };
+                check_raw_line(text, limits, &at, p);
+                out.push(text.to_string());
+            }
+            Reply::Lines(out)
         }
-        let repeat = map.get("repeat").and_then(|v| v.as_bool()).unwrap_or(true);
-        return Ok(Reply::Sequence { replies, repeat });
-    }
-    if map.contains_key("signal") || map.contains_key("prefix") {
-        let signal = string_field(map, "signal", what)?;
-        let prefix = match map.get("prefix") {
-            Some(Value::String(s)) => hex_bytes(s, what)?,
-            None => Vec::new(),
-            _ => return Err(format!("{what}: prefix must be a string")),
-        };
-        let encode = match map.get("encode") {
-            Some(Value::String(s)) => parse_encode(s, what)?,
-            None => Encode::U16,
-            _ => return Err(format!("{what}: encode must be a string")),
-        };
-        return Ok(Reply::Signal {
-            prefix,
-            signal,
-            encode,
-        });
-    }
-    Err(format!("{what}: reply has no known form"))
+        Some("sequence") => {
+            let spath = format!("{path}.sequence");
+            let seq = map.get("sequence")?;
+            let Some(arr) = seq.as_array() else {
+                p.fatal(
+                    &spath,
+                    format!("sequence must be an array, found {}", kind(seq)),
+                );
+                return None;
+            };
+            if arr.is_empty() {
+                p.repairable(&spath, "sequence is empty", "answer NO DATA");
+            }
+            let mut replies = Vec::new();
+            for (i, item) in arr.iter().enumerate() {
+                let before = p.list.len();
+                match parse_reply(item, request, limits, &format!("{spath}[{i}]"), p) {
+                    Some(reply) => replies.push(reply),
+                    None => {
+                        for problem in p.list.iter_mut().skip(before) {
+                            if problem.repair.is_none() {
+                                problem.repair =
+                                    Some("drop this reply of the sequence".to_string());
+                            }
+                        }
+                    }
+                }
+            }
+            let repeat = opt_bool(map, "repeat", true, path, p);
+            Reply::Sequence { replies, repeat }
+        }
+        Some("bytes") | Some("negative") => {
+            let key = form.unwrap_or("bytes");
+            let b = map.get(key)?;
+            let Some(s) = b.as_str() else {
+                p.fatal(
+                    &format!("{path}.{key}"),
+                    format!("{key} must be a string, found {}", kind(b)),
+                );
+                return None;
+            };
+            let bytes = hex_bytes(s, &format!("{path}.{key}"), p)?;
+            if key == "bytes" {
+                Reply::Bytes(bytes)
+            } else {
+                Reply::Negative(bytes)
+            }
+        }
+        Some(_) => {
+            let signal = req_string(map, "signal", path, p)?;
+            let prefix = match map.get("prefix") {
+                None => Vec::new(),
+                Some(Value::String(s)) => hex_bytes(s, &format!("{path}.prefix"), p)?,
+                Some(v) => {
+                    p.repairable(
+                        &format!("{path}.prefix"),
+                        format!("prefix must be a string, found {}", kind(v)),
+                        "use no prefix",
+                    );
+                    Vec::new()
+                }
+            };
+            let encode = match map.get("encode") {
+                None => Encode::U16,
+                Some(Value::String(s)) => parse_encode(s, &format!("{path}.encode"), p),
+                Some(v) => {
+                    p.repairable(
+                        &format!("{path}.encode"),
+                        format!("encode must be a string, found {}", kind(v)),
+                        "use the encoding u16",
+                    );
+                    Encode::U16
+                }
+            };
+            Reply::Signal {
+                prefix,
+                signal,
+                encode,
+            }
+        }
+        None => {
+            p.fatal(path, "reply has no known form");
+            return None;
+        }
+    };
+    check_reply_length(&reply, request, limits, path, p);
+    Some(reply)
 }
 
-fn parse_points(v: &Value, what: &str) -> R<Vec<(f64, f64)>> {
-    let arr = v
-        .as_array()
-        .ok_or_else(|| format!("{what}: points must be an array"))?;
+/// A raw line is printed as written. On legacy protocols one line is one
+/// message, which carries at most 7 data bytes.
+fn check_raw_line(text: &str, limits: Limits, path: &str, p: &mut Problems) {
+    if !limits.legacy {
+        return;
+    }
+    let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    if compact.is_empty() || !compact.chars().all(|c| c.is_ascii_hexdigit()) {
+        return;
+    }
+    let bytes = compact.len().div_ceil(2);
+    if bytes > MAX_LEGACY_PAYLOAD {
+        p.repairable(
+            path,
+            format!(
+                "line has {bytes} bytes, more than the {MAX_LEGACY_PAYLOAD} data bytes a legacy message carries"
+            ),
+            "send the line as written",
+        );
+    }
+}
+
+/// True when a reply, or a reply inside its sequences, is raw lines.
+fn contains_lines(reply: &Reply) -> bool {
+    match reply {
+        Reply::Lines(_) => true,
+        Reply::Sequence { replies, .. } => replies.iter().any(contains_lines),
+        _ => false,
+    }
+}
+
+/// Data bytes a reply puts on the bus, without the mode 01 prefix.
+fn reply_len(reply: &Reply) -> Option<(usize, Option<u8>)> {
+    match reply {
+        Reply::Bytes(b) | Reply::Negative(b) => Some((b.len(), b.first().copied())),
+        Reply::Signal { prefix, encode, .. } => {
+            encode_len(*encode).map(|n| (prefix.len() + n, prefix.first().copied()))
+        }
+        Reply::NoData | Reply::None | Reply::Lines(_) | Reply::Sequence { .. } => None,
+    }
+}
+
+/// Checks the length of a reply payload. On legacy protocols a reply of
+/// mode 09 or of the code modes 03, 07 and 0A may be longer, because those
+/// are sent as several messages.
+fn check_reply_length(
+    reply: &Reply,
+    request: Option<&[u8]>,
+    limits: Limits,
+    path: &str,
+    p: &mut Problems,
+) {
+    let Some((len, first)) = reply_len(reply) else {
+        return;
+    };
+    let mode01 = request.is_some_and(|r| r.first() == Some(&0x01));
+    let on_bus = if mode01 { len + 2 } else { len };
+    if limits.legacy {
+        if on_bus <= MAX_LEGACY_PAYLOAD {
+            return;
+        }
+        let mode09 = request.is_some_and(|r| r.first() == Some(&0x09)) || first == Some(0x49);
+        let codes = request.is_some_and(|r| matches!(r.first(), Some(0x03 | 0x07 | 0x0A)))
+            || matches!(first, Some(0x43 | 0x47 | 0x4A));
+        if mode09 || codes {
+            return;
+        }
+        p.repairable(
+            path,
+            format!(
+                "reply has {on_bus} data bytes, more than the {MAX_LEGACY_PAYLOAD} a legacy message carries, and this service has no multi-message form"
+            ),
+            "send the reply as written",
+        );
+    } else if len > MAX_CAN_PAYLOAD {
+        p.repairable(
+            path,
+            format!(
+                "reply has {len} bytes, more than the {MAX_CAN_PAYLOAD} CAN ISO-TP can announce"
+            ),
+            "send the reply as written",
+        );
+    }
+}
+
+fn parse_points(v: &Value, path: &str, p: &mut Problems) -> Option<Vec<(f64, f64)>> {
+    let Some(arr) = v.as_array() else {
+        p.fatal(path, format!("points must be an array, found {}", kind(v)));
+        return None;
+    };
     if arr.len() < 2 {
-        return Err(format!("{what}: a curve needs at least two points"));
+        p.fatal(path, "a curve needs at least two points");
+        return None;
     }
     let mut points = Vec::new();
-    for (i, p) in arr.iter().enumerate() {
-        let pair = p
-            .as_array()
-            .ok_or_else(|| format!("{what}: point {i} must be [x, y]"))?;
-        if pair.len() != 2 {
-            return Err(format!("{what}: point {i} must be [x, y]"));
-        }
-        points.push((
-            number(&pair[0], &format!("{what}[{i}]"))?,
-            number(&pair[1], &format!("{what}[{i}]"))?,
-        ));
-    }
-    Ok(points)
-}
-
-fn parse_steps(v: &Value, what: &str) -> R<Vec<(f64, f64)>> {
-    let arr = v
-        .as_array()
-        .ok_or_else(|| format!("{what}: steps must be an array"))?;
-    let mut steps = Vec::new();
-    for (i, p) in arr.iter().enumerate() {
-        let m = obj(p, &format!("{what}[{i}]"))?;
-        deny_unknown(m, &["at_s", "value"], &format!("{what}[{i}]"))?;
-        let at = m
-            .get("at_s")
-            .ok_or_else(|| format!("{what}[{i}]: missing at_s"))?;
-        let value = m
-            .get("value")
-            .ok_or_else(|| format!("{what}[{i}]: missing value"))?;
-        steps.push((
-            number(at, &format!("{what}[{i}].at_s"))?,
-            number(value, &format!("{what}[{i}].value"))?,
-        ));
-    }
-    Ok(steps)
-}
-
-fn opt_seed(map: &Map<String, Value>, what: &str) -> R<Option<u64>> {
-    match map.get("seed") {
-        None => Ok(None),
-        Some(Value::Number(n)) => n
-            .as_u64()
-            .map(Some)
-            .ok_or_else(|| format!("{what}: seed must be an unsigned 64-bit integer")),
-        Some(_) => Err(format!("{what}: seed must be an unsigned 64-bit integer")),
-    }
-}
-
-fn parse_modifier(v: &Value, what: &str) -> R<Modifier> {
-    let map = obj(v, what)?;
-    if let Some(c) = map.get("curve") {
-        let cm = obj(c, what)?;
-        let points = parse_points(
-            cm.get("points")
-                .ok_or_else(|| format!("{what}: curve needs points"))?,
-            what,
-        )?;
-        let step = cm.get("interp").and_then(|v| v.as_str()) == Some("step");
-        return Ok(Modifier::Curve { points, step });
-    }
-    if let Some(n) = map.get("noise") {
-        let nm = obj(n, what)?;
-        let amplitude = number(
-            nm.get("amplitude")
-                .ok_or_else(|| format!("{what}: noise needs amplitude"))?,
-            what,
-        )?;
-        return Ok(Modifier::Noise {
-            amplitude,
-            seed: opt_seed(nm, what)?,
-        });
-    }
-    if let Some(s) = map.get("slosh") {
-        let sm = obj(s, what)?;
-        return Ok(Modifier::Slosh {
-            amplitude: number(
-                sm.get("amplitude")
-                    .ok_or_else(|| format!("{what}: slosh needs amplitude"))?,
-                what,
-            )?,
-            period_s: opt_number(sm, "period_s", what)?.unwrap_or(2.5),
-            seed: opt_seed(sm, what)?,
-            damping: opt_number(sm, "damping", what)?.unwrap_or(0.0),
-        });
-    }
-    if let Some(s) = map.get("steps") {
-        return Ok(Modifier::Steps {
-            steps: parse_steps(s, what)?,
-        });
-    }
-    if let Some(c) = map.get("clamp") {
-        let arr = c
-            .as_array()
-            .ok_or_else(|| format!("{what}: clamp must be [min, max]"))?;
-        if arr.len() != 2 {
-            return Err(format!("{what}: clamp must be [min, max]"));
-        }
-        return Ok(Modifier::Clamp(
-            number(&arr[0], what)?,
-            number(&arr[1], what)?,
-        ));
-    }
-    if let Some(q) = map.get("quantize") {
-        return Ok(Modifier::Quantize(number(q, what)?));
-    }
-    Err(format!("{what}: unknown modifier"))
-}
-
-fn parse_signal(v: &Value, what: &str) -> R<Signal> {
-    if let Some(n) = v.as_f64() {
-        return Ok(Signal::Const(n));
-    }
-    let map = obj(v, what)?;
-    deny_unknown(
-        map,
-        &[
-            "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence",
-            "repeat", "hold", "then", "clamp", "quantize",
-        ],
-        what,
-    )?;
-    let mut base = if let Some(c) = map.get("const") {
-        Signal::Const(number(c, what)?)
-    } else if let Some(b) = map.get("builtin") {
-        let name = b
-            .as_str()
-            .ok_or_else(|| format!("{what}: builtin must be a string"))?;
-        Signal::Builtin(name.to_string())
-    } else if let Some(r) = map.get("ramp") {
-        let rm = obj(r, what)?;
-        deny_unknown(rm, &["from", "to", "seconds", "repeat"], what)?;
-        Signal::Ramp {
-            from: number(
-                rm.get("from")
-                    .ok_or_else(|| format!("{what}: ramp needs from"))?,
-                what,
-            )?,
-            to: number(
-                rm.get("to")
-                    .ok_or_else(|| format!("{what}: ramp needs to"))?,
-                what,
-            )?,
-            seconds: number(
-                rm.get("seconds")
-                    .ok_or_else(|| format!("{what}: ramp needs seconds"))?,
-                what,
-            )?,
-            repeat: rm.get("repeat").and_then(|v| v.as_bool()).unwrap_or(false),
-        }
-    } else if let Some(c) = map.get("curve") {
-        let cm = obj(c, what)?;
-        deny_unknown(cm, &["input", "points", "interp"], what)?;
-        Signal::Curve {
-            input: string_field(cm, "input", what)?,
-            points: parse_points(
-                cm.get("points")
-                    .ok_or_else(|| format!("{what}: curve needs points"))?,
-                what,
-            )?,
-            step: cm.get("interp").and_then(|v| v.as_str()) == Some("step"),
-        }
-    } else if let Some(n) = map.get("noise") {
-        let nm = obj(n, what)?;
-        Signal::Noise {
-            input: nm
-                .get("input")
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_string()),
-            amplitude: number(
-                nm.get("amplitude")
-                    .ok_or_else(|| format!("{what}: noise needs amplitude"))?,
-                what,
-            )?,
-            seed: opt_seed(nm, what)?,
-        }
-    } else if let Some(s) = map.get("slosh") {
-        let sm = obj(s, what)?;
-        Signal::Slosh {
-            input: sm
-                .get("input")
-                .and_then(|v| v.as_str())
-                .map(|s| s.to_string()),
-            amplitude: number(
-                sm.get("amplitude")
-                    .ok_or_else(|| format!("{what}: slosh needs amplitude"))?,
-                what,
-            )?,
-            period_s: opt_number(sm, "period_s", what)?.unwrap_or(2.5),
-            seed: opt_seed(sm, what)?,
-            damping: opt_number(sm, "damping", what)?.unwrap_or(0.0),
-        }
-    } else if let Some(s) = map.get("steps") {
-        let base = match map.get("base") {
-            None => None,
-            Some(Value::String(name)) => Some(Box::new(SignalOrName::Name(name.clone()))),
-            Some(n @ Value::Number(_)) => Some(Box::new(SignalOrName::Signal(Signal::Const(
-                number(n, &format!("{what}.base"))?,
-            )))),
-            Some(other) => Some(Box::new(SignalOrName::Signal(parse_signal(other, what)?))),
+    let mut bad = false;
+    for (i, point) in arr.iter().enumerate() {
+        let at = format!("{path}[{i}]");
+        let Some(pair) = point.as_array() else {
+            p.fatal(&at, "point must be [x, y]");
+            bad = true;
+            continue;
         };
-        Signal::Steps {
-            base,
-            steps: parse_steps(s, what)?,
+        if pair.len() != 2 {
+            p.fatal(&at, "point must be [x, y]");
+            bad = true;
+            continue;
         }
-    } else if let Some(s) = map.get("sequence") {
-        let arr = s
-            .as_array()
-            .ok_or_else(|| format!("{what}: sequence must be an array"))?;
-        let mut values = Vec::new();
-        for item in arr {
-            values.push(number(item, what)?);
+        match (number(&pair[0], &at, p), number(&pair[1], &at, p)) {
+            (Some(x), Some(y)) => points.push((x, y)),
+            _ => bad = true,
         }
-        Signal::Sequence {
-            values,
-            repeat: map.get("repeat").and_then(|v| v.as_bool()).unwrap_or(true),
+    }
+    if bad {
+        return None;
+    }
+    if points.windows(2).any(|w| w[1].0 <= w[0].0) {
+        let mut xs: Vec<f64> = points.iter().map(|q| q.0).collect();
+        xs.sort_by(f64::total_cmp);
+        if xs.windows(2).any(|w| w[0] == w[1]) {
+            p.fatal(
+                path,
+                "curve points are not in increasing order of x, and two points share an x value",
+            );
+        } else {
+            p.repairable(
+                path,
+                "curve points are not in increasing order of x",
+                "sort the points by x",
+            );
+            points.sort_by(|a, b| a.0.total_cmp(&b.0));
         }
-    } else if let Some(h) = map.get("hold") {
-        let hm = obj(h, what)?;
-        Signal::Hold {
-            signal: string_field(hm, "signal", what)?,
-            seconds: number(
-                hm.get("seconds")
-                    .ok_or_else(|| format!("{what}: hold needs seconds"))?,
-                what,
-            )?,
+    }
+    Some(points)
+}
+
+/// "step" or "linear"; anything else is a problem and means linear.
+fn parse_interp(map: &Map<String, Value>, path: &str, p: &mut Problems) -> bool {
+    match map.get("interp") {
+        None => false,
+        Some(Value::String(s)) if s == "linear" => false,
+        Some(Value::String(s)) if s == "step" => true,
+        Some(Value::String(s)) => {
+            p.repairable(
+                &format!("{path}.interp"),
+                format!("unknown interpolation \"{s}\", expected \"linear\" or \"step\""),
+                "use linear",
+            );
+            false
         }
-    } else if map.contains_key("then") || map.contains_key("clamp") || map.contains_key("quantize")
-    {
-        Signal::Const(0.0)
+        Some(v) => {
+            p.repairable(
+                &format!("{path}.interp"),
+                format!("interp must be a string, found {}", kind(v)),
+                "use linear",
+            );
+            false
+        }
+    }
+}
+
+fn parse_clamp(v: &Value, path: &str, p: &mut Problems) -> Option<(f64, f64)> {
+    let Some(arr) = v.as_array() else {
+        p.repairable(
+            path,
+            format!("clamp must be [min, max], found {}", kind(v)),
+            "drop the clamp",
+        );
+        return None;
+    };
+    if arr.len() != 2 {
+        p.repairable(path, "clamp must be [min, max]", "drop the clamp");
+        return None;
+    }
+    let lo = number(&arr[0], &format!("{path}[0]"), p);
+    let hi = number(&arr[1], &format!("{path}[1]"), p);
+    let (Some(lo), Some(hi)) = (lo, hi) else {
+        p.soften_last("drop the clamp");
+        return None;
+    };
+    if lo > hi {
+        p.repairable(
+            path,
+            format!("clamp minimum {lo} is greater than maximum {hi}"),
+            "drop the clamp",
+        );
+        return None;
+    }
+    Some((lo, hi))
+}
+
+fn parse_quantize(v: &Value, path: &str, p: &mut Problems) -> Option<f64> {
+    let Some(step) = number(v, path, p) else {
+        p.soften_last("drop the quantize");
+        return None;
+    };
+    if step <= 0.0 {
+        p.repairable(
+            path,
+            format!("quantize must be greater than 0, found {step}"),
+            "drop the quantize",
+        );
+        return None;
+    }
+    Some(step)
+}
+
+/// Steps of a steps signal or modifier: [{"at_s": seconds, "value": value}].
+fn parse_steps(v: &Value, path: &str, p: &mut Problems) -> Option<Vec<(f64, f64)>> {
+    let Some(arr) = v.as_array() else {
+        p.fatal(path, format!("steps must be an array, found {}", kind(v)));
+        return None;
+    };
+    if arr.is_empty() {
+        p.repairable(path, "steps is empty", "keep the value before the steps");
+    }
+    let mut steps = Vec::new();
+    for (i, item) in arr.iter().enumerate() {
+        let at = format!("{path}[{i}]");
+        let Some(m) = object(item, &at, p) else {
+            p.soften_last("drop this step");
+            continue;
+        };
+        known_keys(m, &["at_s", "value"], &at, p);
+        let time = match m.get("at_s") {
+            Some(v) => number(v, &format!("{at}.at_s"), p),
+            None => {
+                p.fatal(&at, "step needs at_s");
+                None
+            }
+        };
+        let value = match m.get("value") {
+            Some(v) => number(v, &format!("{at}.value"), p),
+            None => {
+                p.fatal(&at, "step needs value");
+                None
+            }
+        };
+        match (time, value) {
+            (Some(time), Some(value)) => {
+                if time < 0.0 {
+                    p.repairable(
+                        &format!("{at}.at_s"),
+                        format!("at_s must not be negative, found {time}"),
+                        "apply the step from the start",
+                    );
+                }
+                steps.push((time, value));
+            }
+            _ => p.soften_last("drop this step"),
+        }
+    }
+    if steps.windows(2).any(|w| w[1].0 < w[0].0) {
+        p.repairable(
+            path,
+            "steps are not in increasing order of at_s",
+            "sort the steps by at_s",
+        );
+        steps.sort_by(|a, b| a.0.total_cmp(&b.0));
+    }
+    Some(steps)
+}
+
+/// A required number field of a nested object.
+fn req_number(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<f64> {
+    match map.get(key) {
+        Some(v) => number(v, &format!("{path}.{key}"), p),
+        None => {
+            p.fatal(path, format!("missing \"{key}\""));
+            None
+        }
+    }
+}
+
+/// A noise object: {"input": signal, "amplitude": number, "seed": number}.
+/// input is only read for a signal, not for a modifier.
+fn parse_noise(
+    v: &Value,
+    with_input: bool,
+    path: &str,
+    p: &mut Problems,
+) -> Option<(Option<String>, f64, Option<u64>)> {
+    let map = object(v, path, p)?;
+    let allowed: &[&str] = if with_input {
+        &["input", "amplitude", "seed"]
     } else {
-        return Err(format!("{what}: unknown signal form"));
+        &["amplitude", "seed"]
+    };
+    known_keys(map, allowed, path, p);
+    let input = if with_input {
+        opt_input(map, path, p)
+    } else {
+        None
+    };
+    let amplitude = req_number(map, "amplitude", path, p)?;
+    if amplitude < 0.0 {
+        p.repairable(
+            &format!("{path}.amplitude"),
+            format!("amplitude must not be negative, found {amplitude}"),
+            "use its absolute value",
+        );
+    }
+    Some((input, amplitude.abs(), opt_seed(map, path, p)))
+}
+
+/// A slosh object: {"input", "amplitude", "period_s", "seed", "damping"}.
+type SloshParts = (Option<String>, f64, f64, Option<u64>, f64);
+
+fn parse_slosh(v: &Value, with_input: bool, path: &str, p: &mut Problems) -> Option<SloshParts> {
+    let map = object(v, path, p)?;
+    let allowed: &[&str] = if with_input {
+        &["input", "amplitude", "period_s", "seed", "damping"]
+    } else {
+        &["amplitude", "period_s", "seed", "damping"]
+    };
+    known_keys(map, allowed, path, p);
+    let input = if with_input {
+        opt_input(map, path, p)
+    } else {
+        None
+    };
+    let amplitude = req_number(map, "amplitude", path, p)?;
+    if amplitude < 0.0 {
+        p.repairable(
+            &format!("{path}.amplitude"),
+            format!("amplitude must not be negative, found {amplitude}"),
+            "use its absolute value",
+        );
+    }
+    let period = match opt_number(map, "period_s", path, p) {
+        Some(period) if period <= 0.0 => {
+            p.repairable(
+                &format!("{path}.period_s"),
+                format!("period_s must be greater than 0, found {period}"),
+                "use 2.5",
+            );
+            2.5
+        }
+        Some(period) => period,
+        None => 2.5,
+    };
+    let damping = opt_number(map, "damping", path, p).unwrap_or(0.0);
+    Some((
+        input,
+        amplitude.abs(),
+        period,
+        opt_seed(map, path, p),
+        damping,
+    ))
+}
+
+/// The optional "input" of a noise or slosh signal: the name of a signal.
+fn opt_input(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<String> {
+    match map.get("input") {
+        None => None,
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(Value::Null) => {
+            p.repairable(
+                &format!("{path}.input"),
+                "\"input\" is null",
+                "treat the field as absent",
+            );
+            None
+        }
+        Some(v) => {
+            p.repairable(
+                &format!("{path}.input"),
+                format!("input must be a signal name, found {}", kind(v)),
+                "treat the field as absent",
+            );
+            None
+        }
+    }
+}
+
+const MODIFIER_KEYS: &[&str] = &["curve", "noise", "slosh", "steps", "clamp", "quantize"];
+
+fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
+    let before = p.list.len();
+    let result = parse_modifier_inner(v, path, p);
+    if result.is_none() {
+        // A modifier that cannot be read is dropped instead of refusing the pack.
+        for problem in p.list.iter_mut().skip(before) {
+            if problem.repair.is_none() {
+                problem.repair = Some("drop the modifier".to_string());
+            }
+        }
+    }
+    result
+}
+
+fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
+    let map = object(v, path, p)?;
+    known_keys(map, MODIFIER_KEYS, path, p);
+    let forms: Vec<&str> = MODIFIER_KEYS
+        .iter()
+        .copied()
+        .filter(|k| map.contains_key(*k))
+        .collect();
+    if forms.is_empty() {
+        p.repairable(path, "unknown modifier", "drop the modifier");
+        return None;
+    }
+    if forms.len() > 1 {
+        p.repairable(
+            path,
+            format!("modifier names more than one form: {}", forms.join(", ")),
+            format!("use \"{}\"", forms[0]),
+        );
+    }
+    match forms[0] {
+        "curve" => {
+            let cpath = format!("{path}.curve");
+            let cm = object(map.get("curve")?, &cpath, p)?;
+            known_keys(cm, &["points", "interp"], &cpath, p);
+            let Some(points_value) = cm.get("points") else {
+                p.fatal(&cpath, "curve needs points");
+                return None;
+            };
+            let points = parse_points(points_value, &format!("{cpath}.points"), p)?;
+            let step = parse_interp(cm, &cpath, p);
+            Some(Modifier::Curve { points, step })
+        }
+        "noise" => {
+            let npath = format!("{path}.noise");
+            parse_noise(map.get("noise")?, false, &npath, p)
+                .map(|(_, amplitude, seed)| Modifier::Noise { amplitude, seed })
+        }
+        "slosh" => {
+            let spath = format!("{path}.slosh");
+            parse_slosh(map.get("slosh")?, false, &spath, p).map(
+                |(_, amplitude, period_s, seed, damping)| Modifier::Slosh {
+                    amplitude,
+                    period_s,
+                    seed,
+                    damping,
+                },
+            )
+        }
+        "steps" => {
+            let spath = format!("{path}.steps");
+            parse_steps(map.get("steps")?, &spath, p).map(|steps| Modifier::Steps { steps })
+        }
+        "clamp" => parse_clamp(map.get("clamp")?, &format!("{path}.clamp"), p)
+            .map(|(lo, hi)| Modifier::Clamp(lo, hi)),
+        _ => parse_quantize(map.get("quantize")?, &format!("{path}.quantize"), p)
+            .map(Modifier::Quantize),
+    }
+}
+
+const SIGNAL_KEYS: &[&str] = &[
+    "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence", "repeat",
+    "hold", "then", "clamp", "quantize",
+];
+const SIGNAL_FORMS: &[&str] = &[
+    "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold",
+];
+
+fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
+    if v.is_number() {
+        return number(v, path, p).map(Signal::Const);
+    }
+    let map = object(v, path, p)?;
+    known_keys(map, SIGNAL_KEYS, path, p);
+    let forms: Vec<&str> = SIGNAL_FORMS
+        .iter()
+        .copied()
+        .filter(|k| map.contains_key(*k))
+        .collect();
+    if forms.len() > 1 {
+        p.repairable(
+            path,
+            format!("signal names more than one form: {}", forms.join(", ")),
+            format!("use \"{}\"", forms[0]),
+        );
+    }
+    if map.contains_key("repeat") && !map.contains_key("sequence") {
+        p.repairable(
+            &format!("{path}.repeat"),
+            "\"repeat\" belongs inside \"ramp\" or next to \"sequence\"",
+            "ignore the field",
+        );
+    }
+    if map.contains_key("base") && !map.contains_key("steps") {
+        p.repairable(
+            &format!("{path}.base"),
+            "\"base\" belongs next to \"steps\"",
+            "ignore the field",
+        );
+    }
+    let mut base = match forms.first().copied() {
+        Some("const") => Signal::Const(number(map.get("const")?, &format!("{path}.const"), p)?),
+        Some("builtin") => {
+            let b = map.get("builtin")?;
+            let Some(name) = b.as_str() else {
+                p.fatal(
+                    &format!("{path}.builtin"),
+                    format!("builtin must be a string, found {}", kind(b)),
+                );
+                return None;
+            };
+            Signal::Builtin(name.to_string())
+        }
+        Some("ramp") => {
+            let rpath = format!("{path}.ramp");
+            let rm = object(map.get("ramp")?, &rpath, p)?;
+            known_keys(rm, &["from", "to", "seconds", "repeat"], &rpath, p);
+            let mut field = |key: &str| -> Option<f64> {
+                match rm.get(key) {
+                    Some(v) => number(v, &format!("{rpath}.{key}"), p),
+                    None => {
+                        p.fatal(&rpath, format!("ramp needs {key}"));
+                        None
+                    }
+                }
+            };
+            let from = field("from");
+            let to = field("to");
+            let seconds = field("seconds");
+            let (Some(from), Some(to), Some(seconds)) = (from, to, seconds) else {
+                return None;
+            };
+            if seconds <= 0.0 {
+                p.repairable(
+                    &format!("{rpath}.seconds"),
+                    format!("ramp seconds must be greater than 0, found {seconds}"),
+                    "use the end value of the ramp",
+                );
+            }
+            let repeat = opt_bool(rm, "repeat", false, &rpath, p);
+            Signal::Ramp {
+                from,
+                to,
+                seconds,
+                repeat,
+            }
+        }
+        Some("noise") => {
+            let npath = format!("{path}.noise");
+            let (input, amplitude, seed) = parse_noise(map.get("noise")?, true, &npath, p)?;
+            Signal::Noise {
+                input,
+                amplitude,
+                seed,
+            }
+        }
+        Some("slosh") => {
+            let spath = format!("{path}.slosh");
+            let (input, amplitude, period_s, seed, damping) =
+                parse_slosh(map.get("slosh")?, true, &spath, p)?;
+            Signal::Slosh {
+                input,
+                amplitude,
+                period_s,
+                seed,
+                damping,
+            }
+        }
+        Some("steps") => {
+            let steps = parse_steps(map.get("steps")?, &format!("{path}.steps"), p)?;
+            let base = match map.get("base") {
+                None => None,
+                Some(Value::String(name)) => Some(Box::new(SignalOrName::Name(name.clone()))),
+                Some(n) if n.is_number() => Some(Box::new(SignalOrName::Signal(Signal::Const(
+                    number(n, &format!("{path}.base"), p)?,
+                )))),
+                Some(other) => parse_signal(other, &format!("{path}.base"), p)
+                    .map(|s| Box::new(SignalOrName::Signal(s))),
+            };
+            Signal::Steps { base, steps }
+        }
+        Some("sequence") => {
+            let spath = format!("{path}.sequence");
+            let seq = map.get("sequence")?;
+            let Some(arr) = seq.as_array() else {
+                p.fatal(
+                    &spath,
+                    format!("sequence must be an array, found {}", kind(seq)),
+                );
+                return None;
+            };
+            if arr.is_empty() {
+                p.repairable(&spath, "sequence is empty", "use the constant 0");
+            }
+            let mut values = Vec::new();
+            for (i, item) in arr.iter().enumerate() {
+                match number(item, &format!("{spath}[{i}]"), p) {
+                    Some(v) => values.push(v),
+                    None => p.soften_last("drop this value"),
+                }
+            }
+            Signal::Sequence {
+                values,
+                repeat: opt_bool(map, "repeat", true, path, p),
+            }
+        }
+        Some("hold") => {
+            let hpath = format!("{path}.hold");
+            let hm = object(map.get("hold")?, &hpath, p)?;
+            known_keys(hm, &["signal", "seconds"], &hpath, p);
+            let signal = req_string(hm, "signal", &hpath, p)?;
+            let seconds = req_number(hm, "seconds", &hpath, p)?;
+            if seconds <= 0.0 {
+                p.repairable(
+                    &format!("{hpath}.seconds"),
+                    format!("hold seconds must be greater than 0, found {seconds}"),
+                    "use 1",
+                );
+            }
+            Signal::Hold { signal, seconds }
+        }
+        Some("curve") => {
+            let cpath = format!("{path}.curve");
+            let cm = object(map.get("curve")?, &cpath, p)?;
+            known_keys(cm, &["input", "points", "interp"], &cpath, p);
+            let input = req_string(cm, "input", &cpath, p)?;
+            let Some(points_value) = cm.get("points") else {
+                p.fatal(&cpath, "curve needs points");
+                return None;
+            };
+            let points = parse_points(points_value, &format!("{cpath}.points"), p)?;
+            let step = parse_interp(cm, &cpath, p);
+            Signal::Curve {
+                input,
+                points,
+                step,
+            }
+        }
+        _ => {
+            if map.contains_key("then") || map.contains_key("clamp") || map.contains_key("quantize")
+            {
+                Signal::Const(0.0)
+            } else {
+                p.fatal(path, "unknown signal form");
+                return None;
+            }
+        }
     };
 
     let mut then = Vec::new();
     if let Some(t) = map.get("then") {
-        let arr = t
-            .as_array()
-            .ok_or_else(|| format!("{what}: then must be an array"))?;
-        for (i, item) in arr.iter().enumerate() {
-            then.push(parse_modifier(item, &format!("{what}.then[{i}]"))?);
+        match t.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    if let Some(m) = parse_modifier(item, &format!("{path}.then[{i}]"), p) {
+                        then.push(m);
+                    }
+                }
+            }
+            None => {
+                p.repairable(
+                    &format!("{path}.then"),
+                    format!("then must be an array, found {}", kind(t)),
+                    "ignore then",
+                );
+            }
         }
     }
-    let clamp = match map.get("clamp") {
-        Some(c) => {
-            let arr = c
-                .as_array()
-                .ok_or_else(|| format!("{what}: clamp must be [min, max]"))?;
-            if arr.len() != 2 {
-                return Err(format!("{what}: clamp must be [min, max]"));
-            }
-            Some((number(&arr[0], what)?, number(&arr[1], what)?))
-        }
-        None => None,
-    };
-    let quantize = opt_number(map, "quantize", what)?;
+    let clamp = map
+        .get("clamp")
+        .and_then(|c| parse_clamp(c, &format!("{path}.clamp"), p));
+    let quantize = map
+        .get("quantize")
+        .and_then(|q| parse_quantize(q, &format!("{path}.quantize"), p));
     if !then.is_empty() || clamp.is_some() || quantize.is_some() {
         base = Signal::Chain {
             base: Box::new(base),
@@ -480,54 +1233,117 @@ fn parse_signal(v: &Value, what: &str) -> R<Signal> {
             quantize,
         };
     }
-    Ok(base)
+    Some(base)
 }
 
-fn parse_dtc_code(v: &Value, what: &str) -> R<String> {
-    let s = v
-        .as_str()
-        .ok_or_else(|| format!("{what}: DTC must be a string"))?;
-    let ok = s.len() == 5
-        && matches!(s.as_bytes()[0], b'P' | b'C' | b'B' | b'U')
+fn parse_dtc_code(v: &Value, path: &str, p: &mut Problems) -> Option<String> {
+    let Some(s) = v.as_str() else {
+        p.repairable(
+            path,
+            format!("DTC must be a string, found {}", kind(v)),
+            "drop the code",
+        );
+        return None;
+    };
+    let b = s.as_bytes();
+    let shape = b.len() == 5
+        && matches!(b[0].to_ascii_uppercase(), b'P' | b'C' | b'B' | b'U')
         && s[1..].chars().all(|c| c.is_ascii_hexdigit());
-    if !ok {
-        return Err(format!("{what}: \"{s}\" is not a DTC"));
+    if !shape {
+        p.repairable(path, format!("\"{s}\" is not a DTC"), "drop the code");
+        return None;
     }
-    Ok(s.to_ascii_uppercase())
+    if !matches!(b[1], b'0'..=b'3') {
+        p.repairable(
+            path,
+            format!("\"{s}\" is not a DTC: the second character must be 0 to 3"),
+            "drop the code",
+        );
+        return None;
+    }
+    Some(s.to_ascii_uppercase())
 }
 
-fn parse_dtcs(v: &Value, what: &str) -> R<Dtcs> {
-    let map = obj(v, what)?;
-    deny_unknown(map, &["stored", "pending", "permanent"], what)?;
+fn parse_dtcs(v: &Value, path: &str, p: &mut Problems) -> Dtcs {
     let mut dtcs = Dtcs::default();
+    let Some(map) = object(v, path, p) else {
+        p.soften_last("use no codes");
+        return dtcs;
+    };
+    known_keys(map, &["stored", "pending", "permanent"], path, p);
     for (key, slot) in [
         ("stored", &mut dtcs.stored),
         ("pending", &mut dtcs.pending),
         ("permanent", &mut dtcs.permanent),
     ] {
         if let Some(list) = map.get(key) {
-            let arr = list
-                .as_array()
-                .ok_or_else(|| format!("{what}.{key}: expected an array"))?;
-            for item in arr {
-                slot.push(parse_dtc_code(item, &format!("{what}.{key}"))?);
+            let lpath = format!("{path}.{key}");
+            let Some(arr) = list.as_array() else {
+                p.repairable(
+                    &lpath,
+                    format!("expected an array, found {}", kind(list)),
+                    "use no codes",
+                );
+                continue;
+            };
+            for (i, item) in arr.iter().enumerate() {
+                if let Some(code) = parse_dtc_code(item, &format!("{lpath}[{i}]"), p) {
+                    slot.push(code);
+                }
             }
         }
     }
-    Ok(dtcs)
+    dtcs
 }
 
-fn pid_byte(v: &Value, what: &str) -> R<u8> {
-    let s = v
-        .as_str()
-        .ok_or_else(|| format!("{what}: PID must be a hex string"))?;
-    u8::from_str_radix(s, 16).map_err(|_| format!("{what}: \"{s}\" is not a PID"))
+fn pid_byte(v: &Value, path: &str, p: &mut Problems) -> Option<u8> {
+    let Some(s) = v.as_str() else {
+        p.repairable(
+            path,
+            format!("PID must be a hex string, found {}", kind(v)),
+            "ignore the PID",
+        );
+        return None;
+    };
+    match u8::from_str_radix(s, 16) {
+        Ok(pid) if !s.is_empty() && s.len() <= 2 => Some(pid),
+        _ => {
+            p.repairable(path, format!("\"{s}\" is not a PID"), "ignore the PID");
+            None
+        }
+    }
 }
 
-fn parse_unit(v: &Value, protocols: &[Protocol], index: usize) -> R<Unit> {
-    let what = format!("units[{index}]");
-    let map = obj(v, &what)?;
-    deny_unknown(
+fn parse_unit(
+    v: &Value,
+    protocols: &[Protocol],
+    limits: Limits,
+    index: usize,
+    p: &mut Problems,
+) -> Option<Unit> {
+    let path = format!("units[{index}]");
+    let before = p.list.len();
+    let unit = parse_unit_inner(v, protocols, limits, &path, p);
+    if unit.is_none() {
+        // A unit that cannot be read is dropped when the user insists.
+        for problem in p.list.iter_mut().skip(before) {
+            if problem.repair.is_none() {
+                problem.repair = Some("drop the unit".to_string());
+            }
+        }
+    }
+    unit
+}
+
+fn parse_unit_inner(
+    v: &Value,
+    protocols: &[Protocol],
+    limits: Limits,
+    path: &str,
+    p: &mut Problems,
+) -> Option<Unit> {
+    let map = object(v, path, p)?;
+    known_keys(
         map,
         &[
             "name",
@@ -538,95 +1354,156 @@ fn parse_unit(v: &Value, protocols: &[Protocol], index: usize) -> R<Unit> {
             "requests",
             "dtcs",
         ],
-        &what,
-    )?;
-    let name = string_field(map, "name", &what)?;
+        path,
+        p,
+    );
+    let name = req_string(map, "name", path, p)?;
     let request_header = parse_header(
-        &string_field(map, "request_header", &what)?,
+        &req_string(map, "request_header", path, p)?,
         protocols,
-        &format!("{what}.request_header"),
+        &format!("{path}.request_header"),
+        p,
     )?;
     let response_header = parse_header(
-        &string_field(map, "response_header", &what)?,
+        &req_string(map, "response_header", path, p)?,
         protocols,
-        &format!("{what}.response_header"),
+        &format!("{path}.response_header"),
+        p,
     )?;
-    let functional = map
-        .get("functional")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false);
+    let functional = opt_bool(map, "functional", false, path, p);
     let mut mode01 = Mode01::default();
     if let Some(m) = map.get("mode01") {
-        let mm = obj(m, &format!("{what}.mode01"))?;
-        deny_unknown(
-            mm,
-            &["supported", "no_data", "values"],
-            &format!("{what}.mode01"),
-        )?;
-        if let Some(list) = mm.get("supported") {
-            let arr = list
-                .as_array()
-                .ok_or_else(|| format!("{what}.mode01.supported: expected an array"))?;
-            for item in arr {
-                mode01
-                    .supported
-                    .push(pid_byte(item, &format!("{what}.mode01.supported"))?);
+        let mpath = format!("{path}.mode01");
+        if let Some(mm) = object(m, &mpath, p) {
+            known_keys(mm, &["supported", "no_data", "values"], &mpath, p);
+            for (key, slot) in [
+                ("supported", &mut mode01.supported),
+                ("no_data", &mut mode01.no_data),
+            ] {
+                if let Some(list) = mm.get(key) {
+                    let lpath = format!("{mpath}.{key}");
+                    match list.as_array() {
+                        Some(arr) => {
+                            for (i, item) in arr.iter().enumerate() {
+                                if let Some(pid) = pid_byte(item, &format!("{lpath}[{i}]"), p)
+                                    && !slot.contains(&pid)
+                                {
+                                    slot.push(pid);
+                                }
+                            }
+                        }
+                        None => p.repairable(
+                            &lpath,
+                            format!("expected an array, found {}", kind(list)),
+                            "ignore the list",
+                        ),
+                    }
+                }
             }
-        }
-        if let Some(list) = mm.get("no_data") {
-            let arr = list
-                .as_array()
-                .ok_or_else(|| format!("{what}.mode01.no_data: expected an array"))?;
-            for item in arr {
-                mode01
-                    .no_data
-                    .push(pid_byte(item, &format!("{what}.mode01.no_data"))?);
+            if let Some(values) = mm.get("values") {
+                let vpath = format!("{mpath}.values");
+                if let Some(vm) = object(values, &vpath, p) {
+                    for (key, reply) in vm {
+                        let rpath = format!("{vpath}.{key}");
+                        let pid = match u8::from_str_radix(key, 16) {
+                            Ok(pid) if key.len() <= 2 => pid,
+                            _ => {
+                                p.repairable(
+                                    &rpath,
+                                    format!("\"{key}\" is not a PID"),
+                                    "ignore the value",
+                                );
+                                continue;
+                            }
+                        };
+                        let before = p.list.len();
+                        match parse_reply(reply, Some(&[0x01, pid]), limits, &rpath, p) {
+                            Some(reply) if contains_lines(&reply) => {
+                                // A mode 01 value is part of a "41 <pid>"
+                                // answer, which has no raw line form.
+                                p.repairable(
+                                    &rpath,
+                                    "lines cannot be a mode 01 value",
+                                    "ignore the value",
+                                );
+                            }
+                            Some(reply) => {
+                                mode01.values.insert(pid, reply);
+                            }
+                            None => {
+                                for problem in p.list.iter_mut().skip(before) {
+                                    if problem.repair.is_none() {
+                                        problem.repair = Some("ignore the value".to_string());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    p.soften_last("ignore the values");
+                }
             }
-        }
-        if let Some(values) = mm.get("values") {
-            let vm = obj(values, &format!("{what}.mode01.values"))?;
-            for (key, reply) in vm {
-                let pid = u8::from_str_radix(key, 16)
-                    .map_err(|_| format!("{what}.mode01.values: \"{key}\" is not a PID"))?;
-                mode01.values.insert(
-                    pid,
-                    parse_reply(reply, &format!("{what}.mode01.values.{key}"))?,
-                );
-            }
+        } else {
+            p.soften_last("ignore mode01");
         }
     }
     let mut requests = Vec::new();
     if let Some(list) = map.get("requests") {
-        let arr = list
-            .as_array()
-            .ok_or_else(|| format!("{what}.requests: expected an array"))?;
-        for (i, item) in arr.iter().enumerate() {
-            let rw = format!("{what}.requests[{i}]");
-            let rm = obj(item, &rw)?;
-            deny_unknown(rm, &["request", "header", "reply"], &rw)?;
-            let request = hex_bytes(&string_field(rm, "request", &rw)?, &rw)?;
-            let header = match rm.get("header") {
-                Some(Value::String(s)) => Some(parse_header(s, protocols, &rw)?),
-                None => None,
-                _ => return Err(format!("{rw}: header must be a string")),
-            };
-            let reply = parse_reply(
-                rm.get("reply")
-                    .ok_or_else(|| format!("{rw}: missing reply"))?,
-                &rw,
-            )?;
-            requests.push(RequestRule {
-                request,
-                header,
-                reply,
-            });
+        let lpath = format!("{path}.requests");
+        match list.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    let rw = format!("{lpath}[{i}]");
+                    let before = p.list.len();
+                    if let Some(rule) = parse_request(item, protocols, limits, &rw, p) {
+                        if requests.iter().any(|r: &RequestRule| {
+                            r.request == rule.request && r.header == rule.header
+                        }) {
+                            p.repairable(
+                                &rw,
+                                "the same request is listed twice for this unit and header",
+                                "drop the later rule",
+                            );
+                            continue;
+                        }
+                        requests.push(rule);
+                    } else {
+                        for problem in p.list.iter_mut().skip(before) {
+                            if problem.repair.is_none() {
+                                problem.repair = Some("drop the request".to_string());
+                            }
+                        }
+                    }
+                }
+            }
+            None => p.repairable(
+                &lpath,
+                format!("expected an array, found {}", kind(list)),
+                "ignore the requests",
+            ),
         }
     }
     let dtcs = match map.get("dtcs") {
-        Some(d) => parse_dtcs(d, &format!("{what}.dtcs"))?,
+        Some(d) => parse_dtcs(d, &format!("{path}.dtcs"), p),
         None => Dtcs::default(),
     };
-    Ok(Unit {
+
+    // Every supported mode 01 PID must be answerable.
+    for pid in mode01.supported.clone() {
+        if pid.is_multiple_of(0x20) || pid == 0x01 {
+            continue;
+        }
+        if !mode01.values.contains_key(&pid) && !mode01.no_data.contains(&pid) {
+            p.repairable(
+                &format!("{path}.mode01.supported"),
+                format!("PID {pid:02X} is supported but has no value and is not in no_data"),
+                "answer NO DATA for this PID",
+            );
+            mode01.no_data.push(pid);
+        }
+    }
+
+    Some(Unit {
         name,
         request_header,
         response_header,
@@ -637,116 +1514,44 @@ fn parse_unit(v: &Value, protocols: &[Protocol], index: usize) -> R<Unit> {
     })
 }
 
-fn parse_event(v: &Value, index: usize) -> R<Event> {
-    let what = format!("events[{index}]");
-    let map = obj(v, &what)?;
-    deny_unknown(
-        map,
-        &[
-            "at_s",
-            "at_request",
-            "disconnect",
-            "cable_off",
-            "dtc",
-            "silence",
-            "delay",
-            "set_signal",
-            "raw_line",
-        ],
-        &what,
-    )?;
-    let mut triggers = Vec::new();
-    if let Some(v) = map.get("at_s") {
-        triggers.push(Trigger::AtS(number(v, &what)?));
-    }
-    if let Some(v) = map.get("at_request") {
-        let n = number(v, &what)?;
-        if n < 0.0 {
-            return Err(format!("{what}: at_request must not be negative"));
+fn parse_request(
+    item: &Value,
+    protocols: &[Protocol],
+    limits: Limits,
+    rw: &str,
+    p: &mut Problems,
+) -> Option<RequestRule> {
+    let rm = object(item, rw, p)?;
+    known_keys(rm, &["request", "header", "reply"], rw, p);
+    let request_text = req_string(rm, "request", rw, p)?;
+    let request = hex_bytes(&request_text, &format!("{rw}.request"), p)?;
+    let header = match rm.get("header") {
+        None => None,
+        Some(Value::String(s)) => Some(parse_header(s, protocols, &format!("{rw}.header"), p)?),
+        Some(v) => {
+            p.repairable(
+                &format!("{rw}.header"),
+                format!("header must be a string, found {}", kind(v)),
+                "use the unit header",
+            );
+            None
         }
-        triggers.push(Trigger::AtRequest(n as u64));
-    }
-    if triggers.len() != 1 {
-        return Err(format!(
-            "{what}: an event needs exactly one trigger (at_s or at_request)"
-        ));
-    }
-    let trigger = triggers.remove(0);
-    let mut actions = Vec::new();
-    if let Some(d) = map.get("disconnect") {
-        let dm = obj(d, &what)?;
-        let seconds = number(
-            dm.get("seconds")
-                .ok_or_else(|| format!("{what}: disconnect needs seconds"))?,
-            &what,
-        )?;
-        actions.push(Action::Disconnect { seconds });
-    }
-    if map.get("cable_off").and_then(|v| v.as_bool()) == Some(true) {
-        actions.push(Action::CableOff);
-    }
-    if let Some(d) = map.get("dtc") {
-        let dm = obj(d, &what)?;
-        deny_unknown(dm, &["unit", "add_stored", "add_pending", "remove"], &what)?;
-        let unit = string_field(dm, "unit", &what)?;
-        let code = |key: &str| -> R<Option<String>> {
-            match dm.get(key) {
-                None => Ok(None),
-                Some(v) => Ok(Some(parse_dtc_code(v, &what)?)),
-            }
-        };
-        actions.push(Action::Dtc {
-            unit,
-            add_stored: code("add_stored")?,
-            add_pending: code("add_pending")?,
-            remove: code("remove")?,
-        });
-    }
-    if let Some(s) = map.get("silence") {
-        let sm = obj(s, &what)?;
-        actions.push(Action::Silence {
-            unit: string_field(sm, "unit", &what)?,
-            seconds: number(
-                sm.get("seconds")
-                    .ok_or_else(|| format!("{what}: silence needs seconds"))?,
-                &what,
-            )?,
-        });
-    }
-    if let Some(d) = map.get("delay") {
-        let dm = obj(d, &what)?;
-        actions.push(Action::Delay {
-            unit: string_field(dm, "unit", &what)?,
-            ms: number(
-                dm.get("ms")
-                    .ok_or_else(|| format!("{what}: delay needs ms"))?,
-                &what,
-            )?,
-        });
-    }
-    if let Some(s) = map.get("set_signal") {
-        let sm = obj(s, &what)?;
-        actions.push(Action::SetSignal {
-            signal: string_field(sm, "signal", &what)?,
-            value: number(
-                sm.get("value")
-                    .ok_or_else(|| format!("{what}: set_signal needs value"))?,
-                &what,
-            )?,
-        });
-    }
-    if let Some(r) = map.get("raw_line") {
-        let s = r
-            .as_str()
-            .ok_or_else(|| format!("{what}: raw_line must be a string"))?;
-        actions.push(Action::RawLine(s.to_string()));
-    }
-    if actions.len() != 1 {
-        return Err(format!("{what}: an event needs exactly one action"));
-    }
-    Ok(Event {
-        trigger,
-        action: actions.remove(0),
+    };
+    let Some(reply_value) = rm.get("reply") else {
+        p.repairable(rw, "missing reply", "drop the request");
+        return None;
+    };
+    let reply = parse_reply(
+        reply_value,
+        Some(&request),
+        limits,
+        &format!("{rw}.reply"),
+        p,
+    )?;
+    Some(RequestRule {
+        request,
+        header,
+        reply,
     })
 }
 
@@ -800,6 +1605,246 @@ const BUILTINS: &[&str] = &[
     "distance_km",
 ];
 
+const EVENT_KEYS: &[&str] = &[
+    "at_s",
+    "at_request",
+    "disconnect",
+    "cable_off",
+    "dtc",
+    "silence",
+    "delay",
+    "set_signal",
+    "raw_line",
+];
+const EVENT_ACTIONS: &[&str] = &[
+    "disconnect",
+    "cable_off",
+    "dtc",
+    "silence",
+    "delay",
+    "set_signal",
+    "raw_line",
+];
+
+/// Largest adapter delay an event may set, in milliseconds (one hour).
+const MAX_DELAY_MS: f64 = 3_600_000.0;
+
+/// A seconds field of an event action: finite and not negative.
+fn event_seconds(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<f64> {
+    let v = req_number(map, key, path, p)?;
+    if v < 0.0 {
+        p.repairable(
+            &format!("{path}.{key}"),
+            format!("{key} must not be negative, found {v}"),
+            "use 0",
+        );
+        return Some(0.0);
+    }
+    Some(v)
+}
+
+/// The optional "unit" of an event action.
+fn event_unit(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<String> {
+    req_string(map, "unit", path, p)
+}
+
+fn parse_event(v: &Value, index: usize, p: &mut Problems) -> Option<Event> {
+    let path = format!("events[{index}]");
+    let before = p.list.len();
+    let event = parse_event_inner(v, &path, p);
+    if event.is_none() {
+        for problem in p.list.iter_mut().skip(before) {
+            if problem.repair.is_none() {
+                problem.repair = Some("drop the event".to_string());
+            }
+        }
+    }
+    event
+}
+
+fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
+    let map = object(v, path, p)?;
+    known_keys(map, EVENT_KEYS, path, p);
+    let mut triggers = Vec::new();
+    if let Some(v) = map.get("at_s") {
+        match number(v, &format!("{path}.at_s"), p) {
+            Some(t) if t < 0.0 => {
+                p.repairable(
+                    &format!("{path}.at_s"),
+                    format!("at_s must not be negative, found {t}"),
+                    "fire the event at the start",
+                );
+                triggers.push(Trigger::AtS(0.0));
+            }
+            Some(t) => triggers.push(Trigger::AtS(t)),
+            None => {
+                p.soften_last("drop the event");
+                return None;
+            }
+        }
+    }
+    if let Some(v) = map.get("at_request") {
+        let at = &format!("{path}.at_request");
+        match number(v, at, p) {
+            Some(n) if n < 0.0 || n.fract() != 0.0 || n > u64::MAX as f64 => {
+                p.repairable(
+                    at,
+                    format!("at_request must be a whole number that is not negative, found {n}"),
+                    "use the nearest whole number that is not negative",
+                );
+                triggers.push(Trigger::AtRequest(n.max(0.0).round() as u64));
+            }
+            Some(n) => triggers.push(Trigger::AtRequest(n as u64)),
+            None => {
+                p.soften_last("drop the event");
+                return None;
+            }
+        }
+    }
+    if triggers.len() != 1 {
+        p.fatal(
+            path,
+            format!(
+                "an event needs exactly one trigger (at_s or at_request), found {}",
+                triggers.len()
+            ),
+        );
+        return None;
+    }
+    let trigger = triggers.remove(0);
+
+    let actions: Vec<&str> = EVENT_ACTIONS
+        .iter()
+        .copied()
+        .filter(|k| map.contains_key(*k))
+        .collect();
+    if actions.len() != 1 {
+        p.fatal(
+            path,
+            format!(
+                "an event needs exactly one action ({}), found {}",
+                EVENT_ACTIONS.join(", "),
+                actions.len()
+            ),
+        );
+        return None;
+    }
+    let key = actions[0];
+    let apath = format!("{path}.{key}");
+    let value = map.get(key)?;
+    let action = match key {
+        "disconnect" => {
+            let dm = object(value, &apath, p)?;
+            known_keys(dm, &["seconds"], &apath, p);
+            Action::Disconnect {
+                seconds: event_seconds(dm, "seconds", &apath, p)?,
+            }
+        }
+        "cable_off" => {
+            if !opt_bool_value(value, true, &apath, p) {
+                p.repairable(&apath, "cable_off is false", "drop the event");
+                return None;
+            }
+            Action::CableOff
+        }
+        "dtc" => {
+            let dm = object(value, &apath, p)?;
+            known_keys(
+                dm,
+                &["unit", "add_stored", "add_pending", "remove"],
+                &apath,
+                p,
+            );
+            let unit = event_unit(dm, &apath, p)?;
+            let mut code = |key: &str| -> Option<String> {
+                dm.get(key)
+                    .and_then(|v| parse_dtc_code(v, &format!("{apath}.{key}"), p))
+            };
+            let add_stored = code("add_stored");
+            let add_pending = code("add_pending");
+            let remove = code("remove");
+            if add_stored.is_none() && add_pending.is_none() && remove.is_none() {
+                p.repairable(
+                    &apath,
+                    "dtc changes no code (add_stored, add_pending or remove)",
+                    "drop the event",
+                );
+                return None;
+            }
+            Action::Dtc {
+                unit,
+                add_stored,
+                add_pending,
+                remove,
+            }
+        }
+        "silence" => {
+            let sm = object(value, &apath, p)?;
+            known_keys(sm, &["unit", "seconds"], &apath, p);
+            Action::Silence {
+                unit: event_unit(sm, &apath, p)?,
+                seconds: event_seconds(sm, "seconds", &apath, p)?,
+            }
+        }
+        "delay" => {
+            let dm = object(value, &apath, p)?;
+            known_keys(dm, &["unit", "ms"], &apath, p);
+            let unit = event_unit(dm, &apath, p)?;
+            let mut ms = req_number(dm, "ms", &apath, p)?;
+            if ms < 0.0 {
+                p.repairable(
+                    &format!("{apath}.ms"),
+                    format!("ms must not be negative, found {ms}"),
+                    "use 0",
+                );
+                ms = 0.0;
+            } else if ms > MAX_DELAY_MS {
+                p.repairable(
+                    &format!("{apath}.ms"),
+                    format!("ms must not be greater than {MAX_DELAY_MS}, found {ms}"),
+                    format!("use {MAX_DELAY_MS}"),
+                );
+                ms = MAX_DELAY_MS;
+            }
+            Action::Delay { unit, ms }
+        }
+        "set_signal" => {
+            let sm = object(value, &apath, p)?;
+            known_keys(sm, &["signal", "value"], &apath, p);
+            Action::SetSignal {
+                signal: req_string(sm, "signal", &apath, p)?,
+                value: req_number(sm, "value", &apath, p)?,
+            }
+        }
+        _ => {
+            let Some(line) = value.as_str() else {
+                p.fatal(
+                    &apath,
+                    format!("raw_line must be a string, found {}", kind(value)),
+                );
+                return None;
+            };
+            Action::RawLine(line.to_string())
+        }
+    };
+    Some(Event { trigger, action })
+}
+
+/// A boolean that is written directly, not as a field.
+fn opt_bool_value(v: &Value, default: bool, path: &str, p: &mut Problems) -> bool {
+    match v {
+        Value::Bool(b) => *b,
+        other => {
+            p.repairable(
+                path,
+                format!("expected true or false, found {}", kind(other)),
+                format!("use {default}"),
+            );
+            default
+        }
+    }
+}
+
 fn builtin_name(signal: &Signal) -> Option<&str> {
     match signal {
         Signal::Builtin(name) => Some(name.strip_prefix("drive_cycle.").unwrap_or(name)),
@@ -808,36 +1853,193 @@ fn builtin_name(signal: &Signal) -> Option<&str> {
     }
 }
 
-fn check_signal_cycle(
-    name: &str,
-    signals: &BTreeMap<String, Signal>,
-    path: &mut Vec<String>,
-) -> R<()> {
-    if path.iter().any(|seen| seen == name) {
-        path.push(name.to_string());
-        return Err(format!("signals form a cycle: {}", path.join(" -> ")));
+/// Finds a cycle among named signals. The walk is iterative and visits each
+/// signal once, so a long chain cannot overflow the stack and a graph with
+/// shared parts (diamonds) is checked in linear time.
+fn find_signal_cycle(signals: &BTreeMap<String, Signal>) -> Option<String> {
+    #[derive(Clone, Copy, PartialEq)]
+    enum State {
+        Visiting,
+        Done,
     }
-    let Some(signal) = signals.get(name) else {
-        return Ok(());
-    };
-    path.push(name.to_string());
-    let mut refs = Vec::new();
-    collect_signal_refs(signal, &mut refs);
-    for next in refs {
-        check_signal_cycle(&next, signals, path)?;
+    let mut state: BTreeMap<&str, State> = BTreeMap::new();
+    for start in signals.keys() {
+        if state.get(start.as_str()) == Some(&State::Done) {
+            continue;
+        }
+        let mut stack: Vec<(&str, usize)> = vec![(start.as_str(), 0)];
+        let mut path: Vec<&str> = vec![start.as_str()];
+        state.insert(start.as_str(), State::Visiting);
+        while let Some((name, next)) = stack.last_mut() {
+            let mut refs = Vec::new();
+            if let Some(signal) = signals.get(*name) {
+                collect_signal_refs(signal, &mut refs);
+            }
+            if *next >= refs.len() {
+                state.insert(*name, State::Done);
+                stack.pop();
+                path.pop();
+                continue;
+            }
+            let target = refs[*next].as_str();
+            *next += 1;
+            let Some((key, _)) = signals.get_key_value(target) else {
+                continue;
+            };
+            match state.get(key.as_str()) {
+                Some(State::Done) => {}
+                Some(State::Visiting) => {
+                    let from = path
+                        .iter()
+                        .position(|seen| *seen == key.as_str())
+                        .unwrap_or(0);
+                    let mut cycle: Vec<&str> = path[from..].to_vec();
+                    cycle.push(key.as_str());
+                    return Some(cycle.join(" -> "));
+                }
+                None => {
+                    state.insert(key.as_str(), State::Visiting);
+                    stack.push((key.as_str(), 0));
+                    path.push(key.as_str());
+                }
+            }
+        }
     }
-    path.pop();
-    Ok(())
+    None
 }
 
-/// Loads a pack from JSON text.
-pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
-    if text.len() > MAX_PACK_BYTES {
-        return Err("pack file is larger than 1 MB".to_string());
+/// Finds duplicate keys in JSON objects, which serde_json otherwise keeps
+/// silently (the last one wins). The scan is iterative. The text is valid
+/// JSON when this runs.
+fn duplicate_keys(text: &str, p: &mut Problems) {
+    struct Frame {
+        keys: BTreeSet<String>,
+        path: String,
+        object: bool,
+        index: usize,
+        key: Option<String>,
+        /// The next string in an object is a key.
+        expect_key: bool,
     }
-    let value: Value = serde_json::from_str(text).map_err(|e| format!("pack JSON: {e}"))?;
-    let map = obj(&value, "pack")?;
-    deny_unknown(
+    let bytes = text.as_bytes();
+    let mut stack: Vec<Frame> = Vec::new();
+    let mut i = 0;
+    let child_path = |stack: &Vec<Frame>| -> String {
+        match stack.last() {
+            None => "pack".to_string(),
+            Some(f) if f.object => format!("{}.{}", f.path, f.key.clone().unwrap_or_default()),
+            Some(f) => format!("{}[{}]", f.path, f.index),
+        }
+    };
+    let value_done = |stack: &mut Vec<Frame>| {
+        if let Some(f) = stack.last_mut()
+            && !f.object
+        {
+            f.index += 1;
+        }
+    };
+    while i < bytes.len() {
+        match bytes[i] {
+            b'{' | b'[' => {
+                let path = child_path(&stack);
+                let object = bytes[i] == b'{';
+                stack.push(Frame {
+                    keys: BTreeSet::new(),
+                    path,
+                    object,
+                    index: 0,
+                    key: None,
+                    expect_key: object,
+                });
+                i += 1;
+            }
+            b'}' | b']' => {
+                stack.pop();
+                value_done(&mut stack);
+                i += 1;
+            }
+            b',' => {
+                if let Some(f) = stack.last_mut()
+                    && f.object
+                {
+                    f.expect_key = true;
+                }
+                i += 1;
+            }
+            b'"' => {
+                let start = i + 1;
+                let mut j = start;
+                while j < bytes.len() {
+                    match bytes[j] {
+                        b'\\' => j += 2,
+                        b'"' => break,
+                        _ => j += 1,
+                    }
+                }
+                let raw = text.get(start..j).unwrap_or("");
+                let s = serde_json::from_str::<String>(&format!("\"{raw}\""))
+                    .unwrap_or_else(|_| raw.to_string());
+                i = j + 1;
+                let is_key = stack.last().is_some_and(|f| f.object && f.expect_key);
+                if is_key {
+                    if let Some(f) = stack.last_mut() {
+                        if !f.keys.insert(s.clone()) {
+                            p.repairable(
+                                &format!("{}.{s}", f.path),
+                                format!("duplicate key \"{s}\""),
+                                "use the last value",
+                            );
+                        }
+                        f.key = Some(s);
+                        f.expect_key = false;
+                    }
+                } else {
+                    value_done(&mut stack);
+                }
+            }
+            c if c.is_ascii_whitespace() || c == b':' => i += 1,
+            _ => {
+                while i < bytes.len()
+                    && !matches!(bytes[i], b',' | b']' | b'}' | b' ' | b'\t' | b'\r' | b'\n')
+                {
+                    i += 1;
+                }
+                value_done(&mut stack);
+            }
+        }
+    }
+}
+
+fn vin_char_ok(c: char) -> bool {
+    c.is_ascii_digit() || (c.is_ascii_uppercase() && !matches!(c, 'I' | 'O' | 'Q'))
+}
+
+/// Loads a pack from JSON text. Problems are collected; the pack is
+/// returned only when there are none, or when accept_problems is set and
+/// every problem has a repair.
+pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<LoadedPack, PackErrors> {
+    let mut p = Problems::default();
+    let fail = |p: Problems| PackErrors {
+        problems: p.list,
+        insisted: accept_problems,
+    };
+    if text.len() > MAX_PACK_BYTES {
+        p.fatal("pack", "pack file is larger than 1 MB");
+        return Err(fail(p));
+    }
+    let value: Value = match serde_json::from_str(text) {
+        Ok(v) => v,
+        Err(e) => {
+            p.fatal("pack", format!("pack JSON: {e}"));
+            return Err(fail(p));
+        }
+    };
+    duplicate_keys(text, &mut p);
+    let Some(map) = value.as_object() else {
+        p.fatal("pack", "expected an object");
+        return Err(fail(p));
+    };
+    known_keys(
         map,
         &[
             "format",
@@ -854,79 +2056,223 @@ pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
             "events",
         ],
         "pack",
-    )?;
+        &mut p,
+    );
     match map.get("format") {
         Some(Value::Number(n)) if n.as_i64() == Some(1) => {}
-        Some(_) => return Err("pack: \"format\" must be 1".to_string()),
-        None => return Err("pack: missing \"format\"".to_string()),
+        Some(_) => p.fatal("pack.format", "\"format\" must be 1"),
+        None => p.fatal("pack", "missing \"format\""),
     }
-    let id = string_field(map, "id", "pack")?;
+    let id = req_string(map, "id", "pack", &mut p).unwrap_or_default();
     let mut name = BTreeMap::new();
     if let Some(n) = map.get("name") {
-        let nm = obj(n, "pack.name")?;
-        for (k, v) in nm {
-            let s = v
-                .as_str()
-                .ok_or_else(|| format!("pack.name.{k}: expected a string"))?;
-            name.insert(k.clone(), s.to_string());
+        match n.as_object() {
+            Some(nm) => {
+                for (k, v) in nm {
+                    match v.as_str() {
+                        Some(s) => {
+                            name.insert(k.clone(), s.to_string());
+                        }
+                        None => p.repairable(
+                            &format!("pack.name.{k}"),
+                            format!("expected a string, found {}", kind(v)),
+                            "ignore the name",
+                        ),
+                    }
+                }
+            }
+            None => p.repairable(
+                "pack.name",
+                format!("expected an object, found {}", kind(n)),
+                "ignore the name",
+            ),
         }
     }
     let seed = match map.get("seed") {
         None => None,
-        Some(v) => Some(parse_seed(v, "pack")?),
+        Some(v) => parse_seed(v, "pack.seed", &mut p),
     };
     let mut protocols = Vec::new();
-    if let Some(p) = map.get("protocol") {
-        protocols.push(parse_protocol_value(p, "pack.protocol")?);
+    if let Some(pr) = map.get("protocol")
+        && let Some(protocol) = parse_protocol_value(pr, "pack.protocol", &mut p)
+    {
+        protocols.push(protocol);
     }
-    if let Some(p) = map.get("protocols") {
-        let arr = p
-            .as_array()
-            .ok_or_else(|| "pack.protocols: expected an array".to_string())?;
-        for item in arr {
-            protocols.push(parse_protocol_value(item, "pack.protocols")?);
+    if let Some(pr) = map.get("protocols") {
+        match pr.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    if let Some(protocol) =
+                        parse_protocol_value(item, &format!("pack.protocols[{i}]"), &mut p)
+                        && !protocols.contains(&protocol)
+                    {
+                        protocols.push(protocol);
+                    }
+                }
+            }
+            None => p.fatal(
+                "pack.protocols",
+                format!("expected an array, found {}", kind(pr)),
+            ),
         }
     }
-    if protocols.is_empty() {
-        return Err("pack: missing \"protocol\"".to_string());
+    if protocols.is_empty() && !map.contains_key("protocol") && !map.contains_key("protocols") {
+        p.fatal("pack", "missing \"protocol\"");
     }
-    let battery_volts = opt_number(map, "battery_volts", "pack")?.unwrap_or(12.6);
+    if let Some(first) = protocols.first().copied() {
+        let fam = family(first);
+        if protocols.iter().any(|pr| family(*pr) != fam) {
+            p.repairable(
+                "pack.protocols",
+                "protocol and protocols name different protocol families",
+                "keep the protocols of the first family",
+            );
+            protocols.retain(|pr| family(*pr) == fam);
+        }
+    }
+    let limits = Limits {
+        legacy: protocols.first().is_some_and(|pr| pr.is_legacy()),
+    };
+    let battery_volts = match opt_number(map, "battery_volts", "pack", &mut p) {
+        Some(v) if (0.0..=100.0).contains(&v) => v,
+        Some(v) => {
+            p.repairable(
+                "pack.battery_volts",
+                format!("battery_volts {v} is outside 0 to 100"),
+                "use 12.6",
+            );
+            12.6
+        }
+        None => 12.6,
+    };
     let vin = match map.get("vin") {
         None | Some(Value::Null) => None,
         Some(Value::String(s)) => {
-            if s.len() != 17 {
-                return Err("pack.vin: a VIN has 17 characters".to_string());
+            let upper = s.to_ascii_uppercase();
+            if s.chars().count() != 17 {
+                p.repairable(
+                    "pack.vin",
+                    format!("a VIN has 17 characters, \"{s}\" has {}", s.chars().count()),
+                    "answer no VIN",
+                );
+                None
+            } else if !upper.chars().all(vin_char_ok) {
+                p.repairable(
+                    "pack.vin",
+                    format!(
+                        "\"{s}\" is not a VIN: only digits and capital letters except I, O and Q"
+                    ),
+                    "answer no VIN",
+                );
+                None
+            } else if upper != *s {
+                p.repairable(
+                    "pack.vin",
+                    format!("\"{s}\" has lowercase letters"),
+                    "use capital letters",
+                );
+                Some(upper)
+            } else {
+                Some(s.clone())
             }
-            Some(s.clone())
         }
-        Some(_) => return Err("pack.vin: expected a string or null".to_string()),
+        Some(v) => {
+            p.repairable(
+                "pack.vin",
+                format!("expected a string or null, found {}", kind(v)),
+                "answer no VIN",
+            );
+            None
+        }
     };
-    let bus_init = map
-        .get("bus_init")
-        .and_then(|v| v.as_bool())
-        .unwrap_or(true);
+    let bus_init = opt_bool(map, "bus_init", true, "pack", &mut p);
+
     let mut units = Vec::new();
-    let list = map
-        .get("units")
-        .and_then(|v| v.as_array())
-        .ok_or_else(|| "pack: missing \"units\"".to_string())?;
-    for (i, item) in list.iter().enumerate() {
-        units.push(parse_unit(item, &protocols, i)?);
+    match map.get("units").and_then(|v| v.as_array()) {
+        Some(list) => {
+            for (i, item) in list.iter().enumerate() {
+                if let Some(unit) = parse_unit(item, &protocols, limits, i, &mut p) {
+                    if units.iter().any(|u: &Unit| u.name == unit.name) {
+                        p.repairable(
+                            &format!("units[{i}].name"),
+                            format!("two units have the name \"{}\"", unit.name),
+                            "drop the later unit",
+                        );
+                        continue;
+                    }
+                    units.push(unit);
+                }
+            }
+        }
+        None => p.fatal("pack", "missing \"units\""),
     }
     let mut signals = BTreeMap::new();
     if let Some(s) = map.get("signals") {
-        let sm = obj(s, "pack.signals")?;
-        for (key, value) in sm {
-            signals.insert(key.clone(), parse_signal(value, &format!("signals.{key}"))?);
+        match s.as_object() {
+            Some(sm) => {
+                for (key, value) in sm {
+                    let before = p.list.len();
+                    match parse_signal(value, &format!("signals.{key}"), &mut p) {
+                        Some(signal) => {
+                            signals.insert(key.clone(), signal);
+                        }
+                        None => {
+                            for problem in p.list.iter_mut().skip(before) {
+                                if problem.repair.is_none() {
+                                    problem.repair =
+                                        Some("use the constant 0 for this signal".to_string());
+                                }
+                            }
+                            signals.insert(key.clone(), Signal::Const(0.0));
+                        }
+                    }
+                }
+            }
+            None => p.repairable(
+                "pack.signals",
+                format!("expected an object, found {}", kind(s)),
+                "ignore the signals",
+            ),
         }
     }
     let mut events = Vec::new();
     if let Some(e) = map.get("events") {
-        let arr = e
-            .as_array()
-            .ok_or_else(|| "pack.events: expected an array".to_string())?;
-        for (i, item) in arr.iter().enumerate() {
-            events.push(parse_event(item, i)?);
+        match e.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    if let Some(event) = parse_event(item, i, &mut p) {
+                        events.push(event);
+                    }
+                }
+            }
+            None => p.repairable(
+                "pack.events",
+                format!("expected an array, found {}", kind(e)),
+                "ignore the events",
+            ),
+        }
+    }
+    for (i, event) in events.iter().enumerate() {
+        match &event.action {
+            Action::Dtc { unit, .. }
+            | Action::Silence { unit, .. }
+            | Action::Delay { unit, .. }
+                if !units.iter().any(|u| &u.name == unit) =>
+            {
+                p.repairable(
+                    &format!("events[{i}]"),
+                    format!("event names unknown unit \"{unit}\""),
+                    "the event does nothing",
+                );
+            }
+            Action::SetSignal { signal, .. } if !signals.contains_key(signal) => {
+                p.repairable(
+                    &format!("events[{i}].set_signal.signal"),
+                    format!("event names unknown signal \"{signal}\""),
+                    "the event does nothing",
+                );
+            }
+            _ => {}
         }
     }
 
@@ -944,46 +2290,223 @@ pub(super) fn parse_pack(text: &str) -> R<VehiclePack> {
     }
     for name in refs {
         if !signals.contains_key(&name) {
-            return Err(format!("unknown signal \"{name}\""));
+            p.fatal("signals", format!("unknown signal \"{name}\""));
         }
     }
     for (name, signal) in &signals {
         if let Some(builtin) = builtin_name(signal)
             && !BUILTINS.contains(&builtin)
         {
-            return Err(format!("signals.{name}: unknown builtin \"{builtin}\""));
+            p.fatal(
+                &format!("signals.{name}"),
+                format!("unknown builtin \"{builtin}\""),
+            );
         }
     }
-    for name in signals.keys() {
-        let mut path = Vec::new();
-        check_signal_cycle(name, &signals, &mut path)?;
+    if let Some(cycle) = find_signal_cycle(&signals) {
+        p.repairable(
+            "signals",
+            format!("signals form a cycle: {cycle}"),
+            "the evaluation stops after 16 steps and answers 0",
+        );
     }
-    for event in &events {
-        match &event.action {
-            Action::Dtc { unit, .. }
-            | Action::Silence { unit, .. }
-            | Action::Delay { unit, .. }
-                if !units.iter().any(|u| &u.name == unit) =>
-            {
-                return Err(format!("event names unknown unit \"{unit}\""));
-            }
-            Action::SetSignal { signal, .. } if !signals.contains_key(signal) => {
-                return Err(format!("event names unknown signal \"{signal}\""));
-            }
-            _ => {}
+
+    let fatal = p.list.iter().any(|problem| !problem.repairable());
+    if fatal || (!p.list.is_empty() && !accept_problems) || protocols.is_empty() {
+        if protocols.is_empty() && p.list.is_empty() {
+            p.fatal("pack", "missing \"protocol\"");
+        }
+        return Err(fail(p));
+    }
+    Ok(LoadedPack {
+        pack: VehiclePack {
+            id,
+            name,
+            seed,
+            protocols,
+            battery_volts,
+            vin,
+            bus_init,
+            units,
+            signals,
+            events,
+        },
+        problems: p.list,
+    })
+}
+
+/// Loads a pack from JSON text and refuses every problem.
+pub(super) fn parse_pack(text: &str) -> Result<VehiclePack, String> {
+    parse_pack_with(text, false)
+        .map(|loaded| loaded.pack)
+        .map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod hardening_tests {
+    use super::*;
+    use crate::pack::VehiclePack;
+
+    fn problems(text: &str) -> Vec<PackProblem> {
+        match VehiclePack::from_json_with(text, false) {
+            Ok(_) => Vec::new(),
+            Err(e) => e.problems,
         }
     }
 
-    Ok(VehiclePack {
-        id,
-        name,
-        seed,
-        protocols,
-        battery_volts,
-        vin,
-        bus_init,
-        units,
-        signals,
-        events,
-    })
+    fn pack_with(extra_top: &str, unit_extra: &str, signals: &str) -> String {
+        format!(
+            r#"{{"format":1,"id":"x","protocol":"6"{extra_top},"units":[{{"name":"ECM","request_header":"7E0","response_header":"7E8"{unit_extra}}}]{signals}}}"#
+        )
+    }
+
+    fn has(problems: &[PackProblem], path: &str, text: &str) -> bool {
+        problems
+            .iter()
+            .any(|p| p.path == path && p.message.contains(text))
+    }
+
+    #[test]
+    fn builtin_packs_load_without_problems() {
+        for pack in crate::pack::builtin_packs() {
+            let loaded = VehiclePack::from_json_with(pack.json, false)
+                .unwrap_or_else(|e| panic!("{}: {e}", pack.id));
+            assert!(loaded.problems.is_empty(), "{}", pack.id);
+        }
+    }
+
+    #[test]
+    fn inverted_clamp_is_reported_with_its_path_and_can_be_dropped() {
+        let text = pack_with("", "", r#","signals":{"a":{"const":5,"clamp":[8000,0]}}"#);
+        let found = problems(&text);
+        assert!(
+            has(&found, "signals.a.clamp", "greater than maximum"),
+            "{found:?}"
+        );
+        assert!(found.iter().all(PackProblem::repairable));
+        let loaded = VehiclePack::from_json_with(&text, true).expect("repaired");
+        assert_eq!(loaded.problems.len(), 1);
+    }
+
+    #[test]
+    fn five_problems_are_all_reported() {
+        let text = r#"{"format":1,"id":"x","protocol":"6","extra":1,"units":[{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":"yes","mode01":{"values":{"0C":{"bytes":"0FA0","negative":"7F0112"}}}}],"signals":{"a":{"const":1,"then":[{"quantise":1,"clamp":[0,1]}]},"b":{"ramp":{"from":0,"to":1,"seconds":2,"repeat":"yes"}}}}"#;
+        let found = problems(text);
+        assert!(found.len() >= 5, "{found:?}");
+        assert!(has(&found, "pack.extra", "unknown field"), "{found:?}");
+        assert!(
+            has(&found, "units[0].functional", "true or false"),
+            "{found:?}"
+        );
+        assert!(
+            has(&found, "units[0].mode01.values.0C", "more than one form"),
+            "{found:?}"
+        );
+        assert!(
+            has(&found, "signals.a.then[0].quantise", "unknown field"),
+            "{found:?}"
+        );
+        assert!(
+            has(&found, "signals.b.ramp.repeat", "true or false"),
+            "{found:?}"
+        );
+    }
+
+    #[test]
+    fn jakob_typos_are_problems() {
+        let cases = [
+            (
+                pack_with(
+                    "",
+                    "",
+                    r#","signals":{"a":{"curve":{"input":"a","points":[[0,0],[1,1]],"interp":"stpe"}}}"#,
+                ),
+                "signals.a.curve.interp",
+            ),
+            (
+                pack_with("", r#","dtcs":{"stored":["PF171"]}"#, ""),
+                "units[0].dtcs.stored[0]",
+            ),
+            (
+                pack_with(
+                    "",
+                    "",
+                    r#","signals":{"a":{"curve":{"input":"a","points":[[0,0],[2,2],[1,1]]}}}"#,
+                ),
+                "signals.a.curve.points",
+            ),
+        ];
+        for (text, path) in cases {
+            let found = problems(&text);
+            assert!(found.iter().any(|p| p.path == path), "{path}: {found:?}");
+        }
+    }
+
+    #[test]
+    fn unrepairable_packs_stay_refused_when_insisting() {
+        for text in [
+            "{",
+            r#"{"format":1,"id":"x","protocol":"6"}"#,
+            r#"{"format":1,"id":"x","protocol":"42","units":[]}"#,
+            r#"{"format":1,"id":"x","protocol":"6","units":[],"signals":{"a":{"curve":{"input":"missing","points":[[0,0],[1,1]]}}}}"#,
+        ] {
+            let err = VehiclePack::from_json_with(text, true).expect_err(text);
+            assert!(!err.repairable(), "{text}: {err}");
+        }
+    }
+
+    #[test]
+    fn duplicate_keys_and_bad_shapes_are_reported() {
+        let found = problems(r#"{"format":1,"id":"x","id":"y","protocol":"6","units":[]}"#);
+        assert!(has(&found, "pack.id", "duplicate key"), "{found:?}");
+        let found = problems(&pack_with(
+            "",
+            "",
+            r#","signals":{"a":{"ramp":{"from":0,"to":1,"seconds":0}}}"#,
+        ));
+        assert!(
+            has(&found, "signals.a.ramp.seconds", "greater than 0"),
+            "{found:?}"
+        );
+        let found = problems(&pack_with(r#","vin":"1G1YY22G96510432I""#, "", ""));
+        assert!(has(&found, "pack.vin", "not a VIN"), "{found:?}");
+        let found = problems(&pack_with(r#","battery_volts":null"#, "", ""));
+        assert!(has(&found, "pack.battery_volts", "null"), "{found:?}");
+    }
+
+    #[test]
+    fn long_chains_and_diamonds_are_checked_quickly() {
+        let n = 5000;
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(
+                    r#""s{i}":{{"curve":{{"input":"s{}","points":[[0,0],[1,1]]}}}}"#,
+                    i + 1
+                ));
+            } else {
+                signals.push(format!(r#""s{i}":{{"const":1}}"#));
+            }
+        }
+        let text = pack_with("", "", &format!(r#","signals":{{{}}}"#, signals.join(",")));
+        assert!(problems(&text).is_empty());
+
+        // Diamonds: each signal reads the next two.
+        let n = 60;
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 2 < n {
+                signals.push(format!(
+                    r#""d{i}":{{"curve":{{"input":"d{}","points":[[0,0],[1,1]]}},"then":[{{"curve":{{"points":[[0,0],[1,1]]}}}}]}}"#,
+                    i + 1
+                ));
+            } else {
+                signals.push(format!(r#""d{i}":{{"const":1}}"#));
+            }
+        }
+        let text = pack_with("", "", &format!(r#","signals":{{{}}}"#, signals.join(",")));
+        let start = std::time::Instant::now();
+        let _ = problems(&text);
+        assert!(start.elapsed().as_secs() < 5);
+    }
 }

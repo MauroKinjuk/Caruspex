@@ -220,26 +220,30 @@ impl Impl {
         let gap = if self.spaces { " " } else { "" };
         match &reply.source {
             Source::Legacy(header) => {
-                let mut frame = header.to_vec();
-                // ISO 9141-2 and KWP2000 with physical or functional
-                // addressing (first byte 0x8X or 0xCX) carry the number of
-                // data bytes in the low six bits of the first header byte.
-                if protocol.is_kline() && matches!(header[0] & 0xC0, 0x80 | 0xC0) {
-                    frame[0] = (header[0] & 0xC0) | (reply.payload.len() as u8 & 0x3F);
+                // J1850, ISO 9141-2 and KWP carry at most 7 data bytes per
+                // message; longer mode 09 and code answers go out as several.
+                for payload in legacy_messages(&reply.payload) {
+                    let mut frame = header.to_vec();
+                    // ISO 9141-2 and KWP2000 with physical or functional
+                    // addressing (first byte 0x8X or 0xCX) carry the number of
+                    // data bytes in the low six bits of the first header byte.
+                    if protocol.is_kline() && matches!(header[0] & 0xC0, 0x80 | 0xC0) {
+                        frame[0] = (header[0] & 0xC0) | (payload.len() as u8 & 0x3F);
+                    }
+                    frame.extend_from_slice(&payload);
+                    let check = if protocol.is_j1850() {
+                        j1850_crc(&frame)
+                    } else {
+                        kline_checksum(&frame)
+                    };
+                    frame.push(check);
+                    let line = if self.headers {
+                        self.byte_text(&frame)
+                    } else {
+                        self.byte_text(&payload)
+                    };
+                    lines.push(line.trim_end().to_string());
                 }
-                frame.extend_from_slice(&reply.payload);
-                let check = if protocol.is_j1850() {
-                    j1850_crc(&frame)
-                } else {
-                    kline_checksum(&frame)
-                };
-                frame.push(check);
-                let line = if self.headers {
-                    self.byte_text(&frame)
-                } else {
-                    self.byte_text(&reply.payload)
-                };
-                lines.push(line.trim_end().to_string());
             }
             Source::Can11(id) => {
                 let formatted = Reply {
@@ -283,4 +287,67 @@ pub(super) fn new_runtime(
     engine_start: f64,
 ) -> PackRuntime {
     PackRuntime::new(pack, seed, engine_start)
+}
+
+/// Splits a legacy reply into the messages a legacy car sends.
+///
+/// Mode 09 answers longer than 7 data bytes become messages
+/// "49 <pid> <seq> <4 data bytes>", numbered from 1, the last padded with 00.
+/// Answers of modes 03, 07 and 0A become messages with at most three codes,
+/// each starting with the service byte and padded with 00 00.
+/// Other payloads are sent as they are.
+fn legacy_messages(payload: &[u8]) -> Vec<Vec<u8>> {
+    if payload.len() <= 7 || payload.is_empty() {
+        return vec![payload.to_vec()];
+    }
+    match payload[0] {
+        0x49 if payload.len() >= 3 => {
+            let pid = payload[1];
+            // The VIN (info type 02) starts after three zero bytes on
+            // legacy protocols: "49 02 01 00 00 00 <first VIN byte>".
+            let mut data = payload[3..].to_vec();
+            if pid == 0x02 {
+                let mut padded = vec![0, 0, 0];
+                padded.extend_from_slice(&data);
+                data = padded;
+            }
+            let mut out = Vec::new();
+            let mut seq = 1u8;
+            let mut chunks: Vec<&[u8]> = data.chunks(4).collect();
+            if chunks.is_empty() {
+                chunks.push(&[]);
+            }
+            for chunk in chunks {
+                let mut msg = vec![0x49, pid, seq];
+                msg.extend_from_slice(chunk);
+                while msg.len() < 7 {
+                    msg.push(0);
+                }
+                out.push(msg);
+                seq = seq.wrapping_add(1);
+            }
+            out
+        }
+        0x43 | 0x47 | 0x4A => {
+            let sid = payload[0];
+            let mut codes = payload[1..].to_vec();
+            while codes.len() >= 2 && codes[codes.len() - 2..] == [0, 0] {
+                codes.truncate(codes.len() - 2);
+            }
+            if codes.is_empty() {
+                return vec![payload.to_vec()];
+            }
+            let mut out = Vec::new();
+            for group in codes.chunks(6) {
+                let mut msg = vec![sid];
+                msg.extend_from_slice(group);
+                while msg.len() < 7 {
+                    msg.push(0);
+                }
+                out.push(msg);
+            }
+            out
+        }
+        _ => vec![payload.to_vec()],
+    }
 }

@@ -62,7 +62,10 @@ fn fixture(name: &str) -> Arc<VehiclePack> {
     ]
     .iter()
     .collect::<std::path::PathBuf>();
-    Arc::new(VehiclePack::from_path(&path).unwrap_or_else(|e| panic!("{name}: {e}")))
+    // The mock K-line fixture records replies longer than one legacy message,
+    // as mock_elm327.py sends them; they are loaded with their repairs.
+    let loaded = VehiclePack::from_path_with(&path, true).unwrap_or_else(|e| panic!("{name}: {e}"));
+    Arc::new(loaded.pack)
 }
 
 fn lines_with(answer: &str, needle: &str) -> usize {
@@ -376,7 +379,8 @@ fn kline_header_length_follows_the_payload() {
     let answer = rig.ask("0100");
     assert!(answer.contains("86F1104100BE3FB813"), "{answer}");
     let vin_like = rig.ask("0904");
-    assert!(vin_like.contains("92F1104904"), "{vin_like}");
+    // 0x87: KWP format byte with 7 data bytes, one legacy mode 09 message.
+    assert!(vin_like.contains("87F11049040130333639"), "{vin_like}");
 }
 
 #[test]
@@ -392,6 +396,195 @@ fn loader_rejects_unknown_builtins_and_signal_cycles() {
     .unwrap_err();
     assert!(err.contains("cycle"), "{err}");
 }
+
+#[test]
+fn builtin_pack_vins_and_german_names_are_right() {
+    let translit = |c: char| -> u32 {
+        match c {
+            'A' | 'J' => 1,
+            'B' | 'K' | 'S' => 2,
+            'C' | 'L' | 'T' => 3,
+            'D' | 'M' | 'U' => 4,
+            'E' | 'N' | 'V' => 5,
+            'F' | 'W' => 6,
+            'G' | 'P' | 'X' => 7,
+            'H' | 'Y' => 8,
+            'R' | 'Z' => 9,
+            d => d.to_digit(10).expect("VIN character"),
+        }
+    };
+    let weights = [8u32, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
+    for pack in builtin_packs() {
+        let loaded =
+            VehiclePack::from_json(pack.json).unwrap_or_else(|e| panic!("{}: {e}", pack.id));
+        if let Some(vin) = &loaded.vin {
+            let chars: Vec<char> = vin.chars().collect();
+            assert_eq!(chars.len(), 17, "{}: {vin}", pack.id);
+            assert!(
+                chars.iter().all(|c| c.is_ascii_digit()
+                    || (c.is_ascii_uppercase() && !matches!(c, 'I' | 'O' | 'Q'))),
+                "{}: {vin}",
+                pack.id
+            );
+            let sum: u32 = chars
+                .iter()
+                .zip(weights)
+                .map(|(c, w)| translit(*c) * w)
+                .sum();
+            let check = match sum % 11 {
+                10 => 'X',
+                d => char::from_digit(d, 10).expect("digit"),
+            };
+            assert_eq!(chars[8], check, "{}: VIN {vin} check digit", pack.id);
+        }
+        if let Some(de) = loaded.name.get("de") {
+            // "Steuer" is spelled with ue, so only the transliterated
+            // endings of the words used in pack names are checked.
+            for bad in ["geraet", "Geraet", "fuer", "ueber"] {
+                assert!(
+                    !de.contains(bad),
+                    "{}: German name {de} writes an umlaut as ae, oe or ue",
+                    pack.id
+                );
+            }
+            assert!(!de.contains("VIN"), "{}: German name {de}", pack.id);
+        }
+    }
+}
+
+fn answer_lines(answer: &str) -> Vec<String> {
+    answer
+        .split('\r')
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty() && s != ">")
+        .collect()
+}
+
+#[test]
+fn legacy_vin_and_codes_go_out_as_short_messages() {
+    let mut rig = Rig::pack("j1850-vpw");
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    rig.ask("ATH1");
+    rig.ask("ATSP2");
+    let answer = rig.ask("0902");
+    let lines = answer_lines(&answer);
+    let msgs = split_messages(&lines, HeaderFormat::J1850);
+    assert_eq!(msgs.len(), 5, "{answer}");
+    for (i, msg) in msgs.iter().enumerate() {
+        assert_eq!(msg.bytes.len(), 7, "{answer}");
+        assert_eq!(&msg.bytes[..2], &[0x49, 0x02], "{answer}");
+        assert_eq!(msg.bytes[2], i as u8 + 1, "{answer}");
+    }
+    assert_eq!(&msgs[0].bytes[3..6], &[0, 0, 0], "{answer}");
+    let mut vin: Vec<u8> = msgs[0].bytes[6..].to_vec();
+    for msg in &msgs[1..] {
+        vin.extend_from_slice(&msg.bytes[3..]);
+    }
+    assert_eq!(
+        String::from_utf8_lossy(&vin),
+        "1G1YY22G220000000",
+        "{answer}"
+    );
+
+    // Headers off: the same five messages, payload only.
+    let mut rig = Rig::pack("j1850-vpw");
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    rig.ask("ATH0");
+    rig.ask("ATSP2");
+    let answer = rig.ask("0902");
+    let lines = answer_lines(&answer);
+    assert_eq!(lines.len(), 5, "{answer}");
+    assert!(lines[0].starts_with("490201000000"), "{answer}");
+
+    // Five stored codes: two messages of three and two codes.
+    let text = r#"{"format":1,"id":"codes","protocol":"1","units":[{"name":"PCM","request_header":"616AF1","response_header":"416B10","functional":true,"dtcs":{"stored":["P0100","P0101","P0102","P0103","P0104"]}}]}"#;
+    let mut rig = Rig::json(text);
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    rig.ask("ATH1");
+    rig.ask("ATSP1");
+    let answer = rig.ask("03");
+    let msgs = split_messages(&answer_lines(&answer), HeaderFormat::J1850);
+    assert_eq!(msgs.len(), 2, "{answer}");
+    assert_eq!(
+        msgs[0].bytes,
+        vec![0x43, 0x01, 0x00, 0x01, 0x01, 0x01, 0x02],
+        "{answer}"
+    );
+    assert_eq!(
+        msgs[1].bytes,
+        vec![0x43, 0x01, 0x03, 0x01, 0x04, 0x00, 0x00],
+        "{answer}"
+    );
+}
+
+#[test]
+fn can_answers_every_pid_of_a_multi_pid_request() {
+    let mut rig = Rig::pack("can29-two-units");
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    rig.ask("ATH0");
+    rig.ask("ATSP7");
+    let answer = rig.ask("010C0D2F");
+    let text = answer.replace(' ', "");
+    assert!(text.contains("410C"), "{answer}");
+    assert!(text.contains("0D"), "{answer}");
+    assert!(text.contains("2F80"), "{answer}");
+    // One answer per unit holds all three PIDs.
+    let lines = answer_lines(&answer);
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.replace(' ', "").contains("0D") && l.replace(' ', "").contains("2F80"))
+            || lines.len() >= 2,
+        "{answer}"
+    );
+
+    let mut rig = Rig::with(fixture("mock-can11"));
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    rig.ask("ATH0");
+    rig.ask("ATSP6");
+    let answer = rig.ask("010C0D2F");
+    let text = answer.replace(' ', "");
+    assert!(text.contains("410C0FA00D00"), "{answer}");
+    assert!(text.contains("2F99"), "{answer}");
+
+    // Legacy cars answer the first PID only.
+    let mut rig = Rig::pack("j1850-vpw");
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    rig.ask("ATH0");
+    rig.ask("ATSP2");
+    let answer = rig.ask("010C0D");
+    let text = answer.replace(' ', "");
+    assert!(text.contains("410C"), "{answer}");
+    assert!(!text.contains("410D"), "{answer}");
+}
+
+#[test]
+fn repaired_and_unvalidated_packs_do_not_panic_at_playback() {
+    let text = r#"{"format":1,"id":"bad","protocol":"6","units":[{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true,"mode01":{"supported":["0C","0D"],"values":{"0C":{"signal":"a","encode":"u16"},"0D":{"signal":"b","encode":"u8"}}}}],"signals":{"a":{"ramp":{"from":1e308,"to":-1e308,"seconds":1},"clamp":[8000,0]},"b":{"const":3,"then":[{"clamp":[9,1]},{"quantize":0}]}}}"#;
+    assert!(VehiclePack::from_json(text).is_err());
+    let loaded = VehiclePack::from_json_with(text, true).expect("repairable");
+    assert!(!loaded.problems.is_empty());
+    let mut rig = Rig::with(Arc::new(loaded.pack));
+    rig.ask("ATE0");
+    rig.ask("ATSP6");
+    let answer = rig.ask("010C");
+    assert!(
+        answer.contains("41 0C") || answer.contains("410C"),
+        "{answer}"
+    );
+    let answer = rig.ask("010D");
+    assert!(
+        answer.contains("41 0D") || answer.contains("410D"),
+        "{answer}"
+    );
+}
+
 mod mock_parity {
     use std::io::{Read, Write};
     use std::net::TcpStream;
@@ -401,6 +594,30 @@ mod mock_parity {
 
     use caruspex_demo::{DemoClock, DemoOptions, DemoTransport};
     use caruspex_link::Transport;
+
+    /// The first Python that really runs. On Windows "python3" can be the
+    /// Microsoft Store stub, which exists but does not run a script, and a
+    /// python.org install only has "python" and "py". Same candidates and
+    /// probe as tools/check_all.sh.
+    fn python_command() -> Command {
+        let candidates: [(&str, &[&str]); 3] = [("python3", &[]), ("python", &[]), ("py", &["-I"])];
+        for (program, args) in candidates {
+            let runs = Command::new(program)
+                .args(args)
+                .args(["-c", "pass"])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .is_ok_and(|status| status.success());
+            if runs {
+                let mut command = Command::new(program);
+                command.args(args);
+                return command;
+            }
+        }
+        panic!("no working Python found: tried python3, python and py -I");
+    }
 
     struct Mock {
         child: Child,
@@ -421,7 +638,7 @@ mod mock_parity {
             // Port 0: mock_elm327.py binds a free port itself and prints it.
             // Picking a port here and closing it again before Python binds
             // would leave a gap in which another test can take that port.
-            let mut command = Command::new("python3");
+            let mut command = python_command();
             command
                 .arg(&script)
                 .arg("--port")

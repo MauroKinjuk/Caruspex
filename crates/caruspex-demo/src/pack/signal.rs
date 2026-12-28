@@ -37,6 +37,12 @@ fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
     }
 }
 
+/// Clamps only when the bounds are usable: lo <= hi and neither is NaN.
+/// Otherwise the value stays as it is, so a bad pack cannot panic here.
+fn safe_clamp(value: f64, lo: f64, hi: f64) -> f64 {
+    if lo <= hi { value.clamp(lo, hi) } else { value }
+}
+
 fn interp(points: &[(f64, f64)], x: f64, step: bool) -> f64 {
     if x <= points[0].0 {
         return points[0].1;
@@ -52,7 +58,7 @@ fn interp(points: &[(f64, f64)], x: f64, step: bool) -> f64 {
                 return y0;
             }
             let f = (x - x0) / (x1 - x0);
-            return y0 + (y1 - y0) * f;
+            return finite(y0 + (y1 - y0) * f);
         }
     }
     points[points.len() - 1].1
@@ -126,7 +132,7 @@ pub(super) fn eval_signal(
             } else {
                 x = x.clamp(0.0, 1.0);
             }
-            from + (to - from) * x
+            finite(from + (to - from) * x)
         }
         Signal::Curve {
             input,
@@ -215,12 +221,12 @@ pub(super) fn eval_signal(
                 value = apply_modifier(modifier, value, name, i + 1, ctx);
             }
             if let Some((lo, hi)) = clamp {
-                value = value.clamp(*lo, *hi);
+                value = safe_clamp(value, *lo, *hi);
             }
             if let Some(step) = quantize
                 && *step > 0.0
             {
-                value = (value / step).round() * step;
+                value = finite((value / step).round() * step);
             }
             value
         }
@@ -269,10 +275,10 @@ fn apply_modifier(
             }
             v
         }
-        Modifier::Clamp(lo, hi) => value.clamp(*lo, *hi),
+        Modifier::Clamp(lo, hi) => safe_clamp(value, *lo, *hi),
         Modifier::Quantize(step) => {
             if *step > 0.0 {
-                (value / step).round() * step
+                finite((value / step).round() * step)
             } else {
                 value
             }
@@ -280,8 +286,14 @@ fn apply_modifier(
     }
 }
 
+/// A value that overflowed to infinity or NaN is sent as 0.
+fn finite(value: f64) -> f64 {
+    if value.is_finite() { value } else { 0.0 }
+}
+
 pub(super) fn encode_value(value: f64, encode: Encode) -> Vec<u8> {
-    let round = |v: f64| v.round();
+    let value = finite(value);
+    let round = |v: f64| finite(v.round());
     match encode {
         Encode::U8 => vec![round(value).clamp(0.0, 255.0) as u8],
         Encode::U16 => {
