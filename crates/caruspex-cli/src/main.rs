@@ -422,7 +422,19 @@ fn run(argv: &[String]) -> i32 {
                 Err(error) => return fail(&error, 2),
             }
         }
+        if !opt.demo_seed.is_empty() {
+            match caruspex_demo::DemoSeed::parse(&opt.demo_seed) {
+                Ok(seed) => options.seed = Some(seed),
+                Err(error) => return fail(&error, 2),
+            }
+        }
         let demo = caruspex_demo::DemoTransport::new(options);
+        if let Some(error) = demo.seed_error() {
+            return fail(error, 2);
+        }
+        if let Some(seed) = demo.resolved_seed() {
+            eprintln!("demo pack seed {seed}");
+        }
         Ok(Box::new(demo))
     } else if !opt.can_spec.is_empty() {
         open_can_interface(&opt.can_spec, &open_serial).map(|t| Box::new(t) as Box<dyn Transport>)

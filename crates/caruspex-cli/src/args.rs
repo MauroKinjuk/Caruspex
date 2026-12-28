@@ -63,6 +63,7 @@ pub(crate) struct Options {
     pub verbose: bool,
     pub demo: bool,
     pub demo_pack: String,
+    pub demo_seed: String,
     pub json: bool,
     pub fast_timing: bool,
     /// The car must never be asked over CAN.
@@ -113,6 +114,7 @@ impl Options {
             verbose: false,
             demo: false,
             demo_pack: String::new(),
+            demo_seed: String::new(),
             json: false,
             fast_timing: false,
             no_can: false,
@@ -241,6 +243,10 @@ impl Options {
                     i += 1;
                     o.demo_pack = argv[i].to_string();
                     o.demo = true;
+                }
+                "--demo-seed" if has_value => {
+                    i += 1;
+                    o.demo_seed = argv[i].to_string();
                 }
                 "--json" => o.json = true,
                 "-v" => o.verbose = true,

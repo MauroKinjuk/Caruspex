@@ -30,10 +30,15 @@ A real session can be played back in the same way, see [recordings](Reports-and-
 
 ## Vehicle packs
 
-Besides the built-in car, the demo can load a vehicle pack: a JSON file that describes the protocol, the control units, which PIDs and the VIN are answered, manufacturer requests by header, and values that are fixed, taken from the built-in drive cycle, ramps or lookup curves. Unknown fields are an error that names the field.
+Besides the built-in car, the demo can load a vehicle pack: a JSON file that describes the protocol, the control units, which PIDs and the VIN are answered, manufacturer requests by header, and how values change over time. Values can be fixed, taken from the built-in drive cycle, ramps, lookup curves, steps, sequences, and noise or slosh with a fixed seed. Events at a fixed time or request count can disconnect and reconnect, silence a unit or change the fault memory. Unknown fields are an error that names the field.
 
 Without a pack the demo car behaves as before.
 
-The command line accepts `--demo-pack <id or path>`, which implies `--demo`.
+| Switch | What it does |
+|---|---|
+| `CARUSPEX_DEMO_PACK=<id or path>` | loads a built-in pack or a pack file |
+| `CARUSPEX_DEMO_SEED=<number>` | sets the seed of a pack run |
 
-Four built-in packs ship with the program: `j1850-pwm-no-vin` (J1850 PWM without a VIN and without 012F, fuel level only at the manufacturer header C410F1), `j1850-vpw` (J1850 VPW with VIN and 012F), `iso9141-no-vin` (ISO 9141-2 without a VIN and with only a few mode 01 PIDs) and `can29-two-units` (CAN 29 bit with two units that answer the same request).
+The command line accepts `--demo-pack <id or path>` and `--demo-seed <number>`.
+
+Built-in packs: `j1850-pwm-no-vin` (J1850 PWM without a VIN and without 012F, fuel level only at the manufacturer header C410F1), `j1850-vpw` (J1850 VPW with VIN and 012F), `iso9141-no-vin` (ISO 9141-2 without a VIN and with only a few mode 01 PIDs), `can29-two-units` (CAN 29 bit with two units that answer the same request) and `refuel-and-disconnect` (a refuel step and a disconnect at a fixed time).
