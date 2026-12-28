@@ -1990,7 +1990,8 @@ fn renaults_of_all_plants_are_named() {
         assert!(m.generation.is_none(), "{vin}");
     }
     for (vin, want) in [
-        ("9FBBSRAD0AM000001", "Renault Sandero I"),
+        // The first nine characters and the year of the car in issue 485.
+        ("9FBBSRALSAM000001", "Renault Sandero I"),
         ("9FBHSRA90KM000001", "Renault Duster I"),
         ("9FBLSRAH09M000001", "Renault Logan I"),
         ("93YRBB000NJ000001", "Renault Kwid I"),
