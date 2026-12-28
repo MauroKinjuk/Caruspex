@@ -418,7 +418,10 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
   const car = await identifyVin(vin, saved);
-  if (session.get().vin !== vin || (selectedId && session.get().carId !== selectedId)) return;
+  const { vin: now, carId } = session.get();
+  if (now !== vin) return;
+  // The owner chose another car of the garage meanwhile: its model counts.
+  if (selectedId && carId && carId !== selectedId) return onVin(vin, { selectedId: carId });
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
   // A worker-selected car already went through selectGarageCar. Looking it
