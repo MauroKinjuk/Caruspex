@@ -144,8 +144,8 @@ fn exchange(rng: &mut Rng, vin: &str) -> (String, Vec<String>, String) {
 /// Whether three characters in a row of `secret` stand in the lines, as text
 /// or as bytes, within one line or over the frames of a message. Hex digits
 /// are bytes and not text: "55 4D" has nothing to do with a serial number
-/// that ends in 554.
-fn leak(lines: &[String], secret: &str) -> Option<String> {
+/// that ends in 554. What the start of the VIN has too may stay.
+fn leak(lines: &[String], secret: &str, vin: &str) -> Option<String> {
     let mut seen: Vec<Vec<u8>> = Vec::new();
     for line in lines {
         let plain: String = line.chars().filter(|c| !c.is_whitespace()).collect();
@@ -180,6 +180,7 @@ fn leak(lines: &[String], secret: &str) -> Option<String> {
     secret
         .as_bytes()
         .windows(3)
+        .filter(|part| !vin.as_bytes()[..VIN_KEEP].windows(3).any(|w| w == *part))
         .find(|part| seen.iter().any(|s| s.windows(3).any(|w| w == *part)))
         .map(|part| String::from_utf8_lossy(part).into_owned())
 }
@@ -190,7 +191,7 @@ fn the_check_itself_finds_what_is_there() {
     for _ in 0..500 {
         let vin = vin(&mut rng);
         let (request, lines, secret) = exchange(&mut rng, &vin);
-        assert!(leak(&lines, &secret).is_some(), "{request} {lines:?}");
+        assert!(leak(&lines, &secret, &vin).is_some(), "{request} {lines:?}");
     }
 }
 
@@ -237,7 +238,7 @@ fn nothing_private_is_in_a_shared_recording() {
         for answer in String::from_utf8_lossy(&all).split('>') {
             let lines: Vec<String> = answer.split('\r').map(str::to_string).collect();
             for (request, before, secret) in &secrets {
-                let found = leak(&lines, secret);
+                let found = leak(&lines, secret, &vin);
                 assert!(
                     found.is_none(),
                     "round {round}, {request}: {found:?} of {before:?} is in {lines:?}"
@@ -273,7 +274,7 @@ fn nothing_private_is_in_a_report_or_in_the_log_window() {
         out.push(clean_shown(&format!("12:34:56  {greeting}"), &known));
         for line in &out {
             let parts: Vec<String> = line.split(['|', '>']).map(str::to_string).collect();
-            let found = leak(&parts, &secret);
+            let found = leak(&parts, &secret, &vin);
             assert!(
                 found.is_none(),
                 "round {round}: {found:?} of {raw} in {line}"
@@ -305,7 +306,8 @@ fn nothing_private_is_left_in_a_text() {
             LogView::default().line(&text),
         ] {
             let lines = std::slice::from_ref(&clean);
-            let found = leak(lines, tail).or_else(|| leak(lines, &tail.to_ascii_lowercase()));
+            let found =
+                leak(lines, tail, &vin).or_else(|| leak(lines, &tail.to_ascii_lowercase(), &vin));
             assert!(
                 found.is_none(),
                 "round {round}: {found:?} of {text} in {clean}"
