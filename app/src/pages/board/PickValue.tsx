@@ -28,7 +28,7 @@ export function PickValue({
   const needle = search.trim().toLowerCase();
   const { groups, more } = useMemo(() => {
     const hits = [...values.values()].filter((v) => !needle || v.name.toLowerCase().includes(needle) || v.group.toLowerCase().includes(needle));
-    const usable = hits.filter(has);
+    const usable = hits.filter((v) => !v.twin && has(v));
     const list = usable.slice(0, SHOWN);
     const groups = new Map<string, BoardValue[]>();
     for (const v of list) groups.set(v.group, [...(groups.get(v.group) ?? []), v]);
