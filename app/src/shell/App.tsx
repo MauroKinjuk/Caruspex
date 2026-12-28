@@ -21,7 +21,7 @@ import { SetupAssistant } from "./SetupAssistant";
 import { tellDamagedSettings } from "./settingsNotice";
 import { LogDrawer } from "./LogDrawer";
 import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
-import { PAGES, isPageId, type PageId } from "./pages";
+import { PAGES, isPageId, loadEveryPage, loadPage, pageLoaded, type PageId } from "./pages";
 import { AiCallsHost } from "./AiAlong";
 import { BottomBar } from "./BottomBar";
 import { PageSearch } from "./PageSearch";
@@ -56,7 +56,18 @@ const PageSlot = memo(function PageSlot({ id, active, Component }: { id: PageId;
 });
 
 function PageHost() {
-  const current = useCurrentPage();
+  const wanted = useCurrentPage();
+  // A page whose code is still loading waits; the one before stays on screen.
+  const [current, setCurrent] = useState(wanted);
+  if (current !== wanted && pageLoaded(wanted)) setCurrent(wanted);
+  useEffect(() => {
+    if (pageLoaded(wanted)) return;
+    let left = false;
+    void loadPage(wanted).then(() => left || setCurrent(wanted));
+    return () => {
+      left = true;
+    };
+  }, [wanted]);
   const scroller = useRef<HTMLDivElement>(null);
   // The page on screen first, so the window shows it before any other is
   // built. The pages that listen while hidden follow right after in a
@@ -70,7 +81,7 @@ function PageHost() {
   useEffect(() => {
     if (built === "first") startTransition(() => setBuilt("listening"));
     else if (built === "listening") {
-      onEveryPage(() => setBuilt("every"));
+      onEveryPage(() => void loadEveryPage().then(() => setBuilt("every")));
       markPagesMounted();
     } else markEveryPageMounted();
   }, [built]);
