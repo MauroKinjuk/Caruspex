@@ -9,11 +9,12 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { translator } from "../i18n";
+import { ISSUE_PAGE, openIssue } from "../lib/issue";
+import { isMobileApp } from "../lib/platform";
 import { session } from "../state/session";
 
 const tr = translator("caruspex::Share");
 
-export const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
 export const PRIVATE_PAGE = "https://github.com/SenseiIssei/Caruspex/security/advisories/new";
 
 // Wherever the way leads to a public issue: a hole in the program belongs on
@@ -24,6 +25,11 @@ export function SecurityLink() {
       {translator("caruspex::Problem")("Sicherheitslücke gefunden? Bitte hier privat melden.")}
     </button>
   );
+}
+
+// Wherever openIssue is called: what a phone does besides.
+export function PasteNote() {
+  return isMobileApp ? <p className="muted small">{tr("Der Text wird beim Öffnen auch kopiert. Fehlt er auf GitHub, lässt er sich dort einfügen.")}</p> : null;
 }
 
 // Picks the recording (the last one of this run, else asks) and prepares it.
@@ -96,7 +102,7 @@ export function ShareDialog({
     if (where) toast(tr("Gespeichert: %1", where), "success");
   };
 
-  const openIssue = () => void call("open_url", { url: issueUrl(shared, carTitle, name, version) });
+  const open = () => void openIssue(issueUrl(shared, carTitle, name, version)).catch((e: unknown) => toast(String(e), "warning"));
 
   return (
     <Modal
@@ -112,7 +118,7 @@ export function ShareDialog({
           <Button icon="download" onClick={() => void save()}>
             {tr("Datei speichern")}
           </Button>
-          <Button variant="primary" icon="chevron-right" onClick={openIssue}>
+          <Button variant="primary" icon="chevron-right" onClick={open}>
             {tr("GitHub-Issue öffnen")}
           </Button>
         </>
@@ -159,6 +165,7 @@ export function ShareDialog({
       </div>
       <h3 className="section-title">{tr("Anfang der Datei (%1 kB)", Math.max(1, Math.round(p.bytes / 1024)))}</h3>
       <pre className="share-sample mono selectable ltr">{p.sample.join("\n")}</pre>
+      <PasteNote />
       <SecurityLink />
     </Modal>
   );
