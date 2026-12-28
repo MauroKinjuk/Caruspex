@@ -18,6 +18,8 @@
 #   World Electr. Veh. J. 2025, 16, 296, table A2 (CC BY 4.0), read at the OBD socket of one Taycan
 #   of 2022. The paper gives the request only, so their answer ids are inferred from the scheme
 #   and no scan asks them by itself (scan no).
+# Added 2026-12-28: 70F of the Panamera 970 from github.com/brstic/pdk-3000-tool at a21b4e29 (MIT).
+#   It speaks KWP2000, so no scan asks it by itself (scan no).
 family,kind,request,response,bits,name_de,name_en,note,scan
 PORSCHE,engine,7E0,7E8,11,Motorsteuerung,Engine control,on the Taycan the drive control; ISO; OBDb 2005 to 2026,
 PORSCHE,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2005 to 2026,
@@ -42,3 +44,4 @@ PORSCHE,hybrid,17FC007C,17FE007C,29,Wechselrichter hinten,Rear inverter,Taycan 2
 PORSCHE,other,17FC0080,17FE0080,29,Fahrwerksregelung und Luftfederung,Chassis control and air suspension,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
 PORSCHE,body,17FC008B,17FE008B,29,Bordnetzsteuergerät (BCM),Body control (BCM),Taycan 2022; WEVJ 16 296; answer id by the scheme,no
 PORSCHE,charger,17FC00B7,17FE00B7,29,Gleichspannungswandler,DC/DC converter,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
+PORSCHE,gearbox,70F,779,11,Getriebesteuerung (PDK),Transmission control (PDK),"Panamera 970, KWP2000; github.com/brstic/pdk-3000-tool a21b4e29 (MIT): read on a real car on 2026-11-23; answers in the recorded scan of owis f67827f2 (MIT)",no

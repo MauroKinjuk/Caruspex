@@ -31,7 +31,8 @@ brand_codes.csv, separated by ';', lines starting with '#' are comments:
               source" next to a single code.
     source    up to four sources, comma separated, so a row can be checked
               again: the NHTSA id of a bulletin, "GM-" and the number of the OBD
-              document (GM_DOCS below), or the number of a paper in a recall or
+              document (GM_DOCS below), "VOLVO-" and the name of the one
+              of Volvo (VOLVO_DOCS), or the number of a paper in a recall or
               an investigation of NHTSA ("RCRIT-14V235-2640", "PE22011-13888",
               which is INRD-PE22011-13888P.pdf there).
               All papers of one recall or investigation count as one source
@@ -111,6 +112,11 @@ SAAB_DOCS = {
 # (Toyota engines and gearboxes, 1996 to 2003). Their codes go to the Toyota family.
 TOYOTA_DOCS = {"Toyota_Prizm_Vibe"}
 
+# Volvo publishes the same kind of document for its engines (Mode 06, model years 2005 to 2007,
+# S40, V50, C30 and C70 with the B5254T), open to anyone at
+# https://cdn.volvotechinfo.com/resources/mode06/MY05-07B5254T-S40V50C70C30.pdf
+VOLVO_DOCS = {"MODE06-MY05-07-B5254T"}
+
 # A paper of a recall (kind, campaign, number) or of an investigation at NHTSA.
 _CASE = re.compile(r"^(?:RC[A-Z]+-|RMISC-)?(\d{2}V\d{3}|(?:PE|EA)\d{5})-\d{4,5}$")
 
@@ -128,8 +134,11 @@ def _check_sources(where: str, fam: str, tier: str, refs: list[str]) -> None:
     cases = {m[1] for r in refs if (m := _CASE.match(r))}
     documents = [r for r in refs if r not in bulletins and not _CASE.match(r)]
     for ref in documents:
-        allowed = {"GM": GM_DOCS, "SAAB": SAAB_DOCS, "TOYOTA": TOYOTA_DOCS}.get(fam, set())
-        assert ref.startswith("GM-") and ref[3:] in allowed, f"{where}: unknown source {ref!r}"
+        prefix, allowed = {
+            "GM": ("GM-", GM_DOCS), "SAAB": ("GM-", SAAB_DOCS), "TOYOTA": ("GM-", TOYOTA_DOCS),
+            "VOLVO": ("VOLVO-", VOLVO_DOCS),
+        }.get(fam, ("GM-", set()))
+        assert ref.startswith(prefix) and ref[len(prefix):] in allowed, f"{where}: unknown source {ref!r}"
     independent = len(bulletins) + len(cases) + (1 if documents else 0)
     assert tier == "single" or independent >= 2, f"{where}: a confirmed code needs two sources"
 

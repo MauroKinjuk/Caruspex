@@ -23,6 +23,8 @@
 # Caruspex has not tried any of these on a car.
 # Added 2026-12-22: eight units of the Solterra from github.com/kezarjg/etnga-obd at 817da3e
 #   (CC BY 4.0). Four of them are only named (scan no), so other Subarus do not wait for them.
+# Changed 2026-12-28: 747 and 7D2 of the Solterra have the names of the same units in toyota.csv.
+#   It is an electric car, not a hybrid.
 family,kind,request,response,bits,name_de,name_en,note,scan
 SUBARU,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb 2007 to 2026,
 SUBARU,engine,7A2,7AA,11,Motorsteuerung,Engine control,newer cars; opendbc; OBDb 2022 to 2026,
@@ -32,11 +34,11 @@ SUBARU,brakes,7B0,7B8,11,Bremsen und ABS,Brakes and ABS,opendbc; OBDb 2009 to 20
 SUBARU,steering,746,74E,11,Lenkhilfe (EPS),Power steering (EPS),opendbc; OBDb 2015 to 2021,
 SUBARU,climate,7C4,7CC,11,Klimaanlage,Climate control,Solterra; OVMS; OBDb 2023 to 2024,
 SUBARU,battery,7E3,7EB,11,Hybridbatterie,Hybrid battery,hybrids; OBDb,
-SUBARU,battery,747,74F,11,Hybridbatterie,Hybrid battery,Solterra; OVMS; OBDb 2023 to 2025,
+SUBARU,battery,747,74F,11,Hochvoltbatterie,High voltage battery,Solterra; OVMS; OBDb 2023 to 2025,
 SUBARU,charger,745,74D,11,Ladegerät,Charger,Solterra; OVMS; OBDb 2023 to 2025,
 SUBARU,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,hybrids; OBDb 2024,
 SUBARU,hybrid,7E7,7EF,11,Hybridsteuerung,Hybrid control,hybrids; OBDb 2024,
-SUBARU,hybrid,7D2,7DA,11,Hybridsteuerung,Hybrid control,Solterra; OVMS; OBDb 2023 to 2025,
+SUBARU,hybrid,7D2,7DA,11,Hybrid- und Elektrosteuerung,Hybrid and electric control,Solterra; OVMS; OBDb 2023 to 2025,
 SUBARU,other,753,75B,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2009 to 2026,
 SUBARU,other,787,78F,11,Frontkamera,Front camera,opendbc,
 SUBARU,hybrid,724,72C,11,Antriebsmotor-Wechselrichter vorn,Front motor inverter,Solterra; etnga-obd,

@@ -1,0 +1,297 @@
+[
+ {
+  "id": "c-dtc37b-1",
+  "de": "Allradkupplung",
+  "en": "All-wheel drive coupling"
+ },
+ {
+  "id": "c-dtc37b-2",
+  "de": "Steuergerät von Aptiv, Aufgabe nicht belegt",
+  "en": "Aptiv unit, function not documented"
+ },
+ {
+  "id": "c-dtc37b-3",
+  "de": "Batteriesteuerung, zweiter Rechner",
+  "en": "Battery controller, second processor"
+ },
+ {
+  "id": "c-dtc37b-4",
+  "de": "Ladedrucksteller",
+  "en": "Boost pressure actuator"
+ },
+ {
+  "id": "c-dtc37b-5",
+  "de": "Ladedrucksensor",
+  "en": "Boost pressure sensor"
+ },
+ {
+  "id": "c-dtc37b-6",
+  "de": "Stromkreis Bremslicht",
+  "en": "Brake light circuit"
+ },
+ {
+  "id": "c-dtc37b-7",
+  "de": "Bypassklappe des zusätzlichen AGR-Kühlers",
+  "en": "Bypass flap of the auxiliary EGR cooler"
+ },
+ {
+  "id": "c-dtc37b-8",
+  "de": "Drehzahlregelung des CVT",
+  "en": "CVT speed control system"
+ },
+ {
+  "id": "c-dtc37b-9",
+  "de": "Stromversorgung des Ladeklappenantriebs 2",
+  "en": "Charging flap drive 2 power supply"
+ },
+ {
+  "id": "c-dtc37b-10",
+  "de": "Nachricht über die Verriegelung des Ladesteckers",
+  "en": "Charging plug lock status message"
+ },
+ {
+  "id": "c-dtc37b-11",
+  "de": "Nachricht über den Zustand der Ladeklappe",
+  "en": "Charging socket flap status message"
+ },
+ {
+  "id": "c-dtc37b-12",
+  "de": "Nachricht über die Temperatur der Ladebuchse (Wechselstrom)",
+  "en": "Charging socket temperature message (AC charging)"
+ },
+ {
+  "id": "c-dtc37b-13",
+  "de": "Nachricht über die Temperatur der Ladebuchse (Gleichstrom)",
+  "en": "Charging socket temperature message (DC charging)"
+ },
+ {
+  "id": "c-dtc37b-14",
+  "de": "Nachricht der Ladebuchse zur Anzeige des Ladezustands",
+  "en": "Charging status display message from the charging socket"
+ },
+ {
+  "id": "c-dtc37b-15",
+  "de": "Laden mit Wechsel- und Gleichstrom nicht möglich (Ursache nicht belegt)",
+  "en": "Charging with AC and DC not possible (cause not documented)"
+ },
+ {
+  "id": "c-dtc37b-16",
+  "de": "Bewegung des Cabrioverdecks",
+  "en": "Convertible top movement"
+ },
+ {
+  "id": "c-dtc37b-17",
+  "de": "Signal des Kühlerlüfters",
+  "en": "Cooling fan signal"
+ },
+ {
+  "id": "c-dtc37b-18",
+  "de": "Laden mit Gleichstrom scheitert an bestimmten Ladesäulen (Ursache nicht belegt)",
+  "en": "DC charging fails at certain chargers (cause not documented)"
+ },
+ {
+  "id": "c-dtc37b-19",
+  "de": "Antriebsmotor (nur Elektro und Hybrid)",
+  "en": "Drive motor (electric and hybrid cars only)"
+ },
+ {
+  "id": "c-dtc37b-20",
+  "de": "Belüftungsventil Aktivkohlefilter",
+  "en": "EVAP canister vent control valve"
+ },
+ {
+  "id": "c-dtc37b-21",
+  "de": "Elektrischer Wasserheizer der Innenraumheizung",
+  "en": "Electric coolant heater of the cabin heating"
+ },
+ {
+  "id": "c-dtc37b-22",
+  "de": "Elektrische Nockenwellenverstellung (Einlass)",
+  "en": "Electric intake valve timing"
+ },
+ {
+  "id": "c-dtc37b-23",
+  "de": "Elektronische Drosselklappensteuerung",
+  "en": "Electronic throttle control"
+ },
+ {
+  "id": "c-dtc37b-24",
+  "de": "Kühlmittel-Bypassventil %1 Endanschläge",
+  "en": "Engine coolant bypass valve %1 end stops"
+ },
+ {
+  "id": "c-dtc37b-25",
+  "de": "Ethernet-Verbindung des Telematik-Steuergeräts",
+  "en": "Ethernet connection of the telematics control module"
+ },
+ {
+  "id": "c-dtc37b-26",
+  "de": "Äußerer Parksensor vorn (Seite nicht belegt)",
+  "en": "Front outer parking sensor (side not documented)"
+ },
+ {
+  "id": "c-dtc37b-27",
+  "de": "Auswerteschaltung der vorderen Lambdasonde im Motorsteuergerät",
+  "en": "Front oxygen sensor evaluation circuit in the engine control unit"
+ },
+ {
+  "id": "c-dtc37b-28",
+  "de": "Frontradar oder Frontkamera",
+  "en": "Front radar or front camera"
+ },
+ {
+  "id": "c-dtc37b-29",
+  "de": "GPS-Nachricht der Head Unit",
+  "en": "GPS message from the head unit"
+ },
+ {
+  "id": "c-dtc37b-30",
+  "de": "Klappenmotor der Klimaanlage rechts",
+  "en": "HVAC damper motor right"
+ },
+ {
+  "id": "c-dtc37b-31",
+  "de": "Hardware der Hochvolt-Ladebuchse",
+  "en": "Hardware of the high voltage charging socket"
+ },
+ {
+  "id": "c-dtc37b-32",
+  "de": "Hochvoltbatterie (nur Elektro und Hybrid)",
+  "en": "High voltage battery (electric and hybrid cars only)"
+ },
+ {
+  "id": "c-dtc37b-33",
+  "de": "Spannung im Hochvoltbatterie-Modul (welcher Teil, ist nicht belegt)",
+  "en": "High voltage battery module voltage (which part is not documented)"
+ },
+ {
+  "id": "c-dtc37b-34",
+  "de": "Statusnachricht der Hochvolt-Ladebuchse",
+  "en": "High voltage charging socket status message"
+ },
+ {
+  "id": "c-dtc37b-35",
+  "de": "Lichtquellen der Innenbeleuchtung am LIN-Bus %1",
+  "en": "Interior light sources on LIN bus %1"
+ },
+ {
+  "id": "c-dtc37b-36",
+  "de": "Zylindererkennung des Ionenstrom-Moduls",
+  "en": "Ion sensing module cylinder identification"
+ },
+ {
+  "id": "c-dtc37b-37",
+  "de": "Schlüsselabgleich zwischen Telematikgerät und Wegfahrsperre",
+  "en": "Key matching between telematics unit and immobiliser"
+ },
+ {
+  "id": "c-dtc37b-38",
+  "de": "Elektrische Fronthaube Zuziehmotor des Schlosses",
+  "en": "Power hood cinch latch motor"
+ },
+ {
+  "id": "c-dtc37b-39",
+  "de": "Elektrische Fronthaube Zuziehmotor links",
+  "en": "Power hood cinch latch motor, left"
+ },
+ {
+  "id": "c-dtc37b-40",
+  "de": "Elektrische Fronthaube Signal der Neutralstellung des Schlosses",
+  "en": "Power hood latch neutral status signal"
+ },
+ {
+  "id": "c-dtc37b-41",
+  "de": "Elektrische Fronthaube Motor, Öffnen",
+  "en": "Power hood motor, opening"
+ },
+ {
+  "id": "c-dtc37b-42",
+  "de": "Elektrische Fronthaube Positionssensor %1 Signal %2",
+  "en": "Power hood position sensor %1 signal %2"
+ },
+ {
+  "id": "c-dtc37b-43",
+  "de": "Wechselrichter hinten (nur Allrad)",
+  "en": "Rear inverter (all-wheel drive only)"
+ },
+ {
+  "id": "c-dtc37b-44",
+  "de": "Widerstand der AdBlue-Pumpe",
+  "en": "Reductant pump resistance"
+ },
+ {
+  "id": "c-dtc37b-45",
+  "de": "Reaktion des Luft-Kraftstoff-Sensors, Bank %1",
+  "en": "Response of the air-fuel ratio sensor, bank %1"
+ },
+ {
+  "id": "c-dtc37b-46",
+  "de": "Lebenszeichen des Airbag-Steuergeräts",
+  "en": "Sign of life signal from the airbag control unit"
+ },
+ {
+  "id": "c-dtc37b-47",
+  "de": "Software der Hochvolt-Ladebuchse",
+  "en": "Software of the high voltage charging socket"
+ },
+ {
+  "id": "c-dtc37b-48",
+  "de": "Getriebesteuerung (PDK)",
+  "en": "Transmission control (PDK)"
+ },
+ {
+  "id": "c-dtc37b-49",
+  "de": "Steuergerät der variablen Verdichtung (VC-Turbo)",
+  "en": "Variable compression ratio control (VC-Turbo)"
+ },
+ {
+  "id": "c-dtc37b-50",
+  "de": "gebrochen oder Kühlleistung zu gering",
+  "en": "broken or cooler efficiency too low"
+ },
+ {
+  "id": "c-dtc37b-51",
+  "de": "unerwartet beendet",
+  "en": "ended unexpectedly"
+ },
+ {
+  "id": "c-dtc37b-52",
+  "de": "Fehlersignal empfangen",
+  "en": "error signal received"
+ },
+ {
+  "id": "c-dtc37b-53",
+  "de": "von mager nach fett",
+  "en": "from lean to rich"
+ },
+ {
+  "id": "c-dtc37b-54",
+  "de": "von fett nach mager",
+  "en": "from rich to lean"
+ },
+ {
+  "id": "c-dtc37b-55",
+  "de": "nicht stimmig",
+  "en": "inconsistent"
+ },
+ {
+  "id": "c-dtc37b-56",
+  "de": "falsch",
+  "en": "incorrect"
+ },
+ {
+  "id": "c-dtc37b-57",
+  "de": "nicht richtig angelernt",
+  "en": "not learned correctly"
+ },
+ {
+  "id": "c-dtc37b-58",
+  "de": "Anzahl defekter Lichtquellen",
+  "en": "number of defective light sources"
+ },
+ {
+  "id": "c-dtc37b-59",
+  "de": "Überlast oder Kurzschluss",
+  "en": "overload or short circuit"
+ }
+]

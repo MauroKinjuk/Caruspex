@@ -792,7 +792,23 @@ fn manufacturer_codes_from_bulletins_are_composed_and_tiered() {
     assert!(open.known && open.unconfirmed && !open.single_source);
     assert_eq!(open.source_note(), "Unconfirmed: no source found");
     let marked = dtc_lexicon().iter().filter(|e| e.unconfirmed).count();
-    assert_eq!(marked, 109);
+    assert_eq!(marked, 119);
+    // Read again in the sources on 2026-12-28.
+    for (code, brand, text) in [
+        ("P1726", "Nissan", "Electronic throttle control"),
+        (
+            "P1278",
+            "Nissan",
+            "Response of the air-fuel ratio sensor, bank 1 - from rich to lean",
+        ),
+        ("U2500", "Mazda", "Front camera - error signal received"),
+        ("P1023", "Porsche", "Fuel pressure"),
+    ] {
+        assert_eq!(lookup_dtc(code, brand).text, text, "{code} {brand}");
+    }
+    // The same bulletin filed twice under two numbers is one source.
+    assert!(lookup_dtc("C10D0", "Jeep").single_source);
+    assert!(!lookup_dtc("B2A16", "Subaru").single_source);
     // Found in Ford's own list (NHTSA PE13-003): a source now, and still a
     // code of the throttle, although its text is put together from phrases.
     let ford = lookup_dtc("P1120", "Ford");
