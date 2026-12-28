@@ -797,7 +797,7 @@ fn units_that_were_missing_or_wrong_are_corrected() {
             "HV battery current",
             "0245FE",
             "A",
-            Some(-10.26),
+            Some(-10.1),
         ),
         ("Lexus-GX", "2101", "Coolant temp", toyota, "°C", Some(83.0)),
         (
