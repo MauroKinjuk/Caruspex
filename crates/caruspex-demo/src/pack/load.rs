@@ -65,8 +65,9 @@ impl PackErrors {
 impl std::fmt::Display for PackErrors {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         if self.problems.len() == 1 && !self.insisted {
+            // Through PackProblem's Display, so the repair is listed too.
             let p = &self.problems[0];
-            write!(f, "{}: {}", p.path, p.message)?;
+            write!(f, "{p}")?;
         } else {
             write!(f, "the pack has {} problem(s):", self.problems.len())?;
             for p in &self.problems {
@@ -1244,6 +1245,71 @@ fn find_signal_cycle(signals: &BTreeMap<String, Signal>) -> Option<String> {
     None
 }
 
+/// Finds a chain of named signals that is longer than `limit` named
+/// signals, and returns it as a path. The walk is iterative and keeps the
+/// longest chain that starts at each signal, so it runs in linear time on
+/// long chains and on graphs with shared parts. The graph must have no
+/// cycle.
+fn find_deep_signal_chain(signals: &BTreeMap<String, Signal>, limit: usize) -> Option<String> {
+    // name -> (length of the longest chain starting there, the next signal on it)
+    let mut longest: BTreeMap<&str, (usize, Option<&str>)> = BTreeMap::new();
+    for start in signals.keys() {
+        if longest.contains_key(start.as_str()) {
+            continue;
+        }
+        let mut stack: Vec<(&str, Vec<&str>, usize)> = Vec::new();
+        let refs_of = |name: &str| -> Vec<&str> {
+            let mut refs = Vec::new();
+            if let Some(signal) = signals.get(name) {
+                collect_signal_refs(signal, &mut refs);
+            }
+            refs.iter()
+                .filter_map(|target| {
+                    signals
+                        .get_key_value(target.as_str())
+                        .map(|(k, _)| k.as_str())
+                })
+                .collect()
+        };
+        stack.push((start.as_str(), refs_of(start), 0));
+        while let Some((name, refs, next)) = stack.last_mut() {
+            if *next < refs.len() {
+                let target = refs[*next];
+                *next += 1;
+                if !longest.contains_key(target) {
+                    stack.push((target, refs_of(target), 0));
+                }
+                continue;
+            }
+            let name = *name;
+            let mut best = (1usize, None);
+            for target in refs {
+                if let Some((len, _)) = longest.get(target)
+                    && len + 1 > best.0
+                {
+                    best = (len + 1, Some(*target));
+                }
+            }
+            longest.insert(name, best);
+            stack.pop();
+        }
+    }
+    let (start, (len, _)) = longest
+        .iter()
+        .filter(|(_, (len, _))| *len > limit)
+        .max_by_key(|(_, (len, _))| *len)?;
+    let mut path = vec![*start];
+    let mut next = longest[*start].1;
+    while let Some(name) = next {
+        path.push(name);
+        if path.len() > *len {
+            break;
+        }
+        next = longest[name].1;
+    }
+    Some(path.join(" -> "))
+}
+
 /// Finds duplicate keys in JSON objects, which serde_json otherwise keeps
 /// silently (the last one wins). The scan is iterative. The text is valid
 /// JSON when this runs.
@@ -1593,10 +1659,14 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         }
     }
     if let Some(cycle) = find_signal_cycle(&signals) {
-        p.repairable(
+        p.fatal("signals", format!("signals form a cycle: {cycle}"));
+    } else if let Some(chain) = find_deep_signal_chain(&signals, super::signal::MAX_SIGNAL_DEPTH) {
+        p.fatal(
             "signals",
-            format!("signals form a cycle: {cycle}"),
-            "the evaluation stops after 16 steps and answers 0",
+            format!(
+                "signals form a chain of more than {} named signals: {chain}",
+                super::signal::MAX_SIGNAL_DEPTH
+            ),
         );
     }
 
@@ -1776,7 +1846,11 @@ mod hardening_tests {
             }
         }
         let text = pack_with("", "", &format!(r#","signals":{{{}}}"#, signals.join(",")));
-        assert!(problems(&text).is_empty());
+        let found = problems(&text);
+        assert!(
+            has(&found, "signals", "chain of more than 16 named signals"),
+            "{found:?}"
+        );
 
         // Diamonds: each signal reads the next two.
         let n = 60;
@@ -1795,5 +1869,71 @@ mod hardening_tests {
         let start = std::time::Instant::now();
         let _ = problems(&text);
         assert!(start.elapsed().as_secs() < 5);
+    }
+
+    /// A chain of `n` named signals: s0 reads s1, and so on, down to a constant.
+    fn curve_chain(n: usize) -> String {
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(
+                    r#""s{i}":{{"curve":{{"input":"s{}","points":[[0,0],[1000,1000]]}}}}"#,
+                    i + 1
+                ));
+            } else {
+                signals.push(format!(r#""s{i}":{{"const":42}}"#));
+            }
+        }
+        pack_with(
+            "",
+            r#","mode01":{"supported":["0C"],"values":{"0C":{"signal":"s0","encode":"u16"}}}"#,
+            &format!(r#","signals":{{{}}}"#, signals.join(",")),
+        )
+    }
+
+    #[test]
+    fn a_chain_of_16_named_signals_loads_and_a_longer_one_is_refused() {
+        assert!(problems(&curve_chain(16)).is_empty());
+        let found = problems(&curve_chain(17));
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(
+            has(&found, "signals", "chain of more than 16 named signals"),
+            "{found:?}"
+        );
+        assert!(found[0].message.contains("s0 -> s1"), "{found:?}");
+        assert!(!found[0].repairable());
+        let err = VehiclePack::from_json_with(&curve_chain(17), true).expect_err("unrepairable");
+        assert!(!err.repairable());
+    }
+
+    #[test]
+    fn signal_cycles_are_refused_and_cannot_be_repaired() {
+        for signals in [
+            r#""a":{"curve":{"input":"b","points":[[0,0],[1,1]]}},"b":{"curve":{"input":"a","points":[[0,0],[1,1]]}}"#,
+            r#""a":{"curve":{"input":"a","points":[[0,0],[1,1]]}}"#,
+        ] {
+            let text = pack_with("", "", &format!(r#","signals":{{{signals}}}"#));
+            let found = problems(&text);
+            assert!(has(&found, "signals", "cycle"), "{signals}: {found:?}");
+            assert!(found.iter().all(|p| !p.repairable()), "{found:?}");
+            assert!(
+                VehiclePack::from_json_with(&text, true).is_err(),
+                "{signals}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_single_problem_lists_its_repair() {
+        let text = pack_with("", "", r#","signals":{"a":{"const":5,"clamp":[8000,0]}}"#);
+        let err = VehiclePack::from_json_with(&text, false).expect_err("problem");
+        assert_eq!(err.problems.len(), 1, "{err:?}");
+        let text = err.to_string();
+        assert!(text.contains("(repair: "), "{text}");
+        assert!(text.contains("repairs listed above"), "{text}");
+
+        let err = VehiclePack::from_json_with(&curve_chain(17), false).expect_err("problem");
+        assert_eq!(err.problems.len(), 1, "{err:?}");
+        assert!(err.to_string().contains("(cannot be repaired)"), "{err}");
     }
 }
