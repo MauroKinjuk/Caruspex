@@ -197,11 +197,11 @@ Control unit addresses and maker codes apply to a whole family. Makes without a 
 |---|---|---:|---:|---:|
 | Opel | OPEL | 10 | missing | 70.3 |
 | Peugeot | PSA | 20 | missing | 52.3 |
-| Renault | RENAULT | 18 | missing | 49.3 |
+| Renault | RENAULT | 31 | missing | 49.3 |
 | Citroën | PSA | 20 | missing | 30.4 |
 | Suzuki | SUZUKI | missing | 8 | 19.5 |
 | Tesla | TESLA | missing | missing | 17.1 |
-| Dacia | RENAULT | 18 | missing | 7.9 |
+| Dacia | RENAULT | 31 | missing | 7.9 |
 | MG | MG | 21 | missing | 6.0 |
 | DS | PSA | 20 | missing | 2.6 |
 | Daihatsu | DAIHATSU | missing | missing | 1.8 |
