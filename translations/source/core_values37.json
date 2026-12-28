@@ -1,0 +1,122 @@
+[
+ {
+  "id": "c-values37-1",
+  "de": "Luftverteilung (0 = aus, 1 = Füße, 2 = Gesicht, 3 = Füße und Gesicht, 8 = Frontscheibe)",
+  "en": "Air outlet (0 = off, 1 = feet, 2 = face, 3 = feet and face, 8 = windshield)"
+ },
+ {
+  "id": "c-values37-2",
+  "de": "Programm des CVT (0 = normal, 1 = Eco, 2 = Sport)",
+  "en": "CVT program (0 = normal, 1 = Eco, 2 = Sport)"
+ },
+ {
+  "id": "c-values37-3",
+  "de": "Klimaanlage an",
+  "en": "Climate control on"
+ },
+ {
+  "id": "c-values37-4",
+  "de": "Tempomat aktiv",
+  "en": "Cruise control active"
+ },
+ {
+  "id": "c-values37-5",
+  "de": "Eingelegter Gang (0 = P oder N, 1 bis 6, 14 = R)",
+  "en": "Current gear (0 = P or N, 1 to 6, 14 = R)"
+ },
+ {
+  "id": "c-values37-6",
+  "de": "Fahrmodus (0 = Auto, 2 = Sport, 4 = Eco, 6 = Schnee, 8 = Gelände)",
+  "en": "Drive mode (0 = Auto, 2 = Sport, 4 = Eco, 6 = Snow, 8 = Off-road)"
+ },
+ {
+  "id": "c-values37-7",
+  "de": "Motor durch Start-Stopp abgestellt",
+  "en": "Engine stopped by start-stop"
+ },
+ {
+  "id": "c-values37-8",
+  "de": "Gebläse",
+  "en": "Fan"
+ },
+ {
+  "id": "c-values37-9",
+  "de": "Gebläsestufe",
+  "en": "Fan level"
+ },
+ {
+  "id": "c-values37-10",
+  "de": "Hyundai Santa Fe 2.4 Benziner (DM, 2012), Automatikgetriebe",
+  "en": "Hyundai Santa Fe 2.4 petrol (DM, 2012), automatic gearbox"
+ },
+ {
+  "id": "c-values37-11",
+  "de": "Modus",
+  "en": "Mode"
+ },
+ {
+  "id": "c-values37-12",
+  "de": "Nissan Rogue (2026)",
+  "en": "Nissan Rogue (2026)"
+ },
+ {
+  "id": "c-values37-13",
+  "de": "Tür hinten links offen",
+  "en": "Rear left door open"
+ },
+ {
+  "id": "c-values37-14",
+  "de": "Spannung der hinteren Lambdasonde",
+  "en": "Rear oxygen sensor voltage"
+ },
+ {
+  "id": "c-values37-15",
+  "de": "Tür hinten rechts offen",
+  "en": "Rear right door open"
+ },
+ {
+  "id": "c-values37-16",
+  "de": "Wählhebel (0 = P, 1 = R, 2 = N, 3 = D, 4 = M)",
+  "en": "Selector (0 = P, 1 = R, 2 = N, 3 = D, 4 = M)"
+ },
+ {
+  "id": "c-values37-17",
+  "de": "Wählhebel (11 = P, 10 = R, 9 = N, 8 = D, 12 = M)",
+  "en": "Selector (11 = P, 10 = R, 9 = N, 8 = D, 12 = M)"
+ },
+ {
+  "id": "c-values37-18",
+  "de": "Schlupf",
+  "en": "Slip"
+ },
+ {
+  "id": "c-values37-19",
+  "de": "Stabilitätsregelung aus",
+  "en": "Stability control off"
+ },
+ {
+  "id": "c-values37-20",
+  "de": "Start-Stopp ausgeschaltet",
+  "en": "Start-stop switched off"
+ },
+ {
+  "id": "c-values37-21",
+  "de": "Heckklappe offen",
+  "en": "Tailgate open"
+ },
+ {
+  "id": "c-values37-22",
+  "de": "Wandlerüberbrückung geschlossen",
+  "en": "Torque converter locked"
+ },
+ {
+  "id": "c-values37-23",
+  "de": "Schlupf im Drehmomentwandler",
+  "en": "Torque converter slip"
+ },
+ {
+  "id": "c-values37-24",
+  "de": "Blinkleuchte (0 = aus, 1 = links, 2 = rechts)",
+  "en": "Turn signal lamp (0 = off, 1 = left, 2 = right)"
+ }
+]

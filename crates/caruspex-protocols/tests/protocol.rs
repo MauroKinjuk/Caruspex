@@ -435,9 +435,13 @@ fn scripted_on(protocol: &str, answers: &[(&'static str, &'static str)]) -> Elm3
 
 #[test]
 fn a_car_without_codes_that_still_answers_has_no_faults() {
-    let mut elm = scripted_on("3", &[ALIVE]);
+    let mut elm = scripted_on("3", &[ALIVE, ("0101", "41 01 00 07 65 00")]);
     // Mode 03, 07 and 0A: NO DATA, which a K-line unit may say for "none".
     assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
+    assert_eq!(
+        Obd2::new(&mut elm).read_pending_faults(),
+        Ok((Vec::new(), true))
+    );
     // On CAN it has to answer one of them.
     let mut elm = scripted(&[ALIVE]);
     assert!(Obd2::new(&mut elm).read_faults().is_err());
@@ -446,6 +450,18 @@ fn a_car_without_codes_that_still_answers_has_no_faults() {
     let mut elm = scripted(&[("03", "43 00")]);
     // An answer with no codes needs no second look (0100 would be NO DATA).
     assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
+}
+
+/// The engine control unit of an Opel Omega B 2.2 DTI (2001, EDC15M) answers
+/// live values, but neither 03 nor 0101 (github.com/KnajZ11/OpelDiag, MIT).
+#[test]
+fn silence_about_the_codes_is_not_an_empty_memory_on_the_k_line() {
+    let mut elm = scripted_on("5", &[ALIVE]);
+    assert!(Obd2::new(&mut elm).read_faults().is_err());
+    assert!(Obd2::new(&mut elm).read_pending_faults().is_err());
+    // Nor is it one when 0101 counts two stored codes.
+    let mut elm = scripted_on("5", &[ALIVE, ("0101", "41 01 82 07 65 00")]);
+    assert!(Obd2::new(&mut elm).read_faults().is_err());
 }
 
 #[test]

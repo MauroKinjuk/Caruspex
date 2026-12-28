@@ -1066,9 +1066,8 @@ impl<'a> Obd2<'a> {
     /// the car answers any more, or a part of a long answer got lost twice.
     /// On the K-line a unit without stored codes
     /// may stay silent (SAE J1979), so silence alone only counts as "no
-    /// faults" while the car still answers the request every car must
-    /// answer (0100), and only on the K-line and J1850: on CAN a unit
-    /// without codes says so.
+    /// faults" when the car says in 0101 that it has none stored, and only
+    /// on the K-line and J1850: on CAN a unit without codes says so.
     pub fn read_faults(&mut self) -> Result<Vec<Fault>, String> {
         let mut cut = false;
         let stored = self.read_codes("03", 0x03, l("gespeichert", "stored"), &mut cut);
@@ -1108,10 +1107,10 @@ impl<'a> Obd2<'a> {
             return Err(cut_list_error(all.iter().map(|f| f.code.as_str())));
         }
         if (refused || !answered) && all.is_empty() {
-            self.still_answers()?;
             // On CAN a unit without codes says so. Only on the K-line and
             // J1850 it may stay silent, and a refusal (7F 03) is not silence.
-            if refused || self.elm.is_can() {
+            if refused || self.elm.is_can() || self.stored_count() != Some(0) {
+                self.still_answers()?;
                 return Err(no_fault_memory());
             }
         }
@@ -1121,6 +1120,15 @@ impl<'a> Obd2<'a> {
             }
         }
         Ok(all)
+    }
+
+    /// How many codes all control units say they have stored (0101), `None`
+    /// when none of them says. A unit may answer live values and neither this
+    /// nor 03, like the EDC15M of the Opel Omega B 2.2 DTI: its silence says
+    /// nothing about its memory.
+    fn stored_count(&mut self) -> Option<i32> {
+        let units = self.try_status_per_ecu().ok()?;
+        (!units.is_empty()).then(|| units.iter().map(|unit| unit.fault_count).sum())
     }
 
     /// Asked after silence: a car that answers nothing at all has not said
@@ -1147,14 +1155,14 @@ impl<'a> Obd2<'a> {
     /// The second part is false when an answer broke off: the codes are right,
     /// but there may be more. `Err` when nothing could be read, which is not
     /// "no codes". Only on the K-line and J1850 a unit without codes may stay
-    /// silent; there the car has to answer something else to count as empty.
+    /// silent; there the car has to answer 0101, the other question about
+    /// its codes, to count as empty.
     pub fn read_pending_faults(&mut self) -> Result<(Vec<Fault>, bool), ElmStatus> {
         let mut cut = false;
         match self.read_codes_whole("07", 0x07, l("sporadisch", "intermittent"), &mut cut) {
             Ok((codes, whole)) => Ok((codes, whole && !cut)),
             Err((ElmStatus::NoData, _)) if !self.elm.is_can() => {
-                let alive = self.elm.request("0100", 0x01, DEFAULT_REQUEST_TIMEOUT_MS);
-                if alive.ok() {
+                if self.stored_count().is_some() {
                     Ok((Vec::new(), true))
                 } else {
                     Err(ElmStatus::NoData)

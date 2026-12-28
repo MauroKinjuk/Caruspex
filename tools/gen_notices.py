@@ -87,6 +87,7 @@ License 1.1 at https://openfontlicense.org.
 | Values of the e-CMP electric cars and the Audi e-tron GT | Esco EV OBD Scanner car files by Esa Pelttari, https://github.com/EsaHub/EscoEvObdScanner, and Audi e-tron GT OBD reference by Andreas Öhman, https://github.com/anohman77-hub/etron-gt-obd-reference; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/stellantis-ecmp.csv, audi-e-tron-gt.csv (LICENSE-CC-BY-4.0) |
 | Values of the Alfa Romeo Giulia and Stelvio | GiuliaAndStelvioDPFMonitor by dixtone, https://github.com/dixtone/GiuliaAndStelvioDPFMonitor; written as Torque equations | MIT, Copyright (c) 2024 dixtone | data/pids/LICENSE-GiuliaAndStelvioDPFMonitor |
 | Values of the Mercedes Sprinter W906, Subaru XV 2016 and Ram ProMaster 2022 | sprinter-obd-gauge, https://github.com/ttarlov/sprinter-obd-gauge, subaru-obd2-gauge, https://github.com/netanelork1-cmd/subaru-obd2-gauge, and obd-things, https://github.com/JakeIwen/obd-things; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-sprinter-obd-gauge, LICENSE-subaru-obd2-gauge, LICENSE-obd-things |
+| Values of the Nissan Rogue 2026 and Hyundai Santa Fe 2012, and the odometer of the Nissan Leaf 2017 | Rogue-t33-obd-decode, https://github.com/Bronzorg/Rogue-t33-obd-decode, Santa-Fe-OBD-Monitor, https://github.com/dmt-north-dev/Santa-Fe-OBD-Monitor, and LeafDash, https://github.com/chamnit/LeafDash; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-Rogue-t33-obd-decode, LICENSE-Santa-Fe-OBD-Monitor, LICENSE-LeafDash |
 | Values of the Hyundai Elantra CN7 and part of the Subaru Solterra | HyundaiElantraCN7-OBD2-PIDs by gdincu, https://github.com/gdincu/HyundaiElantraCN7-OBD2-PIDs, and etnga-obd by Jerry Kezar, https://github.com/kezarjg/etnga-obd; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/hyundai-elantra-cn7.csv, subaru-solterra-more.csv (LICENSE-CC-BY-4.0) |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
@@ -399,7 +400,10 @@ def data(notices: Notices) -> None:
                        ("GiuliaAndStelvioDPFMonitor (data)", "data/pids/LICENSE-GiuliaAndStelvioDPFMonitor"),
                        ("sprinter-obd-gauge (data)", "data/pids/LICENSE-sprinter-obd-gauge"),
                        ("subaru-obd2-gauge (data)", "data/pids/LICENSE-subaru-obd2-gauge"),
-                       ("obd-things (data)", "data/pids/LICENSE-obd-things")]:
+                       ("obd-things (data)", "data/pids/LICENSE-obd-things"),
+                       ("Rogue-t33-obd-decode (data)", "data/pids/LICENSE-Rogue-t33-obd-decode"),
+                       ("Santa-Fe-OBD-Monitor (data)", "data/pids/LICENSE-Santa-Fe-OBD-Monitor"),
+                       ("LeafDash (data)", "data/pids/LICENSE-LeafDash")]:
         text = norm(open(os.path.join(ROOT, rel), encoding="utf-8").read())
         notices.add("data", label, "", "MIT", rel, [(rel, text)])
 
