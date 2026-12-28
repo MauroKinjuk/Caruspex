@@ -335,6 +335,41 @@ fn parse_protocol_value(v: &Value, path: &str, p: &mut Problems) -> Option<Proto
     }
 }
 
+/// A seed written as an unsigned 64-bit number.
+fn parse_seed(v: &Value, path: &str, p: &mut Problems) -> Option<SeedChoice> {
+    if let Some(u) = v.as_u64()
+        && v.is_number()
+    {
+        return Some(SeedChoice::Fixed(u));
+    }
+    p.repairable(
+        path,
+        format!(
+            "seed must be an unsigned 64-bit integer, found {}",
+            match v {
+                Value::Number(n) => n.to_string(),
+                other => kind(other).to_string(),
+            }
+        ),
+        "use the default seed",
+    );
+    None
+}
+
+/// An optional seed field of a noise or slosh object.
+fn opt_seed(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<u64> {
+    let v = map.get("seed")?;
+    if v.is_null() {
+        p.repairable(
+            &format!("{path}.seed"),
+            "\"seed\" is null",
+            "treat the field as absent",
+        );
+        return None;
+    }
+    parse_seed(v, &format!("{path}.seed"), p).map(|SeedChoice::Fixed(n)| n)
+}
+
 fn parse_encode(text: &str, path: &str, p: &mut Problems) -> Encode {
     match text {
         "u8" => Encode::U8,
@@ -370,7 +405,9 @@ struct Limits {
     legacy: bool,
 }
 
-const REPLY_FORMS: &[&str] = &["bytes", "negative", "signal", "prefix", "encode"];
+const REPLY_FORMS: &[&str] = &[
+    "bytes", "negative", "signal", "prefix", "encode", "lines", "sequence", "repeat",
+];
 
 /// Parses a reply. request is the request it answers, when known.
 fn parse_reply(
@@ -392,7 +429,7 @@ fn parse_reply(
     }
     let map = object(v, path, p)?;
     known_keys(map, REPLY_FORMS, path, p);
-    let forms: Vec<&str> = ["bytes", "negative", "signal"]
+    let forms: Vec<&str> = ["bytes", "negative", "signal", "lines", "sequence"]
         .into_iter()
         .filter(|k| map.contains_key(*k))
         .collect();
@@ -411,6 +448,62 @@ fn parse_reply(
         }
     });
     let reply = match form {
+        Some("lines") => {
+            let lpath = format!("{path}.lines");
+            let lines_value = map.get("lines")?;
+            let Some(arr) = lines_value.as_array() else {
+                p.fatal(
+                    &lpath,
+                    format!("lines must be an array, found {}", kind(lines_value)),
+                );
+                return None;
+            };
+            if arr.is_empty() {
+                p.repairable(&lpath, "lines is empty", "answer NO DATA");
+            }
+            let mut out = Vec::new();
+            for (i, line) in arr.iter().enumerate() {
+                let at = format!("{lpath}[{i}]");
+                let Some(text) = line.as_str() else {
+                    p.fatal(&at, format!("lines must be strings, found {}", kind(line)));
+                    return None;
+                };
+                check_raw_line(text, limits, &at, p);
+                out.push(text.to_string());
+            }
+            Reply::Lines(out)
+        }
+        Some("sequence") => {
+            let spath = format!("{path}.sequence");
+            let seq = map.get("sequence")?;
+            let Some(arr) = seq.as_array() else {
+                p.fatal(
+                    &spath,
+                    format!("sequence must be an array, found {}", kind(seq)),
+                );
+                return None;
+            };
+            if arr.is_empty() {
+                p.repairable(&spath, "sequence is empty", "answer NO DATA");
+            }
+            let mut replies = Vec::new();
+            for (i, item) in arr.iter().enumerate() {
+                let before = p.list.len();
+                match parse_reply(item, request, limits, &format!("{spath}[{i}]"), p) {
+                    Some(reply) => replies.push(reply),
+                    None => {
+                        for problem in p.list.iter_mut().skip(before) {
+                            if problem.repair.is_none() {
+                                problem.repair =
+                                    Some("drop this reply of the sequence".to_string());
+                            }
+                        }
+                    }
+                }
+            }
+            let repeat = opt_bool(map, "repeat", true, path, p);
+            Reply::Sequence { replies, repeat }
+        }
         Some("bytes") | Some("negative") => {
             let key = form.unwrap_or("bytes");
             let b = map.get(key)?;
@@ -469,6 +562,37 @@ fn parse_reply(
     Some(reply)
 }
 
+/// A raw line is printed as written. On legacy protocols one line is one
+/// message, which carries at most 7 data bytes.
+fn check_raw_line(text: &str, limits: Limits, path: &str, p: &mut Problems) {
+    if !limits.legacy {
+        return;
+    }
+    let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    if compact.is_empty() || !compact.chars().all(|c| c.is_ascii_hexdigit()) {
+        return;
+    }
+    let bytes = compact.len().div_ceil(2);
+    if bytes > MAX_LEGACY_PAYLOAD {
+        p.repairable(
+            path,
+            format!(
+                "line has {bytes} bytes, more than the {MAX_LEGACY_PAYLOAD} data bytes a legacy message carries"
+            ),
+            "send the line as written",
+        );
+    }
+}
+
+/// True when a reply, or a reply inside its sequences, is raw lines.
+fn contains_lines(reply: &Reply) -> bool {
+    match reply {
+        Reply::Lines(_) => true,
+        Reply::Sequence { replies, .. } => replies.iter().any(contains_lines),
+        _ => false,
+    }
+}
+
 /// Data bytes a reply puts on the bus, without the mode 01 prefix.
 fn reply_len(reply: &Reply) -> Option<(usize, Option<u8>)> {
     match reply {
@@ -476,7 +600,7 @@ fn reply_len(reply: &Reply) -> Option<(usize, Option<u8>)> {
         Reply::Signal { prefix, encode, .. } => {
             encode_len(*encode).map(|n| (prefix.len() + n, prefix.first().copied()))
         }
-        Reply::NoData | Reply::None => None,
+        Reply::NoData | Reply::None | Reply::Lines(_) | Reply::Sequence { .. } => None,
     }
 }
 
@@ -645,7 +769,175 @@ fn parse_quantize(v: &Value, path: &str, p: &mut Problems) -> Option<f64> {
     Some(step)
 }
 
-const MODIFIER_KEYS: &[&str] = &["curve", "clamp", "quantize"];
+/// Steps of a steps signal or modifier: [{"at_s": seconds, "value": value}].
+fn parse_steps(v: &Value, path: &str, p: &mut Problems) -> Option<Vec<(f64, f64)>> {
+    let Some(arr) = v.as_array() else {
+        p.fatal(path, format!("steps must be an array, found {}", kind(v)));
+        return None;
+    };
+    if arr.is_empty() {
+        p.repairable(path, "steps is empty", "keep the value before the steps");
+    }
+    let mut steps = Vec::new();
+    for (i, item) in arr.iter().enumerate() {
+        let at = format!("{path}[{i}]");
+        let Some(m) = object(item, &at, p) else {
+            p.soften_last("drop this step");
+            continue;
+        };
+        known_keys(m, &["at_s", "value"], &at, p);
+        let time = match m.get("at_s") {
+            Some(v) => number(v, &format!("{at}.at_s"), p),
+            None => {
+                p.fatal(&at, "step needs at_s");
+                None
+            }
+        };
+        let value = match m.get("value") {
+            Some(v) => number(v, &format!("{at}.value"), p),
+            None => {
+                p.fatal(&at, "step needs value");
+                None
+            }
+        };
+        match (time, value) {
+            (Some(time), Some(value)) => {
+                if time < 0.0 {
+                    p.repairable(
+                        &format!("{at}.at_s"),
+                        format!("at_s must not be negative, found {time}"),
+                        "apply the step from the start",
+                    );
+                }
+                steps.push((time, value));
+            }
+            _ => p.soften_last("drop this step"),
+        }
+    }
+    if steps.windows(2).any(|w| w[1].0 < w[0].0) {
+        p.repairable(
+            path,
+            "steps are not in increasing order of at_s",
+            "sort the steps by at_s",
+        );
+        steps.sort_by(|a, b| a.0.total_cmp(&b.0));
+    }
+    Some(steps)
+}
+
+/// A required number field of a nested object.
+fn req_number(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<f64> {
+    match map.get(key) {
+        Some(v) => number(v, &format!("{path}.{key}"), p),
+        None => {
+            p.fatal(path, format!("missing \"{key}\""));
+            None
+        }
+    }
+}
+
+/// A noise object: {"input": signal, "amplitude": number, "seed": number}.
+/// input is only read for a signal, not for a modifier.
+fn parse_noise(
+    v: &Value,
+    with_input: bool,
+    path: &str,
+    p: &mut Problems,
+) -> Option<(Option<String>, f64, Option<u64>)> {
+    let map = object(v, path, p)?;
+    let allowed: &[&str] = if with_input {
+        &["input", "amplitude", "seed"]
+    } else {
+        &["amplitude", "seed"]
+    };
+    known_keys(map, allowed, path, p);
+    let input = if with_input {
+        opt_input(map, path, p)
+    } else {
+        None
+    };
+    let amplitude = req_number(map, "amplitude", path, p)?;
+    if amplitude < 0.0 {
+        p.repairable(
+            &format!("{path}.amplitude"),
+            format!("amplitude must not be negative, found {amplitude}"),
+            "use its absolute value",
+        );
+    }
+    Some((input, amplitude.abs(), opt_seed(map, path, p)))
+}
+
+/// A slosh object: {"input", "amplitude", "period_s", "seed", "damping"}.
+type SloshParts = (Option<String>, f64, f64, Option<u64>, f64);
+
+fn parse_slosh(v: &Value, with_input: bool, path: &str, p: &mut Problems) -> Option<SloshParts> {
+    let map = object(v, path, p)?;
+    let allowed: &[&str] = if with_input {
+        &["input", "amplitude", "period_s", "seed", "damping"]
+    } else {
+        &["amplitude", "period_s", "seed", "damping"]
+    };
+    known_keys(map, allowed, path, p);
+    let input = if with_input {
+        opt_input(map, path, p)
+    } else {
+        None
+    };
+    let amplitude = req_number(map, "amplitude", path, p)?;
+    if amplitude < 0.0 {
+        p.repairable(
+            &format!("{path}.amplitude"),
+            format!("amplitude must not be negative, found {amplitude}"),
+            "use its absolute value",
+        );
+    }
+    let period = match opt_number(map, "period_s", path, p) {
+        Some(period) if period <= 0.0 => {
+            p.repairable(
+                &format!("{path}.period_s"),
+                format!("period_s must be greater than 0, found {period}"),
+                "use 2.5",
+            );
+            2.5
+        }
+        Some(period) => period,
+        None => 2.5,
+    };
+    let damping = opt_number(map, "damping", path, p).unwrap_or(0.0);
+    Some((
+        input,
+        amplitude.abs(),
+        period,
+        opt_seed(map, path, p),
+        damping,
+    ))
+}
+
+/// The optional "input" of a noise or slosh signal: the name of a signal.
+fn opt_input(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<String> {
+    match map.get("input") {
+        None => None,
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(Value::Null) => {
+            p.repairable(
+                &format!("{path}.input"),
+                "\"input\" is null",
+                "treat the field as absent",
+            );
+            None
+        }
+        Some(v) => {
+            p.repairable(
+                &format!("{path}.input"),
+                format!("input must be a signal name, found {}", kind(v)),
+                "treat the field as absent",
+            );
+            None
+        }
+    }
+}
+
+const MODIFIER_KEYS: &[&str] = &["curve", "noise", "slosh", "steps", "clamp", "quantize"];
 
 fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
     let before = p.list.len();
@@ -693,6 +985,26 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
             let step = parse_interp(cm, &cpath, p);
             Some(Modifier::Curve { points, step })
         }
+        "noise" => {
+            let npath = format!("{path}.noise");
+            parse_noise(map.get("noise")?, false, &npath, p)
+                .map(|(_, amplitude, seed)| Modifier::Noise { amplitude, seed })
+        }
+        "slosh" => {
+            let spath = format!("{path}.slosh");
+            parse_slosh(map.get("slosh")?, false, &spath, p).map(
+                |(_, amplitude, period_s, seed, damping)| Modifier::Slosh {
+                    amplitude,
+                    period_s,
+                    seed,
+                    damping,
+                },
+            )
+        }
+        "steps" => {
+            let spath = format!("{path}.steps");
+            parse_steps(map.get("steps")?, &spath, p).map(|steps| Modifier::Steps { steps })
+        }
         "clamp" => parse_clamp(map.get("clamp")?, &format!("{path}.clamp"), p)
             .map(|(lo, hi)| Modifier::Clamp(lo, hi)),
         _ => parse_quantize(map.get("quantize")?, &format!("{path}.quantize"), p)
@@ -701,9 +1013,12 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
 }
 
 const SIGNAL_KEYS: &[&str] = &[
-    "const", "builtin", "ramp", "curve", "repeat", "then", "clamp", "quantize",
+    "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence", "repeat",
+    "hold", "then", "clamp", "quantize",
 ];
-const SIGNAL_FORMS: &[&str] = &["const", "builtin", "ramp", "curve"];
+const SIGNAL_FORMS: &[&str] = &[
+    "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold",
+];
 
 fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
     if v.is_number() {
@@ -723,10 +1038,17 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
             format!("use \"{}\"", forms[0]),
         );
     }
-    if map.contains_key("repeat") {
+    if map.contains_key("repeat") && !map.contains_key("sequence") {
         p.repairable(
             &format!("{path}.repeat"),
-            "\"repeat\" belongs inside \"ramp\"",
+            "\"repeat\" belongs inside \"ramp\" or next to \"sequence\"",
+            "ignore the field",
+        );
+    }
+    if map.contains_key("base") && !map.contains_key("steps") {
+        p.repairable(
+            &format!("{path}.base"),
+            "\"base\" belongs next to \"steps\"",
             "ignore the field",
         );
     }
@@ -776,6 +1098,80 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
                 seconds,
                 repeat,
             }
+        }
+        Some("noise") => {
+            let npath = format!("{path}.noise");
+            let (input, amplitude, seed) = parse_noise(map.get("noise")?, true, &npath, p)?;
+            Signal::Noise {
+                input,
+                amplitude,
+                seed,
+            }
+        }
+        Some("slosh") => {
+            let spath = format!("{path}.slosh");
+            let (input, amplitude, period_s, seed, damping) =
+                parse_slosh(map.get("slosh")?, true, &spath, p)?;
+            Signal::Slosh {
+                input,
+                amplitude,
+                period_s,
+                seed,
+                damping,
+            }
+        }
+        Some("steps") => {
+            let steps = parse_steps(map.get("steps")?, &format!("{path}.steps"), p)?;
+            let base = match map.get("base") {
+                None => None,
+                Some(Value::String(name)) => Some(Box::new(SignalOrName::Name(name.clone()))),
+                Some(n) if n.is_number() => Some(Box::new(SignalOrName::Signal(Signal::Const(
+                    number(n, &format!("{path}.base"), p)?,
+                )))),
+                Some(other) => parse_signal(other, &format!("{path}.base"), p)
+                    .map(|s| Box::new(SignalOrName::Signal(s))),
+            };
+            Signal::Steps { base, steps }
+        }
+        Some("sequence") => {
+            let spath = format!("{path}.sequence");
+            let seq = map.get("sequence")?;
+            let Some(arr) = seq.as_array() else {
+                p.fatal(
+                    &spath,
+                    format!("sequence must be an array, found {}", kind(seq)),
+                );
+                return None;
+            };
+            if arr.is_empty() {
+                p.repairable(&spath, "sequence is empty", "use the constant 0");
+            }
+            let mut values = Vec::new();
+            for (i, item) in arr.iter().enumerate() {
+                match number(item, &format!("{spath}[{i}]"), p) {
+                    Some(v) => values.push(v),
+                    None => p.soften_last("drop this value"),
+                }
+            }
+            Signal::Sequence {
+                values,
+                repeat: opt_bool(map, "repeat", true, path, p),
+            }
+        }
+        Some("hold") => {
+            let hpath = format!("{path}.hold");
+            let hm = object(map.get("hold")?, &hpath, p)?;
+            known_keys(hm, &["signal", "seconds"], &hpath, p);
+            let signal = req_string(hm, "signal", &hpath, p)?;
+            let seconds = req_number(hm, "seconds", &hpath, p)?;
+            if seconds <= 0.0 {
+                p.repairable(
+                    &format!("{hpath}.seconds"),
+                    format!("hold seconds must be greater than 0, found {seconds}"),
+                    "use 1",
+                );
+            }
+            Signal::Hold { signal, seconds }
         }
         Some("curve") => {
             let cpath = format!("{path}.curve");
@@ -1023,6 +1419,15 @@ fn parse_unit_inner(
                         };
                         let before = p.list.len();
                         match parse_reply(reply, Some(&[0x01, pid]), limits, &rpath, p) {
+                            Some(reply) if contains_lines(&reply) => {
+                                // A mode 01 value is part of a "41 <pid>"
+                                // answer, which has no raw line form.
+                                p.repairable(
+                                    &rpath,
+                                    "lines cannot be a mode 01 value",
+                                    "ignore the value",
+                                );
+                            }
                             Some(reply) => {
                                 mode01.values.insert(pid, reply);
                             }
@@ -1154,14 +1559,33 @@ fn parse_request(
 fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
     match signal {
         Signal::Curve { input, .. } => out.push(input.clone()),
+        Signal::Noise {
+            input: Some(input), ..
+        }
+        | Signal::Slosh {
+            input: Some(input), ..
+        } => out.push(input.clone()),
+        Signal::Hold { signal, .. } => out.push(signal.clone()),
+        Signal::Steps {
+            base: Some(base), ..
+        } => match base.as_ref() {
+            SignalOrName::Name(name) => out.push(name.clone()),
+            SignalOrName::Signal(s) => collect_signal_refs(s, out),
+        },
         Signal::Chain { base, .. } => collect_signal_refs(base, out),
         _ => {}
     }
 }
 
 fn collect_reply_refs(reply: &Reply, out: &mut Vec<String>) {
-    if let Reply::Signal { signal, .. } = reply {
-        out.push(signal.clone());
+    match reply {
+        Reply::Signal { signal, .. } => out.push(signal.clone()),
+        Reply::Sequence { replies, .. } => {
+            for r in replies {
+                collect_reply_refs(r, out);
+            }
+        }
+        _ => {}
     }
 }
 
@@ -1181,6 +1605,246 @@ const BUILTINS: &[&str] = &[
     "odometer",
     "distance_km",
 ];
+
+const EVENT_KEYS: &[&str] = &[
+    "at_s",
+    "at_request",
+    "disconnect",
+    "cable_off",
+    "dtc",
+    "silence",
+    "delay",
+    "set_signal",
+    "raw_line",
+];
+const EVENT_ACTIONS: &[&str] = &[
+    "disconnect",
+    "cable_off",
+    "dtc",
+    "silence",
+    "delay",
+    "set_signal",
+    "raw_line",
+];
+
+/// Largest adapter delay an event may set, in milliseconds (one hour).
+const MAX_DELAY_MS: f64 = 3_600_000.0;
+
+/// A seconds field of an event action: finite and not negative.
+fn event_seconds(map: &Map<String, Value>, key: &str, path: &str, p: &mut Problems) -> Option<f64> {
+    let v = req_number(map, key, path, p)?;
+    if v < 0.0 {
+        p.repairable(
+            &format!("{path}.{key}"),
+            format!("{key} must not be negative, found {v}"),
+            "use 0",
+        );
+        return Some(0.0);
+    }
+    Some(v)
+}
+
+/// The optional "unit" of an event action.
+fn event_unit(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<String> {
+    req_string(map, "unit", path, p)
+}
+
+fn parse_event(v: &Value, index: usize, p: &mut Problems) -> Option<Event> {
+    let path = format!("events[{index}]");
+    let before = p.list.len();
+    let event = parse_event_inner(v, &path, p);
+    if event.is_none() {
+        for problem in p.list.iter_mut().skip(before) {
+            if problem.repair.is_none() {
+                problem.repair = Some("drop the event".to_string());
+            }
+        }
+    }
+    event
+}
+
+fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
+    let map = object(v, path, p)?;
+    known_keys(map, EVENT_KEYS, path, p);
+    let mut triggers = Vec::new();
+    if let Some(v) = map.get("at_s") {
+        match number(v, &format!("{path}.at_s"), p) {
+            Some(t) if t < 0.0 => {
+                p.repairable(
+                    &format!("{path}.at_s"),
+                    format!("at_s must not be negative, found {t}"),
+                    "fire the event at the start",
+                );
+                triggers.push(Trigger::AtS(0.0));
+            }
+            Some(t) => triggers.push(Trigger::AtS(t)),
+            None => {
+                p.soften_last("drop the event");
+                return None;
+            }
+        }
+    }
+    if let Some(v) = map.get("at_request") {
+        let at = &format!("{path}.at_request");
+        match number(v, at, p) {
+            Some(n) if n < 0.0 || n.fract() != 0.0 || n > u64::MAX as f64 => {
+                p.repairable(
+                    at,
+                    format!("at_request must be a whole number that is not negative, found {n}"),
+                    "use the nearest whole number that is not negative",
+                );
+                triggers.push(Trigger::AtRequest(n.max(0.0).round() as u64));
+            }
+            Some(n) => triggers.push(Trigger::AtRequest(n as u64)),
+            None => {
+                p.soften_last("drop the event");
+                return None;
+            }
+        }
+    }
+    if triggers.len() != 1 {
+        p.fatal(
+            path,
+            format!(
+                "an event needs exactly one trigger (at_s or at_request), found {}",
+                triggers.len()
+            ),
+        );
+        return None;
+    }
+    let trigger = triggers.remove(0);
+
+    let actions: Vec<&str> = EVENT_ACTIONS
+        .iter()
+        .copied()
+        .filter(|k| map.contains_key(*k))
+        .collect();
+    if actions.len() != 1 {
+        p.fatal(
+            path,
+            format!(
+                "an event needs exactly one action ({}), found {}",
+                EVENT_ACTIONS.join(", "),
+                actions.len()
+            ),
+        );
+        return None;
+    }
+    let key = actions[0];
+    let apath = format!("{path}.{key}");
+    let value = map.get(key)?;
+    let action = match key {
+        "disconnect" => {
+            let dm = object(value, &apath, p)?;
+            known_keys(dm, &["seconds"], &apath, p);
+            Action::Disconnect {
+                seconds: event_seconds(dm, "seconds", &apath, p)?,
+            }
+        }
+        "cable_off" => {
+            if !opt_bool_value(value, true, &apath, p) {
+                p.repairable(&apath, "cable_off is false", "drop the event");
+                return None;
+            }
+            Action::CableOff
+        }
+        "dtc" => {
+            let dm = object(value, &apath, p)?;
+            known_keys(
+                dm,
+                &["unit", "add_stored", "add_pending", "remove"],
+                &apath,
+                p,
+            );
+            let unit = event_unit(dm, &apath, p)?;
+            let mut code = |key: &str| -> Option<String> {
+                dm.get(key)
+                    .and_then(|v| parse_dtc_code(v, &format!("{apath}.{key}"), p))
+            };
+            let add_stored = code("add_stored");
+            let add_pending = code("add_pending");
+            let remove = code("remove");
+            if add_stored.is_none() && add_pending.is_none() && remove.is_none() {
+                p.repairable(
+                    &apath,
+                    "dtc changes no code (add_stored, add_pending or remove)",
+                    "drop the event",
+                );
+                return None;
+            }
+            Action::Dtc {
+                unit,
+                add_stored,
+                add_pending,
+                remove,
+            }
+        }
+        "silence" => {
+            let sm = object(value, &apath, p)?;
+            known_keys(sm, &["unit", "seconds"], &apath, p);
+            Action::Silence {
+                unit: event_unit(sm, &apath, p)?,
+                seconds: event_seconds(sm, "seconds", &apath, p)?,
+            }
+        }
+        "delay" => {
+            let dm = object(value, &apath, p)?;
+            known_keys(dm, &["unit", "ms"], &apath, p);
+            let unit = event_unit(dm, &apath, p)?;
+            let mut ms = req_number(dm, "ms", &apath, p)?;
+            if ms < 0.0 {
+                p.repairable(
+                    &format!("{apath}.ms"),
+                    format!("ms must not be negative, found {ms}"),
+                    "use 0",
+                );
+                ms = 0.0;
+            } else if ms > MAX_DELAY_MS {
+                p.repairable(
+                    &format!("{apath}.ms"),
+                    format!("ms must not be greater than {MAX_DELAY_MS}, found {ms}"),
+                    format!("use {MAX_DELAY_MS}"),
+                );
+                ms = MAX_DELAY_MS;
+            }
+            Action::Delay { unit, ms }
+        }
+        "set_signal" => {
+            let sm = object(value, &apath, p)?;
+            known_keys(sm, &["signal", "value"], &apath, p);
+            Action::SetSignal {
+                signal: req_string(sm, "signal", &apath, p)?,
+                value: req_number(sm, "value", &apath, p)?,
+            }
+        }
+        _ => {
+            let Some(line) = value.as_str() else {
+                p.fatal(
+                    &apath,
+                    format!("raw_line must be a string, found {}", kind(value)),
+                );
+                return None;
+            };
+            Action::RawLine(line.to_string())
+        }
+    };
+    Some(Event { trigger, action })
+}
+
+/// A boolean that is written directly, not as a field.
+fn opt_bool_value(v: &Value, default: bool, path: &str, p: &mut Problems) -> bool {
+    match v {
+        Value::Bool(b) => *b,
+        other => {
+            p.repairable(
+                path,
+                format!("expected true or false, found {}", kind(other)),
+                format!("use {default}"),
+            );
+            default
+        }
+    }
+}
 
 fn builtin_name(signal: &Signal) -> Option<&str> {
     match signal {
@@ -1447,6 +2111,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "format",
             "id",
             "name",
+            "seed",
             "protocol",
             "protocols",
             "battery_volts",
@@ -1454,6 +2119,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "bus_init",
             "units",
             "signals",
+            "events",
         ],
         "pack",
         &mut p,
@@ -1488,6 +2154,10 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             ),
         }
     }
+    let seed = match map.get("seed") {
+        None => None,
+        Some(v) => parse_seed(v, "pack.seed", &mut p),
+    };
     let mut protocols = Vec::new();
     if let Some(pr) = map.get("protocol")
         && let Some(protocol) = parse_protocol_value(pr, "pack.protocol", &mut p)
@@ -1631,6 +2301,47 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             ),
         }
     }
+    let mut events = Vec::new();
+    if let Some(e) = map.get("events") {
+        match e.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    if let Some(event) = parse_event(item, i, &mut p) {
+                        events.push(event);
+                    }
+                }
+            }
+            None => p.repairable(
+                "pack.events",
+                format!("expected an array, found {}", kind(e)),
+                "ignore the events",
+            ),
+        }
+    }
+    for (i, event) in events.iter().enumerate() {
+        match &event.action {
+            Action::Dtc { unit, .. }
+            | Action::Silence { unit, .. }
+            | Action::Delay { unit, .. }
+                if !units.iter().any(|u| &u.name == unit) =>
+            {
+                p.repairable(
+                    &format!("events[{i}]"),
+                    format!("event names unknown unit \"{unit}\""),
+                    "the event does nothing",
+                );
+            }
+            Action::SetSignal { signal, .. } if !signals.contains_key(signal) => {
+                p.repairable(
+                    &format!("events[{i}].set_signal.signal"),
+                    format!("event names unknown signal \"{signal}\""),
+                    "the event does nothing",
+                );
+            }
+            _ => {}
+        }
+    }
+
     let mut refs = Vec::new();
     for signal in signals.values() {
         collect_signal_refs(signal, &mut refs);
@@ -1681,12 +2392,14 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         pack: VehiclePack {
             id,
             name,
+            seed,
             protocols,
             battery_volts,
             vin,
             bus_init,
             units,
             signals,
+            events,
         },
         problems: p.list,
     })

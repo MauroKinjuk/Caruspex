@@ -1,5 +1,6 @@
-//! The runtime of a vehicle pack: requests and signals.
+//! The runtime of a vehicle pack: requests, signals and events.
 
+use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use super::model::*;
@@ -17,6 +18,24 @@ pub enum Source {
 pub struct BusReply {
     pub source: Source,
     pub payload: Vec<u8>,
+    pub delay_ms: f64,
+    pub raw_lines: Option<Vec<String>>,
+}
+
+/// What a reply produces: payload bytes, or raw lines printed as written.
+#[derive(Clone, Debug)]
+enum Rendered {
+    Payload(Vec<u8>),
+    Lines(Vec<String>),
+}
+
+/// True when a reply is fixed bytes, also when a sequence picks fixed bytes.
+fn fixed_bytes(reply: &Reply) -> bool {
+    match reply {
+        Reply::Bytes(_) => true,
+        Reply::Sequence { replies, .. } => replies.iter().any(fixed_bytes),
+        _ => false,
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -24,22 +43,40 @@ struct UnitState {
     stored: Vec<String>,
     pending: Vec<String>,
     permanent: Vec<String>,
-    /// Mode 04 was received: a fixed PID 01 value then shows MIL off and
-    /// no stored codes, as the fault memory is empty.
-    cleared: bool,
+    silent_until: f64,
+    delay_ms: f64,
+}
+
+#[derive(Clone, Debug)]
+struct EventState {
+    done: bool,
 }
 
 #[derive(Clone, Debug)]
 pub struct PackRuntime {
     pub pack: Arc<VehiclePack>,
+    pub seed: u64,
+    pub request_count: u64,
     units: Vec<UnitState>,
+    events: Vec<EventState>,
+    overrides: BTreeMap<String, f64>,
+    sequences: BTreeMap<String, usize>,
+    /// How often each sequence signal was read, by signal name.
+    signal_sequences: std::cell::RefCell<BTreeMap<String, usize>>,
+    processed_second: i64,
+    pub disconnected_until: f64,
+    pub cable_off: bool,
+    /// The connection saw the pack disconnect, so the run may continue after
+    /// the reconnect.
+    pub ended_by_pack_disconnect: bool,
+    pub pending_raw: Vec<String>,
     pub opened_protocol: Option<Protocol>,
     pub bus_init_sent: bool,
     engine_start: f64,
 }
 
 impl PackRuntime {
-    pub fn new(pack: Arc<VehiclePack>, engine_start: f64) -> Self {
+    pub fn new(pack: Arc<VehiclePack>, seed: u64, engine_start: f64) -> Self {
         let units = pack
             .units
             .iter()
@@ -47,16 +84,41 @@ impl PackRuntime {
                 stored: u.dtcs.stored.clone(),
                 pending: u.dtcs.pending.clone(),
                 permanent: u.dtcs.permanent.clone(),
-                cleared: false,
+                silent_until: f64::NEG_INFINITY,
+                delay_ms: 0.0,
             })
+            .collect();
+        let events = pack
+            .events
+            .iter()
+            .map(|_| EventState { done: false })
             .collect();
         PackRuntime {
             pack,
+            seed,
+            request_count: 0,
             units,
+            events,
+            overrides: BTreeMap::new(),
+            sequences: BTreeMap::new(),
+            signal_sequences: std::cell::RefCell::new(BTreeMap::new()),
+            processed_second: 0,
+            disconnected_until: f64::NEG_INFINITY,
+            cable_off: false,
+            ended_by_pack_disconnect: false,
+            pending_raw: Vec::new(),
             opened_protocol: None,
             bus_init_sent: false,
             engine_start,
         }
+    }
+
+    pub fn lost(&mut self, t: f64) -> bool {
+        self.advance_time(t);
+        if !self.cable_off && t < self.disconnected_until {
+            self.ended_by_pack_disconnect = true;
+        }
+        self.cable_off || t < self.disconnected_until
     }
 
     /// The protocol the adapter opened, or the pack's first protocol.
@@ -67,19 +129,140 @@ impl PackRuntime {
     fn ctx(&self, t: f64) -> SignalCtx<'_> {
         SignalCtx {
             t,
+            request_count: self.request_count,
+            seed: self.seed,
             engine_start: self.engine_start,
+            overrides: &self.overrides,
             signals: &self.pack.signals,
+            signal_sequences: &self.signal_sequences,
         }
     }
 
-    fn signal(&self, name: &str, t: f64) -> f64 {
+    pub fn signal(&self, name: &str, t: f64) -> f64 {
         eval_named(name, &self.ctx(t), 0)
     }
 
-    fn render_reply(&self, reply: &Reply, t: f64) -> Option<Vec<u8>> {
+    fn unit_index(&self, name: &str) -> Option<usize> {
+        self.pack.units.iter().position(|u| u.name == name)
+    }
+
+    fn apply(&mut self, index: usize, t: f64) {
+        let action = self.pack.events[index].action.clone();
+        match action {
+            Action::Disconnect { seconds } => {
+                self.disconnected_until = t + seconds;
+            }
+            Action::CableOff => self.cable_off = true,
+            Action::Dtc {
+                unit,
+                add_stored,
+                add_pending,
+                remove,
+            } => {
+                if let Some(i) = self.unit_index(&unit) {
+                    let state = &mut self.units[i];
+                    if let Some(code) = add_stored
+                        && !state.stored.contains(&code)
+                    {
+                        state.stored.push(code);
+                    }
+                    if let Some(code) = add_pending
+                        && !state.pending.contains(&code)
+                    {
+                        state.pending.push(code);
+                    }
+                    if let Some(code) = remove {
+                        state.stored.retain(|c| c != &code);
+                        state.pending.retain(|c| c != &code);
+                    }
+                }
+            }
+            Action::Silence { unit, seconds } => {
+                if let Some(i) = self.unit_index(&unit) {
+                    self.units[i].silent_until = t + seconds;
+                }
+            }
+            Action::Delay { unit, ms } => {
+                if let Some(i) = self.unit_index(&unit) {
+                    self.units[i].delay_ms = ms;
+                }
+            }
+            Action::SetSignal { signal, value } => {
+                self.overrides.insert(signal, value);
+            }
+            Action::RawLine(line) => self.pending_raw.push(line),
+        }
+    }
+
+    /// Process one-second ticks up to time `t`.
+    pub fn advance_time(&mut self, t: f64) {
+        let target = t.floor() as i64;
+        while self.processed_second < target {
+            self.processed_second += 1;
+            let tick_t = self.processed_second as f64;
+            self.fire_deterministic_time(tick_t);
+        }
+        self.fire_deterministic_time(t);
+    }
+
+    fn fire_deterministic_time(&mut self, t: f64) {
+        for i in 0..self.pack.events.len() {
+            if let Trigger::AtS(at) = self.pack.events[i].trigger
+                && !self.events[i].done
+                && t >= at
+            {
+                self.apply(i, t);
+                self.events[i].done = true;
+            }
+        }
+    }
+
+    fn on_request(&mut self, t: f64) {
+        self.advance_time(t);
+        self.request_count += 1;
+        let count = self.request_count;
+        for i in 0..self.pack.events.len() {
+            if let Trigger::AtRequest(at) = self.pack.events[i].trigger
+                && !self.events[i].done
+                && count >= at
+            {
+                self.apply(i, t);
+                self.events[i].done = true;
+            }
+        }
+    }
+
+    fn next_sequence(&mut self, key: &str, len: usize, repeat: bool) -> Option<usize> {
+        if len == 0 {
+            return None;
+        }
+        let slot = self.sequences.entry(key.to_string()).or_insert(0);
+        let index = *slot;
+        if index >= len {
+            if repeat {
+                *slot = 1;
+                return Some(0);
+            }
+            return Some(len - 1);
+        }
+        *slot = index + 1;
+        Some(index)
+    }
+
+    /// Renders a reply in the one form it produces: payload bytes, or raw
+    /// lines. Raw lines come out of a sequence the same way as from a
+    /// top-level rule. None means no answer (NO DATA).
+    fn render_reply(&mut self, reply: &Reply, key: &str, t: f64) -> Option<Rendered> {
         match reply {
-            Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
+            Reply::Bytes(b) | Reply::Negative(b) => Some(Rendered::Payload(b.clone())),
             Reply::NoData | Reply::None => None,
+            Reply::Lines(lines) => {
+                if lines.is_empty() {
+                    None
+                } else {
+                    Some(Rendered::Lines(lines.clone()))
+                }
+            }
             Reply::Signal {
                 prefix,
                 signal,
@@ -88,7 +271,12 @@ impl PackRuntime {
                 let value = self.signal(signal, t);
                 let mut out = prefix.clone();
                 out.extend(encode_value(value, *encode));
-                Some(out)
+                Some(Rendered::Payload(out))
+            }
+            Reply::Sequence { replies, repeat } => {
+                let index = self.next_sequence(key, replies.len(), *repeat)?;
+                let chosen = replies[index].clone();
+                self.render_reply(&chosen, &format!("{key}/{index}"), t)
             }
         }
     }
@@ -146,12 +334,16 @@ impl PackRuntime {
         data: &[u8],
         t: f64,
     ) -> Vec<BusReply> {
+        self.on_request(t);
         if data.is_empty() {
             return Vec::new();
         }
         let functional = self.is_functional(protocol, header);
         let mut replies = Vec::new();
         for i in 0..self.pack.units.len() {
+            if t < self.units[i].silent_until {
+                continue;
+            }
             let unit = self.pack.units[i].clone();
             let addressed = Self::header_matches(header, &unit.request_header);
             let rule_header = unit.requests.iter().any(|rule| {
@@ -180,6 +372,7 @@ impl PackRuntime {
         t: f64,
     ) -> Option<BusReply> {
         let physical = Self::header_matches(header, &unit.request_header);
+        let delay = self.units[index].delay_ms;
         let source = self.source_of(protocol, unit);
 
         // A request that is defined only for another header is not answered
@@ -203,7 +396,7 @@ impl PackRuntime {
         }
 
         // Explicit request rules first.
-        for rule in &unit.requests {
+        for (ri, rule) in unit.requests.iter().enumerate() {
             if rule.request != data {
                 continue;
             }
@@ -215,12 +408,26 @@ impl PackRuntime {
             if matches!(rule.reply, Reply::None) {
                 return None;
             }
-            let payload = self.render_reply(&rule.reply, t)?;
-            return Some(BusReply { source, payload });
+            let key = format!("{}:{ri}", unit.name);
+            let (payload, raw_lines) = match self.render_reply(&rule.reply, &key, t)? {
+                Rendered::Payload(payload) => (payload, None),
+                Rendered::Lines(lines) => (Vec::new(), Some(lines)),
+            };
+            return Some(BusReply {
+                source,
+                payload,
+                delay_ms: delay,
+                raw_lines,
+            });
         }
 
         let payload = self.standard(index, unit, data, t, physical)?;
-        Some(BusReply { source, payload })
+        Some(BusReply {
+            source,
+            payload,
+            delay_ms: delay,
+            raw_lines: None,
+        })
     }
 
     fn standard(
@@ -251,7 +458,6 @@ impl PackRuntime {
             0x04 => {
                 self.units[index].stored.clear();
                 self.units[index].pending.clear();
-                self.units[index].cleared = true;
                 Some(vec![0x44])
             }
             0x09 => self.mode09(data),
@@ -345,14 +551,22 @@ impl PackRuntime {
             return Some(vec![0x01, mil | stored.len() as u8, 0x07, 0xE5, 0x00]);
         }
         let reply = unit.mode01.values.get(&pid)?.clone();
-        let mut body = self.render_reply(&reply, t)?;
+        let key = format!("{}:01:{pid:02X}", unit.name);
+        // lines as a mode 01 value is refused by the loader.
+        let mut body = match self.render_reply(&reply, &key, t)? {
+            Rendered::Payload(body) => body,
+            Rendered::Lines(_) => return None,
+        };
         if pid == 0x01
-            && self.units[index].cleared
-            && matches!(reply, Reply::Bytes(_))
+            && fixed_bytes(&reply)
             && let Some(first) = body.first_mut()
         {
-            // MIL off, stored DTC count 0.
-            *first = 0;
+            // The MIL bit and the stored code count follow the stored codes
+            // as they are now: after mode 04, after every event, and from the
+            // start. The other bits (readiness) stay as the pack wrote them.
+            let stored = self.units[index].stored.len().min(0x7F) as u8;
+            let mil = if stored == 0 { 0 } else { 0x80 };
+            *first = mil | stored;
         }
         let mut out = vec![pid];
         out.extend(body);

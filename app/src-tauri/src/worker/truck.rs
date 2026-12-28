@@ -283,6 +283,10 @@ impl Worker {
     /// The demo truck, warm and on its drive cycle.
     pub(super) fn open_demo_truck(&mut self, kbit: u32) {
         self.busy(true);
+        // The demo truck is another vehicle: a saved pack run is forgotten,
+        // and so is the seed a pack resolved.
+        self.demo_session.reset();
+        crate::demo_choice::set_resolved(None);
         self.set_elm_log();
         self.begin_connect(LinkKind::Usb);
         self.route = ConnectRoute {
