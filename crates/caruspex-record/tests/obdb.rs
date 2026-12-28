@@ -940,6 +940,13 @@ fn newer_nissan_and_the_renault_battery_ask_the_right_unit() {
             assert_eq!(p.response, "18DAF1DB", "{repo} {}", p.request);
         }
     }
+    // Requests with Toyota formulas that the recorded Suzuki refuse.
+    for repo in ["Suzuki-Splash", "Suzuki-Jimny", "Suzuki-Vitara"] {
+        assert!(!ids(repo, 2016).iter().any(|p| p.request == "2101"));
+    }
+    assert!(ids("Suzuki-SX4", 2010).iter().any(|p| p.request == "2121"));
+    let packs = obdb_packs_for("Suzuki", "Grand Vitara", 2008);
+    assert!(!packs.iter().any(|p| p.repo == "Suzuki-XL7"));
 }
 
 // Recorded by OBDb on an EX30 of 2024 (FALLBACK in tools/gen_obdb.py).

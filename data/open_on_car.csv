@@ -22,7 +22,8 @@ PSA;e-208: battery current 6B4 22 D816;OBDb raw/64 minus 1200 A, evDash (76800 m
 PSA;e-208: 6A2 22 D8EF;OBDb calls it battery temperature, evDash outside temperature.
 PSA;207, 2008, 3008, 5008: speed 6A2 22 D402 divided by 10;on the 208 and e-208 by 128, only these two are recorded.
 Renault;Captur, Symbioz: rest voltage 22 9005;divided by 10 as on the R5 and the Clio, whose answers show that; of these two there is no answer.
-Suzuki;Vitara, Baleno, XL7, Jimny: requests 21 01, 21 03 to 21 06, 21 24, 21 51, 21 82, 21 85, 21 DA;no recorded answer.
+Suzuki;Vitara from 2015, request 21 00;tried on one car of 2021 by its author, no recorded answer.
+Suzuki;Vitara, Baleno, XL7: requests 21 21, 21 25, 21 45;left out: no recorded answer, and the Swift and Jimny answer FF only.
 Tesla;Model 3 and Y: energy full and remaining 0x352;checked on recordings of 2022 and 2025; the layout of 2019 (10 bits) is known from one test frame only and is not read.
 Tesla;Model 3 and Y: display state of charge 0x292;two sources name the fields in reverse order.
 Tesla;Model S and X: doors 0x318;opendbc and OVMS name left and right swapped.

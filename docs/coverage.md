@@ -10,7 +10,7 @@ Written by `tools/coverage.py` from the files in the repo, do not edit by hand. 
 | Generations built in 2024 or later | 2,089 |
 | Model years (generation times build year, up to 2027) | 64,538 |
 | OBDb: cars with values | 649 |
-| OBDb: values | 199,741 |
+| OBDb: values | 199,050 |
 
 ## Overview
 
@@ -251,7 +251,8 @@ Values where the sources contradict each other or no answer from a real car is r
 | PSA | e-208: 6A2 22 D8EF | OBDb calls it battery temperature, evDash outside temperature. |
 | PSA | 207, 2008, 3008, 5008: speed 6A2 22 D402 divided by 10 | on the 208 and e-208 by 128, only these two are recorded. |
 | Renault | Captur, Symbioz: rest voltage 22 9005 | divided by 10 as on the R5 and the Clio, whose answers show that; of these two there is no answer. |
-| Suzuki | Vitara, Baleno, XL7, Jimny: requests 21 01, 21 03 to 21 06, 21 24, 21 51, 21 82, 21 85, 21 DA | no recorded answer. |
+| Suzuki | Vitara from 2015, request 21 00 | tried on one car of 2021 by its author, no recorded answer. |
+| Suzuki | Vitara, Baleno, XL7: requests 21 21, 21 25, 21 45 | left out: no recorded answer, and the Swift and Jimny answer FF only. |
 | Tesla | Model 3 and Y: energy full and remaining 0x352 | checked on recordings of 2022 and 2025; the layout of 2019 (10 bits) is known from one test frame only and is not read. |
 | Tesla | Model 3 and Y: display state of charge 0x292 | two sources name the fields in reverse order. |
 | Tesla | Model S and X: doors 0x318 | opendbc and OVMS name left and right swapped. |
@@ -11318,7 +11319,7 @@ Share of generations with data; empty where the question does not apply.
 | Swift AZH | from 2024 | yes | yes | no | yes | no | yes | partly |
 | Vitara ET | 1988 to 1998 | yes | no | no | yes |  | yes | no |
 | Grand Vitara FT | 1998 to 2005 | yes | no | no | no |  | yes | no |
-| Grand Vitara JT | 2005 to 2015 | yes | no | no | partly | no | yes | partly |
+| Grand Vitara JT | 2005 to 2015 | yes | no | no | no | no | yes | partly |
 | Vitara LY | from 2015 | yes | yes | no | yes | no | yes | partly |
 | e Vitara I | from 2025 | yes | yes |  | no | no | yes | partly |
 | X-90 LB | 1995 to 1998 | yes | yes | no | no |  | yes | no |
@@ -11345,7 +11346,7 @@ Share of generations with data; empty where the question does not apply.
 | Forenza JD5 | 2004 to 2008 | yes | no | no | no | no | yes | no |
 | Reno JD6 | 2005 to 2008 | yes | no | no | no | no | yes | no |
 | Verona VJ | 2004 to 2006 | yes | no | no | no |  | yes | no |
-| XL7 DA | 2007 to 2009 | yes | no | no | no | no | yes | no |
+| XL7 DA | 2007 to 2009 | yes | no | no | yes | no | yes | no |
 | Equator AD | 2009 to 2012 | yes | no | no | no | no | yes | no |
 | Suzulight SS | 1955 to 1959 |  | no | no |  |  |  |  |
 | Suzulight TL | 1959 to 1969 |  | no | no |  |  |  |  |
@@ -11458,13 +11459,13 @@ Share of generations with data; empty where the question does not apply.
 | Eeco I | from 2010 | no | no | no | no | no | yes | no |
 | Ertiga I | 2012 to 2018 | no | no | no | no | no | yes | no |
 | Ertiga II | from 2018 | no | no | no | no | no | yes | no |
-| XL6 I | from 2019 | no | no | no | no | no | yes | no |
+| XL6 I | from 2019 | no | no | no | yes | no | yes | no |
 | Ciaz I | 2014 to 2025 | no | no | no | no | no | yes | no |
 | Celerio III | from 2021 | no | no | no | no | no | yes | no |
 | Brezza I | 2016 to 2022 | no | no | no | no | no | yes | no |
 | Brezza II | from 2022 | no | no | no | no | no | yes | no |
 | S-Presso I | from 2019 | no | no | no | no | no | yes | no |
-| Grand Vitara 2022 | from 2022 | no | no | no | yes | no | yes | no |
+| Grand Vitara 2022 | from 2022 | no | no | no | no | no | yes | no |
 | Invicto I | from 2023 | no | no | no | no | no | yes | no |
 | Victoris I | from 2025 | no | no | no | no | no | yes | no |
 | Super Carry (India) I | from 2017 | no | no | no | no | no | yes | no |

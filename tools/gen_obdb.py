@@ -1135,6 +1135,8 @@ _GX_YEARS = {"from": 2019, "to": 2011}
 COMMAND_YEARS: dict[tuple[str, str, str], dict | None] = {
     ("Toyota-Hiace", "7E0", "2101"): None, ("Toyota-RAV4-Hybrid", "7E0", "2101"): None,
     ("Lexus-GX", "7E0", "2101"): _GX_YEARS, ("Lexus-GX-460", "7E0", "2101"): _GX_YEARS,
+    # Tried on one Vitara of 2021, not on the one of the years to 1998.
+    ("Suzuki-Vitara", "7E0", "2100"): {"from": 2015},
 }
 
 # Commands that OBDb asks the wrong unit for, or whose answer it expects at the
@@ -1159,6 +1161,22 @@ COMMAND_FIXES: dict[tuple[str, str, str], dict | None] = {
     # sets and in the recorded answers of the ZOE and the Scenic, not at DA.
     **{(f"Renault-{_model}", "DADB", _request): {"rax": "DAF1DB"}
        for _model in ("Captur", "Clio", "Symbioz") for _request in ("229002", "229003", "2291C8")},
+    # Formulas of Toyota at Suzuki. OBDb's lists of what a recorded car
+    # supports have ten of these requests as refused by the Splash of 2014, the
+    # Jimny of 2022 and 2025, the SX4 of 2010 and the Swift of four years. The
+    # Baleno, Vitara and XL7 have the same formulas and no recording.
+    **{(f"Suzuki-{_model}", "7E0", f"21{_id}"): None
+       for _model in ("Splash", "Jimny", "Baleno", "Vitara", "XL7")
+       for _id in ("01", "03", "04", "05", "06", "24", "51", "82", "85", "DA")},
+    # Refused by the Splash too, and raw bytes with a unit (coolant without
+    # the 40 degrees, engine speed without the quarter).
+    ("Suzuki-Splash", "7DF", "2100"): None,
+    # Answered with FF only by the Splash of 2014, the Jimny of 2022 and the
+    # Swift of 2019 and 2020: every switch on, 6375 1/min. The SX4 of 2010
+    # does send values to the first two and the Splash to 21 45.
+    **{(f"Suzuki-{_model}", "7E0", f"21{_id}"): None
+       for _model in ("Splash", "Jimny", "Swift", "Baleno", "Vitara", "XL7")
+       for _id in ("21", "25", "45") if (_model, _id) != ("Splash", "45")},
 }
 
 
@@ -2863,7 +2881,7 @@ def impossible_text() -> str:
         return ", ".join(sorted({f"{header} {request[:2]} {request[2:]}" for (header, request, _, _), bounds
                                  in IMPOSSIBLE.items() if (bounds is not None) == kept}))
     years = ", ".join(sorted({repo for repo, _, _ in COMMAND_YEARS}))
-    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 01 of {years} only for some years or not at all. COMMAND_FIXES: {', '.join(sorted({repo for repo, _, _ in COMMAND_FIXES}))}, another unit or answer address, or left out. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
+    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 00 or 21 01 of {years} only for some years or not at all. COMMAND_FIXES: {', '.join(sorted({repo for repo, _, _ in COMMAND_FIXES}))}, some requests to another unit or with another answer address, or left out. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
 
 
 def corrections_text() -> str:
