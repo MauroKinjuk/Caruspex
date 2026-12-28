@@ -430,5 +430,53 @@
    "id": "Mobil ini melaporkan sendiri level bahan bakarnya.",
    "he": "הרכב מדווח בעצמו על מפלס הדלק."
   }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Über diese Verbindung kann Caruspex den Tankstand nicht suchen. Das geht nur bei Autos, die auf OBD antworten.",
+  "en": "Caruspex cannot search for the fuel level over this connection. It only works with cars that answer OBD.",
+  "tr": {
+   "es": "Caruspex no puede buscar el nivel de combustible por esta conexión. Solo funciona con coches que responden a OBD.",
+   "fr": "Caruspex ne peut pas chercher le niveau de carburant par cette connexion. Cela ne marche qu'avec les voitures qui répondent en OBD.",
+   "pt": "O Caruspex não consegue procurar o nível de combustível por esta ligação. Só funciona com carros que respondem a OBD.",
+   "it": "Caruspex non può cercare il livello del carburante con questo collegamento. Funziona solo con le auto che rispondono all'OBD.",
+   "nl": "Via deze verbinding kan Caruspex het brandstofniveau niet zoeken. Dat gaat alleen bij auto's die op OBD antwoorden.",
+   "pl": "Przez to połączenie Caruspex nie może szukać poziomu paliwa. Działa to tylko w samochodach, które odpowiadają na OBD.",
+   "cs": "Přes toto připojení Caruspex nemůže hledat hladinu paliva. Jde to jen u aut, která odpovídají na OBD.",
+   "ru": "Через это соединение Caruspex не может искать уровень топлива. Это работает только с машинами, которые отвечают по OBD.",
+   "uk": "Через це з'єднання Caruspex не може шукати рівень палива. Це працює лише з авто, які відповідають по OBD.",
+   "tr": "Caruspex bu bağlantı üzerinden yakıt seviyesini arayamaz. Bu yalnızca OBD'ye yanıt veren arabalarda çalışır.",
+   "ar": "لا يستطيع Caruspex البحث عن مستوى الوقود عبر هذا الاتصال. يعمل ذلك فقط مع السيارات التي تجيب على OBD.",
+   "zh": "Caruspex 无法通过此连接查找油量。只有能应答 OBD 的汽车才支持。",
+   "ja": "この接続では Caruspex は燃料残量を検索できません。OBD に応答する車でのみ使えます。",
+   "ko": "이 연결로는 Caruspex가 연료 잔량을 찾을 수 없습니다. OBD에 응답하는 차에서만 됩니다.",
+   "hi": "इस कनेक्शन से Caruspex ईंधन स्तर नहीं खोज सकता। यह केवल उन कारों में काम करता है जो OBD पर जवाब देती हैं।",
+   "id": "Caruspex tidak dapat mencari level bahan bakar lewat koneksi ini. Ini hanya bisa pada mobil yang menjawab OBD.",
+   "he": "Caruspex לא יכול לחפש את מפלס הדלק דרך החיבור הזה. זה עובד רק במכוניות שעונות ל-OBD."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Dieser Wert kommt nicht in Prozent. Trage die Tankgröße ein, dann kann Caruspex den Tankstand zeigen.",
+  "en": "This value does not come in percent. Enter the tank size and Caruspex can show the level.",
+  "tr": {
+   "es": "Este valor no viene en porcentaje. Introduce el tamaño del depósito y Caruspex podrá mostrar el nivel.",
+   "fr": "Cette valeur n'est pas en pourcentage. Indique la taille du réservoir et Caruspex pourra afficher le niveau.",
+   "pt": "Este valor não vem em percentagem. Indica o tamanho do depósito e o Caruspex pode mostrar o nível.",
+   "it": "Questo valore non arriva in percentuale. Inserisci la capacità del serbatoio e Caruspex potrà mostrare il livello.",
+   "nl": "Deze waarde komt niet in procenten. Vul de tankinhoud in, dan kan Caruspex het niveau tonen.",
+   "pl": "Ta wartość nie jest w procentach. Wpisz pojemność baku, a Caruspex pokaże poziom.",
+   "cs": "Tato hodnota nepřichází v procentech. Zadej velikost nádrže a Caruspex pak ukáže hladinu.",
+   "ru": "Это значение приходит не в процентах. Укажи объём бака, и Caruspex сможет показать уровень.",
+   "uk": "Це значення надходить не у відсотках. Вкажи об'єм бака, і Caruspex зможе показати рівень.",
+   "tr": "Bu değer yüzde olarak gelmiyor. Depo boyutunu gir, Caruspex seviyeyi gösterebilsin.",
+   "ar": "هذه القيمة لا تأتي كنسبة مئوية. أدخل حجم الخزان ليتمكن Caruspex من عرض المستوى.",
+   "zh": "此数值不是百分比。输入油箱容量后，Caruspex 就能显示油量。",
+   "ja": "この値はパーセントではありません。タンク容量を入力すると、Caruspex が残量を表示できます。",
+   "ko": "이 값은 퍼센트가 아닙니다. 연료 탱크 크기를 입력하면 Caruspex가 잔량을 보여줄 수 있습니다.",
+   "hi": "यह मान प्रतिशत में नहीं आता। टैंक का आकार दर्ज करें, फिर Caruspex स्तर दिखा सकेगा।",
+   "id": "Nilai ini tidak datang dalam persen. Masukkan ukuran tangki, lalu Caruspex dapat menampilkan levelnya.",
+   "he": "הערך הזה לא מגיע באחוזים. יש להזין את גודל המיכל, ואז Caruspex יוכל להציג את המפלס."
+  }
  }
 ]

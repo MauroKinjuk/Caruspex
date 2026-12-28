@@ -230,12 +230,15 @@ function contradicts(a: GarageCar, b: GarageCar): boolean {
     const y = fb[k];
     if (typeof x === "string" && typeof y === "string" && x && y && x !== y) return true;
   }
-  const vecs: (keyof CarFingerprint)[] = ["pidBitmaps", "ecuAddresses", "supportedMonitors"];
-  for (const k of vecs) {
+  for (const k of ["pidBitmaps", "supportedMonitors"] as const) {
     const x = fa[k];
     const y = fb[k];
-    if (Array.isArray(x) && Array.isArray(y) && x.length && y.length && x.join(",") !== y.join(",")) return true;
+    if (x?.length && y?.length && x.join(",") !== y.join(",")) return true;
   }
+  // Joined visits keep the control units in the order they were seen.
+  const ecusA = sortedJoin(fa.ecuAddresses);
+  const ecusB = sortedJoin(fb.ecuAddresses);
+  if (ecusA && ecusB && ecusA !== ecusB) return true;
   if (fa.compressionIgnition !== undefined && fb.compressionIgnition !== undefined && fa.compressionIgnition !== fb.compressionIgnition) return true;
   if (fa.obdStandard !== undefined && fb.obdStandard !== undefined && fa.obdStandard !== fb.obdStandard) return true;
   if (fa.fuelType !== undefined && fb.fuelType !== undefined && fa.fuelType !== fb.fuelType) return true;
@@ -630,15 +633,20 @@ export function setManualVin(id: string, vin: string): void {
 
 // Merges non-empty identification fields without letting a partial read
 // (e.g. key-on/cranking or fast-path connect) overwrite stronger existing fields
-// or truncate previously recorded bitmap / ECU / monitor lists.
+// or truncate previously recorded bitmap / ECU / monitor lists. When the owner
+// said that this is the car, what it answers now replaces what it answered
+// before: a control unit with new software has other numbers, and with the old
+// ones the car would not be recognised the next time either.
 export function mergeFingerprint(
   existing: CarFingerprint | undefined,
   incoming: CarFingerprint | undefined,
+  confirmed = false,
 ): CarFingerprint | undefined {
   const base = existing ? cleanFingerprint(existing) : undefined;
   const next = incoming ? cleanFingerprint(incoming) : undefined;
   if (!base) return next;
   if (!next) return base;
+  if (confirmed) return { ...base, ...next };
   const out: CarFingerprint = { ...base };
   const fillStr = (k: "vinSource" | "ecuSerial" | "calid" | "cvn" | "partNumber" | "softwareVersion" | "hardwareVersion" | "o2Layout" | "protocol" | "ecuName") => {
     if (!out[k] && next[k]) out[k] = next[k];
@@ -688,11 +696,12 @@ export function mergeFingerprint(
 }
 
 // Merges newly observed identification fields into a car's stored fingerprint.
-export function updateCarFingerprint(id: string, fingerprint: CarFingerprint): void {
+// `confirmed`: the owner chose this car for the connected one.
+export function updateCarFingerprint(id: string, fingerprint: CarFingerprint, confirmed = false): void {
   const clean = cleanFingerprint(fingerprint);
   if (!clean) return;
   changeCar(id, (car) => {
-    const merged = mergeFingerprint(car.fingerprint, clean);
+    const merged = mergeFingerprint(car.fingerprint, clean, confirmed);
     if (!merged) return null;
     return { ...car, fingerprint: merged, lastSeen: isoNow() };
   });

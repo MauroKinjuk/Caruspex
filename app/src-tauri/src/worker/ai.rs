@@ -7,9 +7,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use caruspex_mcp::{Ask, Leads, Loan};
 use caruspex_protocols::LiveValue;
+use caruspex_record::CustomReading;
 use caruspex_vehicles::catalog::never_over_can_text;
 use serde_json::Value;
 
+use super::uds::model_of;
 use super::{Job, Worker, WorkerHandle};
 
 /// What the handle and the worker know together about the AI.
@@ -17,7 +19,7 @@ use super::{Job, Worker, WorkerHandle};
 pub(super) struct Along {
     /// The stop flag of the question that waits or runs.
     asked: std::sync::Mutex<Option<Arc<AtomicBool>>>,
-    /// The worker is busy with a job of the person.
+    /// The worker is busy with a job that goes before the AI.
     working: AtomicBool,
     /// Switched on, so the worker keeps the values it reads.
     on: AtomicBool,
@@ -30,23 +32,78 @@ impl Along {
 }
 
 impl Job {
-    /// The AI has to make way for it. Everything that is not known to do
-    /// without the adapter counts, a new job as well.
-    fn wants_the_adapter(&self) -> bool {
-        !matches!(
-            self,
-            Job::LiveRun(_)
-                | Job::StopLive
-                | Job::StopVoltagePoll
-                | Job::StopRecording
-                | Job::StopBasicSetting
-                | Job::CloseKkl
-                | Job::PickedModel { .. }
-                | Job::ImportCustomCsv(_)
-                | Job::ApplySettings(_)
-                | Job::SetTruck(_)
-                | Job::RefuseCan
-        )
+    /// The AI has to make way for it: it needs the adapter, or the person
+    /// waits for what comes of it. Every job is named here, so a new one
+    /// does not compile before somebody has decided.
+    pub(super) fn goes_before_ai(&self) -> bool {
+        match self {
+            // What the window tells by itself, and what is only noted down or
+            // ends something that does not run while the AI reads.
+            Job::SetForeground(_)
+            | Job::GarageSnapshot { .. }
+            | Job::PickedModel { .. }
+            | Job::ApplySettings(_)
+            | Job::SetTruck(_)
+            | Job::LiveRun(_)
+            | Job::StopLive
+            | Job::StopVoltagePoll
+            | Job::StopRecording
+            | Job::StopBasicSetting
+            | Job::CloseKkl
+            | Job::AskedByAi(_) => false,
+            Job::OpenSerial { .. }
+            | Job::OpenTcp { .. }
+            | Job::OpenDemo
+            | Job::OpenEnet { .. }
+            | Job::OpenCan { .. }
+            | Job::RefuseCan
+            | Job::ScanBle { .. }
+            | Job::OpenBle { .. }
+            | Job::OpenReplay { .. }
+            | Job::OpenRemembered { .. }
+            | Job::OpenTransport { .. }
+            | Job::Close
+            | Job::WriteState
+            | Job::WriteDemoEngine(_)
+            | Job::WritePrepare(_)
+            | Job::WriteUndo(_)
+            | Job::WriteConfirm(_)
+            | Job::StartRecording(_)
+            | Job::ReadFaults
+            | Job::ClearFaults
+            | Job::ReadDetails
+            | Job::StartLive(_)
+            | Job::StartTiming(_)
+            | Job::SendRaw(_)
+            | Job::ReadMonitors
+            | Job::ReadLifetime
+            | Job::CheckRepairs(_)
+            | Job::HealthCheck(_)
+            | Job::UsedCarCheck(_)
+            | Job::ProbeAdapter
+            | Job::BruteForceClear(_)
+            | Job::StartVoltagePoll(_)
+            | Job::ReadCustom(_)
+            | Job::ReadCarValues(_)
+            | Job::StartCustomPoll(_)
+            | Job::ImportCustomCsv(_)
+            | Job::SetOwnValues(_)
+            | Job::DetectFuelSource { .. }
+            | Job::ScanUds(_)
+            | Job::AskLeftOutUnit(_)
+            | Job::ClearUdsEcu { .. }
+            | Job::OpenKkl { .. }
+            | Job::StartBasicSetting(_)
+            | Job::WatchGroup(_)
+            | Job::ScanAllEcus { .. }
+            | Job::ReadAdaptation(_)
+            | Job::ActuatorTest
+            | Job::KklCableCheck(_)
+            | Job::KklFirstTest(_)
+            | Job::ScanBmw { .. }
+            | Job::ClearBmwUnit { .. }
+            | Job::Shutdown => true,
+        }
     }
 }
 
@@ -56,7 +113,7 @@ impl WorkerHandle {
     /// it does not matter which of the two was a moment earlier.
     pub(super) fn send_before_ai(&self, job: Job) {
         let asked = self.along.asked.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(stop) = asked.as_ref().filter(|_| job.wants_the_adapter()) {
+        if let Some(stop) = asked.as_ref().filter(|_| job.goes_before_ai()) {
             stop.store(true, Ordering::Relaxed);
         }
         let _ = self.tx.send(job);
@@ -90,6 +147,18 @@ impl Worker {
             match self.measured.iter_mut().find(|m| m.key == value.key) {
                 Some(old) => old.clone_from(value),
                 None => self.measured.push(value.clone()),
+            }
+        }
+    }
+
+    /// The same for the manufacturer and own values a page shows. One that
+    /// was not read this time is old, so it goes.
+    pub(super) fn keep_custom_for_ai(&mut self, readings: &[CustomReading]) {
+        for r in readings {
+            if r.ok || r.no_value || r.missing && !r.withheld {
+                self.keep_for_ai(std::slice::from_ref(&r.value));
+            } else {
+                self.measured.retain(|m| m.key != r.value.key);
             }
         }
     }
@@ -144,7 +213,8 @@ impl Worker {
             } else {
                 &self.car_vin
             };
-            self.loan = Loan::new(&mut self.elm, leads, vin, busy, stop);
+            let picked = model_of(self.picked_for(""));
+            self.loan = Loan::new(&mut self.elm, leads, vin, picked, busy, stop);
         }
         let Some(loan) = self.loan.as_mut() else {
             return Err("Stopped.".into());
