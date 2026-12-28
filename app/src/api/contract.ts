@@ -523,7 +523,8 @@ export interface Events {
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
+  // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean };
   uds_clear_result: { name: string; ok: boolean; message: string };
   car_writes: CarWrites;
   // BMW on the K-line: index counts every address and protocol of the

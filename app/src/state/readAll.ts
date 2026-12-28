@@ -4,13 +4,15 @@
 // only knows which step runs, how far it is and why one was left out.
 import { call, on } from "../api";
 import type { EventName, Events } from "../api";
+import { t } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { session } from "./session";
 
 export const STEPS = ["car", "faults", "units"] as const;
 export type StepId = (typeof STEPS)[number];
 // "failed": tried, and there is nothing to show for it.
-export type StepState = "waiting" | "running" | "done" | "failed" | "stopped";
+// "impossible": this car has nothing to ask there, which is no failure.
+export type StepState = "waiting" | "running" | "done" | "failed" | "impossible" | "stopped";
 
 export interface ReadAllState {
   // Null before the first run of this connection.
@@ -20,7 +22,7 @@ export interface ReadAllState {
   stopping: boolean;
   // The control unit asked right now.
   unit: { name: string; index: number; total: number } | null;
-  // Why the control units could not be asked, in the words of the backend.
+  // Why control units could not be asked, all of them or some.
   unitsNote: string;
   // How long each finished step took.
   seconds: Partial<Record<StepId, number>>;
@@ -38,7 +40,34 @@ export function useReadAll<S>(selector: (s: ReadAllState) => S): S {
 // ends must not write into the next one.
 let run = 0;
 
-// The first of these events after `start`. Null when the connection closed.
+// No step waits forever. An idle worker that says nothing has no answer to
+// give; one at work may ask an old car many slow questions in a row.
+const IDLE_MS = 15_000;
+const WORKING_MS = 180_000;
+// Looking up the car behind a VIN asks nothing of the car.
+const LOOKUP_MS = 10_000;
+
+// Calls `quiet` once nothing was heard from the worker for too long. Returns
+// what ends the watch.
+function whenQuiet(quiet: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const heard = (busy = session.get().busy) => {
+    clearTimeout(timer);
+    timer = setTimeout(quiet, busy ? WORKING_MS : IDLE_MS);
+  };
+  const off = [
+    on("busy", ({ active }) => heard(active)),
+    on("log_line", () => heard()),
+    on("log_lines", () => heard()),
+    on("uds_scan_progress", () => heard()),
+    () => clearTimeout(timer),
+  ];
+  heard();
+  return () => off.forEach((stop) => stop());
+}
+
+// The first of these events after `start`. Null when the connection closed
+// or no answer came.
 function answerOf<E extends EventName>(events: readonly E[], start: () => Promise<unknown>): Promise<{ event: E; payload: Events[E] } | null> {
   return new Promise((resolve) => {
     const off: (() => void)[] = [];
@@ -48,11 +77,13 @@ function answerOf<E extends EventName>(events: readonly E[], start: () => Promis
     };
     for (const event of events) off.push(on(event, (payload) => done({ event, payload })));
     off.push(on("closed", () => done(null)));
+    off.push(whenQuiet(() => done(null)));
     start().catch(() => done(null));
   });
 }
 
-// The car behind the VIN is looked up a moment after the VIN came in.
+// The car behind the VIN is looked up a moment after the VIN came in. Without
+// a result the next steps do without the name of the car.
 function recognised(): Promise<void> {
   return new Promise((resolve) => {
     const known = () => {
@@ -63,10 +94,14 @@ function recognised(): Promise<void> {
       resolve();
       return;
     }
-    const stop = session.subscribe(() => {
-      if (!known()) return;
+    const end = () => {
+      clearTimeout(timer);
       stop();
       resolve();
+    };
+    const timer = setTimeout(end, LOOKUP_MS);
+    const stop = session.subscribe(() => {
+      if (known()) end();
     });
   });
 }
@@ -101,9 +136,12 @@ async function readUnits(): Promise<StepState> {
   ];
   const end = await answerOf(["uds_scan_finished"], () => call("scan_uds", { family }));
   for (const stop of off) stop();
-  const { present = 0, cancelled = false, note = "" } = end?.payload ?? {};
-  readAllStore.set({ unit: null, unitsNote: note });
+  // Given up on, and it may still wait for its turn.
+  if (!end && session.get().connected) void call("cancel_scan");
+  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false } = end?.payload ?? {};
+  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : "") });
   if (cancelled) return "stopped";
+  if (impossible) return "impossible";
   return present > 0 ? "done" : "failed";
 }
 

@@ -1,0 +1,186 @@
+{
+  "format": 1,
+  "id": "scan-gaps",
+  "name": {
+    "en": "A scan with gaps"
+  },
+  "protocol": "6",
+  "battery_volts": 14.0,
+  "vin": null,
+  "units": [
+    {
+      "name": "ECM",
+      "request_header": "7E0",
+      "response_header": "7E8",
+      "functional": true,
+      "mode01": {
+        "supported": [
+          "00",
+          "0C"
+        ],
+        "values": {
+          "0C": {
+            "bytes": "0FA0"
+          }
+        }
+      },
+      "dtcs": {
+        "stored": [],
+        "pending": [],
+        "permanent": []
+      },
+      "requests": [
+        {
+          "request": "3E00",
+          "reply": {
+            "bytes": "7E00"
+          }
+        },
+        {
+          "request": "1902FF",
+          "reply": {
+            "bytes": "5902FF"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TCM",
+      "request_header": "7E1",
+      "response_header": "7E9",
+      "functional": false,
+      "mode01": {
+        "supported": [],
+        "values": {}
+      },
+      "dtcs": {
+        "stored": [],
+        "pending": [],
+        "permanent": []
+      },
+      "requests": [
+        {
+          "request": "3E00",
+          "reply": {
+            "bytes": "7E00"
+          }
+        },
+        {
+          "request": "1902FF",
+          "reply": {
+            "bytes": "5902FF00351109"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ABS",
+      "request_header": "760",
+      "response_header": "768",
+      "functional": false,
+      "mode01": {
+        "supported": [],
+        "values": {}
+      },
+      "dtcs": {
+        "stored": [],
+        "pending": [],
+        "permanent": []
+      },
+      "requests": [
+        {
+          "request": "3E00",
+          "reply": {
+            "bytes": "7E00"
+          }
+        },
+        {
+          "request": "1902FF",
+          "reply": "none"
+        }
+      ]
+    },
+    {
+      "name": "SRS",
+      "request_header": "737",
+      "response_header": "73F",
+      "functional": false,
+      "mode01": {
+        "supported": [],
+        "values": {}
+      },
+      "dtcs": {
+        "stored": [],
+        "pending": [],
+        "permanent": []
+      },
+      "requests": [
+        {
+          "request": "3E00",
+          "reply": {
+            "bytes": "7E00"
+          }
+        }
+      ]
+    },
+    {
+      "name": "IPC",
+      "request_header": "720",
+      "response_header": "728",
+      "functional": false,
+      "mode01": {
+        "supported": [],
+        "values": {}
+      },
+      "dtcs": {
+        "stored": [],
+        "pending": [],
+        "permanent": []
+      },
+      "requests": [
+        {
+          "request": "3E00",
+          "reply": {
+            "bytes": "7E00"
+          }
+        },
+        {
+          "request": "1902FF",
+          "reply": {
+            "bytes": "5902FF0035"
+          }
+        }
+      ]
+    },
+    {
+      "name": "HVAC",
+      "request_header": "744",
+      "response_header": "74C",
+      "functional": false,
+      "mode01": {
+        "supported": [],
+        "values": {}
+      },
+      "dtcs": {
+        "stored": [],
+        "pending": [],
+        "permanent": []
+      },
+      "requests": [
+        {
+          "request": "3E00",
+          "reply": {
+            "bytes": "7E00"
+          }
+        },
+        {
+          "request": "1902FF",
+          "reply": {
+            "bytes": "5902FF"
+          }
+        }
+      ]
+    }
+  ],
+  "signals": {}
+}

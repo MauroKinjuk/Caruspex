@@ -23,6 +23,7 @@ import { emitApp } from "../lib/store";
 import { quantity } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
+import { unreadText, unreadUnits } from "../lib/unitFaults";
 import { usePhoneLayout } from "../lib/platform";
 import { useAllFaults } from "../state/allFaults";
 import { faultUrgency, isPending } from "../state/advice";
@@ -118,6 +119,7 @@ export default function FaultsPage() {
   const obd = useSession((s) => s.faults.length);
   const scanned = useSession((s) => s.udsEcus.length > 0);
   const haveFaults = useSession((s) => s.haveFaults);
+  const unread = useSession((s) => unreadText(unreadUnits(s.udsEcus)));
   const frames = useSession((s) => s.freezeFrames);
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const body = useSession((s) => s.identity?.body ?? 0);
@@ -309,7 +311,9 @@ export default function FaultsPage() {
 
   const emptyText =
     haveFaults && faults.length === 0
-      ? tr("Kein Fehler gespeichert. Gut so.")
+      ? unread
+        ? `${t("caruspex::DashboardPage", "Kein Fehler gespeichert.")} ${unread}`
+        : tr("Kein Fehler gespeichert. Gut so.")
       : tr("Noch nichts gelesen. Nach dem Verbinden stehen hier die Einträge, mit Erklärung.");
 
   const clearLimits =

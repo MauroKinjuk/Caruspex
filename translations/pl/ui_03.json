@@ -244,7 +244,7 @@
 "u988": "Zbieram wartości, zostało %1 s",
 "u989": "Gotowe",
 "u990": "Najpierw połącz.",
-"u991": "Ten samochód nie mówi CAN. UDS istnieje tylko w samochodach z CAN; w starszych VW i Audi sterowniki obsługuje się przez kabel KKL.",
+"u991": "To nie jest usterka: to auto nie używa CAN, lecz starszej linii. Błędy silnika, wartości na żywo i gotowość do badania działają. Pozostałych sterowników, takich jak airbag i ABS, Caruspex tutaj nie odczyta.",
 "u992": "Pamięć usterek sterownika %1 skasowana.",
 "u993": "Skasowanie %1 się nie udało: %2",
 "u994": "Nie można otworzyć nagrania: %1",
