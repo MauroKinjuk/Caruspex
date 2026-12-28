@@ -217,6 +217,7 @@ impl Worker {
         // Said about a car without a VIN, and this may be another one.
         self.picked_model.take_if(|(vin, _)| vin.is_empty());
         self.left_out.clear();
+        self.silence.forget();
         self.found_units.clear();
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
         // control unit page.

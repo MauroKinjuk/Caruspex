@@ -52,6 +52,7 @@ impl Worker {
             return;
         }
         self.poll_index = 0;
+        self.silence.new_measurement();
         self.reset_car_quiet_for_measurement();
         // No faster than the configured interval. On the K-Line a request
         // takes longer anyway, but a fast CAN adapter or the simulator would
@@ -136,7 +137,7 @@ impl Worker {
         }
         // Every other tick belongs to the manufacturer values when some are
         // selected. They change slowly and cost an addressing round each time.
-        let keys = self.polled_custom();
+        let keys = self.without_silent_units(self.polled_custom());
         if !keys.is_empty() {
             self.custom_turn = !self.custom_turn;
             if self.custom_turn || self.poll_pids.is_empty() {
@@ -260,7 +261,7 @@ impl Worker {
     ) -> (Vec<CustomPid>, Vec<CustomReading>, usize) {
         self.take_up();
         let (mut list, asked, held) = self.with_sources(keys);
-        let mut readings = {
+        let (mut readings, direct) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
@@ -271,7 +272,8 @@ impl Worker {
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
-            reader.read_all_with_state(&list, Some(sessions), Some(equation_state))
+            let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
+            (readings, reader.take_direct())
         };
         let answered = Self::readings_answered(&readings);
         list.truncate(asked);
@@ -286,6 +288,7 @@ impl Worker {
                 r.withheld = true;
             }
         }
+        self.note_direct(&direct, &list, &mut readings);
         (list, readings, answered)
     }
 
@@ -390,6 +393,7 @@ impl Worker {
         self.custom_poll_keys = keys;
         self.forget_unread(&before);
         self.leave_unused_sessions();
+        self.silence.new_measurement();
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {

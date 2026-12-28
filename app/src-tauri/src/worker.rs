@@ -47,6 +47,7 @@ mod link;
 mod live;
 mod own_values;
 mod reconnect;
+mod silence;
 mod truck;
 mod truck_check;
 mod uds;
@@ -489,6 +490,8 @@ pub struct Worker {
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
     equation_state: EquationState,
+    /// Units that answer nothing right after standard requests.
+    silence: silence::Silence,
     /// What it holds for the values the owner wants to go on.
     kept: kept::Kept,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
@@ -646,6 +649,7 @@ impl Worker {
             lookup_tables: caruspex_record::LookupTables::new(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
+            silence: silence::Silence::default(),
             kept: kept::Kept::default(),
             kwp: None,
             kkl_on_can: false,
@@ -1214,6 +1218,8 @@ mod no_can_tests;
 mod own_values_tests;
 #[cfg(test)]
 mod reconnect_tests;
+#[cfg(test)]
+mod silence_tests;
 #[cfg(test)]
 pub(crate) mod tests;
 #[cfg(test)]

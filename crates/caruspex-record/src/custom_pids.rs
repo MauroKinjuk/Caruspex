@@ -69,7 +69,8 @@ pub use equation::{
     EquationFault, EquationState, EquationValue, EquationValues, LookupTables, TorqueEquation,
 };
 pub use reader::{
-    CustomPidReader, CustomReading, UnitAnswer, equation_sources, read_custom, values_by_unit,
+    CustomPidReader, CustomReading, DirectAsk, UnitAnswer, equation_sources, read_custom,
+    single_unit, values_by_unit,
 };
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)

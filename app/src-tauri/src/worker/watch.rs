@@ -163,6 +163,16 @@ impl FaultWatch {
 }
 
 impl Worker {
+    /// When the live loop looks for new fault codes the next time.
+    pub(super) fn next_fault_look(&self) -> Option<Instant> {
+        let on = self.settings.watch_faults && self.watch.allowed;
+        on.then(|| {
+            self.watch
+                .last
+                .map_or_else(Instant::now, |t| t + self.watch.every)
+        })
+    }
+
     /// Asks for the pending codes when it is time. True if this tick of the
     /// live loop went to it.
     pub(super) fn look_for_new_faults(&mut self) -> bool {

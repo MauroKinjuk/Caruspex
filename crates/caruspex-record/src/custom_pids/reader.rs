@@ -2,6 +2,7 @@
 //! service 21 and 22, and the values that are listened for.
 
 use std::collections::{BTreeMap, HashMap};
+use std::time::Duration;
 
 use super::csv::parse_request_hex;
 use super::equation::{
@@ -333,6 +334,26 @@ pub struct CustomPidReader<'a> {
     lookup_tables: LookupTables,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
+    /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
+    direct: Vec<DirectAsk>,
+}
+
+/// One question to a single unit on 29-bit CAN, and the time that had passed
+/// since the last request to all units when it went out and when it was over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DirectAsk {
+    /// The request id of the unit, such as 18DA10F1.
+    pub unit: u32,
+    /// Any answer, a refusal as well.
+    pub answered: bool,
+    pub sent: Option<Duration>,
+    pub over: Option<Duration>,
+}
+
+/// The unit on 29-bit CAN that a value asks alone.
+pub fn single_unit(pid: &CustomPid) -> Option<u32> {
+    let id = u32::from_str_radix(&pid.header, 16).ok()?;
+    (id & 0x1FFF_00FF == 0x18DA_00F1).then_some(id)
 }
 
 /// The values in groups that ask one control unit each, in the order the
@@ -384,7 +405,13 @@ impl<'a> CustomPidReader<'a> {
             baro_asked: false,
             lookup_tables: LookupTables::new(),
             unit: None,
+            direct: Vec::new(),
         }
+    }
+
+    /// The questions to single units on 29-bit CAN so far.
+    pub fn take_direct(&mut self) -> Vec<DirectAsk> {
+        std::mem::take(&mut self.direct)
     }
 
     /// Gives the reader the named tables of the car, which
@@ -576,7 +603,16 @@ impl<'a> CustomPidReader<'a> {
             self.unit = self.unit.map(|_| UnitAnswer::AdapterRefused);
             return Err(error);
         }
+        let sent = self.uds.elm().since_broadcast();
         let response = self.uds.request(&request, REQUEST_TIMEOUT_MS);
+        if let Some(unit) = single_unit(pid) {
+            self.direct.push(DirectAsk {
+                unit,
+                answered: response.is_ok() || self.uds.refused().is_some(),
+                sent,
+                over: self.uds.elm().since_broadcast(),
+            });
+        }
         if self.unit.is_some_and(|u| u != UnitAnswer::Answered) {
             // No value yet: is it there at all? One short question decides,
             // so that a unit this car does not have costs no more time.

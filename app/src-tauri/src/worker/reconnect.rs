@@ -362,7 +362,12 @@ impl Worker {
         } else {
             interval
         };
-        Duration::from_millis(ms)
+        // Everything chosen belongs to a control unit that is silent now.
+        let pause = self
+            .silence
+            .pause
+            .map(|t| t.saturating_duration_since(Instant::now()));
+        Duration::from_millis(ms).max(pause.unwrap_or_default())
     }
 }
 
