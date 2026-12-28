@@ -792,7 +792,9 @@ fn the_report_keeps_its_size_and_the_newest_exchanges() {
     let mut report = full_report();
     report.trace = (0..20_000).map(|i| format!("line {i}")).collect();
     let body = report.body(&Known::default());
-    assert!(body.contains("line 19999\"") && !body.contains("\"line 1\""));
+    // The start of the connection stays as well, the middle goes.
+    assert!(body.contains("line 19999\"") && body.contains("\"line 1\""));
+    assert!(body.contains(" lines left out") && !body.contains("\"line 9999\""));
 }
 
 #[test]
