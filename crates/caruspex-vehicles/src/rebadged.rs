@@ -33,17 +33,21 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
             ("Esteem", ""),
             ("Grand Vitara", ""),
             ("Grand Vitara SZ", ""),
+            ("Jimny", ""),
             ("MW", ""),
             ("SX4 S-Cross", ""),
             ("Samurai", ""),
             ("Sprint (Colombia)", ""),
+            ("Swift", ""),
             ("Tracker (South America)", "I"),
             ("Vitara", ""),
             ("Wagon R", ""),
             // Isuzu
             ("D-Max", ""),
+            ("F-Series", ""),
             ("Frontera", ""),
             ("LUV", ""),
+            ("N-Series", ""),
             ("Rodeo", ""),
             ("Tavera", ""),
             // Wuling, Baojun, Maxus
@@ -294,6 +298,16 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
             ("Dakota (South America)", ""),
             ("ProMaster Rapid", ""),
             ("V700 City", ""),
+        ],
+    ),
+    // Nissan, the first Scala through Samsung
+    (
+        "Renault",
+        &[
+            ("Alaskan", ""),
+            ("Pulse", ""),
+            ("Scala", ""),
+            ("Scala (India)", ""),
         ],
     ),
     // Subaru
