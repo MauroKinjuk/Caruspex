@@ -11,7 +11,7 @@ use serde_json::Value;
 const NEWEST: i64 = caruspex_record::REPORT_VERSION as i64;
 
 /// The report in the text: packed, or as JSON with anything around it.
-pub fn find(text: &str) -> Option<Value> {
+pub(crate) fn find(text: &str) -> Option<Value> {
     let is_report = |v: &Value| v["format"] == "caruspex-report";
     if let Some(body) = unpack_report(text) {
         return serde_json::from_str(&body).ok().filter(is_report);
@@ -42,7 +42,7 @@ fn lines<'a>(report: &'a Value, key: &str) -> impl Iterator<Item = &'a str> {
         .filter_map(Value::as_str)
 }
 
-pub fn describe(report: &Value) -> String {
+pub(crate) fn describe(report: &Value) -> String {
     let mut out = String::new();
     let version = report["version"].as_i64().unwrap_or(0);
     if version > NEWEST {
@@ -86,7 +86,7 @@ pub fn describe(report: &Value) -> String {
 
 /// The exchanges with the adapter as a recording, and how many answers are
 /// missing because the report hides them. None if there is no exchange.
-pub fn recording(report: &Value) -> Option<(Recording, usize)> {
+pub(crate) fn recording(report: &Value) -> Option<(Recording, usize)> {
     let text = |key: &str| report[key].as_str().map(plain).unwrap_or_default();
     let mut out = Recording {
         version: 1,
