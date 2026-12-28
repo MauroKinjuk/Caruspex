@@ -39,7 +39,7 @@ Without a pack the demo car behaves as before.
 | `CARUSPEX_DEMO_PACK=<id or path>` | loads a built-in pack or a pack file |
 | `CARUSPEX_DEMO_SEED=<number>` | sets the seed of a pack run |
 
-The command line accepts `--demo-pack <id or path>` and `--demo-seed <number>`.
+The command line accepts `--demo-pack <id or path>` and `--demo-seed <number>`. `caruspex_cli pack-from-recording <recording> -o <pack.json>` writes a pack from a recorded session, with multi-frame answers reassembled per control unit and changing values kept as sequences. Unless `--include-vin` is given, the VIN and other values that identify this vehicle (serial numbers, fingerprints, workshop codes and dates, hardware addresses, file paths) are replaced everywhere in the pack, also as hex and over several lines; the summary lists every original, its replacement and how often it was replaced, so the owner can map the pack back. An existing output file is only replaced with `--force`, and the recording itself is never overwritten.
 
 A pack file is checked before it is read into memory (at most 1 MB), and every problem is reported with its place in the file, for example `signals.fuel.then[1].clamp`. A pack with problems is not used. When every problem can be repaired, `--accept-pack-problems` (or `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1`) runs the repaired pack and lists the repairs; a pack that cannot be repaired, for example one that is not JSON or has no `units`, is refused either way.
 
