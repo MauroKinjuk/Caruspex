@@ -1808,7 +1808,7 @@ fn one_table_names_the_models_of_all_makers() {
         ("JMBXDGG2WHZ000001", "Mitsubishi Outlander GF"),
         ("YS3FB45S041000001", "Saab 9-3 II"),
         // Position 10 and 11, year and plant, tell the cars of BYD apart.
-        ("LGXCE4CB5P2000001", "BYD Atto 3 I"),
+        ("LGXCE4CB5N2000001", "BYD Atto 3 I"),
         ("L1NNSGHA0S0000001", "Xpeng G6 I"),
         ("KL3CD26RJ9B000001", "Holden Captiva CG"),
         ("3G0AXXEV5KL000001", "Holden Equinox EQ"),
@@ -1936,6 +1936,146 @@ fn a_ram_1500_classic_is_not_the_new_one() {
         ("1FMFU15L0VL000001", "Ford Expedition U43"),
     ] {
         assert_eq!(models_of(&with_check_digit(vin)).0, want, "{vin}");
+    }
+}
+
+/// GM keeps its letters from one generation to the next, so the model year
+/// decides, except where two generations were built side by side.
+#[test]
+fn gm_trucks_take_the_generation_of_their_year() {
+    let _g = lock();
+    for (vin, want) in [
+        ("1GCEK19T0YE000001", "Chevrolet Silverado GMT800"),
+        ("1GCHK29U06E000001", "Chevrolet Silverado GMT800"),
+        ("2GCEK13M071000001", "Chevrolet Silverado GMT900"),
+        ("1GCHK23K08F000001", "Chevrolet Silverado GMT900"),
+        ("3GCUKREC0FG000001", "Chevrolet Silverado K2XX"),
+        ("1GCUYDED0LZ000001", "Chevrolet Silverado T1XX"),
+        // The old body went on as the Classic, told by the engine letter.
+        ("2GCEK13Z071000001", "Chevrolet Silverado GMT800"),
+        // The heavy one changed a year after the light one.
+        ("3GCUKREC0EG000001", "Chevrolet Silverado K2XX"),
+        ("1GC1KXC80EF000001", "Chevrolet Silverado GMT900"),
+        ("1GCUYDED0KZ000001", "Chevrolet Silverado T1XX"),
+        ("1GC1KTEY0KF000001", "Chevrolet Silverado K2XX"),
+        ("2GTEK13M071000001", "GMC Sierra GMT900"),
+        ("1GNSKBKC0FR000001", "Chevrolet Tahoe K2XX"),
+        ("3GNFK16307G000001", "Chevrolet Suburban GMT900"),
+    ] {
+        assert_eq!(
+            models_of(&with_check_digit(vin)),
+            (want.to_string(), false),
+            "{vin}"
+        );
+    }
+}
+
+/// Codes that stayed over several generations, or went to another model.
+#[test]
+fn a_code_kept_for_years_does_not_name_the_wrong_car() {
+    let _g = lock();
+    for (vin, want) in [
+        ("1G2HX52K0T4000001", "Pontiac Bonneville 1992"),
+        ("1G2HX54K014000001", "Pontiac Bonneville IX"),
+        ("1G6KS52Y0TU000001", "Cadillac Seville IV"),
+        ("1G6KS54Y01U000001", "Cadillac Seville V"),
+        ("1G4CW52K0S1000001", "Buick Park Avenue I"),
+        ("1G4CW52K0X4000001", "Buick Park Avenue II"),
+        (
+            "1HTKJPVK0PH000001",
+            "Chevrolet Silverado 4500HD to 6500HD I",
+        ),
+        ("4S2CK58V0S4000001", "Isuzu Rodeo I"),
+        ("4S2CK58W0Y4000001", "Isuzu Rodeo UE"),
+        ("1GCCS1440WK000001", "Chevrolet S-10 II"),
+        ("1GCDT196058000001", "Chevrolet Colorado I"),
+        ("1FTNX21L03E000001", "Ford F-250 Super Duty I"),
+        ("1FT7W2BT0CE000001", "Ford F-250 Super Duty II"),
+        ("1FT7W2BT0JE000001", "Ford F-250 Super Duty III"),
+        ("1Y1SK5280YZ000001", "Chevrolet Prizm I"),
+        ("KL1TD52605B000001", "Chevrolet Kalos T200"),
+        ("KL1TD56608B000001", "Chevrolet Aveo T250"),
+        ("JN1HJ01P0NT000001", "Nissan Maxima J30"),
+        ("WVWMP7AN0HE000001", "Volkswagen Passat CC I"),
+        // The seventh character of a Volvo is its body.
+        ("YV140MEK0G2000001", "Volvo V60 I"),
+        ("YV4940BZ0D1000001", "Volvo XC70 II"),
+        ("7JRL12TL0RG000001", "Volvo S60 III"),
+    ] {
+        assert_eq!(
+            models_of(&with_check_digit(vin)),
+            (want.to_string(), false),
+            "{vin}"
+        );
+    }
+}
+
+/// The only model the catalog has for a year says nothing where the maker
+/// built many others.
+#[test]
+fn a_lone_catalog_entry_is_no_match_for_a_motorcycle_or_a_truck() {
+    let _g = lock();
+    for vin in [
+        "SMTDAD740D0000001",
+        "1HD1KB410DB000001",
+        "1HTMMMML0PH000001",
+        "UCYS0150000000001",
+        "1XPBD49X0PD000001",
+        "1G4GJ1170HP000001",
+    ] {
+        let m = catalog::match_vin(&decode_vin(vin, 2026));
+        assert!(m.generation.is_none(), "{vin}");
+        assert!(
+            !m.alternatives
+                .iter()
+                .any(|g| g.model == "Acclaim" || g.model == "Dolomite"),
+            "{vin}"
+        );
+    }
+    // VF9 is shared by small makers, trailers among them. Positions 12 to 14
+    // name Bugatti.
+    assert_eq!(decode_vin("VF9SP3V34PM795001", 2026).brand, "Bugatti");
+    assert_eq!(decode_vin("VF9SFS27000123001", 2026).brand, "");
+}
+
+#[test]
+fn a_volvo_from_south_carolina_is_not_from_the_nineties() {
+    let _g = lock();
+    let v = decode_vin("7JRZSH7V0RG000001", 2026);
+    assert_eq!(v.model_years, [2024]);
+}
+
+/// New models counted in the registers of Spain and Finland.
+#[test]
+fn the_table_names_the_new_models_of_2025_and_2026() {
+    let _g = lock();
+    for (vin, want) in [
+        ("UA8D70FZ0S0000001", "Ebro S700 I"),
+        ("LVUGTBCD0S0000001", "Omoda C7 I"),
+        ("LFZ73AJ50S0000001", "Leapmotor T03 I"),
+        ("VXFVJYHV0S0000001", "Fiat Scudo III"),
+        ("VF1RFK000S0000001", "Renault Kangoo III"),
+        ("VYF9AZ2C0R0000001", "Fiat Topolino I"),
+        ("YAREDYHT000000001", "Toyota Proace City I"),
+        ("YARVJYHV000000001", "Toyota Proace II"),
+        ("XTA210430L0000001", "Lada 2104 Klassik"),
+        ("VNVNFK000S0000001", "Nissan Townstar I"),
+        ("KPT00A000S0000001", "SsangYong Torres J100"),
+        ("2V4RW3D10AR000001", "Volkswagen Routan I"),
+        ("W1A45339010000001", "Smart Fortwo 453"),
+        ("WAUZZZG80T0000001", "Audi Q7 G8"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // One code, several models: all of them are offered.
+    for (vin, want) in [
+        ("LVUGTBHD0S0000001", "5|J7"),
+        ("LNNBDDEH0S0000001", "9|J8"),
+        ("LGXCF4CD0T0000001", "Atto 3|Sealion 7"),
+        ("LGXCE4CB5P2000001", "Atto 3|Seal U"),
+        ("LZYTMGCW0S1000001", "U12|U13"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
     }
 }
 
