@@ -1,5 +1,4 @@
 // The fuel level source of a car: search, choose, confirm and switch off.
-import { useState } from "react";
 import { call } from "../../api";
 import type { GarageCar, GarageFuelSource } from "../../api";
 import { translator } from "../../i18n";
@@ -8,6 +7,7 @@ import {
   chooseFuelHit,
   confirmFuelSource,
   failFuelSearch,
+  needsTankSize,
   setFuelSource,
   setFuelSourceEnabled,
   startFuelSearch,
@@ -68,12 +68,10 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
   const search = useGarage((s) => s.fuelSearch[id]);
   const current = car.fuelSource;
   const busy = isCurrent && search?.searching === true;
-  const [familyAsk, setFamilyAsk] = useState(false);
 
   const run = async (family: boolean) => {
     if (!isCurrent) return;
     startFuelSearch(id);
-    setFamilyAsk(false);
     try {
       const who = await carForFuel(car);
       await call("detect_fuel_source", {
@@ -115,6 +113,11 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
             />
             {tr("Diesen Wert als Tankstand anzeigen")}
           </label>
+          {needsTankSize(current, car.tankLitres) ? (
+            <div className="garage-tank-size-hint">
+              {tr("Dieser Wert kommt nicht in Prozent. Trage die Tankgröße ein, dann kann Caruspex den Tankstand zeigen.")}
+            </div>
+          ) : null}
           {current.needsConfirmation ? (
             <button type="button" className="btn" onClick={() => confirmFuelSource(id)}>
               {tr("Bestätigen")}
@@ -135,12 +138,17 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
           {tr("Tankstand wird gesucht ...")}
         </div>
       ) : null}
+      {!busy && outcome?.kind === "notConnected" ? (
+        <div className="small garage-tank-size-hint" role="alert">
+          {tr("Über diese Verbindung kann Caruspex den Tankstand nicht suchen. Das geht nur bei Autos, die auf OBD antworten.")}
+        </div>
+      ) : null}
       {!busy && outcome?.kind === "needModel" ? (
         <div className="small garage-tank-size-hint" role="alert">
           {tr("Marke und Baujahr sind nicht bekannt. Bitte das Auto im Katalog wählen.")}
         </div>
       ) : null}
-      {!busy && (outcome?.kind === "offerFamily" || familyAsk) ? (
+      {!busy && outcome?.kind === "offerFamily" ? (
         <div className="small garage-tank-size-hint">
           <div>{tr("Für dieses Modell wurde kein Tankstand gefunden.")}</div>
           <div>{tr("Die Suche fragt Werte anderer Modelle dieses Herstellers aus denselben Jahren. Zündung einschalten und das Auto aufschließen. Steuergeräte, die die Alarmanlage auslösen können, werden nicht gefragt.")}</div>
