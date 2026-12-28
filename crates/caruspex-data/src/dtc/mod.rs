@@ -244,7 +244,7 @@ pub fn driving_advice(info: &DtcInfo, soon: bool) -> Option<String> {
 }
 
 /// P0300 to P0314 and P0316. P0315 is about learning the crankshaft.
-fn is_misfire(code: &str) -> bool {
+pub fn is_misfire(code: &str) -> bool {
     code.strip_prefix("P03")
         .and_then(|n| n.parse::<u8>().ok())
         .is_some_and(|n| n <= 14 || n == 16)

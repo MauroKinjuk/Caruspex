@@ -81,6 +81,12 @@ describe("the advice for brakes, steering and airbags", () => {
     expect(report(["C0051", false]).items[0]!.why).toMatch(/^Noch nicht bestätigt.*nicht weiterfahren\.$/);
   });
 
+  it("says when to stop with a misfire, after the brakes", () => {
+    for (const stored of [true, false]) expect(report(["P0171", true], ["P0300", stored]).summary).toMatch(/^Blinkt die.*bald anhalten/);
+    expect(report(["B0001", true], ["P0316", true]).summary).toMatch(/^Blinkt die/);
+    expect(report(["P0300", true], ["C0044", true]).summary).toMatch(/nicht weiterfahren\.$/);
+  });
+
   it("leaves the other parts and stop as they are", () => {
     expect(report(["P0171", true]).summary).toMatch(/^Weiterfahren geht/);
     expect(report(["P0524", true], ["C0044", true]).summary).toContain("keine Weiterfahrt");

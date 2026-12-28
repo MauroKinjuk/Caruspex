@@ -129,10 +129,13 @@ export function safetyAdvice(system: number, severity: number, soon: boolean): s
     : null;
 }
 
+// P0300 to P0314 and P0316, as in the core.
+export const isMisfire = (code: string) => /^P03(0\d|1[0-46])$/.test(code);
+
 // driving_advice() in crates/caruspex-data/src/dtc: misfires have their own,
 // about the flashing lamp.
 export function drivingAdvice(code: string, info: { system: number; severity: number; advice: string }, soon: boolean): string | null {
-  return /^P03(0\d|1[0-46])$/.test(code) ? info.advice : safetyAdvice(info.system, info.severity, soon);
+  return isMisfire(code) ? info.advice : safetyAdvice(info.system, info.severity, soon);
 }
 
 function generalAdvice(s: Severity, system: number): string {
