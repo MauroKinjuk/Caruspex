@@ -64,6 +64,9 @@ pub(crate) struct Options {
     pub demo: bool,
     pub demo_pack: String,
     pub demo_seed: String,
+    pub pack_out: String,
+    pub include_vin: bool,
+    pub force: bool,
     /// --accept-pack-problems: run a demo pack that has repairable problems,
     /// with the repairs applied.
     pub accept_pack_problems: bool,
@@ -118,6 +121,9 @@ impl Options {
             demo: false,
             demo_pack: String::new(),
             demo_seed: String::new(),
+            pack_out: String::new(),
+            include_vin: false,
+            force: false,
             accept_pack_problems: false,
             json: false,
             fast_timing: false,
@@ -253,6 +259,12 @@ impl Options {
                     i += 1;
                     o.demo_seed = argv[i].to_string();
                 }
+                "-o" | "--out" if has_value => {
+                    i += 1;
+                    o.pack_out = argv[i].to_string();
+                }
+                "--include-vin" => o.include_vin = true,
+                "--force" => o.force = true,
                 "--json" => o.json = true,
                 "-v" => o.verbose = true,
                 "--help" | "-h" => o.help = true,

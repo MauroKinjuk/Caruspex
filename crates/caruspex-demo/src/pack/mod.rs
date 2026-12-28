@@ -1,5 +1,6 @@
 //! Vehicle packs: JSON descriptions of a vehicle behind the simulated ELM327.
 
+mod distill;
 mod load;
 mod model;
 pub mod random;
@@ -9,6 +10,7 @@ mod vehicle;
 use std::path::Path;
 use std::sync::Arc;
 
+pub use distill::{DistillDir, DistillEvent, DistillOptions, distill};
 pub use load::{LoadedPack, PackErrors, PackProblem};
 pub use model::{DemoSeed, Protocol, SeedChoice, VehiclePack};
 pub use vehicle::{BusReply, PackRuntime, Source};
