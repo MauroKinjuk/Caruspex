@@ -3,6 +3,8 @@
 //! version.
 
 use std::io::{ErrorKind, Read, Write};
+#[cfg(windows)]
+use std::os::windows::io::AsRawHandle;
 use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
@@ -395,6 +397,10 @@ pub struct Serial {
     /// Reads and writes in a row that failed with something else than a
     /// timeout.
     failures: u32,
+    /// Windows: the handle of `port`, for the DCB line control. Zero when no
+    /// port is open.
+    #[cfg(windows)]
+    line_handle: usize,
 }
 
 /// So many failures in a row mean the port is gone, also where the system
@@ -407,6 +413,48 @@ fn temporary(error: &std::io::Error) -> bool {
         error.kind(),
         ErrorKind::TimedOut | ErrorKind::Interrupted | ErrorKind::WouldBlock
     )
+}
+
+/// The line control of the DCB flag word: fDtrControl is bits 4 and 5, and
+/// fRtsControl bits 12 and 13. serialport sets both to DISABLE for
+/// FlowControl::None. On an OpenDIAG adapter that setting gave no reply at
+/// all (the probe got nothing back for ATZ), and with ENABLE the reply came
+/// back. In the bench test a SetCommState with DTR set to DISABLE took DTR
+/// down, and with ENABLE it kept DTR up. Other bits are not touched.
+#[cfg(any(windows, test))]
+const DTR_CONTROL_MASK: u32 = 0b11 << 4;
+#[cfg(any(windows, test))]
+const RTS_CONTROL_MASK: u32 = 0b11 << 12;
+/// DTR_CONTROL_ENABLE and RTS_CONTROL_ENABLE are both 1; the DISABLE values are 0.
+#[cfg(any(windows, test))]
+const LINE_CONTROL_ENABLE: u32 = 1;
+
+#[cfg(any(windows, test))]
+fn with_line_control(flags: u32, dtr: bool, rts: bool) -> u32 {
+    let flags = flags & !(DTR_CONTROL_MASK | RTS_CONTROL_MASK);
+    let dtr_bits = if dtr { LINE_CONTROL_ENABLE << 4 } else { 0 };
+    let rts_bits = if rts { LINE_CONTROL_ENABLE << 12 } else { 0 };
+    flags | dtr_bits | rts_bits
+}
+
+/// Writes DTR and RTS control into the DCB of an open port. A later
+/// SetCommState, which serialport makes for a baud rate or parity change,
+/// keeps the lines as they are. False when the port refuses the DCB.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn set_line_control(handle: usize, dtr: bool, rts: bool) -> bool {
+    use windows_sys::Win32::Devices::Communication::{DCB, GetCommState, SetCommState};
+    use windows_sys::Win32::Foundation::HANDLE;
+
+    let handle = handle as HANDLE;
+    // SAFETY: a DCB is plain data, and GetCommState fills in the whole struct.
+    let mut dcb: DCB = unsafe { std::mem::zeroed() };
+    dcb.DCBlength = std::mem::size_of::<DCB>() as u32;
+    if unsafe { GetCommState(handle, &mut dcb) } == 0 {
+        return false;
+    }
+    dcb._bitfield = with_line_control(dcb._bitfield, dtr, rts);
+    unsafe { SetCommState(handle, &dcb) != 0 }
 }
 
 impl Serial {
@@ -428,18 +476,32 @@ impl Serial {
         if !baud_supported(baud) {
             return Err(unsupported_baud(baud));
         }
-        let opened = serialport::new(device, baud)
+        let builder = serialport::new(device, baud)
             .data_bits(DataBits::Eight)
             .parity(Parity::None)
             .stop_bits(StopBits::One)
             .flow_control(FlowControl::None)
             .dtr_on_open(true)
-            .timeout(Duration::from_millis(60))
-            .open();
-        let mut port = match opened {
-            Ok(port) => port,
+            .timeout(Duration::from_millis(60));
+        // Windows: the port is opened natively, so that its DCB line control
+        // can be set (see set_line_control). dtr_on_open has raised DTR by now,
+        // and with the control enabled a later SetCommState keeps it up.
+        #[cfg(windows)]
+        let opened = builder.open_native().map(|port| {
+            let handle = port.as_raw_handle() as usize;
+            (Box::new(port) as Box<dyn SerialPort>, handle)
+        });
+        #[cfg(not(windows))]
+        let opened = builder.open().map(|port| (port, 0));
+        let (mut port, _line_handle) = match opened {
+            Ok(opened) => opened,
             Err(e) => return Err(open_error(device, baud, &e)),
         };
+        #[cfg(windows)]
+        {
+            self.line_handle = _line_handle;
+            let _ = set_line_control(self.line_handle, true, true);
+        }
         let _ = port.write_request_to_send(true);
         let _ = port.clear(ClearBuffer::All);
         self.port = Some(port);
@@ -453,6 +515,10 @@ impl Serial {
 
     pub fn close(&mut self) {
         self.port = None;
+        #[cfg(windows)]
+        {
+            self.line_handle = 0;
+        }
         self.device.clear();
         self.baud = 0;
     }
@@ -568,9 +634,17 @@ impl Serial {
         let Some(port) = self.port.as_mut() else {
             return false;
         };
+        // Windows: the same lines go into the DCB, so the next baud rate or
+        // parity change keeps them. BMW's K+DCAN session switches both off
+        // here and changes the baud rate and parity later; see the test
+        // bmw_k_dcan_lines_stay_off_across_baud_and_parity_changes.
+        #[cfg(windows)]
+        let dcb_ok = set_line_control(self.line_handle, dtr, rts);
+        #[cfg(not(windows))]
+        let dcb_ok = true;
         let dtr_ok = port.write_data_terminal_ready(dtr).is_ok();
         let rts_ok = port.write_request_to_send(rts).is_ok();
-        dtr_ok && rts_ok
+        dcb_ok && dtr_ok && rts_ok
     }
 
     pub fn device(&self) -> &str {
@@ -688,6 +762,49 @@ impl Transport for SerialTransport {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn line_control_sets_dtr_and_rts_and_keeps_other_dcb_bits() {
+        // fBinary (bit 0) and the other bits of the flag word stay as they are.
+        let other = 1 | (1 << 2) | (1 << 8);
+        assert_eq!(
+            with_line_control(other, true, true),
+            other | (1 << 4) | (1 << 12)
+        );
+        assert_eq!(with_line_control(other, false, false), other);
+        assert_eq!(with_line_control(0, true, false), 1 << 4);
+        assert_eq!(with_line_control(0, false, true), 1 << 12);
+        // RTS_CONTROL_HANDSHAKE (2) and DTR_CONTROL_HANDSHAKE (2) are replaced, not added to.
+        let handshake = (2 << 4) | (2 << 12);
+        assert_eq!(
+            with_line_control(handshake, true, true),
+            (1 << 4) | (1 << 12)
+        );
+        assert_eq!(
+            with_line_control(handshake, false, false) & (DTR_CONTROL_MASK | RTS_CONTROL_MASK),
+            0
+        );
+    }
+
+    /// BMW's K+DCAN and KKL cables are opened with DTR and RTS off
+    /// (KLineStream::open_bmw calls set_control_lines(false, false)), and the
+    /// baud rate and parity change after that. Those changes must not bring a
+    /// line back on: this was requested in review of PR #453, and the test
+    /// keeps the requirement. serialport changes only the baud rate, the parity
+    /// fields and fParity (bit 1) for them (serialport 4.10.1, src/windows/dcb.rs),
+    /// so the control fields written here stay. Checked on the bench only with
+    /// the OpenDIAG adapter; a K+DCAN cable has not been tested.
+    #[test]
+    fn bmw_k_dcan_lines_stay_off_across_baud_and_parity_changes() {
+        // Opened with both lines on, then switched off as open_bmw does.
+        let open = with_line_control(1, true, true);
+        let bmw = with_line_control(open, false, false);
+        assert_eq!(bmw & (DTR_CONTROL_MASK | RTS_CONTROL_MASK), 0);
+        // A parity change sets fParity (bit 1); a baud change sets BaudRate,
+        // which is not in the flag word. Neither touches the control fields.
+        let parity_changed = bmw | (1 << 1);
+        assert_eq!(parity_changed & (DTR_CONTROL_MASK | RTS_CONTROL_MASK), 0);
+    }
 
     #[test]
     fn usb_ids_come_out_of_the_hardware_id() {
