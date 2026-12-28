@@ -414,10 +414,19 @@ fn run(argv: &[String]) -> i32 {
             ..Default::default()
         };
         if !opt.demo_pack.is_empty() {
-            match caruspex_demo::VehiclePack::load(&opt.demo_pack) {
-                Ok(pack) => {
-                    protocol_order = pack.protocol().number().to_string();
-                    options.pack = Some(pack);
+            // A pack with problems is refused unless the user insists with
+            // --accept-pack-problems or CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1,
+            // and only when every problem has a repair.
+            let accept = opt.accept_pack_problems
+                || std::env::var("CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS")
+                    .is_ok_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+            match caruspex_demo::VehiclePack::load_with(&opt.demo_pack, accept) {
+                Ok(loaded) => {
+                    for problem in &loaded.problems {
+                        eprintln!("demo pack repaired: {problem}");
+                    }
+                    protocol_order = loaded.pack.protocol().number().to_string();
+                    options.pack = Some(std::sync::Arc::new(loaded.pack));
                 }
                 Err(error) => return fail(&error, 2),
             }

@@ -302,11 +302,50 @@ def format_can(sender: str, payload: list[int]) -> list[str]:
     return [can_id + hexs(f + [0xCC] * (8 - len(f))) for f in frames]
 
 
+def legacy_messages(payload: list[int]) -> list[list[int]]:
+    """K-line messages carry at most 7 data bytes. Mode 09 answers go out as
+    "49 <pid> <seq> <4 data bytes>", numbered from 1 and padded with 00; the
+    VIN starts after three zero bytes. Code answers of modes 03, 07 and 0A
+    carry at most three codes, each starting with the service byte."""
+    if len(payload) <= 7 or not payload:
+        return [payload]
+    if payload[0] == 0x49 and len(payload) >= 3:
+        pid = payload[1]
+        data = payload[3:]
+        if pid == 0x02:
+            data = [0, 0, 0] + data
+        out = []
+        seq = 1
+        for i in range(0, max(len(data), 1), 4):
+            msg = [0x49, pid, seq] + data[i:i + 4]
+            msg += [0] * (7 - len(msg))
+            out.append(msg)
+            seq += 1
+        return out
+    if payload[0] in (0x43, 0x47, 0x4A):
+        codes = payload[1:]
+        while len(codes) >= 2 and codes[-2:] == [0, 0]:
+            codes = codes[:-2]
+        if not codes:
+            return [payload]
+        out = []
+        for i in range(0, len(codes), 6):
+            msg = [payload[0]] + codes[i:i + 6]
+            msg += [0] * (7 - len(msg))
+            out.append(msg)
+        return out
+    return [payload]
+
+
 def format_kline(sender: str, payload: list[int]) -> list[str]:
-    if not STATE["headers"]:
-        return [hexs(payload)]
-    frame = [0x80 | len(payload), 0xF1, KLINE_SOURCES[sender]] + payload
-    return [hexs(frame + [sum(frame) & 0xFF])]
+    lines = []
+    for message in legacy_messages(payload):
+        if not STATE["headers"]:
+            lines.append(hexs(message))
+            continue
+        frame = [0x80 | len(message), 0xF1, KLINE_SOURCES[sender]] + message
+        lines.append(hexs(frame + [sum(frame) & 0xFF]))
+    return lines
 
 
 def handle_command(cmd: str) -> str:

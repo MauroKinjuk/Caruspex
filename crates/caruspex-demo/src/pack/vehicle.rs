@@ -59,6 +59,11 @@ impl PackRuntime {
         }
     }
 
+    /// The protocol the adapter opened, or the pack's first protocol.
+    fn active_protocol(&self) -> Protocol {
+        self.opened_protocol.unwrap_or_else(|| self.pack.protocol())
+    }
+
     fn ctx(&self, t: f64) -> SignalCtx<'_> {
         SignalCtx {
             t,
@@ -289,14 +294,46 @@ impl PackRuntime {
         if data.len() < 2 {
             return None;
         }
+        // CAN cars answer every PID of a request that names several, in
+        // request order. Legacy cars answer only the first PID.
+        if data.len() > 2 && !self.active_protocol().is_legacy() {
+            let supported: Vec<i32> = unit.mode01.supported.iter().map(|p| *p as i32).collect();
+            let mut out = vec![0x41];
+            for &pid in &data[1..] {
+                if let Some(one) = self.mode01_pid(index, unit, pid, &supported, t) {
+                    out.extend(one);
+                }
+            }
+            if out.len() == 1 {
+                return None;
+            }
+            return Some(out);
+        }
         let pid = data[1];
         let supported: Vec<i32> = unit.mode01.supported.iter().map(|p| *p as i32).collect();
+        self.mode01_pid(index, unit, pid, &supported, t)
+            .map(|body| {
+                let mut out = vec![0x41];
+                out.extend(body);
+                out
+            })
+    }
+
+    /// The answer to one mode 01 PID without the leading 41, or None.
+    fn mode01_pid(
+        &mut self,
+        index: usize,
+        unit: &Unit,
+        pid: u8,
+        supported: &[i32],
+        t: f64,
+    ) -> Option<Vec<u8>> {
         if pid.is_multiple_of(0x20) {
             if pid != 0 && !supported.iter().any(|p| *p > pid as i32) {
                 return None;
             }
-            let mut out = vec![0x41, pid];
-            out.extend(support_mask(&supported, pid as i32));
+            let mut out = vec![pid];
+            out.extend(support_mask(supported, pid as i32));
             return Some(out);
         }
         if !unit.mode01.supported.contains(&pid) || unit.mode01.no_data.contains(&pid) {
@@ -305,7 +342,7 @@ impl PackRuntime {
         if pid == 0x01 && !unit.mode01.values.contains_key(&pid) {
             let stored = &self.units[index].stored;
             let mil = if stored.is_empty() { 0 } else { 0x80 };
-            return Some(vec![0x41, 0x01, mil | stored.len() as u8, 0x07, 0xE5, 0x00]);
+            return Some(vec![0x01, mil | stored.len() as u8, 0x07, 0xE5, 0x00]);
         }
         let reply = unit.mode01.values.get(&pid)?.clone();
         let mut body = self.render_reply(&reply, t)?;
@@ -317,7 +354,7 @@ impl PackRuntime {
             // MIL off, stored DTC count 0.
             *first = 0;
         }
-        let mut out = vec![0x41, pid];
+        let mut out = vec![pid];
         out.extend(body);
         Some(out)
     }

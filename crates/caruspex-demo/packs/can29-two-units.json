@@ -1,7 +1,7 @@
 {
   "format": 1,
   "id": "can29-two-units",
-  "name": { "en": "CAN 29 bit with two units", "de": "CAN 29 Bit mit zwei Steuergeraeten" },
+  "name": { "en": "CAN 29 bit with two units", "de": "CAN 29 Bit mit zwei Steuergeräten" },
   "protocol": "7",
   "battery_volts": 14.0,
   "vin": "YCXDE15C7MC048217",

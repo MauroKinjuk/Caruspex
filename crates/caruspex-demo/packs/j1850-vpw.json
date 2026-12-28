@@ -4,7 +4,7 @@
   "name": { "en": "J1850 VPW", "de": "J1850 VPW" },
   "protocol": "2",
   "battery_volts": 13.8,
-  "vin": "1G1YY22G965104321",
+  "vin": "1G1YY22G220000000",
   "units": [
     {
       "name": "PCM",
