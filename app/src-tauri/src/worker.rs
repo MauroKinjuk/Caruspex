@@ -590,6 +590,7 @@ impl Job {
                 | Job::ReadCarValues(_)
                 | Job::ScanAllEcus { .. }
                 | Job::KklFirstTest(_)
+                | Job::DetectFuelSource { .. }
         )
     }
 }
@@ -716,6 +717,8 @@ impl Worker {
         self.silent_stick = None;
         self.facts = ConnectFacts {
             kind,
+            phone: cfg!(mobile),
+            iphone: cfg!(target_os = "ios"),
             ..ConnectFacts::default()
         };
     }

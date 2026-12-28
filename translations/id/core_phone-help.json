@@ -1,0 +1,8 @@
+{
+ "c-phone-help-1": "Caruspex tidak boleh memakai Bluetooth. Aktifkan di pengaturan iOS pada Caruspex, lalu coba lagi.",
+ "c-phone-help-2": "Apakah adaptor masih terpasang, dan apakah Caruspex boleh memakainya? Android menanyakannya saat menyambungkan. Mungkin juga aplikasi lain sedang memakainya.",
+ "c-phone-help-3": "Jaringan lokal",
+ "c-phone-help-4": "Kabel OTG",
+ "c-phone-help-5": "Adaptor memerlukan adaptor OTG di ponsel, kabel pengisi daya biasa tidak cukup. Di beberapa ponsel USB OTG harus diaktifkan dulu di pengaturan. Driver tidak diperlukan.",
+ "c-phone-help-6": "Saat pertama kali menyambungkan, iOS bertanya tentang perangkat di jaringan lokal. Sebelum dijawab, percobaan gagal: izinkan lalu sambungkan lagi. Ditolak? Aktifkan jaringan lokal di pengaturan iOS pada Caruspex."
+}

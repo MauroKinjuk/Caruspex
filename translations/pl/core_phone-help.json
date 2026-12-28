@@ -1,0 +1,8 @@
+{
+ "c-phone-help-1": "Caruspex nie może używać Bluetooth. Włącz go w ustawieniach iOS w pozycji Caruspex i spróbuj ponownie.",
+ "c-phone-help-2": "Czy adapter jest nadal podłączony i czy Caruspex może go używać? Android pyta o to przy łączeniu. Być może używa go też inna aplikacja.",
+ "c-phone-help-3": "Sieć lokalna",
+ "c-phone-help-4": "Kabel OTG",
+ "c-phone-help-5": "Adapter potrzebuje przejściówki OTG w telefonie, zwykły kabel do ładowania nie wystarczy. W niektórych telefonach trzeba najpierw włączyć USB OTG w ustawieniach. Sterownik nie jest potrzebny.",
+ "c-phone-help-6": "Przy pierwszym łączeniu iOS pyta o urządzenia w sieci lokalnej. Dopóki nie odpowiesz, próba się nie uda: zezwól i połącz się ponownie. Odmówiono? Włącz sieć lokalną w ustawieniach iOS w pozycji Caruspex."
+}

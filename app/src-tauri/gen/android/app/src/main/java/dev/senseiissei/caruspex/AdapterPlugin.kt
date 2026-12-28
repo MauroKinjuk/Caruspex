@@ -945,7 +945,9 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     background(invoke) {
       if (!bluetoothGranted()) throw IllegalStateException("permission")
       val adapter = (activity.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
-        ?: throw IllegalStateException("no Bluetooth")
+        ?: throw IllegalStateException("no-bluetooth")
+      // Switched off, every device looks as if it were not paired.
+      if (!adapter.isEnabled) throw IllegalStateException("off")
       val device = adapter.getRemoteDevice(args.address)
       try { adapter.cancelDiscovery() } catch (_: SecurityException) {}
       if (device.bondState != BluetoothDevice.BOND_BONDED) pair(device)
@@ -1234,14 +1236,24 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     val args = invoke.parseArgs(UsbArgs::class.java)
     background(invoke) {
       val manager = usbManager()
-      val driver = UsbSerialProber.getDefaultProber().findAllDrivers(manager)
-        .firstOrNull { it.device.deviceName == args.device }
+      val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(manager)
+      // Android numbers a cable anew each time it is plugged in. The only one
+      // there is the one that was meant.
+      val driver = drivers.firstOrNull { it.device.deviceName == args.device }
+        ?: drivers.singleOrNull()
         ?: throw IllegalStateException("not found")
       if (!usbPermission(manager, driver.device)) throw IllegalStateException("permission")
       val connection = manager.openDevice(driver.device) ?: throw IllegalStateException("open")
       val port = driver.ports.first()
-      port.open(connection)
-      port.setParameters(args.baud, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
+      try {
+        port.open(connection)
+        port.setParameters(args.baud, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
+      } catch (e: Exception) {
+        // Left open, the cable would stay busy for the next try.
+        try { port.close() } catch (_: Exception) {}
+        connection.close()
+        throw e
+      }
       try {
         port.dtr = true
         port.rts = true

@@ -2,6 +2,8 @@
 // LE and classic, ENET and DoIP, CAN interfaces, the demo car, recordings to
 // replay, and the way that worked last time first. Also recording and
 // closing.
+use std::sync::atomic::AtomicBool;
+
 use caruspex_advice::connect_help::LinkKind;
 use caruspex_i18n::l;
 use caruspex_link::elm327::order_leaves_out_can;
@@ -62,7 +64,7 @@ fn route_text(route: &ConnectRoute) -> String {
 /// Holds Android Wi-Fi binding during a connect attempt and unbinds on drop
 /// unless the connection succeeded and `keep()` was called.
 #[cfg(target_os = "android")]
-struct WifiBindGuard {
+pub(super) struct WifiBindGuard {
     keep: bool,
 }
 
@@ -72,7 +74,11 @@ impl WifiBindGuard {
         crate::android::bind_wifi(true);
         Self { keep: false }
     }
-    fn keep(mut self) {
+    /// For a CAN interface over Wi-Fi; the others need no network.
+    pub(super) fn for_can(spec: &str) -> Option<Self> {
+        over_wifi(spec).then(Self::bind)
+    }
+    pub(super) fn keep(mut self) {
         self.keep = true;
     }
 }
@@ -84,6 +90,29 @@ impl Drop for WifiBindGuard {
             crate::android::bind_wifi(false);
         }
     }
+}
+
+/// "net:192.168.4.1:23@500000": a CAN interface over Wi-Fi.
+pub(super) fn over_wifi(spec: &str) -> bool {
+    spec.starts_with("net:")
+}
+
+/// Opens a CAN interface with `open`. One over Wi-Fi may be out of range,
+/// which takes many seconds, so Disconnect ends the wait (`None`). The
+/// others stay on this thread, where their drivers want to be.
+pub(super) fn open_can_with<T: Send + 'static>(
+    stop: &AtomicBool,
+    spec: &str,
+    open: impl FnOnce(&str) -> T + Send + 'static,
+) -> Option<T> {
+    if !over_wifi(spec) {
+        return Some(open(spec));
+    }
+    let base = spec.rsplit_once('@').map_or(spec, |(base, _)| base);
+    // The same turn as the Wi-Fi adapter search on this address.
+    let key = base.replacen("net:", "tcp:", 1);
+    let spec = spec.to_string();
+    exclusive(stop, &key, move || open(&spec))
 }
 
 /// Whether classic Bluetooth is tried after Bluetooth LE did not lead to a
@@ -632,7 +661,6 @@ impl Worker {
                     self.busy(false);
                     self.facts.device_found = Some(false);
                     self.facts.other_devices = others;
-                    self.facts.iphone = cfg!(target_os = "ios");
                     self.connect_failed(if others > 0 {
                         args(
                             l(
@@ -882,15 +910,21 @@ impl Worker {
             .rsplit_once('@')
             .and_then(|(_, rate)| rate.trim().parse().ok())
             .unwrap_or(500_000);
+        self.facts.over_wifi = over_wifi(spec);
         // A CAN interface over Wi-Fi: a phone sends out over mobile data
-        // otherwise.
+        // otherwise. A failed attempt gives the internet back.
         #[cfg(target_os = "android")]
-        if spec.starts_with("net:") {
-            crate::android::bind_wifi(true);
+        let wifi_guard = WifiBindGuard::for_can(spec);
+        let opened = open_can_with(&self.interrupt, spec, |spec| {
+            open_can_interface(spec, &open_serial_transport)
+        });
+        if self.stop_connecting() {
+            return;
         }
-        let transport = match open_can_interface(spec, &open_serial_transport) {
-            Ok(t) => t,
-            Err(error) => {
+        let transport = match opened {
+            None => return,
+            Some(Ok(t)) => t,
+            Some(Err(error)) => {
                 self.busy(false);
                 self.port_failed(&error);
                 self.connect_failed(error);
@@ -915,6 +949,10 @@ impl Worker {
         let ok = self.finish_connect(Box::new(transport), "67", true);
         if !ok {
             self.can_link = None;
+        }
+        #[cfg(target_os = "android")]
+        if ok && let Some(guard) = wifi_guard {
+            guard.keep();
         }
         self.busy(false);
         if ok {
