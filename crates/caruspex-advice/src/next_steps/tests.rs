@@ -306,6 +306,36 @@ fn misfire_codes() {
 }
 
 #[test]
+fn a_misfire_says_when_to_stop_above_the_list() {
+    let _lang = german();
+    let report = |codes: &[(&str, bool)], mil_flashing| {
+        what_to_do(&AdviceInput {
+            faults_read: true,
+            faults: codes.iter().map(|(c, stored)| fault(c, *stored)).collect(),
+            mil_flashing,
+            ..AdviceInput::default()
+        })
+    };
+    // Confirmed or not, also next to other faults and an airbag.
+    for codes in [
+        &[("P0300", true)][..],
+        &[("P0171", true), ("P0304", false)],
+        &[("B0001", true), ("P0316", true)],
+    ] {
+        let r = report(codes, false);
+        assert_eq!(r.headline, "Bald in die Werkstatt", "{codes:?}");
+        assert!(r.summary.starts_with("Blinkt die"), "{codes:?}");
+        assert!(r.summary.contains("bald anhalten"), "{codes:?}");
+    }
+    // The brakes come first, and stop stays stop.
+    let brakes = report(&[("P0300", true), ("C0044", true)], false);
+    assert!(brakes.summary.ends_with(brake_stop_signs()));
+    let flashing = report(&[("P0300", true)], true);
+    assert_eq!(flashing.headline, "Bitte anhalten");
+    assert!(flashing.summary.contains("keine Weiterfahrt"));
+}
+
+#[test]
 fn brakes_steering_and_airbags_get_no_promise_to_drive_on() {
     let _lang = german();
     let report = |faults: Vec<FaultInput>| {

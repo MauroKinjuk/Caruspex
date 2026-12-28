@@ -1550,3 +1550,19 @@ fn safety_advice_is_for_brakes_steering_and_airbags_only() {
     assert_eq!(advice(DtcSystem::Airbag, Severity::Medium, false), None);
     assert_eq!(advice(DtcSystem::Exhaust, Severity::High, true), None);
 }
+
+#[test]
+fn misfires_say_when_to_stop_everywhere() {
+    let _lang = german();
+    for code in ["P0300", "P0301", "P0312", "P0314", "P0316"] {
+        let info = lookup_dtc(code, "");
+        let advice = driving_advice(&info, true).unwrap();
+        assert!(advice.contains("bald anhalten"), "{code}: {advice}");
+        assert_eq!(advice, info.advice, "{code}");
+    }
+    for code in ["P0299", "P0315", "P0317", "P0171", "P0420"] {
+        assert_eq!(driving_advice(&lookup_dtc(code, ""), true), None, "{code}");
+    }
+    let brakes = driving_advice(&lookup_dtc("C0051", ""), true).unwrap();
+    assert!(brakes.starts_with("Vorsichtig fahren"), "{brakes}");
+}
