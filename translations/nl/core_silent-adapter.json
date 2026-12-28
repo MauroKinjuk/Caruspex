@@ -1,0 +1,8 @@
+{
+ "c-silent-adapter-1": "'. Zit hij nog goed vast, of gebruikt een andere app hem?",
+ "c-silent-adapter-2": "Een andere OBD-app, zoals Torque of Car Scanner, heeft de adapter misschien nog open, ook op de achtergrond. De meeste adapters antwoorden maar aan één app. Sluit de andere helemaal en verbind opnieuw.",
+ "c-silent-adapter-3": "Klassiek Bluetooth",
+ "c-silent-adapter-4": "Sommige adapters verschijnen via Bluetooth LE, maar antwoorden alleen via klassiek Bluetooth. Staat de jouwe nog een keer in de lijst met de vermelding \"klassiek\", kies dan die regel. Koppel de adapter anders in de Bluetooth-instellingen van het apparaat (pincode meestal 1234 of 0000) en zoek opnieuw.",
+ "c-silent-adapter-5": "Opnieuw koppelen",
+ "c-silent-adapter-6": "Verwijder in de Bluetooth-instellingen van Android de koppeling met de adapter, als die er is. Haal de adapter eruit, steek hem er na een paar seconden weer in, koppel opnieuw (pincode meestal 1234 of 0000) en verbind nog een keer. Dit hielp bij een adapter die verbonden was maar niet antwoordde."
+}

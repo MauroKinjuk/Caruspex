@@ -422,6 +422,9 @@ impl Transport for SerialTransport {
     fn lost(&mut self) -> bool {
         self.link.as_mut().is_none_or(Link::lost)
     }
+    fn has_baud_rate(&self) -> bool {
+        true
+    }
 }
 
 // --- Classic Bluetooth --------------------------------------------------------------------
