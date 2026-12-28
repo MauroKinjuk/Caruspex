@@ -9,10 +9,11 @@ Needs Android 7 or newer on a 64-bit ARM device. Install it as described on [Ins
 
 | Works | Does not work |
 |---|---|
-| Wi-Fi, classic Bluetooth, Bluetooth LE | CAN interfaces on USB |
+| Wi-Fi, classic Bluetooth, Bluetooth LE | CAN interfaces on the USB socket |
 | USB adapters on an OTG cable (FTDI, CH340, CP210x, PL2303) | network cables (ENET, DoIP) |
 | KKL cables on an OTG adapter, reading only (new in 0.36, not tried on a car yet) | K+DCAN cables for BMW |
-| demo car and recordings | measuring in the background |
+| CAN interfaces (SLCAN, GVRET) and ENET adapters that have their own Wi-Fi | measuring in the background |
+| demo car and recordings | |
 
 - **Permission**: Android 12 and newer ask for access to *nearby devices*. Without it no Bluetooth adapter can be reached.
   If you refused, allow it in the Android settings of the app.
@@ -22,6 +23,8 @@ Needs Android 7 or newer on a 64-bit ARM device. Install it as described on [Ins
 - **Files**: recordings and logs are in the app's own documents folder. Reports are HTML pages.
 - **Updates**: the app shows that there is a new version and opens the releases page.
 
+CAN interfaces and ENET over Wi-Fi are only tried against simulated devices so far, on Android and on the iPhone.
+
 ## iPhone and iPad
 
 The app is in test through [TestFlight](https://testflight.apple.com/join/R3R5avF2) and **not in the App Store yet**.
@@ -29,12 +32,14 @@ The app is in test through [TestFlight](https://testflight.apple.com/join/R3R5av
 | Works | Does not work |
 |---|---|
 | Bluetooth LE adapters, for example Vgate iCar Pro BLE, vLinker with LE, OBDLink CX, Veepeak BLE | classic Bluetooth: cheap plugs with a PIN, **OBDLink MX+ and LX** |
-| Wi-Fi adapters | USB, KKL and network cables, CAN interfaces |
+| Wi-Fi adapters | USB, KKL and network cables, CAN interfaces on a cable |
+| CAN interfaces (SLCAN, GVRET) and ENET adapters that have their own Wi-Fi | |
 | demo car and recordings | |
 
 - iOS asks once for **Bluetooth** and once for the **local network**. Both are needed, depending on the adapter.
-- Do not pair the adapter in the iOS settings. Bluetooth LE adapters are found inside the app. Only the OBDLink CX asks for
-  pairing.
+- **ENET over Wi-Fi**: type in the address of the car. An app may not search the network for it on an iPhone.
+- Do not pair the adapter in the iOS settings. Bluetooth LE adapters are found inside the app. The OBDLink CX and the
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) ask for pairing when you connect.
 - Files are in the Files app under "On My iPhone", "Caruspex".
 
 ## Helping with a test

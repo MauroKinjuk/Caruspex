@@ -225,6 +225,20 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0370,
+        0x037F,
+        CarZone::Cylinders,
+        "Steuerzeiten und Drehzahlgeber",
+        "Valve timing and engine speed sensor",
+    ),
+    range(
+        0x0380,
+        0x0384,
+        CarZone::Cylinders,
+        "Glühkerzen am Zylinderkopf und das Glühzeitsteuergerät",
+        "Glow plugs on the cylinder head and the glow plug module",
+    ),
+    range(
+        0x0385,
         0x039F,
         CarZone::Cylinders,
         "Steuerzeiten und Drehzahlgeber",
@@ -281,7 +295,7 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0500,
-        0x0504,
+        0x0503,
         CarZone::Wheels,
         "Geschwindigkeitssignal von den Raddrehzahlfühlern",
         "Vehicle speed signal from the wheel speed sensors",
@@ -295,15 +309,29 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0511,
-        0x051F,
+        0x0511,
+        CarZone::Throttle,
+        "Leerlaufsteller",
+        "Idle actuator",
+    ),
+    range(
+        0x0512,
+        0x0512,
+        CarZone::Electrics,
+        "Schalter und Bordnetz",
+        "Switches and electrical system",
+    ),
+    range(
+        0x0518,
+        0x0519,
         CarZone::Throttle,
         "Leerlaufsteller",
         "Idle actuator",
     ),
     range(
         0x0520,
-        0x052F,
-        CarZone::Ecu,
+        0x0524,
+        CarZone::Cylinders,
         "Öldruckgeber",
         "Oil pressure sensor",
     ),
@@ -316,13 +344,13 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0560,
-        0x056F,
+        0x0563,
         CarZone::Electrics,
         "Bordspannung: Batterie und Lichtmaschine",
         "Battery voltage: battery and alternator",
     ),
     range(
-        0x0570,
+        0x0564,
         0x059F,
         CarZone::Electrics,
         "Schalter und Bordnetz",
@@ -330,6 +358,20 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0600,
+        0x0614,
+        CarZone::Ecu,
+        "Motorsteuergerät selbst",
+        "The engine control unit itself",
+    ),
+    range(
+        0x0615,
+        0x0619,
+        CarZone::Electrics,
+        "Ausgänge und Relais",
+        "Outputs and relays",
+    ),
+    range(
+        0x061A,
         0x062F,
         CarZone::Ecu,
         "Motorsteuergerät selbst",
@@ -344,6 +386,20 @@ static POWERTRAIN: &[Range] = &[
     ),
     range(
         0x0650,
+        0x066F,
+        CarZone::Electrics,
+        "Ausgänge und Relais",
+        "Outputs and relays",
+    ),
+    range(
+        0x0670,
+        0x0684,
+        CarZone::Cylinders,
+        "Glühkerzen am Zylinderkopf und das Glühzeitsteuergerät",
+        "Glow plugs on the cylinder head and the glow plug module",
+    ),
+    range(
+        0x0685,
         0x069F,
         CarZone::Electrics,
         "Ausgänge und Relais",
@@ -535,9 +591,9 @@ fn zones_of_system(system: DtcSystem) -> &'static [CarZone] {
         DtcSystem::Lubrication => &[CarZone::Cylinders],
         DtcSystem::Turbo => &[CarZone::Turbo],
         DtcSystem::Cooling => &[CarZone::Cooling],
-        DtcSystem::Exhaust | DtcSystem::Egr | DtcSystem::DieselAftertreatment => {
-            &[CarZone::Exhaust]
-        }
+        DtcSystem::Exhaust | DtcSystem::Egr => &[CarZone::Exhaust],
+        // The glow plugs belong to this area too.
+        DtcSystem::DieselAftertreatment => &[CarZone::Exhaust, CarZone::Cylinders],
         DtcSystem::Evap => &[CarZone::FuelTank],
         DtcSystem::Charging | DtcSystem::Hybrid => &[CarZone::Electrics],
         DtcSystem::EngineControl => &[
@@ -555,9 +611,13 @@ fn zones_of_system(system: DtcSystem) -> &'static [CarZone] {
 }
 
 /// Whether the hint of the number's range fits the code. The one hint for all
-/// C and B codes only fits brakes and airbags.
-fn range_hint_fits(letter: char, system: DtcSystem) -> bool {
+/// C and B codes only fits brakes and airbags, and codes of the EGR also stand
+/// between those of the catalytic converter and the particulate filter.
+fn range_hint_fits(letter: char, number: Option<i32>, system: DtcSystem) -> bool {
     match letter {
+        'P' if system == DtcSystem::Egr => {
+            number.is_some_and(|n| matches!(n, 0x0400..=0x0419 | 0x041F))
+        }
         'C' => system == DtcSystem::Brakes,
         'B' => matches!(system, DtcSystem::Airbag | DtcSystem::Body),
         _ => true,
@@ -589,7 +649,7 @@ pub fn locate_dtc(code: &str, brand: &str) -> ZoneInfo {
     let zones = zones_of_system(info.system);
     let (zone, hint) = match (by_number, zones.first()) {
         (Some((zone, hint)), Some(_))
-            if zones.contains(&zone) && range_hint_fits(letter, info.system) =>
+            if zones.contains(&zone) && range_hint_fits(letter, number, info.system) =>
         {
             (zone, hint.to_string())
         }
@@ -650,6 +710,39 @@ mod tests {
         assert_eq!(locate_dtc("P0077", "").zone, CarZone::Cylinders);
         assert_eq!(locate_dtc("P0217", "").zone, CarZone::Cooling);
         assert_eq!(locate_dtc("P0230", "").zone, CarZone::FuelTank);
+    }
+
+    /// The hint must speak of the part the code is about, not of its
+    /// neighbours in the numbering.
+    #[test]
+    fn the_hint_is_about_the_part_of_the_code() {
+        let _lang = german();
+        for (code, zone, hint) in [
+            ("P0380", CarZone::Cylinders, "Glühkerzen"),
+            ("P0671", CarZone::Cylinders, "Glühkerzen"),
+            ("P2463", CarZone::Exhaust, "Partikelfilter"),
+            ("P0564", CarZone::Electrics, "Schalter"),
+            ("P0562", CarZone::Electrics, "Batterie"),
+            ("P0615", CarZone::Electrics, "Relais"),
+            ("P0512", CarZone::Electrics, "Schalter"),
+            ("P0606", CarZone::Ecu, "Motorsteuergerät"),
+            ("P0520", CarZone::Cylinders, "Öldruckgeber"),
+            ("P0401", CarZone::Exhaust, "Abgasrückführung"),
+            ("P042E", CarZone::Exhaust, "Abgasrückführung"),
+            ("P2413", CarZone::Exhaust, "Abgasrückführung"),
+        ] {
+            let info = locate_dtc(code, "");
+            assert_eq!(info.zone, zone, "{code}");
+            assert!(info.hint.contains(hint), "{code}: {}", info.hint);
+        }
+        for (code, wrong) in [
+            ("P0504", "Raddrehzahl"),
+            ("P0525", "Öldruck"),
+            ("P2440", "Partikelfilter"),
+        ] {
+            let hint = locate_dtc(code, "").hint;
+            assert!(!hint.contains(wrong), "{code}: {hint}");
+        }
     }
 
     /// Ranges that overlap hide the later one.

@@ -1,26 +1,33 @@
-<!-- en: ad612b92 -->
+<!-- en: edead83e -->
 # Garasi dan cadangan
 
-Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
+Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
 
 ## Apa yang dimiliki sebuah mobil
 
 | Tab | Isinya |
 |---|---|
 | Riwayat | setiap pemeriksaan beserta skor, kesalahan, dan odometer; peringatan kalau odometer turun |
-| Servis | apa yang jatuh tempo kapan, menurut jarak atau waktu |
+| Servis | apa yang jatuh tempo kapan, menurut jarak atau waktu; **Untuk kalender** menyimpan tanggalnya sebagai berkas untuk ponsel atau komputermu |
 | Perjalanan | perjalanan dari komputer perjalanan |
 | Catatan bahan bakar | pengisian bahan bakar; dua pengisian penuh memberi konsumsi yang sebenarnya |
 | Pemindaian | pemindaian terakhir semua unit kontrol dan apa yang berubah di antaranya |
 | Uji komponen | seberapa dekat tes milik mobil dengan batasnya dari waktu ke waktu |
-| Catatan | apa pun yang ingin kamu ingat |
+| Catatan | apa pun yang ingin kamu ingat, dan ukuran tangki bahan bakar |
 
-Mobil lama tanpa VIN di unit kontrolnya tidak bisa dikenali lagi.
+## Mobil tanpa VIN
+
+Banyak mobil lama tidak melaporkan VIN. Caruspex mengenalinya dari hal lain, misalnya nomor seri unit kontrol mesin. Kalau tidak yakin, ia bertanya.
+
+- **Tambah mobil tanpa VIN** membuat mobil seperti itu secara manual.
+- **Adaptor ini tetap terpasang di kendaraan ini** mengikat adaptor pada satu mobil. Ini membantu kalau mobil sama sekali tidak melaporkan apa pun.
+- Kalau mobilnya salah, **Bukan kendaraan ini: simpan sebagai mobil baru** membetulkannya.
+- Pilih model di halaman awal. Teks kerusakan dan nilai tambahan lalu mengikuti model itu, juga di lain waktu.
 
 ## Cadangan
 
 1. **Cadangkan garasi** menyimpan semuanya ke dalam satu berkas JSON.
-2. **Muat cadangan** menambahkan mobil dari berkas seperti itu. Ia tidak menghapus apa pun.
+2. **Muat cadangan** menambahkan mobil dari berkas seperti itu. Ia tidak menghapus apa pun, dan mobil yang ada di keduanya digabungkan.
 
 Ini juga cara memindahkan garasimu ke komputer lain. Berkasnya memuat VIN lengkap dan catatanmu, jadi jangan mempostingnya
 secara publik.
@@ -30,4 +37,4 @@ secara publik.
 ## Di mana berkasnya
 
 **Buka lokasi penyimpanan** di pengaturan membuka foldernya. Garasi adalah satu berkas, `garage.json`. Kalau tidak bisa dibuka,
-misalnya karena program cadangan sedang memakainya, Caruspex memberitahukannya dan mencoba lagi. Kalau rusak, berkas lamanya tetap disimpan.
+misalnya karena program cadangan sedang memakainya, Caruspex memberitahukannya dan mencoba lagi. Kalau rusak, berkas itu tidak ditimpa, dan tiga salinan terakhir disimpan.

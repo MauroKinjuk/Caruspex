@@ -64,6 +64,26 @@ fn other_control_units_can_be_addressed() {
     assert_eq!(protocol.stream().woken_address(), 0x03);
 }
 
+/// Some units answer the clearing with the list as it is afterwards.
+#[test]
+fn clearing_that_answers_with_the_list_keeps_the_blocks_in_step() {
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    ecu.fault_payload = vec![0x11, 0x1B, 0x24];
+    ecu.list_after_clear = Some(vec![0xFF, 0xFF, 0x88]);
+    let mut protocol = connected(ecu);
+    assert_eq!(protocol.clear_faults(), Ok(()));
+    // The next command gets its own answer, not what is left of this one.
+    assert_eq!(protocol.read_faults().expect("in step").len(), 0);
+    assert_eq!(protocol.read_group(1).expect("in step").len(), 4);
+
+    // A code that is still in that list was not cleared.
+    protocol.stream_mut().list_after_clear = Some(vec![0x11, 0x1B, 0x24]);
+    let error = protocol.clear_faults().expect_err("still there");
+    assert!(error.contains("04379"), "{error}");
+    assert_eq!(protocol.read_group(1).expect("in step").len(), 4);
+}
+
 #[test]
 fn read_and_clear_the_fault_memory() {
     let _lang = german();

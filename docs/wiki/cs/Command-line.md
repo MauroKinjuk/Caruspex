@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Příkazový řádek
 
 `caruspex_cli` dělá bez okna to, co aplikace dělá s oknem: pro skripty, servery a lidi, kteří mají rádi terminál. Je
@@ -60,7 +60,10 @@ Toto je výstup `caruspex_cli help`:
 ## Dobré vědět
 
 - `clear` a `j1939 --clear` smažou paměť závad **bez dotazu**, protože rozhodnutím je samotný příkaz. Nejdřív si
-  přečtěte, [co mazání dělá](Faults-and-what-to-do.md#clearing-faults). Všechny ostatní příkazy jen čtou.
+  přečtěte, [co mazání dělá](Faults-and-what-to-do.md#clearing-faults). Všechny ostatní příkazy jen čtou; u
+  `mcp` se mazání musí nejdřív povolit.
+- `caruspex_cli mcp` je určen pro [programy s AI](AI-programs.md). V terminálu jen čeká.
+- `ecus --json` vrací u `status` a `misfires` `null` s uvedením důvodu, když se je nepodařilo přečíst.
 - `log` nikdy nepřepíše existující soubor.
 - S `--json` nebo CSV na standardním výstupu jdou řádky z `-v` na chybový výstup.
 - `--did` potřebuje `--ids` a `--groups` potřebuje `--address`.

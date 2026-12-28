@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Réglages
 
 Tout s'applique immédiatement, sauf la langue et l'apparence, qui changent au prochain démarrage.
@@ -33,6 +33,13 @@ Ces réglages sont pour les adaptateurs difficiles. Les valeurs par défaut conv
 
 - **Langue** : 19 langues, ou celle de votre système. **Apparence** : sombre, claire ou comme le système.
 - Rechercher une nouvelle version et **Installer les mises à jour automatiquement**, voir [Mises à jour et vérification](Updates-and-verifying-downloads.md).
+
+- **Unités** et **Devise** : selon la région ou choisies à la main, par exemple miles, °F, gallons et mpg.
+
+## L'IA lit en parallèle
+
+Un programme d'IA sur cet ordinateur peut utiliser la connexion de Caruspex, uniquement pour lire et uniquement jusqu'à ce que
+vous fermiez Caruspex. C'est désactivé tant que vous ne l'activez pas. Ce que cela signifie se trouve dans [Programmes d'IA](AI-programs.md).
 
 ## Vos données
 

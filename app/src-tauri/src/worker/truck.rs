@@ -329,6 +329,13 @@ impl Worker {
             Ok(found) => found,
             Err(error) => return Some(Err(error)),
         };
+        if active.is_empty() && previous.is_empty() {
+            return Some(Err(l(
+                "Kein Steuergerät hat seine Fehler gemeldet, der Fehlerspeicher ist also nicht gelesen.",
+                "No control unit reported its faults, so the fault memory was not read.",
+            )
+            .to_string()));
+        }
         let mut rows = Vec::new();
         let row = |unit: &UnitFaults, active: bool, rows: &mut Vec<FaultRow>| {
             for dtc in &unit.dtcs {
@@ -364,7 +371,8 @@ impl Worker {
         }
         let active_count: usize = active.iter().map(|u| u.dtcs.len()).sum();
         let status = StatusRow {
-            valid: true,
+            // Without a DM1 nobody said that there are none.
+            valid: !active.is_empty(),
             mil: active.iter().any(|u| u.lamps.mil.on()),
             fault_count: active_count as i32,
             monitor_names: Vec::new(),

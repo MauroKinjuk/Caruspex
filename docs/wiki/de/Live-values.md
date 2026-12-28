@@ -1,4 +1,4 @@
-<!-- en: 1523edb7 -->
+<!-- en: 2f2fc4c8 -->
 # Live-Werte
 
 ## Die Seite
@@ -11,6 +11,7 @@ also nur, was dein Auto anbietet.
 - Hake Werte an, um sie in ein Diagramm zu zeichnen, den Rest kannst du durchsuchen oder filtern.
 - Jeder Wert hat sein Minimum, seinen Durchschnitt und sein Maximum.
 - **Eigene Warngrenzen**: Wenn ein Wert eine überschreitet, erscheint auf jeder Seite eine Meldung, auf Wunsch mit Ton.
+- **Letzte Minuten speichern** hebt bis zu zehn Minuten im Nachhinein auf, auch wenn keine Aufzeichnung lief.
 - **Aufzeichnung speichern** speichert die Werte, **Werteliste speichern** speichert, welche Werte das Auto anbietet.
 - Je weniger Werte gleichzeitig, desto schneller kommen sie. Autos an der K-Leitung sind von Haus aus langsam.
 
@@ -27,8 +28,9 @@ Du kannst auch eine Liste im CSV-Format der App Torque laden. Caruspex sendet da
 die üblichen Diagnoseadressen. Andere Zeilen lässt es weg und sagt warum.
 
 So eine Liste kann Formeln mit Bedingungen, Texten, Summen und Mittelwerten mitbringen, siehe
-[Equations](../equations.md) (Englisch). Bei einem Wert, der über die Zeit summiert oder glättet, wählst du, ob er bei der
-nächsten Messung dieses Autos dort weitermacht.
+[Equations](../equations.md) (Englisch). Eine Tabelle mit Punkten gleicht einen Geber aus, der ungleichmäßig anzeigt, zum
+Beispiel den im Tank. Bei einem Wert, der über die Zeit summiert oder glättet, wählst du, ob er bei der nächsten Messung dieses
+Autos dort weitermacht.
 
 Der Knopf neben so einem Wert stellt ihn für dieses Auto ein: ganz ausschalten, bei jeder Messung mitlesen oder als
 Standardwert verwenden. Gibt dein Auto den Tankfüllstand nicht auf dem üblichen Weg her, füllt dann dein eigener Wert die
@@ -53,7 +55,7 @@ liegt.
 |---|---|
 | Bordcomputer | Strecke, Verbrauch, Kosten und Fahrstil; die Fahrt wird in der Garage aufbewahrt |
 | Leistung | Zeiten für 0 bis 100 km/h, 80 bis 120 km/h, 0 bis 60 mph, die Viertelmeile und das Bremsen, nur auf abgesperrten Strecken |
-| Fahrten vergleichen | legt zwei aufgezeichnete Fahrten übereinander, zum Beispiel vor und nach einer Reparatur |
+| Fahrten vergleichen | zeigt eine gespeicherte Fahrt mit ihren kleinsten und größten Werten oder legt zwei übereinander, zum Beispiel vor und nach einer Reparatur |
 | Statistik | Minimum, Durchschnitt und Maximum der laufenden Messung |
 
 Ein Verbrauch, den das Auto nicht selbst meldet, wird aus der Luftmasse berechnet und ist nur eine Schätzung.

@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # FAQ
 
 ### Caruspex est-il payant ?
@@ -35,7 +35,11 @@ Non. Les textes des défauts, le catalogue et les rappels sont intégrés. Seule
 
 ### Caruspex envoie-t-il mes données quelque part ?
 
-Non, voir [Confidentialité](Privacy.md).
+Pas d'elle-même, voir [Confidentialité](Privacy.md).
+
+### Une IA peut-elle lire ma voiture ?
+
+Oui, si vous la configurez vous-même. Ce qu'elle peut faire et qui reçoit les réponses se trouve dans [Programmes d'IA](AI-programs.md).
 
 ### Pourquoi mon adaptateur annonce-t-il la version 2.1 et échoue quand même ?
 

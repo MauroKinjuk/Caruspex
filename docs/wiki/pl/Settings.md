@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Ustawienia
 
 Wszystko działa od razu, oprócz języka i wyglądu, które zmieniają się przy następnym uruchomieniu.
@@ -34,6 +34,13 @@ To ustawienia dla kłopotliwych adapterów. Domyślne pasują prawie wszystkim.
 - **Język**: 19 języków albo język systemu. **Wygląd**: ciemny, jasny lub jak w systemie.
 - Sprawdzanie nowej wersji i **Instaluj aktualizacje automatycznie**, zobacz
   [Aktualizacje i sprawdzanie pobranych plików](Updates-and-verifying-downloads.md).
+
+- **Jednostki** i **Waluta**: według regionu albo wybrane ręcznie, na przykład mile, °F, galony i mpg.
+
+## AI czyta
+
+Program AI na tym komputerze może korzystać z połączenia Caruspex, tylko do odczytu i tylko do chwili zamknięcia Caruspex. Jest
+to wyłączone, dopóki tego nie włączysz. Co to oznacza, opisuje strona [Programy AI](AI-programs.md).
 
 ## Twoje dane
 

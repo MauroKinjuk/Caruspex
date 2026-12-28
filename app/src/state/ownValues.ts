@@ -60,6 +60,13 @@ export function cleanOwnValues(raw: unknown): OwnValues {
 export const isOff = (values: OwnValues, row: CustomRow): boolean =>
   values.off.includes(refOf(row)) || (row.pack !== "" && values.off.includes(packOff(row.pack)));
 
+/** The values of a pack to choose from: one that a built-in pack has as well
+ *  is only offered there, unless the owner has set something for it here. */
+export function toOffer(values: OwnValues, rows: readonly CustomRow[]): CustomRow[] {
+  const set = new Set([...values.along, ...values.keep, ...values.standIns.map((s) => s.value)]);
+  return rows.filter((r) => !r.twin || set.has(refOf(r)));
+}
+
 /** Switches one value; `pack` are all values of its pack. */
 export function switchValue(values: OwnValues, row: CustomRow, on: boolean, pack: readonly CustomRow[] = []): OwnValues {
   const ref = refOf(row);

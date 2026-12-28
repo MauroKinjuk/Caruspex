@@ -1,4 +1,4 @@
-<!-- en: 42ac200c -->
+<!-- en: c3db0b85 -->
 # Privasi
 
 Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada pelacakan.
@@ -20,6 +20,8 @@ Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada 
 - **Pemeriksaan pembaruan**, hanya setelah kamu menjawab ya. Ia menanyakan versi terbaru ke GitHub. Seperti pada situs web mana pun, GitHub melihat
   alamat IP-mu. Tidak ada apa pun tentang dirimu atau mobilmu yang dikirim.
 - **Tidak ada yang lain dengan sendirinya.** Tombol seperti *Laporkan di GitHub* hanya membuka perambanmu.
+- **Akhirnya apa penyebabnya?** tetap ada di perangkatmu. Kalau kamu menekan **Bagikan**, kamu melihat teksnya dulu, lalu GitHub atau program email terbuka. Tidak ada VIN di dalamnya, tetapi ini tidak anonim.
+- **[Program AI](AI-programs.md)**, hanya kalau kamu menyiapkannya: Caruspex menyerahkan jawabannya ke program itu, dan kebanyakan program meneruskannya ke pembuat AI. VIN di dalamnya dipersingkat.
 - Adaptor dengan Wi-Fi dan kabel jaringan tetap berada di jaringan lokalmu.
 - Versi iPhone tidak mencari pembaruan. Pada versi uji dari TestFlight, aturan Apple yang berlaku.
 

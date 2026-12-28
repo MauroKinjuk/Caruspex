@@ -16,6 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use caruspex_i18n::l;
 use caruspex_link::{BusFrame, FrameLink, LogFn};
 
+use crate::uds::cut_list_error;
+
 use super::dtc::{J1939Dtc, Lamps, SpnConversion, decode_dm};
 use super::params::{J1939Value, decode_params, has_params};
 use super::tp::{TpCm, TpCollector, TpEvent};
@@ -35,6 +37,10 @@ const CTS_WAIT_MS: u64 = 1250;
 const CLAIM_WAIT_MS: u64 = 250;
 /// DM1 comes once a second; a long one in packets takes a little longer.
 const DM1_WAIT_MS: u64 = 1600;
+
+/// How often the wait is repeated for a long message that is still on its way.
+/// Its packets come 50 to 200 ms apart, so 20 faults alone take up to 2.4 s.
+const HEAR_OUT_ROUNDS: usize = 6;
 
 /// The NAME of Caruspex as a tester: able to take any address, industry
 /// group "global", function 129 (off-board service tool), a fixed identity.
@@ -118,7 +124,13 @@ pub struct ComponentId {
 struct Answers {
     messages: Vec<(u8, Vec<u8>)>,
     acks: Vec<(u8, AckKind)>,
+    /// Units whose answer in packets never came to its end.
+    cut: Vec<u8>,
 }
+
+/// An answer in packets a unit has announced: sender, size, packets and the
+/// most packets it takes per CTS.
+type Announced = (u8, u16, u8, u8);
 
 enum Event {
     Message {
@@ -159,6 +171,9 @@ pub struct J1939Session {
     /// Newest DM1 per sender.
     dm1: BTreeMap<u8, Vec<u8>>,
     tp: TpCollector,
+    /// Units whose data packets were heard, but not what they belong to:
+    /// the listening began in the middle of their broadcast.
+    joined_late: BTreeSet<u8>,
     older: Option<SpnConversion>,
     frames: u64,
     log: Option<LogFn>,
@@ -207,6 +222,23 @@ fn text_fields(data: &[u8]) -> Vec<String> {
     fields
 }
 
+/// A fault list with a gap is not handed on as if it were the whole one.
+fn whole_lists(faults: Vec<UnitFaults>, cut: &[u8]) -> Result<Vec<UnitFaults>, String> {
+    if cut.is_empty() {
+        return Ok(faults);
+    }
+    let units: Vec<String> = cut.iter().map(|&unit| address_label(unit)).collect();
+    let codes: Vec<String> = faults
+        .iter()
+        .flat_map(|unit| unit.dtcs.iter().map(J1939Dtc::code))
+        .collect();
+    Err(format!(
+        "{}: {}",
+        units.join(", "),
+        cut_list_error(codes.iter().map(String::as_str))
+    ))
+}
+
 impl J1939Session {
     pub fn new() -> Self {
         J1939Session {
@@ -218,6 +250,7 @@ impl J1939Session {
             latest: BTreeMap::new(),
             dm1: BTreeMap::new(),
             tp: TpCollector::new(),
+            joined_late: BTreeSet::new(),
             older: None,
             frames: 0,
             log: None,
@@ -275,6 +308,14 @@ impl J1939Session {
         }
         if id.destination != GLOBAL && Some(id.destination) != us {
             return None; // a PDU1 message between two others
+        }
+        if id.pgn == super::PGN_TP_DT
+            && id.destination == GLOBAL
+            && !self.tp.is_broadcasting(id.source)
+        {
+            self.joined_late.insert(id.source);
+        } else if id.pgn == PGN_TP_CM && id.destination == GLOBAL {
+            self.joined_late.remove(&id.source);
         }
         match id.pgn {
             PGN_TP_CM | super::PGN_TP_DT => match self.tp.feed(id, data, us)? {
@@ -440,11 +481,12 @@ impl J1939Session {
             data: vec![pgn as u8, (pgn >> 8) as u8, (pgn >> 16) as u8],
         };
         let mut answers = Answers::default();
-        let mut pending: Vec<(u8, u16, u8, u8)> = Vec::new();
+        let mut pending: Vec<Announced> = Vec::new();
         let direct = destination != GLOBAL;
+        self.tp.forget_broadcasts(pgn);
         let handle = |session: &mut Self,
                       answers: &mut Answers,
-                      pending: &mut Vec<(u8, u16, u8, u8)>,
+                      pending: &mut Vec<Announced>,
                       f: &BusFrame|
          -> bool {
             match session.take(f) {
@@ -480,6 +522,17 @@ impl J1939Session {
         link.exchange(Some(&request), self.request_wait_ms, &mut |f| {
             handle(self, &mut answers, &mut pending, f)
         })?;
+        // An answer to everybody comes in packets too, and the wait may end
+        // in the middle of it.
+        for _ in 0..HEAR_OUT_ROUNDS {
+            if direct || !pending.is_empty() || self.tp.broadcasting(pgn).next().is_none() {
+                break;
+            }
+            link.exchange(None, self.request_wait_ms, &mut |f| {
+                handle(self, &mut answers, &mut pending, f)
+                    || self.tp.broadcasting(pgn).next().is_none()
+            })?;
+        }
         // Units that want to send their answer in packets get a CTS each.
         let mut rounds = 0;
         while let Some((source, size, packets, max_per_cts)) = pending.pop() {
@@ -487,8 +540,14 @@ impl J1939Session {
             if rounds > 8 {
                 break;
             }
-            if let Some(data) = self.receive_rts(link, source, size, packets, max_per_cts, pgn)? {
-                answers.messages.push((source, data));
+            // The others go on answering meanwhile.
+            let mut others = |session: &mut Self, f: &BusFrame| {
+                handle(session, &mut answers, &mut pending, f);
+            };
+            let announced = (source, size, packets, max_per_cts);
+            match self.receive_rts(link, announced, pgn, &mut others)? {
+                Some(data) => answers.messages.push((source, data)),
+                None => answers.cut.push(source),
             }
             if !direct && pending.is_empty() {
                 // Others may still be on their way.
@@ -497,20 +556,23 @@ impl J1939Session {
                 })?;
             }
         }
+        answers.cut.extend(self.tp.broadcasting(pgn));
+        // Announced once more and answered then.
+        let Answers { messages, cut, .. } = &mut answers;
+        cut.retain(|unit| !messages.iter().any(|(source, _)| source == unit));
         Ok(answers)
     }
 
     /// The receiving side of an RTS/CTS transfer: CTS for the missing
     /// packets until the message is complete, then the end of message
-    /// acknowledgement. `None` if the sender went quiet or gave up.
+    /// acknowledgement. `None` if the sender went quiet or gave up. What
+    /// other units say goes to `others`.
     fn receive_rts(
         &mut self,
         link: &mut dyn FrameLink,
-        source: u8,
-        size: u16,
-        packets: u8,
-        max_per_cts: u8,
+        (source, size, packets, max_per_cts): Announced,
         pgn: u32,
+        others: &mut dyn FnMut(&mut Self, &BusFrame),
     ) -> Result<Option<Vec<u8>>, String> {
         let mut result: Option<Vec<u8>> = None;
         for _ in 0..usize::from(packets) + 3 {
@@ -535,20 +597,26 @@ impl J1939Session {
                 .encode(),
             };
             let mut aborted = false;
-            link.exchange(Some(&cts), CTS_WAIT_MS, &mut |f| match self.take(f) {
-                Some(Event::Message {
-                    source: s,
-                    pgn: got,
-                    data,
-                }) if s == source && got == pgn => {
-                    result = Some(data);
-                    true
+            link.exchange(Some(&cts), CTS_WAIT_MS, &mut |f| {
+                if f.id as u8 != source {
+                    others(self, f);
+                    return false;
                 }
-                Some(Event::Aborted { source: s }) if s == source => {
-                    aborted = true;
-                    true
+                match self.take(f) {
+                    Some(Event::Message {
+                        source: s,
+                        pgn: got,
+                        data,
+                    }) if s == source && got == pgn => {
+                        result = Some(data);
+                        true
+                    }
+                    Some(Event::Aborted { source: s }) if s == source => {
+                        aborted = true;
+                        true
+                    }
+                    _ => false,
                 }
-                _ => false,
             })?;
             if result.is_some() || aborted {
                 break;
@@ -572,18 +640,49 @@ impl J1939Session {
     }
 
     /// The active faults (DM1) of every unit. DM1 is broadcast once a
-    /// second, so this listens first and asks only if nothing came.
+    /// second, so this listens first and asks only if nothing came. Empty
+    /// when no unit reported anything, which is not "no faults". `Err` when
+    /// the list of a unit did not arrive completely.
     pub fn active_faults(&mut self, link: &mut dyn FrameLink) -> Result<Vec<UnitFaults>, String> {
         self.dm1.clear();
+        self.joined_late.clear();
+        self.tp.forget_broadcasts(PGN_DM1);
         self.listen(link, self.dm1_wait_ms)?;
-        if self.dm1.is_empty() {
+        // A long list may have begun before the listening or not be over yet.
+        for _ in 0..HEAR_OUT_ROUNDS {
+            if self.dm1_on_its_way().is_empty() {
+                break;
+            }
+            link.exchange(None, self.dm1_wait_ms, &mut |f| {
+                self.take(f);
+                self.dm1_on_its_way().is_empty()
+            })?;
+        }
+        let mut cut = self.dm1_on_its_way();
+        cut.retain(|unit| !self.joined_late.contains(unit));
+        if self.dm1.is_empty() && cut.is_empty() {
             let answers = self.request(link, PGN_DM1, GLOBAL)?;
+            cut = answers.cut;
             for (source, data) in answers.messages {
                 self.dm1.insert(source, data);
             }
         }
-        Ok(self
-            .dm1
+        let faults = self.unit_faults(&self.dm1);
+        whole_lists(faults, &cut)
+    }
+
+    /// Units in the middle of a DM1, or of a broadcast that may be one, whose
+    /// DM1 is not here yet.
+    fn dm1_on_its_way(&self) -> Vec<u8> {
+        self.tp
+            .broadcasting(PGN_DM1)
+            .chain(self.joined_late.iter().copied())
+            .filter(|unit| !self.dm1.contains_key(unit))
+            .collect()
+    }
+
+    fn unit_faults(&self, messages: &BTreeMap<u8, Vec<u8>>) -> Vec<UnitFaults> {
+        messages
             .iter()
             .map(|(&address, data)| {
                 let dm = decode_dm(data, self.older);
@@ -593,27 +692,29 @@ impl J1939Session {
                     dtcs: dm.dtcs,
                 }
             })
-            .collect())
+            .collect()
     }
 
-    /// The previously active faults (DM2) of every unit that answers.
+    /// The previously active faults (DM2) of every unit that answers. `Err`
+    /// when the list of a unit did not arrive completely, also when asked
+    /// again.
     pub fn previous_faults(&mut self, link: &mut dyn FrameLink) -> Result<Vec<UnitFaults>, String> {
-        let answers = self.request(link, PGN_DM2, GLOBAL)?;
         let mut by_unit: BTreeMap<u8, Vec<u8>> = BTreeMap::new();
-        for (source, data) in answers.messages {
-            by_unit.insert(source, data);
+        let mut cut = Vec::new();
+        for _ in 0..2 {
+            let answers = self.request(link, PGN_DM2, GLOBAL)?;
+            by_unit.extend(answers.messages);
+            // A unit cut off before stays so until its list has come: silence
+            // the second time is no empty list.
+            cut.extend(answers.cut);
+            cut.sort_unstable();
+            cut.dedup();
+            cut.retain(|unit| !by_unit.contains_key(unit));
+            if cut.is_empty() {
+                break;
+            }
         }
-        Ok(by_unit
-            .into_iter()
-            .map(|(address, data)| {
-                let dm = decode_dm(&data, self.older);
-                UnitFaults {
-                    address,
-                    lamps: dm.lamps,
-                    dtcs: dm.dtcs,
-                }
-            })
-            .collect())
+        whole_lists(self.unit_faults(&by_unit), &cut)
     }
 
     /// The VIN: asked of the engine (0x00) directly when it is on the bus,

@@ -1,4 +1,4 @@
-<!-- en: 42ac200c -->
+<!-- en: c3db0b85 -->
 # Gizlilik
 
 Caruspex cihazınızda çalışır. Hesap, bulut ve izleme yoktur.
@@ -20,6 +20,10 @@ Ayarlardaki **Depolama konumunu aç** klasörü gösterir, **Tüm verileri sil**
 - **Güncelleme kontrolü**, yalnızca siz evet dedikten sonra. GitHub'a en yeni sürümü sorar. Her web sitesinde olduğu gibi
   GitHub IP adresinizi görür. Sizin veya aracınız hakkında hiçbir şey gönderilmez.
 - **Bunun dışında kendiliğinden hiçbir şey.** *GitHub'da bildir* gibi düğmeler yalnızca tarayıcınızı açar.
+- **Sonunda neydi?** cihazınızda kalır. **Paylaş** düğmesine basarsanız önce metni görürsünüz, sonra GitHub veya e-posta
+  programınız açılır. İçinde VIN yoktur, ama anonim değildir.
+- **[Yapay zekâ programları](AI-programs.md)**, yalnızca birini kurarsanız: Caruspex cevaplarını o programa verir ve çoğu
+  program bunları yapay zekânın üreticisine gönderir. İçlerindeki VIN kısaltılmıştır.
 - Wi-Fi'li adaptörler ve ağ kabloları yerel ağınızda kalır.
 - iPhone sürümü güncelleme aramaz. TestFlight'tan gelen test sürümünde Apple'ın kuralları geçerlidir.
 

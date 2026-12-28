@@ -356,8 +356,15 @@ impl CanLink for PcanLink {
                 });
             }
             let left = deadline.saturating_sub(now_ms());
-            if status != PCAN_ERROR_QRCVEMPTY || left == 0 {
+            if left == 0 {
                 return None;
+            }
+            // The status is a sum of flags: "queue empty" comes together
+            // with the state of the bus, after errors on it for example.
+            // That is no reason to stop waiting for the answer.
+            if status & PCAN_ERROR_QRCVEMPTY == 0 {
+                sleep_ms(POLL_MS);
+                continue;
             }
             // The queue is empty: a frame that comes from here on signals
             // the event, also one that came just before the wait.

@@ -25,7 +25,7 @@ import { SampleLog } from "../lib/sampleLog";
 import { fromShown, limitQuantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { readsAlong, startLive, stopLive, useLiveRun } from "../state/liveRun";
-import { isOff, loadImported, refOf, switchAll, useImported, useOwnValues } from "../state/ownValues";
+import { isOff, loadImported, refOf, switchAll, toOffer, useImported, useOwnValues } from "../state/ownValues";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
 import { lookBack, useLookBack } from "../state/lookBack";
 import { session, useSession, useSettings } from "../state/session";
@@ -395,18 +395,20 @@ function CarLivePage() {
       }
     }
     for (const pack of [...packs, ...carPacks]) {
-      out.push({ kind: "head", key: -1, label: pack.title, rows: pack.values });
+      const values = toOffer(own, pack.values);
+      if (values.length === 0) continue;
+      out.push({ kind: "head", key: -1, label: pack.title, rows: values });
       // The opendbc packs only listen: say that the bus may not reach the socket.
       if (pack.listen && pack.description) out.push({ kind: "note", key: -1, label: pack.description });
       if (pack.unconfirmed) out.push({ kind: "note", key: -1, label: pack.unconfirmed });
-      if (pack.values.some((v) => v.alarm)) {
+      if (values.some((v) => v.alarm)) {
         out.push({
           kind: "note",
           key: -1,
           label: tr("Werte mit Warndreieck fragen ein Steuergerät, das bei manchen Autos dieser Marke die Alarmanlage auslösen kann. Sie laufen nur, wenn du sie ankreuzt."),
         });
       }
-      for (const v of pack.values) {
+      for (const v of values) {
         out.push({ kind: "custom", key: v.key, label: v.name, row: v, alarm: v.alarm, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
       }
     }
@@ -425,7 +427,7 @@ function CarLivePage() {
       }
     }
     return out;
-  }, [table, packs, carPacks, userPids]);
+  }, [table, packs, carPacks, userPids, own]);
 
   // Not to be read: the car lacks it, or the owner has switched it off.
   const unread = (item: ListItem) => (item.row ? isOff(own, item.row) : supported.size > 0 && !supported.has(item.key));

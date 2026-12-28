@@ -297,6 +297,8 @@ fn values_codes_and_refusals_stay() {
         ),
         ("  > 0100   ->   ", "> 01 00 -> "),
         ("  > ATZ   ->   ELM327 v1.5 | ", "> ATZ -> ELM327 v1.5"),
+        // The adapter said nothing.
+        ("  > ATZ   ->   ", "> ATZ -> "),
         ("  > ATSP6   ->   OK | ", "> ATSP6 -> OK"),
         ("   ELM <- STN2120 v5.6.5", "ELM <- STN2120 v5.6.5"),
     ] {

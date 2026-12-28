@@ -1,4 +1,4 @@
-<!-- en: 002ea7ad -->
+<!-- en: 732e2df4 -->
 # Ponsel dan tablet
 
 Aplikasi ponsel adalah program yang sama seperti di komputer, dengan tata letak untuk layar kecil. **Baik aplikasi Android maupun iPhone
@@ -10,10 +10,11 @@ Memerlukan Android 7 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti d
 
 | Jalan | Tidak jalan |
 |---|---|
-| Wi-Fi, Bluetooth klasik, Bluetooth LE | antarmuka CAN lewat USB |
+| Wi-Fi, Bluetooth klasik, Bluetooth LE | antarmuka CAN di soket USB |
 | adaptor USB lewat kabel OTG (FTDI, CH340, CP210x, PL2303) | kabel jaringan (ENET, DoIP) |
 | kabel KKL lewat adaptor OTG, hanya untuk membaca (baru di 0.36, belum dicoba di mobil) | kabel K+DCAN untuk BMW |
-| mobil demo dan rekaman | mengukur di latar belakang |
+| antarmuka CAN (SLCAN, GVRET) dan adaptor ENET yang punya Wi-Fi sendiri | mengukur di latar belakang |
+| mobil demo dan rekaman | |
 
 - **Izin**: Android 12 ke atas meminta akses ke *perangkat di sekitar*. Tanpa itu tidak ada adaptor Bluetooth yang bisa dijangkau.
   Kalau kamu menolaknya, izinkan di pengaturan Android untuk aplikasi ini.
@@ -23,6 +24,8 @@ Memerlukan Android 7 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti d
 - **Berkas**: rekaman dan log ada di folder dokumen milik aplikasi. Laporan berupa halaman HTML.
 - **Pembaruan**: aplikasi menunjukkan bahwa ada versi baru dan membuka halaman rilis.
 
+Antarmuka CAN dan ENET lewat Wi-Fi sejauh ini hanya dicoba dengan perangkat simulasi, baik di Android maupun di iPhone.
+
 ## iPhone dan iPad
 
 Aplikasinya sedang diuji lewat [TestFlight](https://testflight.apple.com/join/R3R5avF2) dan **belum ada di App Store**.
@@ -30,12 +33,14 @@ Aplikasinya sedang diuji lewat [TestFlight](https://testflight.apple.com/join/R3
 | Jalan | Tidak jalan |
 |---|---|
 | adaptor Bluetooth LE, misalnya Vgate iCar Pro BLE, vLinker dengan LE, OBDLink CX, Veepeak BLE | Bluetooth klasik: colokan murah dengan PIN, **OBDLink MX+ dan LX** |
-| adaptor Wi-Fi | USB, kabel KKL dan kabel jaringan, antarmuka CAN |
+| adaptor Wi-Fi | USB, kabel KKL dan kabel jaringan, antarmuka CAN dengan kabel |
+| antarmuka CAN (SLCAN, GVRET) dan adaptor ENET yang punya Wi-Fi sendiri | |
 | mobil demo dan rekaman | |
 
 - iOS bertanya sekali untuk **Bluetooth** dan sekali untuk **jaringan lokal**. Keduanya diperlukan, tergantung adaptornya.
-- Jangan memasangkan adaptor di pengaturan iOS. Adaptor Bluetooth LE ditemukan di dalam aplikasi. Hanya OBDLink CX yang meminta
-  pairing.
+- **ENET lewat Wi-Fi**: ketik alamat mobilnya. Di iPhone, aplikasi tidak boleh mencarinya di jaringan.
+- Jangan memasangkan adaptor di pengaturan iOS. Adaptor Bluetooth LE ditemukan di dalam aplikasi. OBDLink CX dan
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) meminta pairing saat kamu menyambungkan.
 - Berkas ada di aplikasi File di "Di iPhone Saya", "Caruspex".
 
 ## Membantu menguji

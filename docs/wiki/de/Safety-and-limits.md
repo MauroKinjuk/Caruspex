@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Sicherheit und Grenzen
 
 Caruspex ist ein freies Hobbyprojekt ohne jede Gewährleistung, wie die [MIT-Lizenz](../../LICENSE) sagt. Du benutzt es auf
@@ -22,14 +22,19 @@ Alles andere liest nur.
 | Stellglieddiagnose | KKL-Kabel | fragt vorher nach; nur Motor, Klimaanlage und Zentralelektrik; bewegt echte Teile |
 | Grundeinstellung der Drosselklappe | KKL-Kabel | fragt vorher nach; nur beim Motor über KWP1281, nur die Blöcke 060 und 098 |
 
-Das Kommandozeilenwerkzeug kann nur löschen, und zwar ohne Rückfrage, weil der Befehl die Entscheidung ist.
+Das Kommandozeilenwerkzeug kann nur löschen, und zwar ohne Rückfrage, weil der Befehl die Entscheidung ist. Ein
+[KI-Programm](AI-programs.md#allowing-it-to-clear-faults) kann nur löschen, wenn du es beim Start erlaubt hast und jedes Mal Ja
+sagst.
+
+Am Android-Handy lesen die Seiten für das KKL-Kabel nur.
 
 Von Hand getippte Befehle und Listen eigener Werte können nur lesen. Manche Werte brauchen die erweiterte
 Diagnosesitzung, die Caruspex nur öffnet, um sie zu lesen, siehe [Live-Werte](Live-values.md#values-of-the-maker).
 
 ## Was diese Version nicht kann
 
-Sie codiert keine Steuergeräte und schreibt keine Anpassungswerte.
+Sie codiert keine Steuergeräte und schreibt keine Anpassungswerte. Das Zurückstellen der Serviceanzeige gibt es nur als Vorschau
+am [Demo-Auto](Service.md#the-preview-on-the-demo-car).
 
 ## Was es nie tut
 

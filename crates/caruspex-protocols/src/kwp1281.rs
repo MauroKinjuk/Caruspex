@@ -591,7 +591,12 @@ impl<S: ByteStream> Kwp1281<S> {
             return Err(not_connected());
         }
         self.send_block(block::READ_FAULTS, &[])?;
+        self.receive_faults()
+    }
 
+    /// The fault list the control unit sends after the block that went out,
+    /// up to its acknowledgement.
+    fn receive_faults(&mut self) -> Result<Vec<Kwp1281Fault>, String> {
         let mut out = Vec::new();
         for _ in 0..20 {
             let (title, payload) = self.receive_block()?;
@@ -633,25 +638,25 @@ impl<S: ByteStream> Kwp1281<S> {
         .to_string())
     }
 
+    /// Some control units answer with the list as it is afterwards. `Err` with
+    /// the codes when there are any left in it.
     pub fn clear_faults(&mut self) -> Result<(), String> {
         if !self.connected {
             return Err(not_connected());
         }
         self.send_block(block::CLEAR_FAULTS, &[])?;
-
-        let (title, _) = self.receive_block()?;
-        if title == block::ACK {
+        let left = self.receive_faults()?;
+        if left.is_empty() {
             return Ok(());
         }
-        if title == block::FAULT_LIST {
-            // Some control units send back the emptied list.
-            return self.send_block(block::ACK, &[]);
-        }
+        let codes: Vec<String> = left.iter().map(|f| format!("{:05}", f.code)).collect();
         Err(format!(
-            "{}{}{}",
-            l("Unerwartete Antwort ", "Unexpected response "),
-            hex(title),
-            l(" auf das Löschen", " to the clear request")
+            "{}{}",
+            l(
+                "Nach dem Löschen stehen noch im Speicher: ",
+                "Still stored after clearing: "
+            ),
+            codes.join(", ")
         ))
     }
 

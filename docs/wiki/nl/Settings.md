@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Instellingen
 
 Alles werkt meteen, behalve taal en uiterlijk, die veranderen bij de volgende start.
@@ -34,6 +34,13 @@ Deze zijn voor lastige adapters. De standaardwaarden passen bij bijna iedereen.
 - **Taal**: 19 talen, of die van je systeem. **Uiterlijk**: donker, licht of zoals het systeem.
 - Naar een nieuwe versie zoeken en **Updates automatisch installeren**, zie
   [Updates en downloads controleren](Updates-and-verifying-downloads.md).
+
+- **Eenheden** en **Valuta**: volgens de regio of met de hand gekozen, bijvoorbeeld mijlen, °F, gallons en mpg.
+
+## AI leest mee
+
+Een AI-programma op deze computer mag de verbinding van Caruspex gebruiken, alleen om te lezen en alleen tot je Caruspex sluit.
+Het staat uit tot je het aanzet. Wat dat betekent, staat bij [AI-programma's](AI-programs.md).
 
 ## Jouw gegevens
 

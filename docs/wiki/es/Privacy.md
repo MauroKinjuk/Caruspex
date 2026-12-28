@@ -1,4 +1,4 @@
-<!-- en: 42ac200c -->
+<!-- en: c3db0b85 -->
 # Privacidad
 
 Caruspex funciona en tu aparato. No hay cuenta, ni nube, ni rastreo.
@@ -20,6 +20,10 @@ Caruspex funciona en tu aparato. No hay cuenta, ni nube, ni rastreo.
 - **La búsqueda de actualizaciones**, solo después de que digas que sí. Pregunta a GitHub por la versión más nueva. Como con cualquier sitio web, GitHub ve tu
   dirección IP. No se envía nada sobre ti ni sobre el coche.
 - **Nada más por sí solo.** Botones como *Informar en GitHub* solo abren tu navegador.
+- **¿Qué era al final?** se queda en tu aparato. Si pulsas **Compartir**, primero ves el texto y después se abre GitHub o tu
+  programa de correo. No contiene el VIN, pero no es anónimo.
+- **[Programas de IA](AI-programs.md)**, solo si configuras uno: Caruspex entrega sus respuestas a ese programa, y la mayoría de
+  los programas las envían al fabricante de la IA. El VIN que llevan va acortado.
 - Los adaptadores Wi-Fi y los cables de red se quedan en tu red local.
 - La versión de iPhone no busca actualizaciones. Con una versión de prueba de TestFlight se aplican las reglas de Apple.
 

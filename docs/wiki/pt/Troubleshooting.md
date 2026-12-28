@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Solução de problemas
 
 Primeiro experimente o [carro de demonstração](Demo-car.md). Se ele funcionar, o Caruspex está bem e o problema está entre o
@@ -23,7 +23,8 @@ computador e o carro.
 
 ### Bluetooth
 
-- Adaptadores Bluetooth LE não são pareados no sistema, apenas procurados no Caruspex.
+- Adaptadores Bluetooth LE não são pareados no sistema, apenas procurados no Caruspex. O OBDLink CX e o
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) pedem pareamento quando você conecta.
 - Adaptadores clássicos são pareados primeiro no sistema; o PIN geralmente é `1234` ou `0000`.
 - Um adaptador só conversa com um aparelho. Desligue o Bluetooth do celular que o usou antes.
 - iPhone: o Bluetooth clássico, e com ele o OBDLink MX+ e LX, não tem como funcionar, veja
@@ -32,7 +33,8 @@ computador e o carro.
 ### Wi-Fi
 
 - Primeiro entre na rede do adaptador. "Sem internet" é normal ali.
-- A maioria usa `192.168.0.10:35000`, alguns `192.168.4.1:35000`.
+- A maioria usa `192.168.0.10:35000`. Se você deixar assim, o Caruspex também tenta outros endereços conhecidos, mas só na rede
+  em que o seu aparelho está. Se o seu tiver outro, digite-o.
 - iPhone: permita o acesso à rede local. Android: continue na rede mesmo sem internet.
 
 ## O adaptador responde, o carro não
@@ -43,11 +45,20 @@ computador e o carro.
 - VW, Audi, Seat e Skoda de antes de cerca de 2004 muitas vezes precisam de um [cabo KKL](Older-VW-and-BMW-cars.md).
 - O fusível da tomada de diagnóstico ou do acendedor de cigarros está queimado? Nesse caso o adaptador também não acende.
 
+## Um adaptador CAN diz que o barramento está em silêncio
+
+- A ignição está ligada? Um carro dormindo não envia nada.
+- Muitos carros mais novos não dizem nada na tomada até serem perguntados. Toque em **Ligar a 500 kbit/s**.
+- Se você escolheu uma taxa de bits e o carro roda na outra, o Caruspex não envia nada e indica a correta.
+
 ## A conexão cai
 
+- Por Bluetooth e Wi-Fi, o Caruspex tenta se reconectar sozinho, a cada minuto depois das quatro primeiras tentativas. Um botão
+  encerra isso.
 - USB: sem hub, outro cabo. Bluetooth e Wi-Fi: aproxime o computador.
 - Aumente a **Paciência com o adaptador** nas configurações para um clone lento.
-- Quando a ignição é desligada, muitos carros encerram a conversa. Isso é normal.
+- Quando a ignição é desligada, muitos carros encerram a conversa. Isso é normal. O Caruspex então pergunta cada vez menos e
+  para depois de 15 minutos.
 
 ## Um cabo de rede não encontra nada
 

@@ -1,4 +1,4 @@
-<!-- en: 002ea7ad -->
+<!-- en: 732e2df4 -->
 # Telefony a tablety
 
 Aplikace pro telefon je stejný program jako na počítači, jen s rozložením pro malé obrazovky. **Ani aplikace pro
@@ -10,10 +10,11 @@ Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte
 
 | Funguje | Nefunguje |
 |---|---|
-| Wi-Fi, klasický Bluetooth, Bluetooth LE | CAN rozhraní přes USB |
+| Wi-Fi, klasický Bluetooth, Bluetooth LE | rozhraní CAN v konektoru USB |
 | USB adaptéry na kabelu OTG (FTDI, CH340, CP210x, PL2303) | síťové kabely (ENET, DoIP) |
 | kabely KKL přes OTG adaptér, jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě) | kabely K+DCAN pro BMW |
-| demo auto a záznamy | měření na pozadí |
+| rozhraní CAN (SLCAN, GVRET) a adaptéry ENET s vlastní Wi-Fi | měření na pozadí |
+| demo auto a záznamy | |
 
 - **Oprávnění**: Android 12 a novější se ptají na přístup k *zařízením v okolí*. Bez něj se nelze spojit s žádným
   adaptérem Bluetooth. Pokud jste odmítli, povolte ho v nastavení aplikace v Androidu.
@@ -23,6 +24,8 @@ Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte
 - **Soubory**: záznamy a protokoly jsou ve vlastní složce dokumentů aplikace. Zprávy jsou stránky HTML.
 - **Aktualizace**: aplikace ukáže, že existuje nová verze, a otevře stránku vydání.
 
+Rozhraní CAN a ENET přes Wi-Fi jsou zatím vyzkoušené jen se simulovanými zařízeními, na Androidu i na iPhonu.
+
 ## iPhone a iPad
 
 Aplikace se testuje přes [TestFlight](https://testflight.apple.com/join/R3R5avF2) a **v App Storu zatím není**.
@@ -30,12 +33,14 @@ Aplikace se testuje přes [TestFlight](https://testflight.apple.com/join/R3R5avF
 | Funguje | Nefunguje |
 |---|---|
 | adaptéry Bluetooth LE, například Vgate iCar Pro BLE, vLinker s LE, OBDLink CX, Veepeak BLE | klasický Bluetooth: levné zástrčky s PINem, **OBDLink MX+ a LX** |
-| adaptéry Wi-Fi | USB, kabely KKL a síťové, CAN rozhraní |
+| adaptéry Wi-Fi | USB, kabely KKL a síťové, rozhraní CAN na kabelu |
+| rozhraní CAN (SLCAN, GVRET) a adaptéry ENET s vlastní Wi-Fi | |
 | demo auto a záznamy | |
 
 - iOS se jednou zeptá na **Bluetooth** a jednou na **místní síť**. Potřeba je obojí, podle adaptéru.
-- Nepárujte adaptér v nastavení iOS. Adaptéry Bluetooth LE se vyhledávají přímo v aplikaci. O párování požádá jen
-  OBDLink CX.
+- **ENET přes Wi-Fi**: zadejte adresu auta. Aplikace na iPhonu nesmí kvůli ní prohledávat síť.
+- Nepárujte adaptér v nastavení iOS. Adaptéry Bluetooth LE se vyhledávají přímo v aplikaci. OBDLink CX a
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) požádají o párování při připojení.
 - Soubory jsou v aplikaci Soubory pod "Na mém iPhonu", "Caruspex".
 
 ## Pomoc s testováním

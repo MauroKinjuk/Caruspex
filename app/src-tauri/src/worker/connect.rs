@@ -839,6 +839,10 @@ impl Worker {
                     Err(e) => {
                         self.log(e.clone());
                         error = e;
+                        if self.facts.adapter_answered == Some(false) {
+                            self.facts.silent_over_le = true;
+                            self.facts.classic_tried = d.classic;
+                        }
                         // try_connect let go of the Bluetooth LE link. When
                         // only the car stayed silent, the next adapter found
                         // may still be the one in the right car.

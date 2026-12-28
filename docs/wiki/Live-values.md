@@ -10,6 +10,7 @@ see what your car offers.
 - Tick values to draw them in one chart, search or filter the rest.
 - Every value has its minimum, average and maximum.
 - **Your own warning limits**: when a value crosses one, a message appears on every page, with a tone if you like.
+- **Save the last minutes** keeps up to ten minutes afterwards, even when no recording was running.
 - **Save recording** saves the values, **Save value list** saves which values the car offers.
 - Fewer values at once means faster values. Cars on the K-line are slow by design.
 
@@ -24,7 +25,8 @@ marks these values with **Session 03** and goes back afterwards. It can be switc
 You can also load a list in the CSV format of the app Torque. Caruspex only sends lines from it that **read**, and only to
 the usual diagnostic addresses. It leaves out other lines and says why.
 
-Such a list can bring formulas with conditions, texts, totals and means, see [Equations](../equations.md). For a value that
+Such a list can bring formulas with conditions, texts, totals and means, see [Equations](../equations.md). A table of
+points straightens a sender that reads unevenly, for example the one in the fuel tank. For a value that
 adds up or smooths over time you choose whether it goes on from there at the next measurement of this car.
 
 The button beside such a value sets it up for this car: switch it off for good, read it along with every measurement, or use
@@ -49,7 +51,7 @@ device. The windscreen display mirrors the picture, for a phone lying on the das
 |---|---|
 | Trip computer | distance, consumption, cost and driving style; the trip is kept in the garage |
 | Power | times for 0 to 100 km/h, 80 to 120 km/h, 0 to 60 mph, the quarter mile and braking, on closed roads only |
-| Compare drives | lays two recorded drives over each other, for example before and after a repair |
+| Compare drives | shows a saved drive with its lowest and highest values, or lays two over each other, for example before and after a repair |
 | Statistics | minimum, average and maximum of the running measurement |
 
 Consumption that the car does not report itself is calculated from the air mass and is only an estimate.

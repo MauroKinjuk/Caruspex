@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # Choisir un adaptateur
 
 L'adaptateur est la pièce qui relie la prise de diagnostic de la voiture à votre ordinateur ou à votre téléphone. Celui qui convient dépend de la **voiture** et de l'**appareil** que vous voulez utiliser.
@@ -17,8 +17,8 @@ L'adaptateur est la pièce qui relie la prise de diagnostic de la voiture à vot
 |---|---|
 | Windows | tout ce qui figure sur cette page |
 | Linux, macOS | tout sauf J2534 ; sur macOS, préférez l'USB, le Wi-Fi ou le Bluetooth LE |
-| Android | Wi-Fi, Bluetooth classique, Bluetooth LE et adaptateurs USB sur un câble OTG ; câbles KKL sur un adaptateur OTG en lecture seule (nouveau dans la 0.36, pas encore essayé sur une voiture), interfaces CAN seulement par Wi-Fi |
-| iPhone, iPad | **uniquement les adaptateurs Bluetooth LE et Wi-Fi** |
+| Android | Wi-Fi, Bluetooth classique, Bluetooth LE et adaptateurs USB sur un câble OTG ; câbles KKL sur un adaptateur OTG en lecture seule (nouveau dans la 0.36, pas encore essayé sur une voiture), interfaces CAN et ENET seulement par Wi-Fi |
+| iPhone, iPad | **uniquement les adaptateurs Bluetooth LE et Wi-Fi**, aussi les interfaces CAN et ENET par Wi-Fi |
 
 Le tableau complet se trouve dans [Adaptateurs et systèmes](Adapters-and-systems.md).
 

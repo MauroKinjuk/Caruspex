@@ -284,6 +284,12 @@ impl Transport for RecordingTransport {
             .is_some_and(|t| t.reaches_units_without_obd())
     }
 
+    fn has_baud_rate(&self) -> bool {
+        lock(&self.shared.inner)
+            .as_ref()
+            .is_some_and(|t| t.has_baud_rate())
+    }
+
     fn lost_reason(&self) -> Option<String> {
         lock(&self.shared.inner)
             .as_ref()

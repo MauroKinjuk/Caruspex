@@ -1,4 +1,4 @@
-<!-- en: 1523edb7 -->
+<!-- en: 2f2fc4c8 -->
 # Živé hodnoty
 
 ## Stránka
@@ -11,6 +11,7 @@ vidíte jen to, co vaše auto nabízí.
 - Zaškrtnuté hodnoty se vykreslí do jednoho grafu, ostatní můžete prohledávat nebo filtrovat.
 - Každá hodnota má své minimum, průměr a maximum.
 - **Vlastní meze pro varování**: když hodnota některou překročí, na každé stránce se objeví zpráva, na přání i se zvukem.
+- **Uložit poslední minuty** dodatečně uchová až deset minut, i když neběželo žádné nahrávání.
 - **Uložit záznam** uloží hodnoty do CSV, **Uložit seznam hodnot** uloží, které hodnoty auto nabízí.
 - Méně hodnot najednou znamená rychlejší hodnoty. Auta na K-lince jsou z principu pomalá.
 
@@ -26,7 +27,8 @@ Můžete také načíst seznam ve formátu CSV aplikace Torque. Caruspex z něj 
 obvyklé diagnostické adresy. Ostatní řádky vynechá a řekne proč.
 
 Takový seznam může obsahovat vzorce s podmínkami, texty, součty a průměry, viz [Equations](../equations.md) (anglicky).
-U hodnoty, která v čase sčítá nebo vyhlazuje, zvolíte, zda při příštím měření tohoto auta pokračuje odtud.
+Tabulka bodů srovná snímač, který měří nerovnoměrně, například ten v palivové nádrži. U hodnoty, která v čase sčítá nebo
+vyhlazuje, zvolíte, zda při příštím měření tohoto auta pokračuje odtud.
 
 Tlačítko vedle takové hodnoty ji nastaví pro toto auto: úplně vypnout, číst při každém měření, nebo použít jako
 standardní hodnotu. Pokud vaše auto neudává stav paliva obvyklou cestou, vyplní dlaždici, panely a palubní počítač vaše
@@ -50,7 +52,7 @@ Zobrazení na čelním skle zrcadlí obraz, pro telefon položený v noci na pal
 |---|---|
 | Palubní počítač | vzdálenost, spotřeba, náklady a styl jízdy; jízda se uloží do garáže |
 | Výkon | časy 0 až 100 km/h, 80 až 120 km/h, 0 až 60 mph, čtvrt míle a brzdění, jen na uzavřených silnicích |
-| Porovnat jízdy | položí dvě nahrané jízdy přes sebe, například před opravou a po ní |
+| Porovnat jízdy | ukáže uloženou jízdu s nejnižšími a nejvyššími hodnotami nebo položí dvě přes sebe, například před opravou a po ní |
 | Statistika | minimum, průměr a maximum běžícího měření |
 
 Spotřeba, kterou auto samo nehlásí, se počítá z množství vzduchu a je jen odhadem.

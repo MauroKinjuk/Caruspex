@@ -757,6 +757,9 @@ impl Transport for SerialTransport {
     fn lost(&mut self) -> bool {
         self.port.lost()
     }
+    fn has_baud_rate(&self) -> bool {
+        true
+    }
 }
 
 #[cfg(test)]

@@ -7,6 +7,7 @@ use caruspex_protocols::{Uds, UdsRefusal, uds_refusal_text};
 use caruspex_record::{CustomPid, JsonWriter, TorqueEquation, pack_pids};
 
 use super::fail;
+use super::uds::id_text;
 use crate::out::{ljust, say};
 
 /// How long a unit gets for one identifier.
@@ -47,9 +48,8 @@ struct Read {
 /// The values of the pack that come from this answer.
 fn values<'a>(pack: &'a [CustomPid], unit: &EcuDefinition, did: u16) -> Vec<&'a CustomPid> {
     let request = format!("22{did:04X}");
-    let response = format!("{:03X}", unit.response & 0x7FF);
     pack.iter()
-        .filter(|p| p.request == request && p.response == response)
+        .filter(|p| p.request == request && p.asks_one_of(std::slice::from_ref(unit)))
         .collect()
 }
 
@@ -139,9 +139,7 @@ pub(crate) fn uds_did(
         uds.restore_default();
     }
 
-    let id = |unit: &EcuDefinition| {
-        format!("{:03X}/{:03X}", unit.request & 0x7FF, unit.response & 0x7FF)
-    };
+    let id = |unit: &EcuDefinition| format!("{}/{}", id_text(unit, false), id_text(unit, true));
     let value = |p: &CustomPid, data: &[u8]| -> Option<f64> {
         TorqueEquation::new(&p.equation)
             .evaluate(data)
@@ -396,6 +394,26 @@ mod tests {
             .evaluate(reads[0].data.as_ref().unwrap())
             .unwrap();
         assert!((v - 393.64).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_unit_with_29_bit_ids_finds_the_values_of_the_pack() {
+        let unit = ecu_from_ids(0x18DA_44F1, 0x18DA_F144, true, "Battery");
+        let pid = |header: &str, response: &str| CustomPid {
+            header: header.into(),
+            request: "221234".into(),
+            response: response.into(),
+            ..CustomPid::default()
+        };
+        let pack = [
+            pid("18DA44F1", "18DAF144"),
+            // Without the answer id it is the one that belongs to the header.
+            pid("18DA44F1", ""),
+            pid("18DA45F1", "18DAF145"),
+        ];
+        assert_eq!(values(&pack, &unit, 0x1234).len(), 2);
+        assert!(values(&pack, &unit, 0x1235).is_empty());
+        assert_eq!(id_text(&unit, true), "18DAF144");
     }
 
     /// Issue 119: the whole pack over ENET, as custom reads it, gives what

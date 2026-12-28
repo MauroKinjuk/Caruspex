@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Seguridad y límites
 
 Caruspex es un proyecto gratuito hecho por afición, sin ninguna garantía, como dice la [licencia MIT](../../LICENSE). Lo usas por tu cuenta y riesgo.
@@ -20,14 +20,18 @@ Todo lo demás solo lee.
 | Prueba de salidas | Cable KKL | pregunta antes; solo motor, aire acondicionado y electricidad central; mueve piezas reales |
 | Ajuste básico de la mariposa | Cable KKL | pregunta antes; solo el motor por KWP1281, solo los bloques 060 y 098 |
 
-La herramienta de línea de comandos solo puede borrar, y lo hace sin preguntar, porque el comando es la decisión.
+La herramienta de línea de comandos solo puede borrar, y lo hace sin preguntar, porque el comando es la decisión. Un
+[programa de IA](AI-programs.md#allowing-it-to-clear-faults) solo puede borrar si lo permitiste al arrancar y dices que sí cada vez.
+
+En un teléfono Android, las páginas para el cable KKL solo leen.
 
 Los comandos escritos a mano y las listas de valores propios solo pueden leer. Algunos valores necesitan la sesión de diagnóstico extendida, que
 Caruspex abre solo para leerlos, consulta [Valores en vivo](Live-values.md#values-of-the-maker).
 
 ## Lo que esta versión no hace
 
-No codifica unidades de control ni escribe valores de adaptación.
+No codifica unidades de control ni escribe valores de adaptación. Restablecer el aviso de servicio es solo una vista previa en el
+[coche de demostración](Service.md#the-preview-on-the-demo-car).
 
 ## Lo que no hace nunca
 

@@ -52,6 +52,11 @@ pub trait Transport: Send {
     fn is_demo_car(&self) -> bool {
         false
     }
+    /// The adapter hangs on a serial port, where a wrong baud rate is a
+    /// reason for silence. Bluetooth and Wi-Fi have none.
+    fn has_baud_rate(&self) -> bool {
+        false
+    }
     /// Why the way to the car is gone, where the transport knows more than
     /// [`Transport::lost`] says: an ENET connection the car reset because a
     /// second program connected. `None` otherwise.
@@ -257,6 +262,9 @@ impl<T: Transport + ?Sized> Transport for Box<T> {
     }
     fn is_demo_car(&self) -> bool {
         (**self).is_demo_car()
+    }
+    fn has_baud_rate(&self) -> bool {
+        (**self).has_baud_rate()
     }
     fn lost_reason(&self) -> Option<String> {
         (**self).lost_reason()

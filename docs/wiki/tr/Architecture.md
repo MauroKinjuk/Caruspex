@@ -1,4 +1,4 @@
-<!-- en: 07b6c315 -->
+<!-- en: 0492ee84 -->
 # Mimari
 
 Caruspex, üzerinde bir Tauri uygulaması bulunan, Rust ile yazılmış tek bir Cargo çalışma alanıdır. Arayüz, sistemin web
@@ -6,7 +6,7 @@ görünümünde React ve TypeScript ile yazılmıştır. Tam harita [docs/ARCHIT
 genel bir bakıştır.
 
 ```mermaid
-flowchart LR
+flowchart TD
   page["Sayfa<br/>app/src"] -- komut --> tauri["Tauri komutu"]
   tauri -- iş --> worker["İşçi iş parçacığı"]
   worker --> protocol["Protokol"]
@@ -39,6 +39,7 @@ flowchart LR
 | `caruspex-tune` | araca giden hiçbir yolu olmayan tuning simülatörü |
 | `caruspex-pdf` | küçük bir PDF yazıcı |
 | `caruspex-i18n` | 19 dil |
+| `caruspex-mcp`, `caruspex-local` | yapay zekâ programları için sunucu ve onunla açık uygulama arasındaki bağlantı |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | komut satırı aracı, kod arama, tarayıcı sürümü |
 | `app/src-tauri` | uygulama: pencere, işçi, ayarlar, garaj, güncelleyici |
 
