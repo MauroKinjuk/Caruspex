@@ -438,6 +438,36 @@ mod tests {
     }
 
     #[test]
+    fn degrees_stay_in_order_from_right_to_left() {
+        for info in languages() {
+            let Some(texts) = catalog(info.id) else {
+                continue;
+            };
+            for text in (0..TEXTS).filter_map(|n| texts.get(n)) {
+                let marked = text.matches('\u{2066}').count();
+                if !info.right_to_left {
+                    assert_eq!(marked, 0, "{}: {text}", info.code);
+                    continue;
+                }
+                let degrees = text.matches("°C").count() + text.matches("°F").count();
+                assert_eq!(marked, degrees, "{}: {text}", info.code);
+                for (at, _) in text.match_indices('\u{2066}') {
+                    let inside = text[at..].split('\u{2069}').next().unwrap();
+                    assert!(inside.ends_with(['C', 'F']), "{}: {text}", info.code);
+                    let first = inside.chars().nth(1).unwrap();
+                    assert!("%-°0123456789".contains(first), "{}: {text}", info.code);
+                }
+            }
+        }
+        // The number, its minus sign and a placeholder come along, the hyphen
+        // of a Hebrew word does not.
+        let all = |language| catalog(language).unwrap().block;
+        assert!(all(Language::Arabic).contains("\u{2066}-11 °C\u{2069}"));
+        assert!(all(Language::Arabic).contains("\u{2066}%1 °C\u{2069}"));
+        assert!(all(Language::Hebrew).contains("-\u{2066}%1°C\u{2069}"));
+    }
+
+    #[test]
     fn catalogs_are_packed() {
         // About 11.2 MB of texts as JSON; packed, with the English texts
         // stored once, they must stay far below (2.32 MB with Hebrew).
