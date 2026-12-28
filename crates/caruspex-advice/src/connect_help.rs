@@ -38,8 +38,12 @@ pub struct ConnectFacts {
     pub device_found: Option<bool>,
     /// Bluetooth: devices nearby whose name is not one of an OBD adapter.
     pub other_devices: usize,
+    /// A phone or tablet: no drivers, no network cable.
+    pub phone: bool,
     /// iPhone and iPad: only Bluetooth LE is open to every app there.
     pub iphone: bool,
+    /// The CAN interface is reached over Wi-Fi.
+    pub over_wifi: bool,
     /// The port, socket, channel or interface opened.
     pub port_opened: Option<bool>,
     /// Another program holds the port.
@@ -221,6 +225,35 @@ fn found_lines(f: &ConnectFacts) -> Vec<String> {
     out
 }
 
+/// The points on the way to an adapter over Wi-Fi.
+fn wifi_items(f: &ConnectFacts, out: &mut Vec<CheckItem>) {
+    let opened = f.port_opened == Some(true);
+    out.push(check(
+        "wifi",
+        if opened {
+            CheckState::Fine
+        } else {
+            CheckState::Problem
+        },
+        l("WLAN des Adapters", "The adapter's Wi-Fi"),
+        l(
+            "Handy oder Rechner müssen mit dem WLAN des Adapters verbunden sein (oft WiFi_OBDII), nicht mit dem Heimnetz.",
+            "The phone or computer must be connected to the adapter's Wi-Fi (often WiFi_OBDII), not to the home network.",
+        ),
+    ));
+    if f.iphone && !opened {
+        out.push(check(
+            "local_network",
+            CheckState::Check,
+            l("Lokales Netzwerk", "Local network"),
+            l(
+                "Beim ersten Verbinden fragt iOS nach Geräten im lokalen Netzwerk. Bis zur Antwort schlägt der Versuch fehl: erlauben und noch einmal verbinden. Abgelehnt? In den iOS-Einstellungen bei Caruspex das lokale Netzwerk einschalten.",
+                "The first time you connect, iOS asks about devices on your local network. Until you answer, the attempt fails: allow it and connect again. Refused? Switch on Local Network in the iOS settings under Caruspex.",
+            ),
+        ));
+    }
+}
+
 /// The points between the adapter and the car, the same for every adapter
 /// that speaks ELM327 (USB, Bluetooth, Wi-Fi).
 fn adapter_and_car(f: &ConnectFacts, out: &mut Vec<CheckItem>) {
@@ -368,21 +401,34 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
         LinkKind::Replay => return ConnectHelp::default(),
         LinkKind::Usb => {
             let no_port = f.ports_found == Some(0);
-            items.push(check(
-                "driver",
-                if no_port {
-                    CheckState::Problem
-                } else if opened || f.ports_found.is_some() {
-                    CheckState::Fine
-                } else {
-                    CheckState::Check
-                },
-                l("Treiber", "Driver"),
-                l(
-                    "Ohne Treiber zeigt der Rechner keinen Anschluss. Meist fehlt der Treiber für den Chip im Kabel (CH340, FTDI oder CP210x), oder das USB-Kabel ist nur ein Ladekabel.",
-                    "Without a driver the computer shows no port. Usually the driver for the chip in the cable is missing (CH340, FTDI or CP210x), or the USB cable is a charging cable only.",
-                ),
-            ));
+            let seen = if no_port {
+                CheckState::Problem
+            } else if opened || f.ports_found.is_some() {
+                CheckState::Fine
+            } else {
+                CheckState::Check
+            };
+            items.push(if f.phone {
+                check(
+                    "otg",
+                    seen,
+                    l("OTG-Kabel", "OTG cable"),
+                    l(
+                        "Der Adapter braucht einen OTG-Adapter am Handy, ein einfaches Ladekabel reicht nicht. Bei manchen Handys muss USB-OTG erst in den Einstellungen eingeschaltet werden. Treiber braucht es nicht.",
+                        "The adapter needs an OTG adapter on the phone, a plain charging cable is not enough. On some phones USB OTG has to be switched on in the settings first. No driver is needed.",
+                    ),
+                )
+            } else {
+                check(
+                    "driver",
+                    seen,
+                    l("Treiber", "Driver"),
+                    l(
+                        "Ohne Treiber zeigt der Rechner keinen Anschluss. Meist fehlt der Treiber für den Chip im Kabel (CH340, FTDI oder CP210x), oder das USB-Kabel ist nur ein Ladekabel.",
+                        "Without a driver the computer shows no port. Usually the driver for the chip in the cable is missing (CH340, FTDI or CP210x), or the USB cable is a charging cable only.",
+                    ),
+                )
+            });
             if !no_port {
                 items.push(check(
                     "port",
@@ -398,6 +444,11 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                         l(
                             "Ein anderes Programm hält den Anschluss, etwa eine andere Diagnose-App oder ein zweites Caruspex. Schließen und noch einmal verbinden.",
                             "Another program holds the port, such as another diagnostic app or a second Caruspex. Close it and connect again.",
+                        )
+                    } else if f.phone {
+                        l(
+                            "Steckt der Adapter noch, und darf Caruspex ihn benutzen? Android fragt beim Verbinden danach. Vielleicht hat ihn auch eine andere App offen.",
+                            "Is the adapter still plugged in, and may Caruspex use it? Android asks when connecting. Another app may also have it open.",
                         )
                     } else {
                         l(
@@ -503,19 +554,7 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
             }
         }
         LinkKind::Wifi => {
-            items.push(check(
-                "wifi",
-                if opened {
-                    CheckState::Fine
-                } else {
-                    CheckState::Problem
-                },
-                l("WLAN des Adapters", "The adapter's Wi-Fi"),
-                l(
-                    "Handy oder Rechner müssen mit dem WLAN des Adapters verbunden sein (oft WiFi_OBDII), nicht mit dem Heimnetz.",
-                    "The phone or computer must be connected to the adapter's Wi-Fi (often WiFi_OBDII), not to the home network.",
-                ),
-            ));
+            wifi_items(f, &mut items);
             if !opened {
                 items.push(check(
                     "address",
@@ -528,6 +567,18 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                 ));
             }
             adapter_and_car(f, &mut items);
+        }
+        LinkKind::Network if f.phone => {
+            wifi_items(f, &mut items);
+            items.push(check(
+                "ignition",
+                CheckState::Check,
+                l("Zündung an", "Ignition on"),
+                l(
+                    "Ohne Zündung antwortet kein Steuergerät. Zündung einschalten, der Motor darf aus sein.",
+                    "Without the ignition no control unit answers. Switch the ignition on, the engine may stay off.",
+                ),
+            ));
         }
         LinkKind::Network => {
             items.push(check(
@@ -568,19 +619,23 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
             ));
         }
         LinkKind::Can => {
-            items.push(check(
-                "driver",
-                if opened {
-                    CheckState::Fine
-                } else {
-                    CheckState::Problem
-                },
-                l("Treiber", "Driver"),
-                l(
-                    "Das CAN-Interface ließ sich nicht öffnen. Ist es eingesteckt und der Treiber installiert? Viele J2534-Treiber gibt es nur in 32 Bit, Caruspex braucht 64 Bit.",
-                    "The CAN interface could not be opened. Is it plugged in and the driver installed? Many J2534 drivers exist in 32 bit only, Caruspex needs 64 bit.",
-                ),
-            ));
+            if f.over_wifi {
+                wifi_items(f, &mut items);
+            } else {
+                items.push(check(
+                    "driver",
+                    if opened {
+                        CheckState::Fine
+                    } else {
+                        CheckState::Problem
+                    },
+                    l("Treiber", "Driver"),
+                    l(
+                        "Das CAN-Interface ließ sich nicht öffnen. Ist es eingesteckt und der Treiber installiert? Viele J2534-Treiber gibt es nur in 32 Bit, Caruspex braucht 64 Bit.",
+                        "The CAN interface could not be opened. Is it plugged in and the driver installed? Many J2534 drivers exist in 32 bit only, Caruspex needs 64 bit.",
+                    ),
+                ));
+            }
             if opened {
                 if !f.bus_error.is_empty() {
                     items.push(check(
@@ -830,6 +885,70 @@ mod tests {
             .items
             .is_empty()
         );
+    }
+
+    #[test]
+    fn a_phone_is_not_sent_to_drivers_and_network_cables() {
+        let _lang = german();
+        let help = |facts: ConnectFacts| connect_help(&facts);
+        let all = |h: &ConnectHelp| h.items.iter().map(|i| i.id).collect::<Vec<_>>();
+        let usb = help(ConnectFacts {
+            kind: LinkKind::Usb,
+            phone: true,
+            ports_found: Some(0),
+            ..ConnectFacts::default()
+        });
+        assert_eq!(ids(&usb, CheckState::Problem), ["otg"]);
+        assert!(!all(&usb).contains(&"driver"));
+        let shut = help(ConnectFacts {
+            kind: LinkKind::Usb,
+            phone: true,
+            port_opened: Some(false),
+            ..ConnectFacts::default()
+        });
+        let port = shut.items.iter().find(|i| i.id == "port").unwrap();
+        assert!(port.text.contains("Android fragt"), "{}", port.text);
+        let network = help(ConnectFacts {
+            kind: LinkKind::Network,
+            phone: true,
+            port_opened: Some(false),
+            ..ConnectFacts::default()
+        });
+        assert_eq!(all(&network), ["wifi", "ignition"]);
+        let can = help(ConnectFacts {
+            kind: LinkKind::Can,
+            over_wifi: true,
+            port_opened: Some(false),
+            ..ConnectFacts::default()
+        });
+        assert_eq!(all(&can), ["wifi"]);
+    }
+
+    /// iOS fails the first attempt while it still asks.
+    #[test]
+    fn an_iphone_is_told_about_the_local_network_until_the_way_is_open() {
+        let _lang = german();
+        for kind in [LinkKind::Wifi, LinkKind::Network] {
+            let mut facts = ConnectFacts {
+                kind,
+                phone: true,
+                iphone: true,
+                port_opened: Some(false),
+                ..ConnectFacts::default()
+            };
+            let has = |f: &ConnectFacts| {
+                connect_help(f)
+                    .items
+                    .iter()
+                    .any(|i| i.id == "local_network")
+            };
+            assert!(has(&facts));
+            facts.port_opened = Some(true);
+            assert!(!has(&facts));
+            facts.port_opened = Some(false);
+            facts.iphone = false;
+            assert!(!has(&facts));
+        }
     }
 
     #[test]

@@ -230,6 +230,7 @@ candleLight、GVRET 和通过 WLAN 的 CAN 目前只用模拟设备试过，还�
   这里 Caruspex 同样只读取；编码和刷写仍交给 E-Sys、ISTA 或调校工具。
 - 任何 **KKL 线缆（VAG 409.1）**。基于 FTDI 或 CP2102 的线缆在 K-Line 上比最便宜的
   克隆品可靠得多；对于 KWP1281，推荐正品 FTDI FT232RL。
+  带 OTG 转接头的 Android 手机也可以，仅限读取（0.36 新增，尚未在实车上试过）。
 
 Delphi DS150E、Autocom 或 VAS 5054A 等专有接口不受支持，它们不说 ELM327。
 

@@ -8,6 +8,7 @@ KKL kablosu, içinde ELM327 olmayan, seri çipli ve K-Line sürücülü bir USB 
 - KWP1281 ve KWP2000 (ISO 14230), uyandırmadan sonraki anahtar baytlardan otomatik olarak tanınır.
 - Her kontrol ünitesi için arıza belleği, ölçüm blokları ve gaz kelebeği gövdesinin gerçek temel ayarı (ölçüm bloğu 060 veya 098, yalnızca KWP1281 ile; KWP2000 ve TP 2.0 ile şimdilik kapalı, çünkü belgelenmiş güvenli bir yol yok).
 - Adaptasyon kanalları bilerek yalnızca okunur. Çıkış testi gerçek parçaları çalıştırır ve yalnızca onayınızdan sonra başlar. Çıkış testi yalnızca motor (01), klima (08) ve merkezi elektrik (09) için kullanılabilir.
+- OTG adaptörüyle Android telefonda da, yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi). Silme, aktüatör testi ve temel ayarlar için bilgisayar gerekir.
 
 Bu sayfalar **profesyonel modda** bulunur: **KKL ile kontrol üniteleri**, **Gaz kelebeği gövdesi** ve **Adaptasyon ve çıkış testleri**. Her biri kabloyu kendisi açar: seri portu, kontrol ünitesini seçin, başlatın.
 

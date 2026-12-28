@@ -230,6 +230,7 @@ Le auto puramente elettriche non sono tenute a fornire dati sulle emissioni OBD-
   Anche qui Caruspex si limita a leggere; codifica e flash restano a E-Sys, ISTA o agli strumenti di tuning.
 - Qualsiasi **cavo KKL (VAG 409.1)**. I cavi basati su FTDI o CP2102 sono molto più affidabili sulla K-Line dei
   cloni più economici; per KWP1281 si consiglia un FTDI FT232RL originale.
+  Anche su un telefono Android con un adattatore OTG, solo in lettura (novità della 0.36, non ancora provato su un'auto).
 
 Le interfacce proprietarie come Delphi DS150E, Autocom o VAS 5054A non sono supportate, non parlano ELM327.
 

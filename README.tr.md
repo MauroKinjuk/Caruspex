@@ -230,6 +230,7 @@ Saf elektrikli arabaların OBD-II emisyon verisi sunması gerekmez. Bazıları y
   Burada da Caruspex yalnızca okur; kodlama ve yazılım yükleme E-Sys, ISTA veya ayar araçlarında kalır.
 - Herhangi bir **KKL kablosu (VAG 409.1)**. FTDI veya CP2102 tabanlı kablolar K-Line üzerinde en ucuz
   klonlardan çok daha güvenilirdir; KWP1281 için orijinal bir FTDI FT232RL önerilir.
+  OTG adaptörüyle Android telefonda da, yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi).
 
 Delphi DS150E, Autocom veya VAS 5054A gibi özel arayüzler desteklenmez, ELM327 konuşmazlar.
 

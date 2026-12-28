@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Ponsel dan tablet
 
 Aplikasi ponsel adalah program yang sama seperti di komputer, dengan tata letak untuk layar kecil. **Baik aplikasi Android maupun iPhone
@@ -10,8 +10,9 @@ Memerlukan Android 7 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti d
 
 | Jalan | Tidak jalan |
 |---|---|
-| Wi-Fi, Bluetooth klasik, Bluetooth LE | kabel KKL dan antarmuka CAN |
+| Wi-Fi, Bluetooth klasik, Bluetooth LE | antarmuka CAN lewat USB |
 | adaptor USB lewat kabel OTG (FTDI, CH340, CP210x, PL2303) | kabel jaringan (ENET, DoIP) |
+| kabel KKL lewat adaptor OTG, hanya untuk membaca (baru di 0.36, belum dicoba di mobil) | kabel K+DCAN untuk BMW |
 | mobil demo dan rekaman | mengukur di latar belakang |
 
 - **Izin**: Android 12 ke atas meminta akses ke *perangkat di sekitar*. Tanpa itu tidak ada adaptor Bluetooth yang bisa dijangkau.

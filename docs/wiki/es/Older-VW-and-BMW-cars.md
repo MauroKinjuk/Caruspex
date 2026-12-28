@@ -1,8 +1,8 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # VW y BMW antiguos
 
 Estas páginas son para coches anteriores a la diagnosis por CAN. Están en modo Profesional en **Autos antiguos (K-Line)** y usan un
-cable con chip serie en lugar de un ELM327. Funcionan en un ordenador, no en un móvil.
+cable con chip serie en lugar de un ELM327. Funcionan en un ordenador. Un móvil Android puede leer con un cable KKL y un adaptador OTG (nuevo en 0.36, aún sin probar en un coche).
 
 ## VW, Audi, Seat y Skoda con un cable KKL
 

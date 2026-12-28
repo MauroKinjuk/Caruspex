@@ -1,4 +1,4 @@
-<!-- en: cddee476 -->
+<!-- en: 8777eb20 -->
 # Adapter wählen
 
 Der Adapter ist der Stecker zwischen der Diagnosebuchse des Autos und deinem Computer oder Handy. Welcher passt, hängt vom
@@ -18,7 +18,7 @@ Der Adapter ist der Stecker zwischen der Diagnosebuchse des Autos und deinem Com
 |---|---|
 | Windows | alles auf dieser Seite |
 | Linux, macOS | alles außer J2534; unter macOS lieber USB, WLAN oder Bluetooth LE |
-| Android | WLAN, klassisches Bluetooth, Bluetooth LE und USB-Adapter an einem OTG-Kabel; KKL-Kabel an einem OTG-Adapter nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt), keine CAN-Interfaces |
+| Android | WLAN, klassisches Bluetooth, Bluetooth LE und USB-Adapter an einem OTG-Kabel; KKL-Kabel an einem OTG-Adapter nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt), CAN-Interfaces nur über WLAN |
 | iPhone, iPad | **nur Bluetooth-LE- und WLAN**-Adapter |
 
 Die vollständige Tabelle steht unter [Adapter und Systeme](Adapters-and-systems.md).

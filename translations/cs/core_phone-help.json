@@ -1,0 +1,8 @@
+{
+ "c-phone-help-1": "Caruspex nesmí používat Bluetooth. Zapněte ho prosím v nastavení iOS u aplikace Caruspex a zkuste to znovu.",
+ "c-phone-help-2": "Je adaptér stále zapojený a smí ho Caruspex používat? Android se na to při připojování ptá. Možná ho má otevřený i jiná aplikace.",
+ "c-phone-help-3": "Místní síť",
+ "c-phone-help-4": "Kabel OTG",
+ "c-phone-help-5": "Adaptér potřebuje na telefonu redukci OTG, obyčejný nabíjecí kabel nestačí. U některých telefonů je třeba USB OTG nejdřív zapnout v nastavení. Ovladač není potřeba.",
+ "c-phone-help-6": "Při prvním připojení se iOS ptá na zařízení v místní síti. Dokud neodpovíte, pokus selže: povolte to a připojte se znovu. Odmítli jste? Zapněte místní síť v nastavení iOS u aplikace Caruspex."
+}

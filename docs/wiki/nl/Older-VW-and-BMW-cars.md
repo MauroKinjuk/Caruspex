@@ -1,9 +1,8 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # Oudere VW's en BMW's
 
 Deze pagina's zijn voor auto's die ouder zijn dan diagnose via CAN. Ze zitten in de expertmodus onder **Oudere auto's
-(K-Line)** en gebruiken een kabel met een seriële chip in plaats van een ELM327. Ze werken op een computer, niet op een
-telefoon.
+(K-Line)** en gebruiken een kabel met een seriële chip in plaats van een ELM327. Ze werken op een computer. Een Android-telefoon kan uitlezen via een KKL-kabel aan een OTG-adapter (nieuw in 0.36, nog niet op een auto geprobeerd).
 
 ## VW, Audi, Seat en Skoda met een KKL-kabel
 

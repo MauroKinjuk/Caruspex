@@ -1,8 +1,8 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # Auto VW e BMW meno recenti
 
 Queste pagine sono per le auto precedenti alla diagnosi CAN. Si trovano in modalità Esperto sotto **Auto meno recenti
-(K-Line)** e usano un cavo con un chip seriale invece di un ELM327. Funzionano su un computer, non su un telefono.
+(K-Line)** e usano un cavo con un chip seriale invece di un ELM327. Funzionano su un computer. Un telefono Android può leggere con un cavo KKL e un adattatore OTG (novità della 0.36, non ancora provato su un'auto).
 
 ## VW, Audi, Seat e Skoda con un cavo KKL
 

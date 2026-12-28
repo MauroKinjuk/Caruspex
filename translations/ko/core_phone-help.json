@@ -1,0 +1,8 @@
+{
+ "c-phone-help-1": "Caruspex에 Bluetooth 사용이 허용되지 않았습니다. iOS 설정의 Caruspex에서 켠 다음 다시 시도하세요.",
+ "c-phone-help-2": "어댑터가 아직 꽂혀 있고 Caruspex가 사용하도록 허용되었나요? Android는 연결할 때 묻습니다. 다른 앱이 사용 중일 수도 있습니다.",
+ "c-phone-help-3": "로컬 네트워크",
+ "c-phone-help-4": "OTG 케이블",
+ "c-phone-help-5": "휴대폰에 OTG 어댑터가 필요하며 일반 충전 케이블로는 안 됩니다. 일부 휴대폰은 먼저 설정에서 USB OTG를 켜야 합니다. 드라이버는 필요 없습니다.",
+ "c-phone-help-6": "처음 연결할 때 iOS가 로컬 네트워크의 기기에 대해 묻습니다. 답할 때까지는 연결이 실패합니다. 허용한 뒤 다시 연결하세요. 거부했다면 iOS 설정의 Caruspex에서 로컬 네트워크를 켜세요."
+}

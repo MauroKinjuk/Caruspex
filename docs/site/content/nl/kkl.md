@@ -8,6 +8,7 @@ Een KKL-kabel is een USB-kabel met een seriële chip en een K-Line-driver, zonde
 - KWP1281 en KWP2000 (ISO 14230), automatisch herkend aan de keybytes na het wekken.
 - Foutgeheugen per regeleenheid, meetwaardeblokken en de echte basisinstelling van het gasklephuis (meetwaardeblok 060 of 098, alleen via KWP1281; via KWP2000 en TP 2.0 voorlopig geblokkeerd, omdat er geen veilige manier gedocumenteerd is).
 - Adaptatiekanalen zijn met opzet alleen-lezen. De uitgangstest schakelt echte onderdelen en start pas na je bevestiging. De uitgangstest is er alleen voor de motor (01), de airconditioning (08) en de centrale elektronica (09).
+- Ook op een Android-telefoon met een OTG-adapter, alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd). Voor wissen, de actuatortest en basisinstellingen is een computer nodig.
 
 Deze pagina's zitten in de **expertmodus**: **Regeleenheden via KKL**, **Gasklephuis** en **Adaptatie en uitgangstests**. Elk ervan opent de kabel zelf: kies de seriële poort, de regeleenheid, starten.
 

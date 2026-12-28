@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Telefony a tablety
 
 Aplikace pro telefon je stejný program jako na počítači, jen s rozložením pro malé obrazovky. **Ani aplikace pro
@@ -10,8 +10,9 @@ Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte
 
 | Funguje | Nefunguje |
 |---|---|
-| Wi-Fi, klasický Bluetooth, Bluetooth LE | kabely KKL a CAN rozhraní |
+| Wi-Fi, klasický Bluetooth, Bluetooth LE | CAN rozhraní přes USB |
 | USB adaptéry na kabelu OTG (FTDI, CH340, CP210x, PL2303) | síťové kabely (ENET, DoIP) |
+| kabely KKL přes OTG adaptér, jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě) | kabely K+DCAN pro BMW |
 | demo auto a záznamy | měření na pozadí |
 
 - **Oprávnění**: Android 12 a novější se ptají na přístup k *zařízením v okolí*. Bez něj se nelze spojit s žádným

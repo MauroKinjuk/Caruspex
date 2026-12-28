@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Móviles y tabletas
 
 La app del móvil es el mismo programa que en el ordenador, con un diseño para pantallas pequeñas. **Ni la app de Android ni la de
@@ -10,8 +10,9 @@ Necesita Android 7 o posterior en un aparato ARM de 64 bits. Instálala como se 
 
 | Funciona | No funciona |
 |---|---|
-| Wi-Fi, Bluetooth clásico, Bluetooth LE | cables KKL e interfaces CAN |
+| Wi-Fi, Bluetooth clásico, Bluetooth LE | interfaces CAN por USB |
 | adaptadores USB con un cable OTG (FTDI, CH340, CP210x, PL2303) | cables de red (ENET, DoIP) |
+| cables KKL con un adaptador OTG, solo para leer (nuevo en 0.36, aún sin probar en un coche) | cables K+DCAN para BMW |
 | coche de demostración y grabaciones | medir en segundo plano |
 
 - **Permiso**: Android 12 y posteriores piden acceso a los *dispositivos cercanos*. Sin él no se puede llegar a ningún adaptador Bluetooth.

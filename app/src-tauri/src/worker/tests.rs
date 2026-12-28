@@ -103,6 +103,16 @@ fn measuring_is_reading_values_and_nothing_else() {
     worker.handle(Job::Close);
     assert!(!worker.measuring());
     assert!(Job::HealthCheck(60).measures_long());
+    let search = Job::DetectFuelSource {
+        car_id: String::new(),
+        brand: String::new(),
+        model: String::new(),
+        year: 0,
+        year_from: 0,
+        year_to: 0,
+        family: false,
+    };
+    assert!(search.measures_long());
     assert!(!Job::ReadFaults.measures_long());
 }
 

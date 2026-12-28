@@ -1,0 +1,32 @@
+[
+ {
+  "id": "c-phone-help-1",
+  "de": "Caruspex darf Bluetooth nicht benutzen. Bitte in den iOS-Einstellungen bei Caruspex einschalten und dann noch einmal versuchen.",
+  "en": "Caruspex may not use Bluetooth. Please switch it on in the iOS settings under Caruspex, then try again."
+ },
+ {
+  "id": "c-phone-help-2",
+  "de": "Steckt der Adapter noch, und darf Caruspex ihn benutzen? Android fragt beim Verbinden danach. Vielleicht hat ihn auch eine andere App offen.",
+  "en": "Is the adapter still plugged in, and may Caruspex use it? Android asks when connecting. Another app may also have it open."
+ },
+ {
+  "id": "c-phone-help-3",
+  "de": "Lokales Netzwerk",
+  "en": "Local network"
+ },
+ {
+  "id": "c-phone-help-4",
+  "de": "OTG-Kabel",
+  "en": "OTG cable"
+ },
+ {
+  "id": "c-phone-help-5",
+  "de": "Der Adapter braucht einen OTG-Adapter am Handy, ein einfaches Ladekabel reicht nicht. Bei manchen Handys muss USB-OTG erst in den Einstellungen eingeschaltet werden. Treiber braucht es nicht.",
+  "en": "The adapter needs an OTG adapter on the phone, a plain charging cable is not enough. On some phones USB OTG has to be switched on in the settings first. No driver is needed."
+ },
+ {
+  "id": "c-phone-help-6",
+  "de": "Beim ersten Verbinden fragt iOS nach Geräten im lokalen Netzwerk. Bis zur Antwort schlägt der Versuch fehl: erlauben und noch einmal verbinden. Abgelehnt? In den iOS-Einstellungen bei Caruspex das lokale Netzwerk einschalten.",
+  "en": "The first time you connect, iOS asks about devices on your local network. Until you answer, the attempt fails: allow it and connect again. Refused? Switch on Local Network in the iOS settings under Caruspex."
+ }
+]

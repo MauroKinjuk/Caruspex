@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Telefonlar ve tabletler
 
 Telefon uygulaması, küçük ekranlara uygun bir düzenle bilgisayardakiyle aynı programdır. **Ne Android ne de iPhone
@@ -10,8 +10,9 @@ uygulaması henüz gerçek bir araçta gerçek bir adaptörle doğrulandı**, bu
 
 | Çalışan | Çalışmayan |
 |---|---|
-| Wi-Fi, klasik Bluetooth, Bluetooth LE | KKL kabloları ve CAN arayüzleri |
+| Wi-Fi, klasik Bluetooth, Bluetooth LE | USB üzerinden CAN arayüzleri |
 | OTG kablosuyla USB adaptörleri (FTDI, CH340, CP210x, PL2303) | ağ kabloları (ENET, DoIP) |
+| OTG adaptörüyle KKL kabloları, yalnızca okuma (0.36 ile yeni, henüz bir araçta denenmedi) | BMW için K+DCAN kabloları |
 | demo araç ve kayıtlar | arka planda ölçüm |
 
 - **İzin**: Android 12 ve üzeri *yakındaki cihazlar* için erişim izni ister. İzin olmadan hiçbir Bluetooth adaptörüne

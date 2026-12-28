@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Téléphones et tablettes
 
 L'application pour téléphone est le même programme que sur l'ordinateur, avec une présentation adaptée aux petits écrans. **Ni l'application Android ni l'application iPhone n'a encore été confirmée avec un vrai adaptateur dans une vraie voiture**, chaque rapport aide donc.
@@ -9,8 +9,9 @@ Il faut Android 7 ou plus récent sur un appareil ARM 64 bits. Installez-la comm
 
 | Ce qui marche | Ce qui ne marche pas |
 |---|---|
-| Wi-Fi, Bluetooth classique, Bluetooth LE | câbles KKL et interfaces CAN |
+| Wi-Fi, Bluetooth classique, Bluetooth LE | interfaces CAN en USB |
 | adaptateurs USB sur un câble OTG (FTDI, CH340, CP210x, PL2303) | câbles réseau (ENET, DoIP) |
+| câbles KKL sur un adaptateur OTG, en lecture seule (nouveau dans la 0.36, pas encore essayé sur une voiture) | câbles K+DCAN pour BMW |
 | voiture de démo et enregistrements | mesurer en arrière-plan |
 
 - **Autorisation** : Android 12 et plus récent demande l'accès aux *appareils à proximité*. Sans lui, aucun adaptateur Bluetooth n'est accessible. Si vous avez refusé, autorisez-le dans les paramètres Android de l'application.

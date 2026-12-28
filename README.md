@@ -240,6 +240,7 @@ Pure electric cars do not have to offer OBD-II emissions data. Some answer partl
   Caruspex only reads here as well; coding and flashing stay with E-Sys, ISTA or the tuning tools.
 - Any **KKL cable (VAG 409.1)**. FTDI or CP2102 based cables are far more reliable on the K-Line than the
   cheapest clones; for KWP1281 a genuine FTDI FT232RL is recommended.
+  On an Android phone with an OTG adapter too, for reading only (new in 0.36, not tried on a car yet).
 
 Proprietary interfaces such as Delphi DS150E, Autocom or VAS 5054A are not supported, they do not speak ELM327.
 
