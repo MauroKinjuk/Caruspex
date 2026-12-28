@@ -1264,7 +1264,7 @@ export interface VehicleRecalls {
   day: string;
   // Country whose recalls speak for the car's own market.
   market: string;
-  // Those of the own market first, each newest first.
+  // Those of the own market first, in each part the urgent ones first, then the newest.
   recalls: VehicleRecall[];
 }
 
