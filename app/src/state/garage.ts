@@ -6,6 +6,7 @@ import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, Garag
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
+import { isShortVin } from "../lib/vin";
 import { joinLimits, withReading } from "./limitHistory";
 
 const G = "caruspex::Garage";
@@ -422,7 +423,8 @@ export function serviceTemplates(): GarageService[] {
 
 // Creates or updates the entry and marks it as seen now.
 export function touchCar(id: string, name: string, description: string, bodyStyle: number): void {
-  if (!id) return;
+  // The VIN of a shared recording names no car.
+  if (!id || isShortVin(id)) return;
   const now = isoNow();
   const cars = [...garageStore.get().cars];
   let i = indexOfCar(cars, id);
@@ -576,7 +578,7 @@ export function createManualCar(
   const now = isoNow();
   const used = new Set(garageStore.get().cars.map((c) => carKey(c)));
   const id = allocateId(identitySeed("", "manual", fingerprint), used);
-  const typedVin = manualVin.trim().toUpperCase();
+  const typedVin = isShortVin(manualVin) ? "" : manualVin.trim().toUpperCase();
   const services = serviceTemplates()
     .filter((s) => s.title === t(G, "Ölwechsel") || s.title === t(G, "Hauptuntersuchung (HU/AU)"))
     .map((s) => ({ ...s, id: uuid() }));
@@ -618,6 +620,7 @@ export function createManualCar(
 // not used to recognise the car on connect.
 export function setManualVin(id: string, vin: string): void {
   const clean = vin.trim().toUpperCase();
+  if (isShortVin(clean)) return;
   changeCar(id, (car) => {
     if (car.vinSource && car.vinSource !== "manual" && car.vin) return null;
     if (!clean) {

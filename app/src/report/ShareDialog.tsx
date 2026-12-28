@@ -1,22 +1,20 @@
 // "Bericht teilen": the summary as a QR code to scan with a phone, and the
 // same text to copy. Nothing leaves the computer; the phone reads the text
 // straight from the picture.
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
-import { Button, Check } from "../components/ui";
+import { Button } from "../components/ui";
 import { translator } from "../i18n";
 import { encodeQr, qrPath } from "../lib/qr";
-import { shareText, shortVin, type ShareFacts } from "./share";
+import { shareText, type ShareFacts } from "./share";
 import "./ShareDialog.css";
 
 const tu = translator("caruspex::Usability");
 
 export function ShareDialog({ facts, onClose }: { facts: ShareFacts; onClose: () => void }) {
-  // Whoever gets this text can pass it on, so the full VIN is a choice.
-  const [full, setFull] = useState(false);
-  const text = shareText(full ? facts : { ...facts, vin: shortVin(facts.vin) });
+  const text = shareText(facts);
   const code = useMemo(() => encodeQr(text, "M"), [text]);
   const quiet = 4;
   const side = code.size + quiet * 2;
@@ -64,11 +62,6 @@ export function ShareDialog({ facts, onClose }: { facts: ShareFacts; onClose: ()
             )}
           </p>
           <pre className="share-text selectable">{text}</pre>
-          {facts.vin ? (
-            <Check checked={full} onChange={setFull}>
-              {tu("Vollständige Fahrgestellnummer zeigen")}
-            </Check>
-          ) : null}
         </div>
       </div>
     </Modal>,

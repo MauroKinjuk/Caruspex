@@ -17,6 +17,7 @@ import { translator } from "../i18n";
 import { openIssue, testReportUrl } from "../lib/issue";
 import { isAndroid } from "../lib/platform";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { VIN_KEEP, maskPrivate } from "../lib/vin";
 import { navigate } from "../shell/nav";
 import { PasteNote, SecurityLink } from "../shell/ShareRecording";
 import { settingsStore } from "../state/session";
@@ -47,26 +48,6 @@ const STATE_ICON: Record<KklStepState, IconName> = {
   fail: "x-circle",
   skip: "chevron-right",
 };
-
-const VIN_KEEP = 10;
-const vinLike = (run: string) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(run) && /[0-9]/.test(run) && /[A-Z]/i.test(run);
-
-// The same masking as mask_private in caruspex-record: a VIN keeps 10
-// characters, a VAG immobiliser id 7.
-export function maskPrivate(text: string): string {
-  return text.replace(/[A-Z0-9]{14,}/gi, (run) => {
-    let keep = run.length;
-    if (vinLike(run)) keep = VIN_KEEP;
-    else if (run.length > 17) {
-      // A VIN with other characters next to it ends in a number.
-      for (let at = 0; at + 17 <= run.length && keep === run.length; at++) {
-        const part = run.slice(at, at + 17);
-        if (vinLike(part) && /[0-9]{4}$/.test(part)) keep = at + VIN_KEEP;
-      }
-    } else if (run.length === 14 && /^[A-Z]{2}Z/i.test(run) && (run.match(/[0-9]/g) ?? []).length >= 6) keep = 7;
-    return run.slice(0, keep) + "*".repeat(run.length - keep);
-  });
-}
 
 function findVin(report: KklTestReport): string {
   for (const s of report.steps) {

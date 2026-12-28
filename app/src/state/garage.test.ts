@@ -2,7 +2,7 @@ import { session, selectGarageCar } from "./session";
 // The way a connection went, kept per car and tried first next time.
 import { describe, expect, it } from "vitest";
 import type { GarageCar } from "../api";
-import { addCheck, addFuel, assignIds, addTrip, createManualCar, findCar, findDedicatedCar, fuelLogConsumption, garageStore, importGarage, latestOdometer, rememberConnection, rememberedRoute, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, cannotConfirmAutomatically, canSaveConnectedAsNewCar, serialiseGarage, setDedicatedAdapter, setManualVin, setNote, updateCarFingerprint, legacyCarId } from "./garage";
+import { addCheck, addFuel, assignIds, addTrip, createManualCar, findCar, findDedicatedCar, fuelLogConsumption, garageStore, importGarage, latestOdometer, rememberConnection, rememberedRoute, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, cannotConfirmAutomatically, canSaveConnectedAsNewCar, serialiseGarage, setDedicatedAdapter, setManualVin, setNote, touchCar, updateCarFingerprint, legacyCarId } from "./garage";
 
 function car(vin: string, lastSeen: string, connection?: GarageCar["connection"]): GarageCar {
   return {
@@ -472,5 +472,27 @@ describe("not this vehicle, save as new car", () => {
     expect(newCar.fingerprint).toMatchObject(fp);
     expect(newCar.dedicatedAdapters ?? []).toEqual([]);
     expect(findDedicatedCar(adapter)?.id).toBe(oldId);
+  });
+});
+
+describe("the VIN of something shared", () => {
+  const whole = "WVWZZZ1KZ6W123456";
+  const short = ["WVWZZZ1KZ6*******", "wvwzzz1kz6*******", "WVWZZZ1KZ60000000", "NHP10-*******"];
+
+  it("makes no car and changes none", () => {
+    garageStore.set({ cars: [{ ...car(whole, "2026-11-17T08:00:00"), vinSource: "obd", name: "Golf" }], loaded: true });
+    const before = structuredClone(garageStore.get().cars);
+    for (const vin of short) touchCar(vin, "VW Golf V", "2006", 1);
+    expect(garageStore.get().cars).toEqual(before);
+    touchCar("WVWZZZ1KZ6W654321", "VW Golf V", "2006", 1);
+    expect(garageStore.get().cars).toHaveLength(2);
+  });
+
+  it("does not replace the one the owner typed", () => {
+    garageStore.set({ cars: [], loaded: true });
+    const id = createManualCar("Golf", "", undefined, undefined, whole);
+    for (const vin of short) setManualVin(id, vin);
+    expect(findCar(id)?.vin).toBe(whole);
+    expect(findCar(createManualCar("Polo", "", undefined, undefined, short[0]))?.vin).toBe("");
   });
 });

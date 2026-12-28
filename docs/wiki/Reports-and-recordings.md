@@ -7,9 +7,10 @@ The report puts vehicle, health check, faults, readiness, freeze frame and compo
 - In the app: from the garage while the car is connected, or at the end of a check. On a computer it is a PDF, on a phone an
   HTML page that every browser can show and print.
 - From a terminal: `caruspex_cli report --port COM5 report.pdf`
-- A QR code can hand a short version to another phone.
+- **Share report** hands a short version to another phone, as a QR code or as text to copy. Of the VIN it shows only maker,
+  model and year.
 
-The report contains the VIN, because a workshop needs it. Look at it before you pass it on.
+The report itself contains the whole VIN, because a workshop needs it. Look at it before you pass it on.
 
 ## Test report
 

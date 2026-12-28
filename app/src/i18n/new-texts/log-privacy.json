@@ -1,29 +1,5 @@
 [
  {
-  "context": "caruspex::Usability",
-  "de": "Vollständige Fahrgestellnummer zeigen",
-  "en": "Show the full VIN",
-  "tr": {
-   "es": "Mostrar el VIN completo",
-   "fr": "Afficher le VIN complet",
-   "pt": "Mostrar o VIN completo",
-   "it": "Mostra il VIN completo",
-   "nl": "Volledig VIN tonen",
-   "pl": "Pokaż pełny VIN",
-   "cs": "Zobrazit celé VIN",
-   "ru": "Показать VIN полностью",
-   "uk": "Показати VIN повністю",
-   "tr": "VIN'in tamamını göster",
-   "ar": "إظهار رقم الهيكل (VIN) كاملًا",
-   "zh": "显示完整的 VIN",
-   "ja": "VIN をすべて表示",
-   "ko": "VIN 전체 표시",
-   "hi": "पूरा VIN दिखाएँ",
-   "id": "Tampilkan VIN lengkap",
-   "he": "להציג את ה-VIN המלא"
-  }
- },
- {
   "context": "caruspex::Share",
   "de": "Seriennummern, Werkstattcodes und Nummern von Wegfahrsperre und Adapter: %1 Stellen",
   "en": "Serial numbers, workshop codes and the numbers of immobiliser and adapter: %1 places",

@@ -48,8 +48,10 @@ Rules that must stay true:
 - Of a VIN the first ten characters may stay where the user sees them: maker, model and year (`VIN_KEEP`). A shared
   recording (`share.rs`) also loses serial numbers, workshop codes, fingerprints and the numbers of the immobiliser and
   the adapter. `crates/caruspex-record/tests/private.rs` sends made-up cars through every way out.
-- `caruspex_cli -v` cleans its log like the window; `--include-vin` shows everything. The QR code and its text show the
-  whole VIN only after a tick. An issue about a KKL test never has it.
+- `caruspex_cli -v` cleans its log like the window; `--include-vin` shows everything. **Share report** (the QR code and its
+  text) never has the whole VIN, the inspection report on paper and as a PDF does. An issue about a KKL test never has it.
+- A shortened VIN names no car: the garage neither adds nor changes one for it (`isShortVin` in `app/src/lib/vin.ts`),
+  for example when a shared recording is played back.
 - On a phone the GitHub app catches the address of a new issue. It knows no issue forms and takes over only `title` and
   `body`, so a test report goes there under the headings of the form (issue 485, `app/src/lib/issue.ts`). The label of
   the form does not come along. The text is copied as well, and the window says so.

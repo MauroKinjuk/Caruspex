@@ -1,8 +1,8 @@
 // The issue of the KKL test is public: no VIN and no immobiliser id in it.
 import { describe, expect, it } from "vitest";
 import type { KklTestReport } from "../api";
-import { shortVin } from "../report/share";
-import { issueUrl, maskPrivate } from "./KklFirstTestPage";
+import { maskPrivate, shortVin } from "../lib/vin";
+import { issueUrl } from "./KklFirstTestPage";
 
 describe("what goes to GitHub or into the QR code", () => {
   it("keeps maker, model and year of a VIN, in any spelling", () => {
