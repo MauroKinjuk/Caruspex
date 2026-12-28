@@ -9,8 +9,8 @@ Written by `tools/coverage.py` from the files in the repo, do not edit by hand. 
 | Generations | 8,328 |
 | Generations built in 2024 or later | 2,069 |
 | Model years (generation times build year, up to 2027) | 64,149 |
-| OBDb: cars with values | 643 |
-| OBDb: values | 185,812 |
+| OBDb: cars with values | 648 |
+| OBDb: values | 199,798 |
 
 ## Overview
 
@@ -21,7 +21,7 @@ Share of generations for which something is there. "Weighted" counts each genera
 | Generation from the VIN | 43% | 40% | 99% | 100% | 6699 |
 | Dimensions | 19% | 28% | 90% | 44% | 8328 |
 | Engine codes | 1% | 0% | 17% | 3% | 7728 |
-| OBDb values | 23% | 22% | 75% | 93% | 5221 |
+| OBDb values | 23% | 22% | 76% | 93% | 5221 |
 | Control units | 53% | 46% | 97% | 100% | 4365 |
 | Maker codes | 53% | 42% | 76% | 100% | 5221 |
 | OBD socket | 15% | 13% | 65% | 57% | 5221 |
@@ -250,8 +250,7 @@ Values where the sources contradict each other or no answer from a real car is r
 | PSA | e-208: battery current 6B4 22 D816 | OBDb raw/64 minus 1200 A, evDash (76800 minus raw) times 0.018, so the opposite sign. Test: while charging with known current. |
 | PSA | e-208: 6A2 22 D8EF | OBDb calls it battery temperature, evDash outside temperature. |
 | PSA | 207, 2008, 3008, 5008: speed 6A2 22 D402 divided by 10 | on the 208 and e-208 by 128, only these two are recorded. |
-| PSA | 508: all values | in the recorded answers of two model years the 508 answers no request of the pack. |
-| Renault | Clio, Captur, Symbioz: rest voltage 22 9005 | divided by 10 as on the R5, whose answers show that; of these three there is no answer. |
+| Renault | Captur, Symbioz: rest voltage 22 9005 | divided by 10 as on the R5 and the Clio, whose answers show that; of these two there is no answer. |
 | Suzuki | Vitara, Baleno, XL7, Jimny: requests 21 01, 21 03 to 21 06, 21 24, 21 51, 21 82, 21 85, 21 DA | no recorded answer. |
 | Tesla | Model 3 and Y: energy full and remaining 0x352 | older software version uses 10 bits per value, the pack 11 bits; above 110 kWh it shows "no value", remaining energy cannot be checked this way. |
 | Tesla | Model 3 and Y: display state of charge 0x292 | two sources name the fields in reverse order. |
@@ -298,7 +297,7 @@ Share of generations with data; empty where the question does not apply.
 | Aito | 7 | 2022 to today | 29% | 14% | 0% | 0% | 0% | 0% | 21% | 0.0 |
 | Aiways | 2 | 2019 to today | 0% | 100% |  | 28% | 0% | 0% | 50% | 0.0 |
 | Aixam | 11 | 1992 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Alfa Romeo | 40 | 1950 to today | 53% | 49% | 0% | 11% | 100% | 100% | 0% | 3.0 |
+| Alfa Romeo | 40 | 1950 to today | 53% | 49% | 0% | 15% | 100% | 100% | 0% | 3.0 |
 | Alkè | 1 | 2014 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Alpina | 45 | 1978 to 2025 | 0% | 2% | 0% | 4% | 0% | 0% | 8% | 0.0 |
 | Alpine | 4 | 1991 to today | 25% | 100% | 0% | 0% | 100% | 0% | 0% | 0.1 |
@@ -403,7 +402,7 @@ Share of generations with data; empty where the question does not apply.
 | De La Chapelle | 1 | 1985 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | De Tomaso | 7 | 1964 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Dearcc | 1 | 2017 to 2018 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Deepal | 6 | 2022 to today | 17% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Deepal | 6 | 2022 to today | 17% | 33% | 0% | 17% | 0% | 0% | 0% | 0.0 |
 | DeLorean | 1 | 1981 to 1983 | 0% | 100% | 0% |  |  |  |  | 0.0 |
 | Denza | 14 | 2014 to today | 21% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | DeSoto | 10 | 1934 to 1963 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -451,7 +450,7 @@ Share of generations with data; empty where the question does not apply.
 | Ferrari | 52 | 1948 to today | 72% | 52% | 0% | 0% | 0% | 0% | 0% | 0.3 |
 | Fiat | 115 | 1932 to today | 44% | 31% | 0% | 19% | 100% | 100% | 5% | 24.7 |
 | Fiberfab | 1 | 1966 to 1978 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Fisker | 2 | 2011 to 2024 | 0% | 100% | 0% | 0% | 0% | 0% | 25% | 0.0 |
+| Fisker | 2 | 2011 to 2024 | 0% | 100% | 0% | 50% | 0% | 0% | 25% | 0.0 |
 | FNM | 2 | 1960 to 1974 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Foday | 2 | 2002 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Force | 3 | 1987 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
@@ -776,7 +775,7 @@ Share of generations with data; empty where the question does not apply.
 | Tofaş | 6 | 1971 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Togg | 2 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Tommykaira | 1 | 1996 to 2000 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Toyota | 376 | 1955 to today | 37% | 15% | 1% | 42% | 100% | 100% | 21% | 195.1 |
+| Toyota | 376 | 1955 to today | 37% | 15% | 1% | 43% | 100% | 100% | 21% | 195.1 |
 | Trabant | 2 | 1964 to 1991 | 0% | 62% | 0% |  |  |  |  | 0.0 |
 | Tramontana | 1 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Trekka | 1 | 1966 to 1972 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -799,7 +798,7 @@ Share of generations with data; empty where the question does not apply.
 | VinFast | 13 | 2019 to today | 0% | 23% | 0% | 0% | 0% | 0% | 31% | 0.0 |
 | Volga | 5 | 1956 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Volkswagen | 204 | 1938 to today | 49% | 36% | 9% | 41% | 100% | 100% | 28% | 127.5 |
-| Volvo | 66 | 1930 to today | 90% | 55% | 0% | 39% | 100% | 100% | 14% | 32.5 |
+| Volvo | 66 | 1930 to today | 90% | 55% | 0% | 42% | 100% | 100% | 14% | 32.5 |
 | Voyah | 7 | 2021 to today | 29% | 36% | 0% | 0% | 0% | 0% | 21% | 0.0 |
 | VPG | 1 | 2011 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | VUHL | 1 | 2015 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
@@ -1027,7 +1026,7 @@ Share of generations with data; empty where the question does not apply.
 | Giulietta 940 | 2010 to 2020 | yes | no | no | no | yes | yes | no |
 | 4C I | 2013 to 2020 | yes | yes | no | no | yes | yes | no |
 | Giulia 952 | from 2016 | yes | yes | no | yes | yes | yes | no |
-| Stelvio 949 | from 2017 | yes | yes | no | no | yes | yes | no |
+| Stelvio 949 | from 2017 | yes | yes | no | partly | yes | yes | no |
 | Tonale I | from 2022 | yes | yes | no | no | yes | yes | no |
 | Junior I | from 2024 | yes | yes | no | no | yes | yes | no |
 | 1900 I | 1950 to 1959 |  | no | no |  |  |  |  |
@@ -3473,7 +3472,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | S05 I | from 2026 | no | yes | no | no | no | no | no |
-| S07 I | from 2026 | yes | yes |  | no | no | no | no |
+| S07 I | from 2026 | yes | yes |  | yes | no | no | no |
 | G318 I | from 2024 | no | no | no | no | no | no | no |
 | L06 I | from 2025 | no | no | no | no | no | no | no |
 | S09 I | from 2025 | no | no | no | no | no | no | no |
@@ -4399,7 +4398,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Karma I | 2011 to 2012 | no | yes | no | no | no | no | partly |
-| Ocean I | 2022 to 2024 | no | yes |  | no | no | no | no |
+| Ocean I | 2022 to 2024 | no | yes |  | yes | no | no | no |
 
 </details>
 
@@ -11726,8 +11725,8 @@ Share of generations with data; empty where the question does not apply.
 | Land Cruiser J200 | 2007 to 2021 | yes | partly | no | yes | yes | yes | partly |
 | Land Cruiser J300 | from 2021 | yes | partly | no | yes | yes | yes | partly |
 | Land Cruiser Prado J90 | 1996 to 2002 | yes | no | no | no |  | yes | no |
-| Land Cruiser Prado J120 | 2002 to 2009 | yes | no | no | no | yes | yes | partly |
-| Land Cruiser Prado J150 | 2009 to 2023 | yes | no | no | no | yes | yes | partly |
+| Land Cruiser Prado J120 | 2002 to 2009 | yes | no | no | partly | yes | yes | partly |
+| Land Cruiser Prado J150 | 2009 to 2023 | yes | no | no | yes | yes | yes | partly |
 | Land Cruiser J250 | from 2023 | yes | no | no | yes | yes | yes | partly |
 | Hilux N80 | 1988 to 1997 | yes | no | no | yes |  | yes | no |
 | Hilux N140 | 1997 to 2005 | yes | no | no | yes |  | yes | no |
@@ -12598,7 +12597,7 @@ Share of generations with data; empty where the question does not apply.
 | V50 I | 2004 to 2012 | yes | yes | no | yes | yes | yes | no |
 | V60 I | 2010 to 2018 | yes | yes | no | yes | yes | yes | no |
 | V60 II | from 2018 | yes | yes | no | yes | yes | yes | no |
-| V90 II | 2016 to 2025 | yes | yes | no | no | yes | yes | no |
+| V90 II | 2016 to 2025 | yes | yes | no | yes | yes | yes | no |
 | C40 I | from 2021 | yes | yes |  | no | yes | yes | no |
 | EM90 I | from 2024 | no | no |  | no | yes | yes | no |
 | XC70 (China) III | from 2025 | no | no | no | no | yes | yes | no |

@@ -42,13 +42,20 @@ identifier, which is where OBDb's bit index 0 is too). The bits are taken
 exactly as OBDb's reference decoder does (.schemas/python/can/signals.py):
 bit 0 is the top bit of A, blsb reverses the bytes of a value longer than 8
 bits, sign is two's complement over the length, the value is
-raw * mul / div + add, and it is clamped to [min, max] when max > min (the
-equation clamps only where the field can leave that range). One difference:
+raw * mul / div + add. There are two differences.
+
+OBDb clamps a value to [min, max]: an answer far beyond is shown as the
+limit, a wheel speed of 255 km/h on a parked car or a battery current of
+100 A where 140 A flow. Of the 864,242 values in OBDb's recorded answers of
+December 2026, 7,866 lie outside the limits. Here a value that is a little
+beyond is shown as it is, and one that is far beyond is no value
+(far_beyond below).
+
 OBDb's decoder takes 0 as the lower bound when a signal names none. Where
 the signal's own formula goes below 0 (a signed field, a negative offset or
 factor), that 0 is not the author's: a temperature of -10 C or a fuel trim
 of -5 % would read 0. There the lower end of the formula is taken instead
-(formula_min below), and the check uses the same bound. Every converted
+(formula_min below), and the check uses the same bounds. Every converted
 signal is checked against a port of that decoder on eight answers; the
 conversion stops on the first difference. A signal that cannot be written
 exactly is skipped and counted, never approximated:
@@ -174,6 +181,7 @@ CACHE = os.path.join(os.environ.get("CARUSPEX_CACHE") or os.path.join(ROOT, ".ca
 DATA = os.path.join(ROOT, "data", "obdb")
 TARGET = os.path.join(DATA, "obdb-packs.z")
 ALIASES = os.path.join(ROOT, "data", "obdb_aliases.csv")
+LEFT_OUT = os.path.join(DATA, "left-out.csv")
 ATTRIBUTION = os.path.join(DATA, "ATTRIBUTION.md")
 VEHICLES = os.path.join(ROOT, "data", "vehicles")
 
@@ -354,26 +362,15 @@ for _repo, _p, _null in (("Hyundai-Kona-Electric", "KONAEV", True), ("Kia-Niro-E
         CORRECTIONS[(_repo, f"{_p}_{_kind}_RL")] = {"was": {"bix": _left, **_fmt}, "now": {"bix": _right, **_fmt}}
         CORRECTIONS[(_repo, f"{_p}_{_kind}_RR")] = {"was": {"bix": _right, **_fmt}, "now": {"bix": _left, **_fmt}}
 
-# Open circuit voltage at 18DADBF1, 22 9005. OBDb divides by 100 for the
-# Clio, Captur, R5 and Symbioz (marked dbg there), by 10 for the Zoe, the
-# Spring and the Scenic; OVMS divides by 10 for the Zoe. The answers OBDb
-# recorded on an R5 of 2025 (0DC8, 0DFE, 0EA6) are 352.8, 358.2 and 375 V
-# that way, 35 V by 100, which no traction battery of an R5 has. The Clio,
-# Captur and Symbioz have no recorded answer (docs/coverage.md).
-for _repo, _p in (("Renault-R-5-E-Tech", "R5"), ("Renault-Clio", "CLIO"), ("Renault-Captur", "CAPTUR"),
-                  ("Renault-Symbioz", "SYMBIOZ"), ("Renault", "RENAULT"), ("Dacia", "DACIA")):
-    CORRECTIONS[(_repo, f"{_p}_OPEN_CIRCUIT_V")] = {
-        "was": {"len": 16, "max": 655, "div": 100, "unit": "volts"},
-        "now": {"len": 16, "max": 6553.5, "div": 10, "unit": "volts"},
-    }
 # "Average voltage of cells" at 18DADBF1, 22 9006, value / 69632. On the
 # answers OBDb recorded on an R5 of 2025 and a Scenic of 2023 that is 5.19 to
 # 5.68 V, which no lithium cell has. Divided by 1024 the same answers are the
 # voltage of the whole pack (0005DC00 is 375.0 V, as 22 9005 of the same R5
-# says), the way OBDb reads 22 9006 for Nissan; that voltage is already there.
-for _repo, _p in (("Renault-R-5-E-Tech", "R5"), ("Renault-Scenic", "SCENIC"), ("Renault-Clio", "CLIO"),
-                  ("Renault-Captur", "CAPTUR"), ("Renault-Symbioz", "SYMBIOZ"), ("Dacia-Spring", "SPRING"),
-                  ("Renault", "RENAULT"), ("Dacia", "DACIA")):
+# says), and since December 2026 OBDb reads them so for the R5, the Scenic
+# and the Spring. The other three have no recorded answer and still the old
+# line; their pack voltage is in 22 9005.
+for _repo, _p in (("Renault-Clio", "CLIO"), ("Renault-Captur", "CAPTUR"), ("Renault-Symbioz", "SYMBIOZ"),
+                  ("Renault", "RENAULT")):
     CORRECTIONS[(_repo, f"{_p}_AVG_V_CELLS")] = {
         "was": {"len": 32, "max": 30840, "min": -30840, "div": 69632, "sign": True, "unit": "volts"},
         "now": None,
@@ -391,14 +388,10 @@ for _repo, _p in (("Renault-R-5-E-Tech", "R5"), ("Renault-Scenic", "SCENIC"), ("
 # answer is two bytes of another kind; nothing there is changed.
 for _repo, _id, _fmt in (
         ("MG-EHS", "EHS_HVBAT_CHARGING", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
-        ("MG-ZS-EV", "ZSEV_HVBAT_CHARGING", {"bix": 7, "len": 1, "max": 1, "unit": "scalar"}),
-        ("MG-ZS-EV", "ZSEV_IS_CHARGING", {"bix": 6, "len": 1, "max": 1, "unit": "yesno"}),
-        ("MG-ZS-EV", "ZSEV_IS_DCFC", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
         ("MG-HS", "HS_IS_CHARGING", {"bix": 6, "len": 1, "max": 1, "unit": "yesno"}),
         ("MG-HS", "HS_IS_DCFC", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
         ("MG", "MG_IS_CHARGING", {"bix": 6, "len": 1, "max": 1, "unit": "yesno"}),
-        ("MG", "MG_IS_DCFC", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"}),
-        ("MG", "MG_HVBAT_CHARGING_V2", {"bix": 7, "len": 1, "max": 1, "unit": "scalar"})):
+        ("MG", "MG_IS_DCFC", {"bix": 7, "len": 1, "max": 1, "unit": "yesno"})):
     CORRECTIONS[(_repo, _id)] = {"was": _fmt, "now": None}
 # The air conditioning (750) of the MG-ZS, 22 E013 and E01C. OBDb gives the
 # raw number in C for the face vent and value / 100 - 40 for the cabin
@@ -608,7 +601,7 @@ _FIELD_FIXES: list[tuple[str, str, dict, dict | None, dict]] = [
 # spellings.
 for _unit in ("scalar", "gravity"):
     _FIELD_FIXES.append(("6A8", "22D526", {**_LITTLE, "max": 511, "div": 128, "unit": _unit},
-                         {"len": 16, "max": 512, "div": 128, "unit": _unit}, {}))
+                         {"len": 16, "max": 512, "div": 128, "unit": "grams"}, {}))
 for _div in (1000, 999.9999525026):
     _FIELD_FIXES.append(("6A8", "22D544",
                          {**_LITTLE, "max": 32.76, "min": -32.76, "div": _div, "sign": True, "unit": "bars"},
@@ -732,14 +725,6 @@ for _repo in ("Subaru-Solterra", "Toyota-bZ4X", "Lexus-RZ-450e"):
         REPO_FIXES.append((_repo, "221004", _was, _was,
                            {"name": f"Tire sensor {_place + 1} temperature", "suggestedMetric": ""}))
 
-# Porsche Taycan. The current at 22 1802 has three bytes (value / 100 - 1500 A;
-# Rosenberger et al., World Electr. Veh. J. 2025, 16, 296, table A2, CC BY
-# 4.0); OBDb reads the upper two of them, in steps of 2.56 A.
-REPO_FIXES.append(("Porsche-Taycan", "221802",
-                   {"len": 16, "max": 166269, "min": -1500, "mul": 2.56, "add": -1500, "nullmin": -1500,
-                    "unit": "amps"},
-                   {"len": 24, "max": 166272.15, "min": -1500, "div": 100, "add": -1500, "nullmin": -1500,
-                    "unit": "amps"}, {}))
 # The efficiency of the charger is a percentage, 89.1 to 100.4 in OBDb's
 # recordings, not a current.
 REPO_FIXES.append(("Porsche-Taycan", "2215D6",
@@ -754,12 +739,12 @@ REPO_FIXES.append(("Porsche-Taycan", "2215EF", {"len": 32, "max": 4294967295, "u
 REPO_FIXES.append(("Porsche-Taycan", "22192B", {"len": 8, "max": 127.5, "div": 2, "unit": "percent"},
                    {"len": 8, "max": 127.5, "div": 2, "unit": "percent"}, {"name": "Cooling pump power set point"}))
 # Recorded answers of the charger that cannot be: -511 to -120 A and 631 to
-# 2155 V on the low side of the booster, always 511 A commanded, 0 to 2 V at
-# the output, and a plug voltage that fits no contact.
+# 2155 V on the low side of the booster, always 511 A commanded, and 0 to
+# 2 V at the output.
 _AMPS_744 = {"len": 16, "max": 15871.75, "min": -512, "div": 4, "add": -512, "unit": "amps"}
 for _request, _was in (("221529", {"len": 16, "max": 65535, "unit": "millivolts"}), ("221557", _AMPS_744),
                        ("221558", {"len": 16, "max": 16383.75, "div": 4, "unit": "volts"}),
-                       ("22155A", _AMPS_744), ("221DA7", {"len": 8, "max": 255, "unit": "volts"})):
+                       ("22155A", _AMPS_744)):
     REPO_FIXES.append(("Porsche-Taycan", _request, _was, None, {}))
 # FFFF in the cell voltages of a module (22 1850 to 186F) is no value; as
 # written it reads 6.5 V.
@@ -873,8 +858,6 @@ for _request in ("2211CD", "22F446"):
 _nulls(("Porsche-Taycan",), "2227D6", {"len": 8, "max": 76500, "mul": 300, "unit": "rpm"}, nullmax=76200)
 _nulls(("Porsche-Taycan",), "221DDA", {"bix": 8, "len": 16, "max": 6498.5, "min": -55, "div": 10, "add": -55,
                                        "unit": "celsius"}, nullmin=-55)
-_nulls(("Porsche-Taycan",), "22260A", {"len": 8, "max": 77.5, "min": -50, "div": 2, "add": -50, "unit": "celsius"},
-       nullmin=-50)
 for _request in ("221511", "221512"):
     _nulls(("Porsche-Macan",), _request, {"len": 8, "max": 143.25, "min": -48, "mul": 3, "div": 4, "add": -48,
                                           "unit": "celsius"}, nullmin=-48)
@@ -890,6 +873,7 @@ REPO_FIXES += [(_repo, _request, {"len": 16, "max": 100, "min": -100, "div": 2, 
                for _repo, _request in (("Porsche-Panamera", "221151"), ("Porsche-Panamera", "221152"),
                                        ("Porsche-718", "221151"))]
 
+_PUMP = {"len": 16, "max": 327, "min": -327, "div": 100.0000022352, "sign": True, "unit": "percent"}
 # Peugeot and its sisters. 6A9, 22 D653 is a speed as it stands, as OBDb reads
 # it for the 208: 0DFF is 3583 rpm next to the same 3583 in 22 D652 (508 of
 # 2023), 0B01 is 2817 (2008 of 2021); with OBDb's factor 221184 and 172160.
@@ -904,6 +888,25 @@ REPO_FIXES += [
     # Accelerator pedal: right for the 308, 287 and 326 % for the 508.
     *(("Peugeot-508", _request, {"len": 16, "max": 399, "min": -399, "div": 81.92000625, "sign": True,
                                  "unit": "percent"}, None, {}) for _request in ("22D491", "22D492")),
+    # Set speed of cruise control and limiter: FF, the answer of the 208, 2008
+    # and 308 with none set, is no value and not 255 km/h.
+    *(("*", _request, {"len": 8, "max": 255, "unit": "kilometersPerHour"},
+       {"len": 8, "max": 255, "nullmax": 255, "unit": "kilometersPerHour"}, {}) for _request in ("22D475", "22D476")),
+    # Low pressure pump: 14 to 34 % on the 508, but 211 to 284 % on the 2008.
+    # The raw number for the others, as OBDb has it for the 208, 308 and 3008.
+    ("Peugeot-508", "22D472", _PUMP, _PUMP, {}),
+    ("*", "22D472", _PUMP, {"len": 16, "max": 65535, "unit": "scalar"},
+     {"name": "Low pressure fuel pump actuator duty cycle, raw"}),
+]
+
+# Toyota and Lexus, 21 29. The fuel of nine models was read as A litres: up to
+# 123 on the Avalon Hybrid, whose tank holds 64. All other models with
+# a unit have A / 2. The set temperature is none in C: 9 to 17 or 32 to 59
+# were recorded on most of 17 models, and nothing shows what a step means.
+REPO_FIXES += [
+    ("*", "2129", {"len": 8, "max": 255, "unit": "liters"}, {"len": 8, "max": 127.5, "div": 2, "unit": "liters"}, {}),
+    ("*", "2129", {"len": 8, "max": 255, "unit": "celsius"}, {"len": 8, "max": 255, "unit": "scalar"},
+     {"name": "Set temperature, driver side, raw"}),
 ]
 
 # Odometer of Renault. Cars from about 2019 on answer with four bytes, 00 01
@@ -917,15 +920,12 @@ REPO_FIXES += [(f"Renault-{_model}", "220207", {"len": 24, "max": 16777215, "uni
 
 # Nissan Ariya, after github.com/natwilson/open-ariya (one car of 2024, commit
 # d4cf98a1f1). The current is a signed number in 1/4 A, plus is charging: FFF0
-# is -4 A and was -15880 A. 9005 is the pack voltage in 1/10 V, the same as 22
-# 20FE. Health, charge and capacity are answered by the battery (18DADBF1);
+# is -4 A and was -15880 A. Health, charge and capacity are answered by the battery (18DADBF1);
 # OBDb asks the vehicle control for them and has no recorded answer.
 REPO_FIXES += [
     ("Nissan-ARIYA", "2221CC", {"len": 16, "max": 500, "min": -15883, "mul": -1, "div": 4, "add": 500, "unit": "amps"},
      {"len": 16, "max": 8191.75, "min": -8192, "div": 4, "sign": True, "unit": "amps"},
      {"name": "DC battery current, plus is charging"}),
-    ("Nissan-ARIYA", "229005", {"len": 16, "max": 655, "div": 100, "unit": "volts"},
-     {"len": 16, "max": 6553.5, "div": 10, "unit": "volts"}, {}),
     *(("Nissan-ARIYA", _request, {"len": 16, "max": 655, "div": 100, "unit": "percent"}, None, {})
       for _request in ("229002", "229003")),
     ("Nissan-ARIYA", "2291C8", {"len": 24, "max": 16777, "div": 1000, "unit": "kilowattHours"}, None, {}),
@@ -937,6 +937,224 @@ REPO_FIXES += [
 REPO_FIXES += [("BMW*", "22D031", _was, None, {}) for _was in (
     {"len": 8, "max": 255, "unit": "scalar"}, {"len": 8, "max": 255, "nullmax": 255, "unit": "scalar"},
     {"len": 8, "max": 254, "nullmax": 254, "unit": "scalar"})]
+
+
+# Wrong or missing units, found in December 2026 by comparing all signal sets
+# with each other and with OBDb's recorded answers. The unit follows from the
+# name of the value together with another set of the same make that reads the
+# same bits with it, unless something else is said.
+_C16 = {"len": 16, "max": 6280, "min": -273, "div": 10, "add": -273, "unit": "celsius"}
+REPO_FIXES += [
+    # Block voltages of the hybrid battery were in F; 3.4 to 4.1 were recorded,
+    # and the Lexus NX and the Mirai have volts.
+    *(("*", "221819", {**({"bix": _bix} if _bix else {}), "len": 16, "max": 4.99, "mul": 5, "div": 65536,
+                       "unit": "fahrenheit"},
+       {**({"bix": _bix} if _bix else {}), "len": 16, "max": 4.99, "mul": 5, "div": 65536, "unit": "volts"}, {})
+      for _bix in range(0, 80, 16)),
+    # Efficiency of the charger, in A.
+    ("*", "2215D6", {"len": 8, "max": 100.5, "min": 75, "div": 10, "add": 75, "unit": "amps"},
+     {"len": 8, "max": 100.5, "min": 75, "div": 10, "add": 75, "unit": "percent"}, {}),
+    # Temperature before the diesel particulate filter, in seconds.
+    ("*", "2220F8", {"len": 16, "max": 6513.5, "min": -40, "div": 10, "add": -40, "unit": "seconds"},
+     {"len": 16, "max": 6513.5, "min": -40, "div": 10, "add": -40, "nullmin": -40, "unit": "celsius"}, {}),
+    # Odometer of the transmission, in C.
+    ("*", "22DD01", {"len": 24, "max": 16777215, "unit": "celsius"},
+     {"len": 24, "max": 16777215, "nullmin": 0, "unit": "kilometers"}, {}),
+    # Ignition angle, in Nm. No other set has it, but an angle is in degrees,
+    # and -34 to 34 were recorded.
+    ("*", "22137A", {"len": 8, "max": 60, "min": -35.625, "mul": 0.375, "add": -35.625, "unit": "newtonMeters"},
+     {"len": 8, "max": 60, "min": -35.625, "mul": 0.375, "add": -35.625, "unit": "degrees"}, {}),
+    # Wheel speeds in km.
+    *(("*", _request, {"len": 16, "max": 6553.5, "div": 10, "unit": "kilometers"},
+       {"len": 16, "max": 6553.5, "div": 10, "unit": "kilometersPerHour"}, {})
+      for _request in ("221800", "221801", "221802", "221803")),
+    # The formula A * 9 / 5 - 40 gives F. Every recorded answer is 00.
+    ("*", "222614", {"bix": 176, "len": 8, "max": 419, "min": -40, "mul": 9, "div": 5, "add": -40, "unit": "celsius"},
+     {"bix": 176, "len": 8, "max": 419, "min": -40, "mul": 9, "div": 5, "add": -40, "nullmin": -40,
+      "unit": "fahrenheit"}, {}),
+    # Engine speed at the four-wheel drive, in bar.
+    ("*", "2201A3", {"bix": 112, "len": 16, "blsb": True, "max": 16383.5, "min": -16384, "div": 2, "sign": True,
+                     "unit": "bars"},
+     {"bix": 112, "len": 16, "blsb": True, "max": 16383.5, "min": -16384, "div": 2, "sign": True, "unit": "rpm"}, {}),
+    # 0B54 is 17 C, not 6563: plus 6273 instead of minus 273.
+    ("*", "22240D", {"len": 16, "max": 12826, "div": 10, "add": 6273, "unit": "celsius"}, _C16, {}),
+    # Transmission oil: 0441 is 136 F, not 1089.
+    ("*", "221674", {"len": 16, "max": 65535, "unit": "fahrenheit"},
+     {"len": 16, "max": 4095, "min": -4096, "div": 8, "sign": True, "unit": "fahrenheit"}, {}),
+    # Air temperature at the hybrid battery of the Impreza (A / 2 - 40), in %.
+    ("*", "222024", {"len": 8, "max": 87.5, "min": -40, "div": 2, "add": -40, "unit": "percent"},
+     {"len": 8, "max": 87.5, "min": -40, "div": 2, "add": -40, "unit": "celsius"}, {}),
+    # Two temperatures in ms, and nothing shows their scaling.
+    *(("*", _request, {"len": 16, "max": 65535, "unit": "milliseconds"}, None, {}) for _request in ("22FE19", "22FE1A")),
+    # Energy content of the traction battery: value * 25 is Wh, not W.
+    ("*", "222AB8", {"bix": 16, "len": 16, "max": 1000000, "mul": 25, "unit": "watts"},
+     {"bix": 16, "len": 16, "max": 1638.37, "mul": 25, "div": 1000, "unit": "kilowattHours"}, {}),
+    # Internal resistance of the 12 V battery, without a unit.
+    *(("*", "222A0E", {**_was, "unit": _unit}, {**_was, "unit": "milliohms"}, {})
+      for _was, _unit in (({"len": 8, "max": 25.4, "min": -25.6, "div": 5, "sign": True}, "scalar"),
+                          ({"len": 8, "max": 25.4, "min": -25.6, "div": 5, "sign": True}, "unknown"),
+                          ({"len": 8, "max": 51, "mul": 20, "div": 100}, "unknown"))),
+    # The unit was only in the name: "Consumption, kwh/100km".
+    ("*", "22D12A", {"len": 16, "max": 6553, "div": 10, "unit": "scalar"},
+     {"len": 16, "max": 6553, "div": 10, "unit": "kilowattHoursPer100Kilometers"},
+     {"name": "Trip average consumption since reset"}),
+    # Additive for the particulate filter: "grams" was in the name or read as
+    # the acceleration of gravity. 22 D526 is in FIELD_FIXES.
+    *(("*", "22D527", {"len": 16, "max": 2047, "div": 32, "unit": _unit},
+       {"len": 16, "max": 2047, "div": 32, "unit": "grams"}, {}) for _unit in ("scalar", "gravity")),
+    # Fuel level of the big Mazda: 0 and 100 were recorded on each of them in
+    # every year, more than any of their tanks holds in litres. The CX-50 has %.
+    *((_repo, "2261B1", {"len": 8, "max": 255, "unit": "liters"}, {"len": 8, "max": 100, "unit": "percent"}, {})
+      for _repo in ("Mazda-CX-60", "Mazda-CX-70", "Mazda-CX-90")),
+    # Power of the air conditioning: always -12500 kW. Other sets of Toyota
+    # read A / 20.
+    ("*", "22106E", {"len": 8, "max": -12500, "min": -12500, "div": 2000, "add": -12500, "unit": "kilowatts"},
+     {"len": 8, "max": 12.75, "div": 20, "unit": "kilowatts"}, {}),
+    # Gear of Ford and Mazda, cut off at 6: the CX-60 and CX-90 were recorded in
+    # 8th, and other sets of Ford name ten. 46 is P, 80 to 82 no gear.
+    ("*", "221E1F", {"len": 8, "max": 6, "unit": "scalar"}, {"len": 8, "max": 10, "unit": "scalar"}, {}),
+    # Low fuel pressure of the Lexus IS and RC: 8F3C is 390 kPa as in 14 other
+    # sets of Lexus, not -2887.
+    ("*", "2210CD", {"len": 16, "max": 3276, "min": -3276, "div": 10, "sign": True, "unit": "kilopascal"},
+     {"len": 16, "max": 3276, "min": -3276, "div": 10, "add": -3276.75, "unit": "kilopascal"}, {}),
+    # Richness of Renault and Dacia is a ratio: 8000 is 1.00, not 32768 %.
+    ("*", "222850", {"len": 16, "max": 65535, "unit": "percent"},
+     {"len": 16, "max": 1.33, "div": 98304, "add": 0.666656, "unit": "scalar"}, {}),
+    ("*", "222850", {"len": 16, "max": 1.33, "div": 98304, "add": 0.666656, "unit": "percent"},
+     {"len": 16, "max": 1.33, "div": 98304, "add": 0.666656, "unit": "scalar"}, {}),
+    # Mileage of the Trafic: 84148 km, not 8.4 million.
+    ("*", "224B06", {"len": 32, "max": 4294967295, "unit": "kilometers"},
+     {"len": 32, "max": 42949672.95, "div": 100, "unit": "kilometers"}, {}),
+    # Current of the traction battery: these Audi answer with three bytes,
+    # 0245FE is -10 A as in the set of the e-tron. The first two bytes alone
+    # were read as -366 A.
+    *((f"Audi-{_model}", "221E3D", {"len": 16, "max": 200, "min": -200, "div": 4, "add": -511, "unit": "amps"},
+       {"len": 24, "max": 1500, "min": -1500, "div": 100, "add": -1500, "unit": "amps"}, {})
+      for _model in ("Q5", "Q7", "Q8", "RS-6", "S4", "S5", "S6")),
+    # The speed of the electric motor was cut off at 100 rpm here too.
+    *((_repo, _request, {"len": 16, "max": 100, "min": -100, "div": 2, "sign": True, "unit": "rpm"},
+       {"len": 16, "max": 16383.5, "min": -16384, "div": 2, "sign": True, "unit": "rpm"}, {})
+      for _repo, _request in (("Audi-Q8-e-tron", "221151"), ("Audi-e-tron", "221151"))),
+    # Engine data of Toyota (21 01): the raw numbers without their factors.
+    # With those of the other sets of Toyota all 140 answers of the Lexus GX
+    # with 28 bytes (2011, 2019 to 2023) fit: 0AEC is 699 rpm, 7B is 83 C and
+    # 33F4 is 13.3 V.
+    ("*", "2101", {"bix": 24, "len": 16, "max": 655.35, "unit": "gramsPerSecond"},
+     {"bix": 24, "len": 16, "max": 655.35, "div": 100, "unit": "gramsPerSecond"}, {}),
+    ("*", "2101", {"bix": 72, "len": 8, "max": 215, "unit": "celsius"},
+     {"bix": 72, "len": 8, "max": 215, "min": -40, "add": -40, "unit": "celsius"}, {}),
+    ("*", "2101", {"bix": 80, "len": 16, "max": 16383, "unit": "rpm"},
+     {"bix": 80, "len": 16, "max": 16383.75, "div": 4, "unit": "rpm"}, {}),
+    ("*", "2101", {"bix": 208, "len": 16, "max": 65.535, "unit": "volts"},
+     {"bix": 208, "len": 16, "max": 65.535, "div": 1000, "unit": "volts"}, {}),
+]
+
+# High-voltage batteries of the Volkswagen group at 7E5, against the recorded
+# answers of December 2026. The current limits have two bytes and OBDb read the
+# first: 0 A for 00 5B, 91 A. OVMS reads both on the e-Golf (MIT).
+_LIMIT_8 = {"len": 8, "max": 255, "unit": "amps"}
+REPO_FIXES += [("Volkswagen-*", _request, _LIMIT_8, {"len": 16, "max": 65535, "unit": "amps"}, {})
+               for _request in ("221E1B", "221E1C", "221E1D", "221E1E")]
+# Cells: 1/4096 V is right for the e-Golf of 2015 (3.85 to 3.95 V). The e-tron,
+# Q7 and S4 answered 0E 89 and the like: 3.721 V in mV, as OBDb has it for the
+# Q8 and RS 6, not 0.908 V. No cell in use is below 1.5 V, so a model without a
+# recorded answer shows no value where the factor does not fit.
+_CELL = {"div": 4096, "len": 16, "max": 15.999, "unit": "volts"}
+_CELL_MV = {"div": 1000, "len": 16, "max": 65.535, "unit": "volts"}
+_CELLS = [f"221E{_n:02X}" for _n in range(0x40, 0xA6)]
+REPO_FIXES += [(_repo, _request, _CELL, _CELL_MV, {})
+               for _repo, _count in (("Audi-Q7", 13), ("Audi-S4", 13), ("Audi-e-tron", 102))
+               for _request in _CELLS[:_count]]
+REPO_FIXES += [("*", _request, _CELL, {**_CELL, "nullmin": 1.5}, {}) for _request in _CELLS]
+# Their sum: 06 22 0E is 401.9 V on the e-tron, 00 BD 4C 48.5 V on the S4 (the
+# 48 V battery). The e-Golf answers with four bytes, 00 15 43 92: 340.2 V.
+_SUM = {"div": 4096, "len": 24, "max": 4095.999, "unit": "volts"}
+REPO_FIXES += [(_repo, "221E3C", _SUM, {"div": 1000, "len": 24, "max": 16777.215, "unit": "volts"}, {})
+               for _repo in ("Audi-Q7", "Audi-S4", "Audi-e-tron")]
+REPO_FIXES.append(("Volkswagen-e-Golf", "221E3C", _SUM,
+                   {"div": 4096, "len": 32, "max": 1000, "unit": "volts"}, {}))
+_nulls(("Audi-S6",), "221E3C", _SUM, nullmin=15)
+_nulls(("*",), "221E3C", _SUM, nullmin=150)
+REPO_FIXES += [
+    # Current of the e-Golf, cut off at 200 A: 02 B0 is 340 A.
+    ("Volkswagen-e-Golf", "221E3D",
+     {"add": 512, "div": 4, "len": 16, "max": 200, "min": -200, "mul": -1, "unit": "amps"},
+     {"add": 512, "div": 4, "len": 16, "max": 512, "min": -512, "mul": -1, "unit": "amps"}, {}),
+    # An odometer that ends at 255 km. The A6 of 2016 answered 02 CB 95, 183189 km.
+    ("*", "222203", {"len": 24, "max": 255, "unit": "kilometers"},
+     {"len": 24, "max": 16777215, "unit": "kilometers"}, {}),
+]
+
+# Commands that need another formula from a model year on: (repository, header,
+# requests, first year, was, now). The cells of the e-Golf with the larger
+# battery (from 2017): 0A 0D is 3.573 V, not 0.628 V. OBDb recorded one of 2019,
+# whose highest and lowest cell (22 1E33 and 22 1E34) and sum fit only this way,
+# and OVMS reads it so on a car of 2017 to 2020 (vehicle_vwegolf, MIT).
+FROM_YEAR_FMT = [
+    ("Volkswagen-e-Golf", "7E5", frozenset(_CELLS[:88]), 2017, _CELL,
+     {"div": 1000, "len": 16, "max": 66.535, "min": 1, "add": 1, "unit": "volts", "nullmin": 1.5}),
+]
+
+# Commands whose recorded answers have another length than their signal set
+# expects, so that every value sits at the wrong place: 21 01 of the Hiace of
+# 2015 and the RAV4 Hybrid of 2017 (25 bytes instead of 28) and of the Lexus
+# GX of 2015 and 2018 (27). The years for which the command stays, or None.
+_GX_YEARS = {"from": 2019, "to": 2011}
+COMMAND_YEARS: dict[tuple[str, str, str], dict | None] = {
+    ("Toyota-Hiace", "7E0", "2101"): None, ("Toyota-RAV4-Hybrid", "7E0", "2101"): None,
+    ("Lexus-GX", "7E0", "2101"): _GX_YEARS, ("Lexus-GX-460", "7E0", "2101"): _GX_YEARS,
+}
+
+# Values that were impossible in OBDb's recorded answers, for every model:
+# header, request, bit index and unit. None: most answers were, so nothing of
+# it can be trusted, and the value is left out. Otherwise the results up to
+# the first and from the second number on are no value.
+IMPOSSIBLE: dict[tuple[str, str, int, str], tuple | None] = {
+    # Highest engine speed of the Giulia and Stelvio, which would end at 255.
+    ("18DA10F1", "222005", 0, "rpm"): None,
+    # Requests of the stability control for torque: -109000 Nm and always 50000.
+    ("7E0", "221340", 0, "newtonMeters"): None, ("7E0", "22133F", 0, "newtonMeters"): None,
+    # Current of the 12 V battery of Toyota: always about -12500 A.
+    ("7D2", "221802", 0, "amps"): None,
+    # Exhaust gas recirculation of Ford: the first byte says which sensors
+    # there are (30, 40), so it is 1200 or 1598 C on a cold engine.
+    ("7E0", "22F46B", 0, "celsius"): None,
+    # Heat sink of Hyundai and Kia: 220 to 465 C on hybrids, a constant on
+    # electric cars. OBDb's sets of two other models call it a raw count.
+    ("7E3", "22E002", 344, "celsius"): None,
+    # Chrysler, Dodge, Jeep, Ram: exhaust gas up to 32000 F, line pressure
+    # from -40 bar on and a temperature that other sets read as status bits.
+    ("7E0", "2148", 112, "fahrenheit"): None, ("7E0", "2148", 288, "fahrenheit"): None,
+    ("7E1", "225034", 0, "bars"): None, ("7E0", "220198", 0, "celsius"): None,
+    # Gear selectors and pressures of the dual clutch gearboxes: right for
+    # some of the gearboxes only, -287 to 653 % and -287 to 155 bar.
+    **{("7E1", f"2211{_did:02X}", 0, "percent"): None
+       for _did in (0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x40, 0x43, 0x79, 0x7A, 0x7B, 0x7C, 0x7D, 0x7E, 0x7F)},
+    **{("7E1", f"2211{_did:02X}", 0, "bars"): None for _did in (0x80, 0x81, 0x82)},
+    ("7E1", "221196", 0, "celsius"): None,
+    ("7E1", "222110", 0, "newtonMeters"): (-2000, 2000),
+    ("7E1", "223803", 0, "bars"): (-50, 300),
+    # The two byte orders of the odometer differ between years of one model.
+    ("7E1", "223841", 0, "kilometers"): (0, 2000000),
+    ("7E0", "2251D8", 0, "liters"): (-1, 200),
+    # Battery sensor of Hyundai and Kia: other places in the older answers.
+    ("7E0", "2127", 48, "amps"): (-1000, 1000), ("7E0", "2127", 64, "volts"): (6, 20),
+    ("7E0", "2127", 80, "celsius"): (-40, 120), ("7E0", "2127", 96, "percent"): (-1, 101),
+    # 00 while not charging.
+    ("7E5", "2101", 304, "volts"): (-100, 600),
+}
+
+
+def impossible_fix(address: tuple, fmt: dict, seen: set):
+    """(fmt or None, other changes) of a value in IMPOSSIBLE, or None."""
+    key = (address[1], address[0], fmt.get("bix", 0), fmt.get("unit"))
+    if key not in IMPOSSIBLE or "map" in fmt:
+        return None
+    seen.add(key)
+    if IMPOSSIBLE[key] is None:
+        return None, {}
+    low, high = IMPOSSIBLE[key]
+    return {**fmt, "nullmin": max(low, fmt.get("nullmin", low)), "nullmax": min(high, fmt.get("nullmax", high))}, {}
 
 
 def mg_fix(repo: str, request: str, response: str, fmt: dict):
@@ -1091,7 +1309,7 @@ MAX_BYTES = 26 + 26 * 26  # A .. ZZ
 UNITS = {
     "ampereHours": "Ah", "amps": "A", "bars": "bar", "celsius": "°C", "centimeters": "cm",
     "coulombs": "C", "degrees": "°", "fahrenheit": "°F", "feet": "ft", "framesPerSecond": "fps",
-    "gallons": "gal", "gallonsPerHour": "gal/h", "gigahertz": "GHz", "gramsPerLiter": "g/l",
+    "gallons": "gal", "gallonsPerHour": "gal/h", "gigahertz": "GHz", "grams": "g", "gramsPerLiter": "g/l",
     "gramsPerSecond": "g/s", "gravity": "g", "hertz": "Hz", "hex": "", "hours": "h",
     "inches": "in", "inchPound": "in·lb", "joules": "J", "kelvin": "K", "kiloampereHours": "kAh",
     "kiloamps": "kA", "kilogramsPerHour": "kg/h", "kilohertz": "kHz", "kilojoules": "kJ",
@@ -1238,6 +1456,28 @@ def formula_min(fmt: dict) -> dict:
     return dict(fmt, min=low)
 
 
+def far_beyond(fmt: dict) -> tuple:
+    """The results from which on a value is so far outside [min, max] that it
+    is none: a quarter of the range away. The room is for limits that are a
+    little too narrow (an engine torque of 106 %, a charge pressure actuator
+    at 122 %); one byte of FF still falls out, as 127.5 of 100 % and 255 of
+    200 km/h do. A temperature that starts at -40 has no room below: what lies
+    there is the offset of an empty answer. None is colder than -47 C (the
+    offsets -48, -50, -60 and -273 of an empty answer) or hotter than 1400.
+    (None, None) where OBDb does not clamp either."""
+    low, high = fmt.get("min", 0), fmt["max"]
+    if high <= low:
+        return None, None
+    room = (high - low) / 4
+    below, above = low - room, high + room
+    if fmt.get("unit") in ("celsius", "fahrenheit"):
+        cold, coldest, hottest = (-40, -47, 1400) if fmt["unit"] == "celsius" else (-40, -53, 2550)
+        if low <= cold:
+            below = low - abs(fmt.get("mul", 1) / (fmt.get("div", 1) or 1)) / 2
+        below, above = max(below, coldest), min(above, hottest)
+    return round(below, 6), round(above, 6)
+
+
 def convert_signal(signal: dict) -> dict:
     """One OBDb signal as {name, equation, min, max, unit, metric}, or Skip."""
     fmt = formula_min(signal.get("fmt", {}))
@@ -1273,18 +1513,14 @@ def convert_signal(signal: dict) -> dict:
     if add != 0:
         text = number_text(add)
         value += text if text.startswith("-") else "+" + text
-    # OBDb clamps to [min, max] when max > min. Written only where the
-    # field can leave that range.
     ends = sorted((scaled(raw_low, mul, div, add), scaled(raw_high, mul, div, add)))
-    if high > low:
-        if ends[1] > high:
-            value = f"MIN({value}:{number_text(high)})"
-        if ends[0] < low:
-            value = f"MAX({value}:{number_text(low)})"
-        ends = [max(low, min(e, high)) for e in ends]
     # A value on a null bound is "no value" in OBDb. The equation cannot say
     # that; the bounds the field can reach are kept next to it.
     null_low, null_high = fmt.get("nullmin"), fmt.get("nullmax")
+    below, above = far_beyond(fmt)
+    if below is not None:
+        null_low = below if null_low is None else max(null_low, below)
+        null_high = above if null_high is None else min(null_high, above)
     if null_low is not None and ends[0] > null_low + EPSILON:
         null_low = None
     if null_high is not None and ends[1] < null_high - EPSILON:
@@ -1322,8 +1558,8 @@ def clean_text(text: str) -> str:
 # Self-check: OBDb's decoder against the equation, on many answers
 # ---------------------------------------------------------------------------
 
-def obdb_decode(fmt: dict, data: bytes):
-    """OBDb's Scaling.decode_value (.schemas/python/can/signals.py), None for "no value"."""
+def raw_value(fmt: dict, data: bytes) -> float:
+    """The value of a field before any limit, as OBDb's decoder reads it."""
     start, length = fmt.get("bix", 0), fmt["len"]
     end = start + length
     if end > len(data) * 8:
@@ -1339,7 +1575,12 @@ def obdb_decode(fmt: dict, data: bytes):
             raw |= 1 << (end - i - 1)
     if fmt.get("sign", False) and raw & (1 << (length - 1)):
         raw -= 1 << length
-    value = raw * fmt.get("mul", 1) / fmt.get("div", 1) + fmt.get("add", 0)
+    return raw * fmt.get("mul", 1) / fmt.get("div", 1) + fmt.get("add", 0)
+
+
+def obdb_decode(fmt: dict, data: bytes):
+    """OBDb's Scaling.decode_value (.schemas/python/can/signals.py), None for "no value"."""
+    value = raw_value(fmt, data)
     low, high = fmt.get("min", 0), fmt["max"]
     if high > low:
         value = max(low, min(value, high))
@@ -1348,6 +1589,20 @@ def obdb_decode(fmt: dict, data: bytes):
     if fmt.get("nullmax") is not None and value >= fmt["nullmax"] - EPSILON:
         return None
     return value
+
+
+def own_decode(fmt: dict, data: bytes):
+    """What the app has to show: OBDb's value within the limits (with the
+    lower one of formula_min), outside them the value itself or, far beyond,
+    None."""
+    fmt = formula_min(fmt)
+    value, (below, above) = raw_value(fmt, data), far_beyond(fmt)
+    if below is None:
+        return obdb_decode(fmt, data)
+    if value <= max(below, fmt.get("nullmin", below)) + EPSILON or \
+            value >= min(above, fmt.get("nullmax", above)) - EPSILON:
+        return None
+    return obdb_decode(fmt, data) if fmt.get("min", 0) <= value <= fmt["max"] else value
 
 
 class Equation:
@@ -1483,9 +1738,8 @@ def beyond_double(fmt: dict) -> bool:
 
 def check_signal(fmt: dict, converted: dict, seed: int) -> None:
     """Raises if the equation and OBDb's decoder disagree on some answer,
-    also on whether there is a value at all. The decoder uses the lower
-    bound of formula_min."""
-    fmt = formula_min(fmt)
+    also on whether there is a value at all (own_decode: with the lower bound
+    of formula_min and without the clamping)."""
     equation = converted["equation"]
     eq = Equation(equation)
     size = (fmt.get("bix", 0) + fmt["len"] + 7) // 8 + 8
@@ -1493,7 +1747,7 @@ def check_signal(fmt: dict, converted: dict, seed: int) -> None:
     answers = [bytes(size), bytes([0xFF] * size)]
     answers += [bytes(rng.randrange(256) for _ in range(size)) for _ in range(6)]
     for data in answers:
-        expected, actual = obdb_decode(fmt, data), without_null(eq.evaluate(data), converted)
+        expected, actual = own_decode(fmt, data), without_null(eq.evaluate(data), converted)
         if expected != actual:
             raise SystemExit(f"error: {equation} gives {actual}, OBDb {expected} for {data.hex()} ({fmt})")
 
@@ -1787,6 +2041,36 @@ def match_catalog(repo: str, make: str, model: str, catalog: dict,
 FROM_YEAR_29_BIT = {"Nissan-Qashqai": 2021, "Nissan-Rogue": 2021}
 
 
+def load_left_out() -> dict[str, dict[str, str]]:
+    """repository -> signal id or * -> why data/obdb/left-out.csv leaves it out."""
+    left: dict[str, dict[str, str]] = {}
+    with open(LEFT_OUT, encoding="utf-8") as f:
+        for row in csv.DictReader(line for line in f if not line.startswith("#")):
+            left.setdefault(row["repo"], {}).update(dict.fromkeys(row["signals"].split(), row["reason"]))
+    return left
+
+
+def drop_left_out(name: str, sets: dict, left: dict[str, str]) -> int:
+    """Takes the signals of left-out.csv out of the signal sets of a
+    repository and says how many there were."""
+    found: set[str] = set()
+    dropped = 0
+    for data in sets.values():
+        kept = []
+        for command in data.get("commands") or []:
+            signals = [s for s in command.get("signals", []) if "*" not in left and s["id"] not in left]
+            gone = len(command.get("signals", [])) - len(signals)
+            dropped += gone
+            found.update(s["id"] for s in command.get("signals", []))
+            if signals or not gone:
+                kept.append({**command, "signals": signals} if gone else command)
+        data["commands"] = kept
+    stale = sorted(set(left) - {"*"} - found)
+    if stale or not dropped:
+        raise SystemExit(f"error: {name} no longer has {stale[:5]}, check its lines in {LEFT_OUT}")
+    return dropped
+
+
 def load_repo(name: str) -> dict | None:
     folder = os.path.join(CACHE, name)
     meta_path = os.path.join(folder, "meta.json")
@@ -1799,6 +2083,32 @@ def load_repo(name: str) -> dict | None:
         for command in sets[path].get("commands") or []:
             if name in FROM_YEAR_29_BIT and command["hdr"].startswith("D") and not command.get("filter"):
                 command["filter"] = {"from": FROM_YEAR_29_BIT[name]}
+        for repo, header, requests, year, was, now in FROM_YEAR_FMT:
+            if repo != name:
+                continue
+            later, seen = [], set()
+            for command in sets[path]["commands"]:
+                request = "".join(f"{k}{v}" for k, v in command["cmd"].items())
+                if command["hdr"] != header or request not in requests or command.get("filter") \
+                        or [s["fmt"] for s in command["signals"]] != [was]:
+                    continue
+                seen.add(request)
+                later.append({**command, "filter": {"from": year},
+                              "signals": [{**command["signals"][0], "fmt": now}]})
+                command["filter"] = {"to": year - 1}
+            if seen != requests:
+                raise SystemExit(f"error: FROM_YEAR_FMT of {name} misses {sorted(requests - seen)[:3]}")
+            sets[path]["commands"] += later
+        if any(key[0] == name for key in COMMAND_YEARS):
+            kept = []
+            for command in sets[path]["commands"]:
+                key = (name, command["hdr"], "".join(f"{k}{v}" for k, v in command["cmd"].items()))
+                if key in COMMAND_YEARS:
+                    if COMMAND_YEARS[key] is None:
+                        continue
+                    command["filter"] = COMMAND_YEARS[key]
+                kept.append(command)
+            sets[path]["commands"] = kept
     gens_path = os.path.join(folder, "generations.yaml")
     gens = generations(io.open(gens_path, encoding="utf-8").read()) if os.path.exists(gens_path) else []
     return {"name": name, "sets": sets, "generations": gens, "test_years": meta["test_years"],
@@ -2120,6 +2430,8 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
     makes = {entry["name"].lower(): entry["name"] for entry in repos if is_make_repo(entry["name"])}
     seen_fixes: set[tuple[str, str, str]] = set()
     seen_repo_fixes: set[int] = set()
+    seen_impossible: set[tuple] = set()
+    left_out = load_left_out()
     lines: list[str] = []
     for entry in repos:
         name = entry["name"]
@@ -2132,6 +2444,10 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
         if not model:
             continue
         stats["repos"] += 1
+        if name in left_out:
+            dropped = drop_left_out(name, repo["sets"], left_out.pop(name))
+            stats["signals"] += dropped
+            stats["skip: no free source or another make"] += dropped
         fallback = None
         if not any(d.get("commands") for d in repo["sets"].values()) and repo["tests"] and name in FALLBACK:
             make_repo = load_repo(makes[FALLBACK[name].lower()]) if FALLBACK[name].lower() in makes else None
@@ -2186,7 +2502,8 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                     if found:
                         seen_fixes.add(field)
                     else:
-                        found = repo_fix(name, address, signal.get("fmt", {}), seen_repo_fixes)
+                        found = (repo_fix(name, address, signal.get("fmt", {}), seen_repo_fixes)
+                                 or impossible_fix(address, signal.get("fmt", {}), seen_impossible))
                     if found:
                         now, changes = found
                         if now is None:
@@ -2291,8 +2608,10 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
                 lines.append(tsv(*cells))
     stale = sorted(set(FIELD_FIXES) - seen_fixes)
     stale += [REPO_FIXES[i][:2] for i in range(len(REPO_FIXES)) if i not in seen_repo_fixes]
+    stale += sorted(set(IMPOSSIBLE) - seen_impossible)
+    stale += sorted(left_out)
     if stale:
-        raise SystemExit(f"error: {len(stale)} entries of FIELD_FIXES or REPO_FIXES match nothing in OBDb any more: {stale[:3]}")
+        raise SystemExit(f"error: {len(stale)} entries of FIELD_FIXES, REPO_FIXES, IMPOSSIBLE or left-out.csv match nothing in OBDb any more: {stale[:3]}")
     return lines
 
 
@@ -2444,7 +2763,7 @@ def do_convert() -> int:
           f"{stats['signals']} signals: {stats['imported']} imported, {skipped} skipped")
     for key in sorted(k for k in stats if k.startswith("skip: ")):
         print(f"  {key[6:]}: {stats[key]}")
-    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS, FIELD_FIXES, REPO_FIXES, STANDARD_DIDS)")
+    print(f"{stats['corrected']} signals differ from OBDb on purpose (CORRECTIONS, FIELD_FIXES, REPO_FIXES, IMPOSSIBLE, STANDARD_DIDS)")
     print(f"{stats['in the extended session']} imported signals are read in the extended session, "
           f"{stats['with extended addressing']} with extended addressing, "
           f"{stats['with a null bound']} can say \"no value\"")
@@ -2461,8 +2780,16 @@ DROPPED_FIELDS = ", ".join(sorted({f"22 {request[2:]}" for (_, request, _), (now
 
 def repo_fixes_text() -> str:
     def requests(kept: bool) -> str:
-        return ", ".join(sorted({f"22 {r[1][2:]}" for r in REPO_FIXES if (r[3] is not None) == kept}))
+        return ", ".join(sorted({f"{r[1][:2]} {r[1][2:]}" for r in REPO_FIXES if (r[3] is not None) == kept}))
     return f"changed: {requests(True)}; left out for some or all models: {requests(False)}"
+
+
+def impossible_text() -> str:
+    def requests(kept: bool) -> str:
+        return ", ".join(sorted({f"{header} {request[:2]} {request[2:]}" for (header, request, _, _), bounds
+                                 in IMPOSSIBLE.items() if (bounds is not None) == kept}))
+    years = ", ".join(sorted({repo for repo, _, _ in COMMAND_YEARS}))
+    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 01 of {years} only for some years or not at all. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
 
 
 def corrections_text() -> str:
@@ -2487,7 +2814,9 @@ MIT licence of the Caruspex code.
 
 Changes made: `tools/gen_obdb.py` converted the signal sets as of {state}
 into packs of custom values for Caruspex. Every signal became a Torque
-equation that gives the same value as OBDb's own decoder; commands were split
+equation that gives the same value as OBDb's own decoder within the limits OBDb
+names. Beyond them OBDb shows the limit; here a value a little beyond is shown
+as it is and one far beyond is "no value" (far_beyond). Commands were split
 into packs by model year. Signals that cannot be expressed that way were left
 out ({reasons}).
 
@@ -2495,7 +2824,12 @@ Some signals differ from OBDb on purpose, see tools/gen_obdb.py for the
 reasons. CORRECTIONS: {corrections_text()}. FIELD_FIXES: at the units 6A2, 6A6, 6A8
 and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of {FIXED_FIELDS} was
 corrected and that of {DROPPED_FIELDS} left out. REPO_FIXES: {repo_fixes_text()}.
-The scaling of 22 1802 (battery current) of the Porsche Taycan is from Rosenberger and
+IMPOSSIBLE: values that OBDb's recorded answers refute, {impossible_text()}.
+`left-out.csv` in this folder lists the {stats['skip: no free source or another make']} signals that were left out because OBDb
+took them from a source without a free licence or from a car of another make, or because
+hardly any car has shown them.
+The scaling of 22 1802 (battery current) of the Porsche Taycan and eight of its values
+(at 713, 742 and 7E0, for 2022) are from Rosenberger and
 others, World Electr. Veh. J. 2025, 16, 296, table A2, licensed under the
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) licence.
 The values of the MG that mean "no value" and their battery current were
@@ -2611,9 +2945,9 @@ def do_fixtures() -> int:
                     raise SystemExit(f"error: {entry['repo']} {signal['id']}: OBDb decodes "
                                      f"{reference}, its test case says {expected}")
                 check_signal(signal["fmt"], value, zlib.crc32(signal["id"].encode()))
-                # Below 0 where OBDb's decoder stops at its default bound
-                # (formula_min); the test case says what that decoder gives.
-                own = obdb_decode(formula_min(signal["fmt"]), data)
+                # Another value where OBDb's decoder stops at a limit
+                # (own_decode); the test case says what that decoder gives.
+                own = own_decode(signal["fmt"], data)
                 expected = expected if own == reference else own
                 row.update({"name": value["name"], "equation": value["equation"],
                             "unit": value["unit"], "expected": expected})
