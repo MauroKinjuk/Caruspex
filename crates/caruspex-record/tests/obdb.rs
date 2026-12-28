@@ -857,6 +857,10 @@ fn a_value_far_beyond_its_limits_is_no_value() {
     // A limit that is a little too narrow does not hide the value or bend it.
     let torque = "Actual engine percent torque";
     assert_eq!(read("Ford-F-250", "22F462", torque, "E7"), Some(106.0));
+    // Eighth gear, and P.
+    let gear = "Gear, engaged";
+    assert_eq!(read("Mazda-CX-60", "221E1F", gear, "08"), Some(8.0));
+    assert_eq!(read("Mazda-CX-60", "221E1F", gear, "46"), None);
     // Nothing in a car is at -48 °C or hotter than 1400 °C.
     let coolant = "Coolant temperature, maximum value";
     assert_eq!(read("Seat-Leon", "221511", coolant, "00"), None);

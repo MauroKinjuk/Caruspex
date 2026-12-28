@@ -989,6 +989,9 @@ REPO_FIXES += [
     # read A / 20.
     ("*", "22106E", {"len": 8, "max": -12500, "min": -12500, "div": 2000, "add": -12500, "unit": "kilowatts"},
      {"len": 8, "max": 12.75, "div": 20, "unit": "kilowatts"}, {}),
+    # Gear of Ford and Mazda, cut off at 6: the CX-60 and CX-90 were recorded in
+    # 8th, and other sets of Ford name ten. 46 is P, 80 to 82 no gear.
+    ("*", "221E1F", {"len": 8, "max": 6, "unit": "scalar"}, {"len": 8, "max": 10, "unit": "scalar"}, {}),
     # Low fuel pressure of the Lexus IS and RC: 8F3C is 390 kPa as in 14 other
     # sets of Lexus, not -2887.
     ("*", "2210CD", {"len": 16, "max": 3276, "min": -3276, "div": 10, "sign": True, "unit": "kilopascal"},
