@@ -300,7 +300,7 @@ fn mask_digits(answer: &mut [u8]) -> bool {
             _ if long => 8,
             _ => 0,
         };
-        for pair in digits.get(header..).unwrap_or_default().chunks_exact(2) {
+        for pair in digits.get(header..).unwrap_or_default().as_chunks::<2>().0 {
             if line[pair[0]] == b'3' && line[pair[1]].is_ascii_digit() {
                 line[pair[1]] = b'0';
             }
