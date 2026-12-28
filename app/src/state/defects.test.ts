@@ -28,6 +28,12 @@ it("takes the nearest band when the age has none", () => {
   expect(bandOfYear([band(0, 50, true)], 2020, 2026)).toBeNull();
 });
 
+it("does not take a car of an unknown year for the oldest", () => {
+  const most = { ...band(5, 7), tests: 5000 };
+  expect(bandOfYear([young, most, older], 0, 2026)).toBe(most);
+  expect(bandOfYear([band(0, 50, true)], 0, 2026)).toBeNull();
+});
+
 it("names a band with its last year, not the first year above it", () => {
   expect(bandName(young)).toContain("4");
   expect(bandName(young)).not.toContain("5");

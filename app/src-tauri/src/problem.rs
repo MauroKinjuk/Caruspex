@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use caruspex_record::{Known, ProblemReport, Trace};
+use caruspex_record::{Known, LogView, ProblemReport, Trace};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Manager, State};
@@ -49,11 +49,19 @@ pub struct Problems {
     tried: Mutex<Vec<String>>,
     /// The Bluetooth LE services of the device tried last.
     services: Mutex<String>,
+    /// Cleans the log lines for the window.
+    log: Mutex<LogView>,
     /// One report at a time on its way.
     sending: Mutex<()>,
     /// How often everything was deleted. Held while a file is written, so
     /// a report that was on its way meanwhile leaves nothing behind.
     wiped: Mutex<u32>,
+}
+
+fn home() -> String {
+    dirs::home_dir()
+        .map(|h| h.display().to_string())
+        .unwrap_or_default()
 }
 
 /// Where the reports are kept: next to the garage.
@@ -73,6 +81,7 @@ impl Problems {
             queue: Queue::new(dir),
             tried: Mutex::new(Vec::new()),
             services: Mutex::new(String::new()),
+            log: Mutex::new(LogView::new(home())),
             sending: Mutex::new(()),
             wiped: Mutex::new(0),
         }
@@ -95,6 +104,15 @@ impl Problems {
             let extra = tried.len().saturating_sub(TRIED);
             tried.drain(..extra);
         }
+    }
+
+    /// A log line as the window may show it. The log file and the trace get
+    /// the line itself.
+    pub fn for_window(&self, line: &str) -> String {
+        self.log
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .line(line)
     }
 
     /// Every event of the worker comes by here.
@@ -356,9 +374,7 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
         let mut vins: Vec<&str> = cars.iter().map(|c| c.vin.as_str()).collect();
         vins.push(&input.vin);
         vins.retain(|v| !v.is_empty());
-        let home = dirs::home_dir()
-            .map(|h| h.display().to_string())
-            .unwrap_or_default();
+        let home = home();
         let known = Known {
             vins: &vins,
             names: &names,
@@ -497,6 +513,17 @@ mod tests {
 
     fn line(problems: &Problems, text: &str) {
         problems.on_event("log_line", &json!({ "line": text }));
+    }
+
+    #[test]
+    fn the_window_gets_the_line_without_the_vin_and_the_report_still_works() {
+        let p = problems("window");
+        let raw = "  > 22F190   ->   62F190575657 5A5A5A314B5A36573132333435 36 | ";
+        line(&p, raw);
+        assert!(!p.for_window(raw).contains("3334"));
+        assert_eq!(p.for_window("  > 03   ->   4300 | "), "  > 03 -> 4300");
+        let sent = p.exchanges(false, &Known::default());
+        assert_eq!(sent, [p.for_window(raw).trim_start()]);
     }
 
     #[test]

@@ -442,7 +442,7 @@ const LEVEL_COLOURS = ["#12875a", "#3b6fd8", "#b97a06", "#c93636"];
 // So many recalls fit on the page before the list gets longer than the rest.
 const RECALLS_PRINTED = 15;
 
-// The recalls of the generation in its own market, newest first, with what
+// The recalls of the generation in its own market, urgent ones first, with what
 // they cannot say.
 function recallsHtml(data: VehicleRecalls): string {
   const recalls = byMarket(data).own;
@@ -546,7 +546,7 @@ export function usedCarHtml(row: UsedCarRow, when: Date, model: ModelKnowledge |
   if (row.warmUps >= 0) since.push(uc("%1 Warmläufe", localeNumber(row.warmUps, 0)));
   if (row.minutesSinceClear >= 0) since.push(uc("%1 h Betrieb", localeNumber(row.minutesSinceClear / 60, 0)));
   fact(uc("Seit dem letzten Löschen"), since.join(", "));
-  if (row.readinessTotal >= 0) fact(tr("Bereitschaftstests"), uc("%1 von %2 abgeschlossen", row.readinessComplete, row.readinessTotal));
+  if (row.readinessTotal > 0) fact(tr("Bereitschaftstests"), uc("%1 von %2 abgeschlossen", row.readinessComplete, row.readinessTotal));
   const truck = row.truck;
   if (truck) {
     if (truck.engineHours >= 0) fact(tc("Motorbetriebsstunden"), `${localeNumber(truck.engineHours, 0)} h`);

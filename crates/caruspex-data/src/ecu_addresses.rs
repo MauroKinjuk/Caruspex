@@ -550,6 +550,8 @@ mod tests {
                     | "MERCEDES"
                     | "MG"
                     | "PORSCHE"
+                    | "RENAULT"
+                    | "FIAT"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -1041,6 +1043,24 @@ mod tests {
         assert_eq!(scanned("MERCEDES", 0x18DA_5DF1).1, "AdBlue control (SCR)");
         assert_eq!(scanned("MAZDA", 0x733).1, "Climate control");
         assert_eq!(scanned("FORD", 0x716), (0, String::new()));
+        // Read on one car only: named, but the scan of the brand does not ask them.
+        for (family, request, response, name) in [
+            ("RENAULT", 0x73F, 0x761, "Pedestrian warning sounder"),
+            (
+                "FIAT",
+                0x18DA_17F1,
+                0x18DA_F117,
+                "Engine control 2 (cylinder bank 2)",
+            ),
+        ] {
+            assert_eq!(scanned(family, request), (0, String::new()), "{family}");
+            assert!(
+                ecu_names(family)
+                    .iter()
+                    .any(|d| d.request == request && d.response == response && d.name == name),
+                "{family}"
+            );
+        }
     }
 
     /// Four ids of the 9-3 that control units send on themselves: nothing

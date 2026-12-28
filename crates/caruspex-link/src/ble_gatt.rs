@@ -198,9 +198,12 @@ pub const PAIRING_MS: u64 = 30_000;
 /// Adapters that answer nobody who is not paired with them: OBDLink's only
 /// Bluetooth LE adapter, the CX, encrypts the connection always. The system
 /// asks for the pairing as soon as the answers are switched on (OBDLink's
-/// support page "OBDLink CX Adapter Notes").
+/// support page "OBDLink CX Adapter Notes"). The WiCAN ("WiC_" and its
+/// number) wants a passkey of six digits, which takes a while to type
+/// (docs.meatpi.com, "Bluetooth").
 pub(crate) fn pairs_first(name: &str) -> bool {
-    name.to_ascii_lowercase().contains("obdlink")
+    let name = name.to_ascii_lowercase();
+    name.contains("obdlink") || name.starts_with("wic_")
 }
 
 /// What became of switching the answers on.
@@ -464,6 +467,12 @@ mod tests {
             assert!(after_switching_on("OBDLink CX", outcome).is_err());
         }
         assert!(after_switching_on("OBDLink CX", Done).is_ok());
+        // The WiCAN needs its passkey, and the time to type it.
+        assert!(pairs_first("WiC_14c19f44e349"));
+        for outcome in [Denied, Failed, Late] {
+            assert!(after_switching_on("WiC_14c19f44e349", outcome).is_err());
+        }
+        assert!(after_switching_on("WiC_14c19f44e349", Done).is_ok());
         // Other adapters answer without a confirmation too.
         for outcome in [Done, Failed, Late] {
             assert!(after_switching_on("IOS-Vlink", outcome).is_ok());

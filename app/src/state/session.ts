@@ -250,12 +250,11 @@ export const logStore = createStore<{ lines: string[]; total: number; clears: nu
 // A line the interface logs itself: shown and, like everything in
 // MainWindow::appendLog, written to the log file when one is open.
 export function appendLog(line: string): void {
-  showLog(line);
-  void call("write_log", { line }).catch(() => undefined);
+  void call("write_log", { line }).then(showLog, () => undefined);
 }
 
-// Only shows the line. The worker's own lines (log_line) are already in the
-// log file when they arrive. A scan sends hundreds of lines a second: they
+// Only shows the line, which the backend has cleaned (LogView). The worker's
+// own lines (log_line) are already in the log file when they arrive. A scan sends hundreds of lines a second: they
 // reach the log panel together every 150 ms, so the page (and the X-ray
 // view) is not drawn again for every single line.
 let pendingLines: string[] = [];
@@ -416,7 +415,10 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
   const car = await identifyVin(vin, saved);
-  if (session.get().vin !== vin || (selectedId && session.get().carId !== selectedId)) return;
+  const { vin: now, carId } = session.get();
+  if (now !== vin) return;
+  // The owner chose another car of the garage meanwhile: its model counts.
+  if (selectedId && carId && carId !== selectedId) return onVin(vin, { selectedId: carId });
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
   // A worker-selected car already went through selectGarageCar. Looking it
