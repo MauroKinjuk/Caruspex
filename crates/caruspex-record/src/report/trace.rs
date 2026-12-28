@@ -267,7 +267,7 @@ impl Trace {
                     // known. If something is, the whole line goes.
                     Some(line) if holds_known(&line, known) => HIDDEN_LINE.to_string(),
                     Some(line) => line,
-                    None => continue,
+                    None => HIDDEN_LINE.to_string(),
                 },
                 Kind::Message | Kind::Step => {
                     let lines = clean_text(&entry.text, known);
@@ -290,9 +290,16 @@ fn key(kind: Kind, line: &str) -> u64 {
         (Kind::Exchange, Some((command, answer))) => {
             command.hash(&mut hash);
             for part in answer.split('|') {
-                let part = part.trim().as_bytes();
-                part.len().hash(&mut hash);
-                part[..part.len().min(4)].hash(&mut hash);
+                part.trim().len().hash(&mut hash);
+                // The service and what it repeats of the question; before
+                // it on CAN the sender and the length.
+                let mut digits = part.bytes().filter(|b| !b.is_ascii_whitespace());
+                let start = match digits.clone().next() {
+                    Some(b'7') => 7,
+                    Some(b'1') => 12,
+                    _ => 4,
+                };
+                digits.by_ref().take(start).for_each(|b| b.hash(&mut hash));
             }
         }
         (Kind::Message, _) => {
