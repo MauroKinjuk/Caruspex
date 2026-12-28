@@ -159,7 +159,7 @@ export function LogDrawer({ open, onClose }: { open: boolean; onClose: () => voi
           >
             {t("caruspex::Share", "Mitschnitt teilen")}
           </Button>
-          <Button variant="ghost" small disabled={log.lines.length === 0} onClick={() => void copyLog()}>
+          <Button variant="ghost" small className="log-copy" disabled={log.lines.length === 0} onClick={() => void copyLog()}>
             {t("caruspex::WhatToDoPage", "Kopieren")}
           </Button>
           <Button variant="ghost" small onClick={clearLog}>

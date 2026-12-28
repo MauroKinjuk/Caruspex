@@ -41,6 +41,9 @@ Rules that must stay true:
   "no internet".
 - A mail shows the address of the sender, and the window says so next to the button. Windows takes about 2000
   characters for a new mail; a longer report is copied and pasted by the user.
+- The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
+  (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay. The log file and the reply
+  to a command typed by hand hold everything.
 - Wherever the way leads to a public issue (this window, a crash, sharing a recording) stands the link to the private
   page for security holes. An anonymous report has no such choice: nobody could ask back.
 
