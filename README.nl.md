@@ -230,6 +230,7 @@ Zuiver elektrische auto's hoeven geen OBD-II-emissiegegevens te leveren. Sommige
   Ook hier leest Caruspex alleen; coderen en flashen blijven bij E-Sys, ISTA of de tuningtools.
 - Elke **KKL-kabel (VAG 409.1)**. Kabels op basis van FTDI of CP2102 zijn veel betrouwbaarder op de K-Line dan de
   goedkoopste namaak; voor KWP1281 wordt een echte FTDI FT232RL aanbevolen.
+  Ook op een Android-telefoon met een OTG-adapter, alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd).
 
 Eigen interfaces zoals Delphi DS150E, Autocom of VAS 5054A worden niet ondersteund, ze spreken geen ELM327.
 

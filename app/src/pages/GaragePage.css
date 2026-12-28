@@ -84,7 +84,11 @@
 
 /* Phones: a smaller picture leaves room for name and VIN. */
 @media (max-width: 640px) {
+  .garage-car { flex-wrap: wrap; }
   .garage-car .garage-car-picture { width: 92px; height: 42px; }
+  /* Room for all 17 characters in one line: "connected" goes below. */
+  .garage-car-texts { flex-basis: 150px; }
+  .garage-car .pill { margin-inline-start: 104px; }
 }
 
 @media (max-width: 640px) {

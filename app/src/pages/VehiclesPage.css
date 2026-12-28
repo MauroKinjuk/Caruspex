@@ -58,7 +58,6 @@
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .vehicles-item-name { flex: 1 1 auto; min-width: 0; }
-.vehicles-item-years { flex: none; font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 
 .vehicles-detail { padding: 24px; gap: 10px; }
 .vehicles-picture { min-height: 200px; width: 100%; }
@@ -74,8 +73,4 @@
 @media (pointer: coarse) {
   .vehicles-item, .vehicles-search .input, .vehicles-vin-input, .vehicles-vin-row .btn { min-height: 44px; }
   .vehicles-item { align-items: center; }
-}
-@media (max-width: 640px) {
-  /* The name already ends with the years. */
-  .vehicles-item-years { display: none; }
 }

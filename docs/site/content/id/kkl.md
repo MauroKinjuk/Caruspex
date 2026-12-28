@@ -8,6 +8,7 @@ Kabel KKL adalah kabel USB dengan chip serial dan driver K-Line, tanpa ELM327 di
 - KWP1281 dan KWP2000 (ISO 14230), dikenali otomatis dari key byte setelah wake-up.
 - Memori kesalahan per unit kontrol, blok pengukuran, dan setelan dasar throttle body yang sebenarnya (blok pengukuran 060 atau 098, hanya lewat KWP1281; lewat KWP2000 dan TP 2.0 ditutup untuk sementara, karena tidak ada cara aman yang terdokumentasi).
 - Kanal adaptasi sengaja dibuat hanya-baca. Tes aktuator menggerakkan komponen sungguhan dan baru mulai setelah Anda mengonfirmasi. Tes output hanya tersedia untuk mesin (01), AC (08), dan kelistrikan pusat (09).
+- Juga di ponsel Android dengan adaptor OTG, hanya untuk membaca (baru di 0.36, belum dicoba di mobil). Menghapus, uji aktuator, dan setelan dasar memerlukan komputer.
 
 Halaman-halaman ini ada di **mode profesional**: **Unit kontrol lewat KKL**, **Throttle body**, dan **Adaptasi dan tes output**. Masing-masing membuka kabel sendiri: pilih port serial, unit kontrol, lalu mulai.
 

@@ -1,7 +1,7 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # Anciennes VW et BMW
 
-Ces pages sont pour les voitures plus anciennes que le diagnostic CAN. Elles se trouvent en mode Expert sous **Voitures anciennes (K-Line)** et utilisent un câble avec une puce série au lieu d'un ELM327. Elles fonctionnent sur un ordinateur, pas sur un téléphone.
+Ces pages sont pour les voitures plus anciennes que le diagnostic CAN. Elles se trouvent en mode Expert sous **Voitures anciennes (K-Line)** et utilisent un câble avec une puce série au lieu d'un ELM327. Elles fonctionnent sur un ordinateur. Un téléphone Android peut lire par un câble KKL sur un adaptateur OTG (nouveau dans la 0.36, pas encore essayé sur une voiture).
 
 ## VW, Audi, Seat et Skoda avec un câble KKL
 

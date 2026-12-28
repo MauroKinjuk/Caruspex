@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Telefony i tablety
 
 Aplikacja na telefon to ten sam program co na komputerze, z układem dla małych ekranów. **Ani aplikacja na Androida, ani na iPhone'a
@@ -10,8 +10,9 @@ Wymaga Androida 7 lub nowszego na 64-bitowym urządzeniu ARM. Zainstaluj ją tak
 
 | Działa | Nie działa |
 |---|---|
-| Wi-Fi, klasyczny Bluetooth, Bluetooth LE | kable KKL i interfejsy CAN |
+| Wi-Fi, klasyczny Bluetooth, Bluetooth LE | interfejsy CAN na USB |
 | adaptery USB na kablu OTG (FTDI, CH340, CP210x, PL2303) | kable sieciowe (ENET, DoIP) |
+| kable KKL przez adapter OTG, tylko do odczytu (nowość w 0.36, jeszcze niesprawdzone w aucie) | kable K+DCAN do BMW |
 | samochód demo i nagrania | pomiar w tle |
 
 - **Uprawnienie**: Android 12 i nowsze proszą o dostęp do *urządzeń w pobliżu*. Bez niego nie da się połączyć z żadnym adapterem Bluetooth.

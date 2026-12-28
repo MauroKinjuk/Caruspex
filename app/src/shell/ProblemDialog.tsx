@@ -83,9 +83,9 @@ export function problemMail(text: string, limit = MAIL_LIMIT): { url: string; wh
 }
 
 // The small button at an error message.
-export function ReportButton({ error, kind = "error", failed }: { error: string; kind?: string; failed?: boolean }) {
+export function ReportButton({ error, kind = "error", failed, cable }: { error: string; kind?: string; failed?: boolean; cable?: () => Problem["cable"] }) {
   return (
-    <Button small variant="ghost" icon="message" className="report-button" onClick={() => reportProblem({ kind, error, failed })}>
+    <Button small variant="ghost" icon="message" className="report-button" onClick={() => reportProblem({ kind, error, failed, cable: cable?.() })}>
       {tr("Problem melden")}
     </Button>
   );

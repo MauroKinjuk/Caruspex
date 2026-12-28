@@ -8,6 +8,7 @@ Kabel KKL je kabel USB se sériovým čipem a budičem K-Line, bez ELM327 uvnit�
 - KWP1281 a KWP2000 (ISO 14230), automaticky rozpoznané podle klíčových bajtů po probuzení.
 - Paměť závad každé řídicí jednotky, bloky naměřených hodnot a skutečné základní nastavení škrticí klapky (blok naměřených hodnot 060 nebo 098, jen přes KWP1281; přes KWP2000 a TP 2.0 zatím zablokováno, protože žádný bezpečný postup není doložen).
 - Adaptační kanály jsou záměrně jen pro čtení. Test akčních členů spíná skutečné díly a spustí se až po vašem potvrzení. Test akčních členů je dostupný jen pro motor (01), klimatizaci (08) a centrální elektriku (09).
+- Také na telefonu s Androidem přes OTG adaptér, jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě). Mazání, test akčních členů a základní nastavení vyžadují počítač.
 
 Tyto stránky jsou v **profesionálním režimu**: **Řídicí jednotky přes KKL**, **Škrticí klapka** a **Adaptace a testy akčních členů**. Každá si kabel otevře sama: vyberte sériový port, řídicí jednotku, spustit.
 

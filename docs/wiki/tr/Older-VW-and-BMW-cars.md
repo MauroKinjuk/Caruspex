@@ -1,8 +1,8 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # Eski VW ve BMW araçlar
 
 Bu sayfalar CAN teşhisinden eski araçlar içindir. Profesyonel modda **Eski araçlar (K-Line)** altındadırlar ve ELM327
-yerine seri çipli bir kablo kullanırlar. Bilgisayarda çalışırlar, telefonda değil.
+yerine seri çipli bir kablo kullanırlar. Bilgisayarda çalışırlar. Android telefon, OTG adaptörüne takılı KKL kablosuyla okuyabilir (0.36 ile yeni, henüz bir araçta denenmedi).
 
 ## KKL kablosuyla VW, Audi, Seat ve Skoda
 

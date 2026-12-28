@@ -118,7 +118,26 @@ async fn central() -> Result<Adapter, String> {
         .cloned()
 }
 
+/// iOS: the user said no to Bluetooth, or a rule of the device does. A
+/// search would run its time and find nothing.
+#[cfg(target_os = "ios")]
+#[allow(unsafe_code)]
+fn refused() -> bool {
+    use objc2_core_bluetooth::{CBManager, CBManagerAuthorization};
+    // SAFETY: a plain getter of the class.
+    let now = unsafe { CBManager::authorization_class() };
+    now == CBManagerAuthorization::Denied || now == CBManagerAuthorization::Restricted
+}
+
 async fn ensure_powered(central: &Adapter) -> Result<(), String> {
+    #[cfg(target_os = "ios")]
+    if refused() {
+        return Err(l(
+            "Caruspex darf Bluetooth nicht benutzen. Bitte in den iOS-Einstellungen bei Caruspex einschalten und dann noch einmal versuchen.",
+            "Caruspex may not use Bluetooth. Please switch it on in the iOS settings under Caruspex, then try again.",
+        )
+        .to_string());
+    }
     if let Ok(CentralState::PoweredOff) = central.adapter_state().await {
         return Err(l("Bluetooth ist ausgeschaltet.", "Bluetooth is switched off.").to_string());
     }

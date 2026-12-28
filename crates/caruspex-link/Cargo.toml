@@ -36,6 +36,11 @@ objc2-core-foundation = { version = "0.3.2", default-features = false, features 
     "CFDate",
     "CFRunLoop",
 ], optional = true }
+# Whether Bluetooth is allowed (src/ble.rs).
+objc2-core-bluetooth = { version = "0.3.2", default-features = false, features = [
+    "std",
+    "CBManager",
+], optional = true }
 objc2-external-accessory = { version = "0.3.2", default-features = false, features = [
     "std",
     "EAAccessory",
@@ -59,7 +64,12 @@ libc = { version = "0.2.191", optional = true }
 [features]
 default = ["ble", "bt-classic"]
 # Bluetooth LE through btleplug. Needs the D-Bus development files on Linux.
-ble = ["dep:btleplug", "dep:tokio", "dep:futures"]
+ble = [
+    "dep:btleplug",
+    "dep:tokio",
+    "dep:futures",
+    "dep:objc2-core-bluetooth",
+]
 # Classic Bluetooth (RFCOMM serial port) straight through the system's
 # sockets: Winsock on Windows, BlueZ on Linux; on macOS through the serial
 # port the system makes for a paired adapter, on iOS through Apple's

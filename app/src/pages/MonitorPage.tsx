@@ -8,7 +8,7 @@ import { Icon } from "../components/Icon";
 import { LimitDrift } from "../components/LimitDrift";
 import { toast } from "../components/Toast";
 import { Button, EmptyState, Page, PageHeader, cx } from "../components/ui";
-import { fixed, t, translator } from "../i18n";
+import { fixed, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { useSession } from "../state/session";
 import "./MonitorPage.css";
@@ -56,7 +56,7 @@ function identityParts(id: Identity | null): string[] | null {
   return parts;
 }
 
-const valueText = (value: number, unit: string) => `${fixed(value, 3)} ${unit}`.trim();
+const valueText = (value: number, unit: string) => `${localeNumber(value, 3)} ${unit}`.trim();
 
 export default function MonitorPage() {
   const connected = useSession((s) => s.connected);
@@ -239,8 +239,8 @@ export default function MonitorPage() {
                       <td>{r.name}</td>
                       <td>{r.component}</td>
                       <td className="num ltr">{valueText(r.value, r.unit)}</td>
-                      <td className="num ltr">{r.hasMinimum ? fixed(r.minimum, 3) : "-"}</td>
-                      <td className="num ltr">{r.hasMaximum ? fixed(r.maximum, 3) : "-"}</td>
+                      <td className="num ltr">{r.hasMinimum ? localeNumber(r.minimum, 3) : "-"}</td>
+                      <td className="num ltr">{r.hasMaximum ? localeNumber(r.maximum, 3) : "-"}</td>
                       <td className={cx("monitor-verdict", r.passed ? "good" : "bad")}>{r.passed ? tr("im Rahmen") : tr("ausserhalb")}</td>
                     </tr>
                   ))

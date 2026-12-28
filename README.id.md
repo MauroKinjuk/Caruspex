@@ -230,6 +230,7 @@ Mobil listrik murni tidak wajib menyediakan data emisi OBD-II. Sebagian tetap me
   Di sini pun Caruspex hanya membaca; pengodean dan flashing tetap untuk E-Sys, ISTA, atau alat tuning.
 - Kabel **KKL (VAG 409.1)** apa pun. Kabel berbasis FTDI atau CP2102 jauh lebih andal di K-Line daripada
   tiruan termurah; untuk KWP1281 disarankan FTDI FT232RL asli.
+  Juga di ponsel Android dengan adaptor OTG, hanya untuk membaca (baru di 0.36, belum dicoba di mobil).
 
 Antarmuka berhak milik seperti Delphi DS150E, Autocom, atau VAS 5054A tidak didukung, karena tidak berbicara ELM327.
 

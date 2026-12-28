@@ -45,7 +45,7 @@
 .ecu-item-icon { flex: none; display: grid; place-items: center; width: 22px; }
 .ecu-item-text { display: flex; flex-direction: column; min-width: 0; }
 .ecu-item-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ecu-item-sub { color: var(--text-muted); font-size: var(--text-note); white-space: pre; }
+.ecu-item-sub { color: var(--text-muted); font-size: var(--text-note); white-space: pre-wrap; }
 
 .ecu-detail { padding: 24px; gap: 12px; }
 .ecu-name { overflow-wrap: anywhere; }

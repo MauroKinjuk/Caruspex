@@ -4,7 +4,7 @@
 //
 // "auto" goes by the time zone, not by the language: an English window on a
 // German desk is common, and so is a Spanish one in Texas.
-import { locale, localeNumber } from "../i18n";
+import { leftToRight, locale, localeNumber } from "../i18n";
 import { createStore, useStore } from "./store";
 
 export type UnitSystem = "metric" | "us" | "uk";
@@ -150,7 +150,12 @@ export function shownDigits(unit: string, decimals: number): number {
 export const amount = (value: number, unit: string, decimals = 0): string => localeNumber(toShown(value, unit), shownDigits(unit, decimals));
 
 export function quantity(value: number, unit: string, decimals = 0, name?: string): string {
-  return `${localeNumber(toShown(value, unit, name), decimals)} ${shownUnit(unit, name)}`.trim();
+  return leftToRight(`${localeNumber(toShown(value, unit, name), decimals)} ${shownUnit(unit, name)}`.trim());
+}
+// A limit as it was typed: no digits that say nothing.
+export function limitQuantity(limit: number, unit: string, name?: string): string {
+  const shown = Number(toShown(limit, unit, name).toFixed(2));
+  return leftToRight(`${localeNumber(shown, String(shown).split(".")[1]?.length ?? 0)} ${shownUnit(unit, name)}`.trim());
 }
 export const distance = (km: number, decimals = 0): string => quantity(km, "km", decimals);
 
@@ -212,7 +217,7 @@ export const currencySign = (): string => moneyFormat().formatToParts(0).find((p
 export const priceUnit = (): string => `${currencySign()}/${shownUnit("l")}`;
 export const priceToShown = (perLitre: number): number => perLitre / toShown(1, "l");
 export const priceFromShown = (price: number): number => price * toShown(1, "l");
-export const priceText = (perLitre: number): string => `${localeNumber(priceToShown(perLitre), 3)} ${priceUnit()}`;
+export const priceText = (perLitre: number): string => leftToRight(`${localeNumber(priceToShown(perLitre), 3)} ${priceUnit()}`);
 // A usual price to start from is only known for the euro.
 export const usualPrice = (): number => (unitsStore.get().currency === "EUR" ? 1.799 : 0);
 // Rupiah and yen have large numbers for a litre.

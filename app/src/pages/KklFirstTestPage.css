@@ -1,5 +1,5 @@
 /* The first test of a KKL cable (KklFirstTestPage.tsx). */
-.kft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.kft-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 .kft-grid .card { display: flex; flex-direction: column; gap: 12px; }
 .kft-grid .card > .btn { align-self: flex-start; }
 .kft-checks { display: flex; flex-direction: column; gap: 8px; }

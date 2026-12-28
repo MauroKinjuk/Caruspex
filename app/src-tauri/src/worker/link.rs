@@ -244,6 +244,35 @@ mod tests {
     use super::*;
     use std::time::Instant;
 
+    /// Only a CAN interface over Wi-Fi is given up; the driver of any other
+    /// is called on the thread of the worker.
+    #[test]
+    fn a_can_interface_over_wifi_can_be_cancelled_while_it_opens() {
+        use super::super::connect::open_can_with;
+        let stop = Arc::new(AtomicBool::new(false));
+        let raiser = stop.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(100));
+            raiser.store(true, Ordering::SeqCst);
+        });
+        let start = Instant::now();
+        let given_up = open_can_with(&stop, "net:192.0.2.1:23@500000", |_| {
+            std::thread::sleep(Duration::from_secs(5));
+        });
+        assert!(given_up.is_none());
+        assert!(start.elapsed() < Duration::from_secs(3));
+
+        let here = std::thread::current().id();
+        let thread = |_: &str| std::thread::current().id();
+        assert_eq!(
+            open_can_with(&stop, "j2534:x.dll@500000", thread),
+            Some(here)
+        );
+        stop.store(false, Ordering::SeqCst);
+        let other = open_can_with(&stop, "net:192.0.2.2:23@500000", thread);
+        assert!(other.is_some_and(|id| id != here));
+    }
+
     #[test]
     fn work_that_hangs_is_left_behind_as_soon_as_somebody_stops_it() {
         let stop = Arc::new(AtomicBool::new(false));

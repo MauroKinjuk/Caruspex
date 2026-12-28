@@ -13,7 +13,7 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Term, TermStrip } from "../components/Term";
 import { Button, Card, Check, Page, PageHeader, TextInput, cx } from "../components/ui";
-import { translator } from "../i18n";
+import { leftToRight, localeNumber, translator } from "../i18n";
 import type { TermId } from "../lib/glossary";
 import { useAppEvent, useBackendEvent, usePageActive } from "../lib/hooks";
 import { outside, type Limit } from "../lib/limits";
@@ -22,7 +22,7 @@ import { pidListCsv } from "../lib/pidList";
 import { ReadingTime } from "../lib/readingTime";
 import { notANumber } from "../lib/ownText";
 import { SampleLog } from "../lib/sampleLog";
-import { fromShown, shownUnit, toShown, useUnits } from "../lib/units";
+import { fromShown, limitQuantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { readsAlong, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { isOff, loadImported, refOf, switchAll, useImported, useOwnValues } from "../state/ownValues";
@@ -73,19 +73,19 @@ interface TableSource {
 }
 
 const shown = (value: number | undefined, row: LiveRow) =>
-  value === undefined ? "" : <span className="ltr live-value">{toShown(value, row.unit, row.name).toFixed(2)}</span>;
+  value === undefined ? "" : <span className="ltr live-value">{localeNumber(toShown(value, row.unit, row.name), 2)}</span>;
 
-// A limit is kept in the unit of the car and shown in the one of the user.
+// A limit is kept in the unit of the car and shown in the one of the user;
+// this is the text of its field, with a dot as the field reads it.
 const limitNumber = (limit: number, row: LiveRow) => String(Number(toShown(limit, row.unit, row.name).toFixed(2)));
 
 function limitText(limit: Limit | undefined, row: LiveRow): string {
   if (!limit) return tr("Warnschwelle setzen");
-  const unit = shownUnit(row.unit, row.name);
   const parts = [
-    limit.low === undefined ? "" : `< ${limitNumber(limit.low, row)} ${unit}`,
-    limit.high === undefined ? "" : `> ${limitNumber(limit.high, row)} ${unit}`,
+    limit.low === undefined ? "" : leftToRight(`< ${limitQuantity(limit.low, row.unit, row.name)}`),
+    limit.high === undefined ? "" : leftToRight(`> ${limitQuantity(limit.high, row.unit, row.name)}`),
   ];
-  return tr("Warnt bei %1", parts.map((x) => x.trim()).filter(Boolean).join(", "));
+  return tr("Warnt bei %1", parts.filter(Boolean).join(", "));
 }
 
 // One row of the table: only rows with a new reading are drawn again.
@@ -122,9 +122,9 @@ const LiveTableRow = memo(function LiveTableRow({
         {row.reason ? <div className="live-reason muted">{row.reason}</div> : null}
       </td>
       <td className={cx("num", (row.warn || over) && "warn")} title={row.reason || row.text || undefined}>
-        <span className="ltr live-value">{row.text ? row.text : toShown(row.value, row.unit, row.name).toFixed(2)}</span>
+        <span className="ltr live-value">{row.text ? row.text : localeNumber(toShown(row.value, row.unit, row.name), 2)}</span>
       </td>
-      <td className="muted">{shownUnit(row.unit, row.name)}</td>
+      <td className="muted"><span className="ltr">{shownUnit(row.unit, row.name)}</span></td>
       <td className="num muted">{shown(min, row)}</td>
       <td className="num muted">{shown(mean, row)}</td>
       <td className="num muted">{shown(max, row)}</td>
@@ -153,7 +153,7 @@ function LimitDialog({ row, limit, onClose }: { row: LiveRow; limit?: Limit; onC
   const from = parse(low);
   const to = parse(high);
   const wrong = [from, to].some((v) => v !== undefined && !Number.isFinite(v)) || (from !== undefined && to !== undefined && from >= to);
-  const unit = row.unit ? ` (${shownUnit(row.unit, row.name)})` : "";
+  const unit = row.unit ? ` (${leftToRight(shownUnit(row.unit, row.name))})` : "";
   const kept = (v: number | undefined) => (v === undefined ? undefined : fromShown(v, row.unit, row.name));
   return (
     <Modal

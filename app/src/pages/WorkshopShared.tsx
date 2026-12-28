@@ -9,7 +9,7 @@ import { t, translator, type Translator } from "../i18n";
 import { noKLineCable, noKklCable } from "../lib/platform";
 import { ReportButton } from "../shell/ProblemDialog";
 import { noWayOnPhone } from "../state/kLine";
-import { noteChips } from "../state/problem";
+import { lastCable, noteChips } from "../state/problem";
 import { useSession } from "../state/session";
 import "./Workshop.css";
 
@@ -139,7 +139,7 @@ export function KklMessage({ text, error }: { text: string; error: boolean }) {
   return (
     <div className={error ? "ws-message error fade-in" : "ws-message fade-in"} key={text}>
       {text}
-      {error ? <ReportButton error={text} /> : null}
+      {error ? <ReportButton error={text} cable={lastCable} /> : null}
     </div>
   );
 }

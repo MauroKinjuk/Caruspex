@@ -23,6 +23,7 @@ import {
   priceFromShown,
   priceToShown,
   priceUnit,
+  quantity,
   shownUnit,
   toShown,
   usualPrice,
@@ -322,7 +323,7 @@ export default function TripPage() {
           value={s ? num(s.idleShare * 100, 0) : undefined}
           unit={s ? "%" : undefined}
           state={s ? (s.idleShare > 0.25 ? "var(--warn)" : "var(--good)") : undefined}
-          note={s && s.idleLitresPerHour > 0 ? tr("%1 im Stand", `${num(toShown(s.idleLitresPerHour, "l/h"), 2)} ${shownUnit("l/h")}`) : undefined}
+          note={s && s.idleLitresPerHour > 0 ? tr("%1 im Stand", quantity(s.idleLitresPerHour, "l/h", 2)) : undefined}
         />
       </div>
 
