@@ -6,7 +6,8 @@ import { translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { isAndroid, isIos } from "../../lib/platform";
 import { bluetoothBlocked, bluetoothGate } from "./bluetoothGate";
-import { BLE_KEYS, autoBle, initialBle, writeStored, type BleChoice, type Mode } from "./shared";
+import { garageStore } from "../../state/garage";
+import { BLE_KEYS, autoBle, initialBle, provenBle, rememberConfirmed, writeStored, type BleChoice, type Mode } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
 // Texts that came with Bluetooth LE on Android.
@@ -71,7 +72,7 @@ export function useBluetooth(mode: Mode) {
     const items: BleChoice[] = [autoBle()];
     let adapters = 0;
     for (const d of devices as BleDeviceRow[]) {
-      const adapter = d.score >= 3;
+      const adapter = d.score >= 3 || provenBle(d.id, garageStore.get().cars);
       if (adapter) adapters++;
       const kind = d.kinds || 1;
       let label = d.name ? d.name : tr("Unbenanntes Gerät (%1)", d.id);
@@ -84,7 +85,7 @@ export function useBluetooth(mode: Mode) {
     }
     setBle((before) => {
       const keep = before.selected && items.some((i) => i.id === before.selected) ? before.selected : null;
-      return { items, selected: keep ?? (adapters > 0 ? items[1]!.id : "") };
+      return { items, selected: keep ?? items.find((i) => i.adapter)?.id ?? "" };
     });
     if (scanError) {
       setBleNote(scanError);
@@ -106,13 +107,17 @@ export function useBluetooth(mode: Mode) {
     }
   });
 
-  // Remembers the device the Bluetooth connection went to.
+  // Remembers the device the Bluetooth connection went to, or one with an
+  // unknown name that answered like an adapter.
   useBackendEvent("ble_adapter_found", ({ id, name, kinds }) => {
     writeStored(BLE_KEYS.id, id);
     writeStored(BLE_KEYS.name, name);
     writeStored(BLE_KEYS.kinds, String(kinds));
+    rememberConfirmed(id);
     setBle((before) => {
-      const items = before.items.some((i) => i.id === id) ? before.items : [...before.items, { id, name, kinds, label: name || id, adapter: true }];
+      const items = before.items.some((i) => i.id === id)
+        ? before.items.map((i) => (i.id === id ? { ...i, adapter: true } : i))
+        : [...before.items, { id, name, kinds, label: name || id, adapter: true }];
       return { items, selected: id };
     });
   });

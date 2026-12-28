@@ -121,6 +121,8 @@ pub enum Job {
         id: String,
         name: String,
         kinds: i32,
+        /// The user said that this is the adapter, whatever its name.
+        confirmed: bool,
         protocol_order: String,
     },
     OpenReplay {
@@ -1053,8 +1055,9 @@ impl Worker {
                 id,
                 name,
                 kinds,
+                confirmed,
                 protocol_order,
-            } => self.open_ble(&id, &name, kinds, &protocol_order),
+            } => self.open_ble(&id, &name, kinds, confirmed, &protocol_order),
             Job::OpenReplay {
                 path,
                 real_time,

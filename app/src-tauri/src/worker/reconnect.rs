@@ -47,7 +47,7 @@ pub(super) struct Reconnect {
 impl Job {
     /// Jobs that open a way to the car themselves (or look for one): they
     /// take the place of the automatic tries.
-    pub(super) fn opens_something(&self) -> bool {
+    pub(crate) fn opens_something(&self) -> bool {
         matches!(
             self,
             Job::OpenSerial { .. }

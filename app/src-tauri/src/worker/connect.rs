@@ -6,9 +6,12 @@ use std::sync::atomic::AtomicBool;
 
 use caruspex_advice::connect_help::LinkKind;
 use caruspex_i18n::l;
+use caruspex_link::ble_gatt::unknown_device_text;
+use caruspex_link::bluetooth::BleDevice;
 use caruspex_link::elm327::order_leaves_out_can;
 #[cfg(not(target_os = "android"))]
 use caruspex_link::enumerate_ports;
+use caruspex_link::introduction::{Introduction, ask_who, known_by_name};
 use caruspex_link::wifi_known::addresses_to_try;
 use caruspex_link::{StnBus, TcpTransport, Transport};
 use caruspex_net::bit_rate::NoRate;
@@ -303,7 +306,14 @@ impl Worker {
                 self.open_tcp(&host, port, protocol_order)
             }
             "ble" if !route.device.is_empty() => {
-                self.open_ble(&route.device, &route.name, route.kinds, protocol_order)
+                // Only an adapter that worked once is remembered.
+                self.open_ble(
+                    &route.device,
+                    &route.name,
+                    route.kinds,
+                    true,
+                    protocol_order,
+                )
             }
             "can" if !route.device.is_empty() => self.open_can(&route.device),
             "enet" => self.open_enet(&route.device),
@@ -639,7 +649,49 @@ impl Worker {
         );
     }
 
-    pub(super) fn open_ble(&mut self, id: &str, name: &str, kinds: i32, protocol_order: &str) {
+    /// Asks a device with an unknown name who it is. An error if it does not
+    /// answer like an OBD adapter; nothing else may be sent this way then.
+    /// True in the error: it did not answer at all.
+    fn get_acquainted(
+        &mut self,
+        d: &BleDevice,
+        transport: &mut dyn Transport,
+    ) -> Result<(), (String, bool)> {
+        let answer = ask_who(transport, &self.interrupt, &|line| {
+            self.log(line.to_string());
+        });
+        if let Introduction::Adapter(name) = &answer {
+            self.log(args(
+                l(
+                    "Das Gerät meldet sich als %1.",
+                    "The device calls itself %1.",
+                ),
+                &[name],
+            ));
+            // From now on the interface need not ask again.
+            self.emit(
+                "ble_adapter_found",
+                json!({ "id": d.id, "name": d.name, "kinds": ble::kinds(d) }),
+            );
+            return Ok(());
+        }
+        self.facts.port_opened = Some(true);
+        self.facts.adapter_answered = Some(false);
+        let text = l(
+            "Das Gerät antwortet nicht wie ein OBD-Adapter. Caruspex hat es nur gefragt, wer es ist, und die Verbindung gleich wieder getrennt. Ist es der richtige Eintrag in der Liste?",
+            "The device does not answer like an OBD adapter. Caruspex only asked it who it is and disconnected at once. Is it the right entry in the list?",
+        );
+        Err((text.to_string(), answer == Introduction::Silent))
+    }
+
+    pub(super) fn open_ble(
+        &mut self,
+        id: &str,
+        name: &str,
+        kinds: i32,
+        confirmed: bool,
+        protocol_order: &str,
+    ) {
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Bluetooth);
@@ -684,7 +736,10 @@ impl Worker {
                 }
             }
         } else {
-            vec![ble::device(id, name, kinds)]
+            vec![BleDevice {
+                confirmed,
+                ..ble::device(id, name, kinds)
+            }]
         };
 
         let mut error = String::new();
@@ -694,6 +749,12 @@ impl Worker {
             } else {
                 d.name.clone()
             };
+            let stranger = !known_by_name(&d.name);
+            if stranger && !d.confirmed {
+                error = unknown_device_text();
+                self.log(error.clone());
+                continue;
+            }
             // Bluetooth LE first. A dual-mode adapter also gets the classic
             // serial port as a second try: when Bluetooth LE could not be
             // opened, and also when it opened but the adapter did not get
@@ -718,17 +779,40 @@ impl Worker {
                     return;
                 }
                 match opened {
-                    Some(Ok((t, profile))) => {
+                    Some(Ok((mut t, profile, services))) => {
+                        self.emit("ble_services", json!({ "services": services }));
                         self.log(args(
                             &w("Kanal gefunden (%1)", "Channel found (%1)"),
                             &[&profile],
                         ));
-                        transport = Some(t);
+                        let met = if stranger {
+                            self.get_acquainted(&d, t.as_mut())
+                        } else {
+                            Ok(())
+                        };
+                        if self.stop_connecting() {
+                            return;
+                        }
+                        match met {
+                            Ok(()) => transport = Some(t),
+                            Err((e, silent)) => {
+                                drop(t);
+                                self.log(e.clone());
+                                error = e;
+                                // A device that said something else is no
+                                // adapter. A silent one may have its serial
+                                // port on classic Bluetooth only.
+                                if !silent {
+                                    continue;
+                                }
+                            }
+                        }
                     }
                     None => return,
                     Some(Err(e)) => {
-                        self.log(e.clone());
-                        error = e;
+                        self.emit("ble_services", json!({ "services": e.services }));
+                        self.log(e.text.clone());
+                        error = e.text;
                     }
                 }
             }
@@ -768,6 +852,11 @@ impl Worker {
             // it could not be opened, or it opened and the adapter or the
             // link failed during the setup. The classic serial port is the
             // second try then.
+            let d = BleDevice {
+                // Not asked again next time on the way that led nowhere.
+                low_energy: d.low_energy && !stranger,
+                ..d
+            };
             if d.classic {
                 self.log(args(
                     &w(
@@ -783,7 +872,25 @@ impl Worker {
                     return;
                 }
                 match opened {
-                    Some(Ok(t)) => transport = Some(t),
+                    Some(Ok(mut t)) => {
+                        let met = if stranger {
+                            self.get_acquainted(&d, t.as_mut())
+                        } else {
+                            Ok(())
+                        };
+                        if self.stop_connecting() {
+                            return;
+                        }
+                        match met {
+                            Ok(()) => transport = Some(t),
+                            Err((e, _)) => {
+                                drop(t);
+                                self.log(e.clone());
+                                error = e;
+                                continue;
+                            }
+                        }
+                    }
                     None => return,
                     Some(Err(e)) => {
                         self.log(e.clone());
@@ -1296,5 +1403,83 @@ mod bluetooth_fallback_tests {
         let out = bluetooth_connect_order(false, true, Failed, Failed, Ok, Ok);
         assert_eq!(out.connected, Some(BtLink::Classic));
         assert!(!out.ble_tried && out.classic_tried);
+    }
+}
+
+#[cfg(test)]
+mod introduction_tests {
+    use std::sync::Arc;
+
+    use super::super::tests::Collect;
+    use super::*;
+
+    /// A Bluetooth device that gives one answer and then keeps still.
+    struct Device {
+        answer: &'static str,
+        waiting: Vec<u8>,
+        sent: Vec<u8>,
+    }
+
+    impl Transport for Device {
+        fn write(&mut self, data: &[u8]) -> bool {
+            self.sent.extend_from_slice(data);
+            self.waiting = std::mem::take(&mut self.answer).into();
+            true
+        }
+        fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+            if self.waiting.is_empty() {
+                std::thread::sleep(std::time::Duration::from_millis(timeout_ms));
+            }
+            std::mem::take(&mut self.waiting)
+        }
+        fn flush_input(&mut self) {
+            self.waiting.clear();
+        }
+        fn name(&self) -> String {
+            String::new()
+        }
+    }
+
+    fn worker() -> (Worker, Arc<Collect>) {
+        let sink = Arc::new(Collect::default());
+        let worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+        (worker, sink)
+    }
+
+    fn meet(answer: &'static str) -> (bool, Vec<u8>, usize) {
+        let (mut worker, sink) = worker();
+        let mut device = Device {
+            answer,
+            waiting: Vec::new(),
+            sent: Vec::new(),
+        };
+        let d = BleDevice {
+            id: "11:22:33:44:55:66".into(),
+            name: "BT-7".into(),
+            low_energy: true,
+            ..BleDevice::default()
+        };
+        let met = worker.get_acquainted(&d, &mut device).is_ok();
+        let remembered = Collect::named(&sink.take(), "ble_adapter_found").len();
+        (met, device.sent, remembered)
+    }
+
+    #[test]
+    fn a_device_nobody_confirmed_is_refused_before_it_is_opened() {
+        let (mut worker, sink) = worker();
+        worker.open_ble("11:22:33:44:55:66", "BT-7", 3, false, "6");
+        let failed = Collect::named(&sink.take(), "failed");
+        assert_eq!(failed.len(), 1);
+        assert_eq!(failed[0]["error"], unknown_device_text());
+    }
+
+    #[test]
+    fn only_a_device_that_says_it_is_an_adapter_is_remembered() {
+        let (met, sent, remembered) = meet("ELM327 v1.5\r\r>");
+        assert!(met);
+        assert_eq!((sent.as_slice(), remembered), (&b"ATI\r"[..], 1));
+        let (met, sent, remembered) = meet("lamp 7\r\n");
+        assert!(!met);
+        assert_eq!((sent.as_slice(), remembered), (&b"ATI\r"[..], 0));
     }
 }

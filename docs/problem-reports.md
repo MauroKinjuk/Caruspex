@@ -25,6 +25,9 @@ Rules that must stay true:
 - At most 10 reports wait, 64 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
 - About the device a report says the system with its version and whether Bluetooth is allowed (`problem/device.rs`), and
   no name, model or number.
+- About a Bluetooth LE device it says the numbers of its services (`services`), so that an adapter with an unknown name
+  can be recognised later. No name and no address, also where a service number contains the address
+  (`describe_services` in `crates/caruspex-link/src/ble_gatt.rs`).
 - About the last search a report says numbers only (`found`: "0 of 17 control units; 3 codes"), and of a K-line cable
   the chip, never the name of the port.
 - Every event that ends a search says why nothing answered (`error` or `note`), and the report takes that text

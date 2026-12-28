@@ -28,6 +28,7 @@ const WORDS: usize = 1_000;
 const ERROR: usize = 2_000;
 const DETAILS: usize = 16_000;
 const CONTACT: usize = 100;
+const SERVICES: usize = 600;
 
 /// A report before it is cleaned. Empty fields are left out.
 #[derive(Clone, Debug, Default)]
@@ -41,6 +42,10 @@ pub struct ProblemReport {
     /// Whether Caruspex may use Bluetooth, where the system asks for that:
     /// "not allowed, on".
     pub bluetooth: String,
+    /// The Bluetooth LE services of the device tried last, so that an
+    /// adapter nobody knew can be recognised: "fff0 (fff1 notify, fff2
+    /// write)". No name and no address.
+    pub services: String,
     /// Code of the interface language.
     pub language: String,
     /// The page that was open.
@@ -114,6 +119,15 @@ fn code(text: &str) -> String {
         .collect()
 }
 
+/// Services as the program describes them. The cleaning would take their
+/// numbers for serial numbers, so only the characters of such a line pass.
+fn services(text: &str) -> String {
+    text.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || " -(),;?".contains(*c))
+        .take(SERVICES)
+        .collect()
+}
+
 /// A mail address as typed, or nothing if it is none.
 fn mail(text: &str) -> &str {
     let text = text.trim();
@@ -147,6 +161,7 @@ impl ProblemReport {
             ("app", clean(&self.app, SHORT)),
             ("system", clean(&self.system, SHORT)),
             ("bluetooth", clean(&self.bluetooth, SHORT)),
+            ("services", services(&self.services)),
             ("language", code(&self.language)),
             ("page", code(&self.page)),
             ("error", clean(&self.error, ERROR)),

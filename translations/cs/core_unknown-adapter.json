@@ -1,0 +1,5 @@
+{
+ "c-unknown-adapter-1": "Zařízení se hlásí jako %1.",
+ "c-unknown-adapter-2": "Zařízení neodpovídá jako adaptér OBD. Caruspex se ho jen zeptal, co je zač, a hned se odpojil. Je to správná položka v seznamu?",
+ "c-unknown-adapter-3": "Toto zařízení nepřijímá přes Bluetooth LE příkazy, jaké adaptér OBD potřebuje. Caruspex mu nic neposlal. Je to opravdu adaptér OBD?"
+}
