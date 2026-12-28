@@ -27,3 +27,15 @@ The car is made up. Its faults and values say nothing about any real model.
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | pulls the cable after that time, to see what a lost connection looks like |
 
 A real session can be played back in the same way, see [recordings](Reports-and-recordings.md#recordings).
+
+## Vehicle packs
+
+Besides the built-in car, the demo can load a vehicle pack: a JSON file that describes the protocol, the control units, which PIDs and the VIN are answered, manufacturer requests by header, and values that are fixed, taken from the built-in drive cycle, ramps or lookup curves. Unknown fields are an error that names the field.
+
+Without a pack the demo car behaves as before.
+
+The command line accepts `--demo-pack <id or path>`, which implies `--demo`.
+
+A pack file is checked before it is read into memory (at most 1 MB), and every problem is reported with its place in the file, for example `signals.fuel.then[1].clamp`. A pack with problems is not used. When every problem can be repaired, `--accept-pack-problems` (or `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1`) runs the repaired pack and lists the repairs; a pack that cannot be repaired, for example one that is not JSON or has no `units`, is refused either way.
+
+Four built-in packs ship with the program: `j1850-pwm-no-vin` (J1850 PWM without a VIN and without 012F, fuel level only at the manufacturer header C410F1), `j1850-vpw` (J1850 VPW with VIN and 012F), `iso9141-no-vin` (ISO 9141-2 without a VIN and with only a few mode 01 PIDs) and `can29-two-units` (CAN 29 bit with two units that answer the same request).

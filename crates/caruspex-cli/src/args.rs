@@ -62,6 +62,10 @@ pub(crate) struct Options {
     pub seconds_given: bool,
     pub verbose: bool,
     pub demo: bool,
+    pub demo_pack: String,
+    /// --accept-pack-problems: run a demo pack that has repairable problems,
+    /// with the repairs applied.
+    pub accept_pack_problems: bool,
     pub json: bool,
     pub fast_timing: bool,
     /// The car must never be asked over CAN.
@@ -111,6 +115,8 @@ impl Options {
             seconds_given: false,
             verbose: false,
             demo: false,
+            demo_pack: String::new(),
+            accept_pack_problems: false,
             json: false,
             fast_timing: false,
             no_can: false,
@@ -235,6 +241,12 @@ impl Options {
                     o.groups = group_list(&argv[i])?;
                 }
                 "--demo" => o.demo = true,
+                "--accept-pack-problems" => o.accept_pack_problems = true,
+                "--demo-pack" if has_value => {
+                    i += 1;
+                    o.demo_pack = argv[i].to_string();
+                    o.demo = true;
+                }
                 "--json" => o.json = true,
                 "-v" => o.verbose = true,
                 "--help" | "-h" => o.help = true,
