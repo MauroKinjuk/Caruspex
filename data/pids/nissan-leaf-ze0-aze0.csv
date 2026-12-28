@@ -46,3 +46,6 @@ Battery voltage,Batt V,2101,((S<8)+T)/100,250,410,V,79B,7BB,Batteriespannung,Spa
 Battery temperature sensor 1,Batt T1,2104,Signed(C),-20,60,°C,79B,7BB,Akkutemperatur Fühler 1,Fühler 1
 Battery temperature sensor 2,Batt T2,2104,Signed(F),-20,60,°C,79B,7BB,Akkutemperatur Fühler 2,Fühler 2
 Battery temperature sensor 4,Batt T4,2104,Signed(L),-20,60,°C,79B,7BB,Akkutemperatur Fühler 4,Fühler 4
+# Source: LeafDash src/main.cpp, readClusterKm: found on a car of 2017, always km, checked against the broadcast odometer
+# No value: 0 16777215
+"Odometer (instrument cluster, checked on a car of 2017)",Odometer,2119,INT24(A:B:C),0,1000000,km,743,763,"Kilometerstand (Kombiinstrument, geprüft an einem Auto von 2017)",Kilometer

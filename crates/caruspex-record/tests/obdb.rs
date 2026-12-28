@@ -893,6 +893,67 @@ fn units_that_were_missing_or_wrong_are_corrected() {
     assert!(!engine_data("Lexus-GX", 2015) && engine_data("Lexus-GX", 2021));
 }
 
+// COMMAND_FIXES and the odometers of REPO_FIXES in tools/gen_obdb.py.
+#[test]
+fn newer_nissan_and_the_renault_battery_ask_the_right_unit() {
+    let ids = |repo: &str, year: i32| -> Vec<CustomPid> {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == repo && p.covers(year))
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .collect()
+    };
+    // Recorded on a Qashqai of 2021 next to 01 A6 with 46412.8 km.
+    for (repo, data, km) in [
+        ("Nissan-Qashqai", "00B564", 46436.0),
+        ("Nissan-Z", "001647", 5703.0),
+    ] {
+        let (unit, value) = unit_and_value(repo, "220E01", "Odometer", data);
+        assert_eq!((unit.as_str(), value), ("km", Some(km)), "{repo}");
+    }
+    assert_eq!(
+        unit_and_value("Nissan-Altima", "220E01", "Odometer", "001647").0,
+        "mi"
+    );
+    // The gearbox is not asked for values of the engine any more.
+    for (repo, oil) in [
+        ("Nissan-Rogue", true),
+        ("Nissan-X-Trail", true),
+        ("Nissan-Qashqai", false),
+        ("Nissan-Juke", false),
+    ] {
+        let pids = ids(repo, 2023);
+        assert!(!pids.is_empty(), "{repo}");
+        let at_gearbox = |request: &str| {
+            pids.iter()
+                .any(|p| p.header == "18DA18F1" && p.request == request)
+        };
+        assert!(!at_gearbox("22111F") && !at_gearbox("22120C"), "{repo}");
+        let engine = pids
+            .iter()
+            .find(|p| p.header == "18DA15F1" && p.request == "22111F");
+        assert_eq!(engine.is_some(), oil, "{repo}");
+        assert!(engine.is_none_or(|p| p.response == "18DAF115"), "{repo}");
+    }
+    for repo in ["Renault-Clio", "Renault-Captur", "Renault-Symbioz"] {
+        for p in ids(repo, 2024).iter().filter(|p| p.header == "18DADBF1") {
+            assert_eq!(p.response, "18DAF1DB", "{repo} {}", p.request);
+        }
+    }
+}
+
+// Recorded by OBDb on an EX30 of 2024 (FALLBACK in tools/gen_obdb.py).
+#[test]
+fn the_volvo_ex30_has_its_state_of_charge() {
+    let packs = obdb_packs_for("Volvo", "EX30", 2024);
+    assert_eq!(packs.len(), 1);
+    let pids = obdb_pack_pids(&packs[0].id);
+    assert_eq!(pids.len(), 1, "the 12 V battery is left out");
+    assert_eq!(pids[0].request, "224801");
+    let soc = TorqueEquation::new(&pids[0].equation).evaluate(&[0x88, 0x23]);
+    assert!((soc.unwrap() - 69.702).abs() < 1e-3);
+}
+
 #[test]
 fn values_without_a_free_source_stay_out() {
     // data/obdb/left-out.csv: whole models, and the values of one change.

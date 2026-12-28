@@ -438,7 +438,10 @@ fn a_car_without_codes_that_still_answers_has_no_faults() {
     let mut elm = scripted_on("3", &[ALIVE, ("0101", "41 01 00 07 65 00")]);
     // Mode 03, 07 and 0A: NO DATA, which a K-line unit may say for "none".
     assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
-    assert_eq!(Obd2::new(&mut elm).read_pending_faults(), Ok((Vec::new(), true)));
+    assert_eq!(
+        Obd2::new(&mut elm).read_pending_faults(),
+        Ok((Vec::new(), true))
+    );
     // On CAN it has to answer one of them.
     let mut elm = scripted(&[ALIVE]);
     assert!(Obd2::new(&mut elm).read_faults().is_err());

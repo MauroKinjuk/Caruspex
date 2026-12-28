@@ -480,6 +480,11 @@ for _id, _fmt in (
     _top, _null = (round(_raw * _fmt.get("mul", 1) / _fmt.get("div", 1) + _fmt.get("add", 0), 4)
                    for _raw in (65535.4, 65534.5))
     CORRECTIONS[("Ram-2500", f"RAM2500_{_id}")] = {"was": _fmt, "now": {**_fmt, "max": _top, "nullmax": _null}}
+# The EX30 of 2024 answers 00146FA2 to the charge of the 12 V battery: 1.3 %.
+CORRECTIONS[("Volvo-EX30", "VOLVO_12V_BAT_ST_CHG")] = {
+    "was": {"len": 16, "max": 4294, "mul": 1024, "div": 15625, "unit": "percent"},
+    "now": None,
+}
 # Cell flags of the Ariya at 18DADBF1, 22 9256: bit 176 is cell 80, 179 is
 # cell 77, and OBDb names bit 177 "Cell 78" and leaves 178 out. In 22 927A of
 # the same signal set the same bits are cells 80, 79, 78, 77 in order, so bit
@@ -931,6 +936,33 @@ REPO_FIXES += [
     ("Nissan-ARIYA", "2291C8", {"len": 24, "max": 16777, "div": 1000, "unit": "kilowattHours"}, None, {}),
 ]
 
+# Odometer of the Qashqai and the Z, given in miles. In OBDb's answers of one
+# model year it is the number of 01 A6, which is km: 46436 next to 46412.8 on
+# a Qashqai of 2021, 5703 next to 5701.9 on a Z of 2025. Other Nissan do send
+# miles there (Altima, Frontier, Titan, Infiniti QX80 of 2023).
+REPO_FIXES += [(_repo, "220E01", {"len": 24, "max": 16777215, "unit": "miles"},
+                {"len": 24, "max": 16777215, "unit": "kilometers"}, {}) for _repo in ("Nissan-Qashqai", "Nissan-Z")]
+
+# Battery of the Renault and its sisters (18DADBF1), names only. 22 9012 and
+# 22 91C8 are the average temperature and the available energy in OBDb's own
+# sets of the ZOE, Scenic and Spring: 15 C and 26.5 kWh on a ZOE, 61.1 kWh on
+# a Scenic. The bits of 22 912F are faults of the temperature sensors, as OBDb
+# names them for the Renault 5. In 22 9256 every bit is one cell, in order,
+# but bit 177 stands between the cells 80 and 77 with the number 78: it is 79,
+# as in 22 927A of the Ariya. The flag of cell 78 stays missing.
+for _repo in ("Renault-Captur", "Renault-Clio", "Renault-Symbioz"):
+    _was = {"len": 16, "max": 4055, "min": -40, "div": 16, "add": -40, "unit": "celsius"}
+    REPO_FIXES.append((_repo, "229012", _was, _was, {"name": "High voltage battery average temperature"}))
+    _was = {"len": 24, "max": 16777, "div": 1000, "unit": "kilowattHours"}
+    REPO_FIXES.append((_repo, "2291C8", _was, _was, {"name": "High voltage battery available energy"}))
+    for _module in range(1, 13):
+        _was = {"bix": 32 - _module, "len": 1, "max": 1, "unit": "scalar"}
+        REPO_FIXES.append((_repo, "22912F", _was, _was, {"name": f"Temperature sensor fault, module #{_module}"}))
+for _repo, _name in (("Renault-Captur", "CELL, number 79"), ("Renault-Clio", "CELL, number 79"),
+                     ("Renault-Symbioz", "CELL, number 79"), ("Renault-R-5-E-Tech", "Cell, number 79")):
+    _was = {"bix": 177, "len": 1, "max": 1, "unit": "scalar"}
+    REPO_FIXES.append((_repo, "229256", _was, _was, {"name": _name}))
+
 # "Current gear" of BMW at unit 63 is 1 or 2 and no gear: 2 in park, else 1
 # on a 520d driven for days (github.com/Vladimir3261/f10-dashboard, commit
 # 3e911e740f), and only 1 and 2 in OBDb's answers of a 330e.
@@ -1105,6 +1137,31 @@ COMMAND_YEARS: dict[tuple[str, str, str], dict | None] = {
     ("Lexus-GX", "7E0", "2101"): _GX_YEARS, ("Lexus-GX-460", "7E0", "2101"): _GX_YEARS,
 }
 
+# Commands that OBDb asks the wrong unit for, or whose answer it expects at the
+# wrong address: (repository, hdr, request) -> what changes, or None to leave
+# the command out.
+COMMAND_FIXES: dict[tuple[str, str, str], dict | None] = {
+    # Values of the engine asked at the gearbox (18DA18F1) of newer Nissan. The
+    # Rogue of 2021 and 2022 and the X-Trail of 2025 refuse ten of the twelve
+    # there and answer 00 to the EVAP pressure and the oil temperature; the
+    # Qashqai of 2021 and 2022 and the Versa answer none.
+    **{(_repo, "DA18", f"22{_did}"): None
+       for _repo in ("Nissan-Rogue", "Nissan-X-Trail", "Nissan-Qashqai", "Nissan-Versa", "Nissan-Juke")
+       for _did in ("1105", "1111", "1114", "1115", "111F", "1207", "120C", "120D", "120E", "120F", "1210",
+                    "121F")},
+    # The engine (18DA15F1) of a Rogue of 2026 answers 22 111F with its oil
+    # temperature, close to 01 5C (github.com/Bronzorg/Rogue-t33-obd-decode,
+    # commit c1b4042d67, MIT). The X-Trail since 2022 is the same car;
+    # unconfirmed there.
+    ("Nissan-Rogue", "DA18", "22111F"): {"hdr": "DA15", "rax": "15", "dbgfilter": {"to": 2025, "from": 2027}},
+    ("Nissan-X-Trail", "DA18", "22111F"): {"hdr": "DA15", "rax": "15", "dbg": True},
+    # The battery answers at 18DAF1DB, as in the other commands of the same
+    # sets and in the recorded answers of the ZOE and the Scenic, not at DA.
+    **{(f"Renault-{_model}", "DADB", _request): {"rax": "DAF1DB"}
+       for _model in ("Captur", "Clio", "Symbioz") for _request in ("229002", "229003", "2291C8")},
+}
+
+
 # Values that were impossible in OBDb's recorded answers, for every model:
 # header, request, bit index and unit. None: most answers were, so nothing of
 # it can be trusted, and the value is left out. Otherwise the results up to
@@ -1222,6 +1279,9 @@ FALLBACK = {
     # (cell and pack temperatures) (vehicle_byd_atto3.cpp, MIT, commit
     # 7470869a2db5).
     "BYD-Atto-3": "BYD",
+    # One value: 22 4801 of an EX30 of 2024 is 8823, 69.7 % state of charge
+    # with the factor that the other Volvo and the Polestar 2 have.
+    "Volvo-EX30": "Volvo",
 }
 
 TEST_FILE = re.compile(r"^tests/test_cases/\d{4}/commands/[^/]+\.yaml$")
@@ -2109,6 +2169,20 @@ def load_repo(name: str) -> dict | None:
                     command["filter"] = COMMAND_YEARS[key]
                 kept.append(command)
             sets[path]["commands"] = kept
+        fixes = {key[1:] for key in COMMAND_FIXES if key[0] == name}
+        if fixes:
+            kept, seen = [], set()
+            for command in sets[path]["commands"]:
+                key = command["hdr"], "".join(f"{k}{v}" for k, v in command["cmd"].items())
+                if key in fixes:
+                    seen.add(key)
+                    if COMMAND_FIXES[(name, *key)] is None:
+                        continue
+                    command.update(COMMAND_FIXES[(name, *key)])
+                kept.append(command)
+            if seen != fixes:
+                raise SystemExit(f"error: COMMAND_FIXES of {name} misses {sorted(fixes - seen)[:3]}")
+            sets[path]["commands"] = kept
     gens_path = os.path.join(folder, "generations.yaml")
     gens = generations(io.open(gens_path, encoding="utf-8").read()) if os.path.exists(gens_path) else []
     return {"name": name, "sets": sets, "generations": gens, "test_years": meta["test_years"],
@@ -2789,7 +2863,7 @@ def impossible_text() -> str:
         return ", ".join(sorted({f"{header} {request[:2]} {request[2:]}" for (header, request, _, _), bounds
                                  in IMPOSSIBLE.items() if (bounds is not None) == kept}))
     years = ", ".join(sorted({repo for repo, _, _ in COMMAND_YEARS}))
-    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 01 of {years} only for some years or not at all. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
+    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 01 of {years} only for some years or not at all. COMMAND_FIXES: {', '.join(sorted({repo for repo, _, _ in COMMAND_FIXES}))}, another unit or answer address, or left out. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
 
 
 def corrections_text() -> str:

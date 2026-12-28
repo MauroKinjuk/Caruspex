@@ -1,0 +1,26 @@
+# Hyundai Santa Fe III (DM) of 2012 with the 2.4 petrol engine (G4KE) and the
+# six-speed automatic: what the gearbox does, and the engine oil temperature.
+#
+# Source:
+#   Santa-Fe-OBD-Monitor   github.com/dmt-north-dev/Santa-Fe-OBD-Monitor,
+#          .memory/CONTEXT.md at commit 46f8a00 (MIT, see
+#          LICENSE-Santa-Fe-OBD-Monitor). Its author recorded one car and
+#          calls these values confirmed. The fluid temperature of the gearbox
+#          is only a guess there and is left out.
+# Slip, gear and oil temperature are the formulas OBDb proves for 2018.
+# Other engines, gearboxes or years may answer differently. Not tested on a
+# car by us.
+#
+#@ id: hyundai-santa-fe-dm
+#@ title_de: Hyundai Santa Fe 2.4 Benziner (DM, 2012), Automatikgetriebe
+#@ title_en: Hyundai Santa Fe 2.4 petrol (DM, 2012), automatic gearbox
+#@ category: custom
+#@ match: Hyundai|Santa Fe|2012-2012
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: Santa-Fe-OBD-Monitor .memory/CONTEXT.md, 7E1 21A0 bytes 22, 23, 24 and 18 to 19
+"Current gear (0 = P or N, 1 to 6, 14 = R)",Gear,21A0,V,0,14,,7E1,7E9,"Eingelegter Gang (0 = P oder N, 1 bis 6, 14 = R)",Gang
+"Selector (11 = P, 10 = R, 9 = N, 8 = D, 12 = M)",Selector,21A0,U,8,12,,7E1,7E9,"Wählhebel (11 = P, 10 = R, 9 = N, 8 = D, 12 = M)",Wählhebel
+Torque converter locked (1 = yes),Lock-up,21A0,{W:4},0,1,,7E1,7E9,Wandlerüberbrückung geschlossen (1 = ja),Überbrückung
+Torque converter slip,Slip,21A0,INT16(Q:R)/4-512,-512,8000,1/min,7E1,7E9,Schlupf im Drehmomentwandler,Schlupf
+# Source: Santa-Fe-OBD-Monitor .memory/CONTEXT.md, 7E0 2101 byte 36
+Engine oil temperature,Oil T,2101,AI*0.75-48,-48,143,°C,7E0,7E8,Motoröltemperatur,Öl T
