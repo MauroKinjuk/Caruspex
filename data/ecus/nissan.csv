@@ -29,6 +29,10 @@
 #           safety units. It names 723 as radar, which settles what OBDb left
 #           open. Left out, because it does not give the answer id: 60 (head up
 #           display), D4, E2, 73D, 73F and 7AA.
+# Added 2026-12-28: five units of one 2026 Rogue, 18DA12, 18DA17, 18DAD4, 748 and 73D, from
+#   github.com/Bronzorg/Rogue-t33-obd-decode, data/modules.csv at commit c1b4042d67 (MIT), read on
+#   that car. It names the maker of 73D but not its task. 18DADC and 18DAE5 of the Ariya are from
+#   open-ariya, REFERENCE.md at commit 58aa0ccce1; the rear inverter was read on one 2023 e-4ORCE.
 family,kind,request,response,bits,name_de,name_en,note
 NISSAN,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb
 NISSAN,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb
@@ -68,3 +72,10 @@ NISSAN,other,7C3,7C9,11,Fahrassistenz (ADAS),Driver assistance (ADAS),Ariya; ope
 NISSAN,other,7D4,7D5,11,Seitenradar hinten,Rear side radar,Ariya; open-ariya
 NISSAN,parking,74E,76E,11,Einparkhilfe,Parking aid,Ariya; open-ariya
 NISSAN,seats,74F,76F,11,Sitzspeicher,Seat memory,Ariya; open-ariya
+NISSAN,engine,18DA12F1,18DAF112,29,Elektrische Nockenwellenverstellung (Einlass),Electric intake valve timing,Rogue 2026
+NISSAN,engine,18DA17F1,18DAF117,29,Steuergerät der variablen Verdichtung (VC-Turbo),Variable compression ratio control (VC-Turbo),Rogue 2026
+NISSAN,gateway,18DAD4F1,18DAF1D4,29,Gateway,Gateway,Rogue 2026
+NISSAN,gearbox,748,768,11,Allradkupplung,All-wheel drive coupling,Rogue 2026
+NISSAN,other,73D,73E,11,"Steuergerät von Aptiv, Aufgabe nicht belegt","Aptiv unit, function not documented",Rogue 2026
+NISSAN,battery,18DADCF1,18DAF1DC,29,"Batteriesteuerung, zweiter Rechner","Battery controller, second processor",Ariya
+NISSAN,hybrid,18DAE5F1,18DAF1E5,29,Wechselrichter hinten (nur Allrad),Rear inverter (all-wheel drive only),Ariya 2023 e-4ORCE
