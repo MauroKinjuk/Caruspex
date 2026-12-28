@@ -56,9 +56,9 @@ La aplicación puede prestar su conexión a este servidor, pero solo si activas 
 
 Las grabaciones de coches reales ayudan a que Caruspex funcione mejor en más coches. **Compartir grabación** prepara una copia y te muestra exactamente qué se queda y qué se va:
 
-- **Se quita**: los últimos dígitos del VIN (en todo el archivo), el nombre del puerto y la dirección Bluetooth o de red del adaptador, la hora del día.
+- **Se quita**: los últimos dígitos del VIN (en todo el archivo), el nombre del puerto y la dirección Bluetooth o de red del adaptador, la hora del día, los números de serie y códigos de taller, y los números del inmovilizador y del adaptador.
 - **Nunca en una grabación**: tu ubicación y tus datos de usuario.
-- **Se queda**: las peticiones y respuestas, el tipo de adaptador, el protocolo y la fecha. Las respuestas pueden contener números de serie de unidades de control.
+- **Se queda**: las peticiones y respuestas, el tipo de adaptador, el protocolo y la fecha. Si un fabricante guarda un número de serie en un lugar propio, puede seguir apareciendo en una respuesta.
 
 El archivo se queda en tu ordenador hasta que lo guardes y lo adjuntes tú mismo a una incidencia de GitHub. No se sube nada automáticamente.
 

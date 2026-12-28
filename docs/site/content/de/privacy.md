@@ -56,9 +56,9 @@ Die App kann diesem Server ihre Verbindung leihen, aber nur, wenn man in den Ein
 
 Mitschnitte echter Autos helfen, Caruspex für mehr Autos besser zu machen. **Mitschnitt teilen** bereitet eine Kopie vor und zeigt genau, was bleibt und was rausgeht:
 
-- **Entfernt**: die letzten Stellen der VIN (überall in der Datei), der Name des Anschlusses und die Bluetooth- oder Netzwerkadresse des Adapters, die Uhrzeit.
+- **Entfernt**: die letzten Stellen der VIN (überall in der Datei), der Name des Anschlusses und die Bluetooth- oder Netzwerkadresse des Adapters, die Uhrzeit, Seriennummern und Werkstattcodes, die Nummern von Wegfahrsperre und Adapter.
 - **Nie in einer Aufnahme**: Standort und Nutzerdaten.
-- **Bleibt**: die Anfragen und Antworten, die Art des Adapters, das Protokoll und das Datum. Die Antworten können Seriennummern von Steuergeräten enthalten.
+- **Bleibt**: die Anfragen und Antworten, die Art des Adapters, das Protokoll und das Datum. Legt ein Hersteller eine Seriennummer an einer eigenen Stelle ab, kann sie noch in einer Antwort stehen.
 
 Die Datei bleibt auf dem Rechner, bis man sie selbst speichert und an ein GitHub-Issue hängt. Hochgeladen wird nichts von selbst.
 

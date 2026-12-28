@@ -56,9 +56,9 @@ Aplikace může tomuto serveru půjčit své připojení, ale jen když v nastav
 
 Záznamy ze skutečných aut pomáhají Caruspex vylepšit pro víc aut. **Sdílet záznam** připraví kopii a přesně ukáže, co zůstane a co zmizí:
 
-- **Odstraněno**: poslední číslice VIN (všude v souboru), název portu a adresa Bluetooth nebo síťová adresa adaptéru, denní čas.
+- **Odstraněno**: poslední číslice VIN (všude v souboru), název portu a adresa Bluetooth nebo síťová adresa adaptéru, denní čas, sériová čísla a kódy servisů, čísla imobilizéru a adaptéru.
 - **Nikdy v záznamu**: vaše poloha a uživatelská data.
-- **Zůstává**: dotazy a odpovědi, typ adaptéru, protokol a datum. Odpovědi mohou obsahovat sériová čísla řídicích jednotek.
+- **Zůstává**: dotazy a odpovědi, typ adaptéru, protokol a datum. Pokud výrobce ukládá sériové číslo na vlastní místo, může v odpovědi zůstat.
 
 Soubor zůstane ve vašem počítači, dokud ho sami neuložíte a nepřiložíte k hlášení na GitHubu. Nic se nenahrává automaticky.
 
