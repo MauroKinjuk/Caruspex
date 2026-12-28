@@ -31,6 +31,12 @@ pub use on_uds::EmissionClass;
 /// How many freeze frames `Obd2::read_freeze_frames` asks for by default.
 pub const DEFAULT_FREEZE_FRAMES: usize = 4;
 
+/// Asked of a car that answers but lists no PID at all: engine speed, coolant
+/// and road speed first, then what a petrol or diesel engine of any age has.
+const USUAL_PIDS: [i32; 14] = [
+    0x0C, 0x05, 0x0D, 0x04, 0x06, 0x07, 0x0B, 0x0E, 0x0F, 0x10, 0x11, 0x1F, 0x2F, 0x42,
+];
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Fault {
     pub code: String,
@@ -1251,8 +1257,13 @@ impl<'a> Obd2<'a> {
     }
 
     /// Supported PIDs 0x01 to 0xE0, merged over all control units.
+    ///
+    /// Some old cars answer with an empty list and still have values (a
+    /// Renault Sandero of 2010 on the K-line). Then these are the usual PIDs
+    /// that answer; empty only when the car does not say and none does.
     pub fn supported_pids(&mut self) -> BTreeSet<i32> {
         let mut found = BTreeSet::new();
+        let mut listed = false;
         for base in (0x00..=0xC0).step_by(0x20) {
             let result =
                 self.elm
@@ -1273,6 +1284,7 @@ impl<'a> Obd2<'a> {
                     continue;
                 }
                 let mask = mask_of(data);
+                listed = true;
                 for i in 0..32 {
                     if mask & (1u32 << (31 - i)) != 0 {
                         found.insert(base + i + 1);
@@ -1290,7 +1302,39 @@ impl<'a> Obd2<'a> {
         for marker in (0x20..=0xE0).step_by(0x20) {
             found.remove(&marker);
         }
+        if listed && found.is_empty() {
+            return self.try_usual_pids();
+        }
         found
+    }
+
+    /// Which of [`USUAL_PIDS`] answer. Tried once per connection: on the
+    /// K-line each takes 0.2 to 0.5 s.
+    fn try_usual_pids(&mut self) -> BTreeSet<i32> {
+        if self.elm.tried_pids().is_empty() {
+            let mut answered = Vec::new();
+            for (tried, &pid) in USUAL_PIDS.iter().enumerate() {
+                // Neither engine speed nor coolant nor road speed: this one
+                // has no values, or the ignition is off.
+                if tried == 3 && answered.is_empty() {
+                    break;
+                }
+                let result =
+                    self.elm
+                        .request(&format!("01{pid:02X}"), 0x01, DEFAULT_REQUEST_TIMEOUT_MS);
+                match result.status {
+                    ElmStatus::Ok | ElmStatus::NoData | ElmStatus::Negative => {}
+                    // Cut short or no contact: that says nothing on the car.
+                    _ => return BTreeSet::new(),
+                }
+                let value = |m: &Vec<u8>| m.len() > 1 && i32::from(m[0]) == pid;
+                if result.messages.iter().any(value) {
+                    answered.push(pid);
+                }
+            }
+            self.elm.set_tried_pids(answered);
+        }
+        self.elm.tried_pids().iter().copied().collect()
     }
 
     /// `read_live_all`, optionally keeping the values of every control unit.
