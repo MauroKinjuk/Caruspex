@@ -188,7 +188,7 @@
 "c3436": "caliente",
 "c3437": "fallo del watchdog o del procesador de seguridad",
 "c3438": "posición de montaje incorrecta",
-"c3439": "(Caruspex es un programa de 64 bits y necesita un controlador de 64 bits).",
+"c3439": " (Caruspex es un programa de 64 bits y necesita un controlador de 64 bits).",
 "c3440": ". Configúralo primero: ip link set can0 up type can bitrate 500000",
 "c3441": "No se pudo conectar el CAN en el dispositivo J2534: ",
 "c3442": "Los dispositivos J2534 solo están disponibles en Windows.",
