@@ -2073,6 +2073,50 @@ fn cars_of_south_america_are_named() {
     }
 }
 
+/// Cars built in China, India, Thailand, Japan, Korea, Indonesia and Mexico for
+/// markets outside of Europe.
+#[test]
+fn cars_of_asia_and_mexico_are_named() {
+    let _g = lock();
+    for (vin, want) in [
+        ("LSGSA52M0DY000001", "Chevrolet Sail II"),
+        ("LSGHD52H0KD000001", "Chevrolet Sail III"),
+        ("LZWCCAGA0E6000001", "Chevrolet N300 I"),
+        ("MA6CD6CD0JT000001", "Chevrolet Beat M300"),
+        ("LSJW74U90LZ000001", "MG ZS II"),
+        ("LSJZ14U60KS000001", "MG MG3 I"),
+        ("MALA851C0HM000001", "Hyundai i10 IA"),
+        ("MALB251C0NM000001", "Hyundai i10 AC3"),
+        ("MF3PB81D0RJ000001", "Hyundai Creta SU2"),
+        ("KNCSJX76AK7000001", "Kia Bongo PU"),
+        ("3KPA24AB0KE000001", "Kia Rio YB"),
+        ("MZBFC812BMN000001", "Kia Sonet QY"),
+        ("MMBJJKL10JH000001", "Mitsubishi L200 KL"),
+        ("3N6BD33B0JK000001", "Nissan Navara D23"),
+        ("3N1EB31S0XK000001", "Nissan Tsuru B13"),
+        ("3N8CP5HE0JL000001", "Nissan Kicks P15"),
+        ("MA3WB52S0JA000001", "Suzuki Baleno EW"),
+        ("MBHZC63S0NG000001", "Suzuki Swift AZ"),
+        ("MA3FC31S0CA000001", "Suzuki Alto GF"),
+        ("TSMYD21S0HM000001", "Suzuki Vitara LY"),
+        ("MR2B29F30J1000001", "Toyota Yaris XP150"),
+        ("JTMZD8EV0HJ000001", "Toyota RAV4 XA40"),
+        ("LS4ASJ2E0JJ000001", "Changan CX70 I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // One code for several models: all of them are offered. Rows that are not
+    // sure are left out: the FJ Cruiser shares its code with the 4Runner.
+    for vin in [
+        "LVVDB11B0KD000001",
+        "LSJA24U90LS000001",
+        "LZWADAGA0LB000001",
+    ] {
+        assert!(models_of(vin).1, "{vin}");
+    }
+    assert_ne!(models_of("JTEBU4JR0E5000001").0, "Toyota 4Runner N280");
+}
+
 /// Codes that stayed over several generations, or went to another model.
 #[test]
 fn a_code_kept_for_years_does_not_name_the_wrong_car() {

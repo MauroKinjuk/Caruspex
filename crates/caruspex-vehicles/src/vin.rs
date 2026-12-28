@@ -563,6 +563,9 @@ static WMI: &[WmiEntry] = &[
     w("LFP", "FAW Car (Hongqi, Bestune)", "Hongqi|FAW|Mazda", STD, NO_CODE, NO_COUNTRY),
     w("RLL", "VinFast", "VinFast", STD, NO_CODE, NO_COUNTRY),
     w("MAJ", "Ford India", "Ford", UNK, NO_CODE, NO_COUNTRY),
+    // 28 and 6 cars of the register of Pudahuel, Chile, all of one maker.
+    w("MZB", "Kia India", "Kia", UNK, NO_CODE, NO_COUNTRY),
+    w("MF3", "Hyundai Motor Indonesia", "Hyundai", UNK, NO_CODE, NO_COUNTRY),
     // The next ones after the vehicle registers of Finland and New Zealand.
     w("MPB", "Ford Thailand", "Ford", UNK, NO_CODE, NO_COUNTRY),
     w("KNC", "Kia Corporation", "Kia", STD, NO_CODE, NO_COUNTRY),
