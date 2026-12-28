@@ -4,7 +4,7 @@
 // Clearing only after asking, one unit or every unit with entries. Two
 // simulated cars (E46 with DS2, E60 with KWP2000) are in the port list for
 // trying it without a car.
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { BmwUnitRow } from "../api";
 import { confirm } from "../components/Modal";
@@ -12,6 +12,7 @@ import { toast } from "../components/Toast";
 import { Button, EmptyState, Note, Page, PageHeader, Progress, type Option } from "../components/ui";
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { unreadText } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { noteCable, noteChips } from "../state/problem";
 import { settingsStore } from "../state/session";
@@ -87,7 +88,10 @@ export default function BmwPage() {
     void refresh(device).then(() => startScan(device, false));
   });
 
+  // The units of this scan that did not hand out their fault memory.
+  const unread = useRef(new Map<string, string>());
   useBackendEvent("bmw_scan_started", ({ total }) => {
+    unread.current.clear();
     setRunning(true);
     setProgress({ value: 0, total });
   });
@@ -100,6 +104,8 @@ export default function BmwPage() {
 
   // A unit found by the scan, or read again after clearing.
   useBackendEvent("bmw_unit", ({ row }) => {
+    if (row.faultsRead) unread.current.delete(unitKey(row));
+    else unread.current.set(unitKey(row), row.name);
     setUnits((list) => {
       const at = list.findIndex((u) => unitKey(u) === unitKey(row));
       if (at < 0) return [...list, row];
@@ -128,6 +134,11 @@ export default function BmwPage() {
           "Kein Steuergerät hat geantwortet. Zündung an? Steht der Schalter des Kabels auf K-Line? Bei BMW ab 03/2007 läuft die Diagnose über D-CAN, nicht über die K-Line.",
         ),
       );
+      return;
+    }
+    const silent = unreadText([...unread.current.values()]);
+    if (silent) {
+      setStatus(`${ts("Fertig. %1 Steuergeräte gefunden, %2 davon mit Einträgen im Speicher.", present, withFaults)} ${silent}`);
       return;
     }
     setStatus(

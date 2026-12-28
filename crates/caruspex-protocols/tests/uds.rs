@@ -10,14 +10,17 @@ mod common;
 
 use std::cell::Cell;
 use std::collections::BTreeSet;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use caruspex_data::ecu_addresses::{EcuDefinition, EcuKind, ecu_from_ids};
 use caruspex_demo::DemoTransport;
 use caruspex_i18n::{Language, set_language};
+use caruspex_link::Transport;
 use caruspex_link::elm327::DEFAULT_REQUEST_TIMEOUT_MS;
 use caruspex_protocols::obd2::Obd2;
 use caruspex_protocols::uds::{
-    DEFAULT_UDS_TIMEOUT_MS, Uds, UdsEcu, decode_uds_dtc, extended_request, scan_ecus,
+    DEFAULT_UDS_TIMEOUT_MS, Uds, UdsEcu, decode_uds_dtc, extended_request, scan_ecus, units_heard,
 };
 use common::*;
 
@@ -1230,4 +1233,139 @@ fn the_mask_of_a_saab_fault_list_goes_off_without_a_receive_filter() {
             .windows(2)
             .any(|pair| pair == ["ATCRA7E8", "ATAR"])
     );
+}
+
+/// A code that lost its last bytes is not an empty fault memory. The filling
+/// some adapters hand on with the last frame is no code.
+#[test]
+fn half_a_code_is_no_empty_fault_memory() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    let mut read = |line: &str| {
+        script.lock().unwrap().set("1902FF", reply(&[line], &[]));
+        Uds::new(&mut elm).read_dtcs(0xFF)
+    };
+    for half in ["59 02 FF 01 33", "59 02 FF 00 35", "59 02 FF 01 33 00"] {
+        assert_eq!(
+            read(half).expect_err(half),
+            "Lange Antwort kam nicht vollständig an."
+        );
+    }
+    for empty in [
+        "59 02 FF",
+        "59 02 FF 00 00 00",
+        "59 02 FF AA AA",
+        "59 02 FF 55",
+    ] {
+        assert_eq!(read(empty).expect(empty).len(), 0);
+    }
+    assert_eq!(read("59 02 FF 01 33 00 09").expect("one code").len(), 1);
+}
+
+/// The units that answer OBD with 29 bit are there, whatever the list knows.
+/// The headers are only on for the question.
+#[test]
+fn the_units_heard_on_a_29_bit_car_are_known() {
+    let answers = reply(
+        &["41 00 BE 1F A8 13", "41 00 80 00 00 01"],
+        &[
+            "18 DA F1 10 06 41 00 BE 1F A8 13",
+            "18 DA F1 18 06 41 00 80 00 00 01",
+        ],
+    );
+    let (mut elm, script) = script_rig_with("7", |car| car.set("0100", answers));
+    clear_sent(&script);
+    let heard: Vec<u32> = units_heard(&mut elm).iter().map(|d| d.request).collect();
+    assert_eq!(heard, [0x18DA_10F1, 0x18DA_18F1]);
+    assert_eq!(sent(&script), ["ATH1", "0100", "ATH0"]);
+
+    let (mut elm, script) = script_rig("6");
+    clear_sent(&script);
+    assert!(units_heard(&mut elm).is_empty());
+    assert!(sent(&script).is_empty());
+}
+
+/// On a bus that reports errors nobody can answer, so nothing is known about
+/// the unit, least of all that it is not fitted.
+#[test]
+fn a_bus_error_does_not_make_a_unit_missing() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    for question in ["3E00", "22F187"] {
+        let error = reply(&["CAN ERROR"], &["CAN ERROR"]);
+        script.lock().unwrap().set(question, error);
+    }
+    let ecus = scan(&mut elm, &[ecu(0x760, 0x768, "ABS")]);
+    assert!(!ecus[0].present);
+    assert!(ecus[0].refused_by_adapter, "{}", ecus[0].note);
+    assert!(!ecus[0].note.contains("nicht verbaut"), "{}", ecus[0].note);
+}
+
+/// A car behind a cable that comes off after so many commands.
+struct CableOff {
+    car: ScriptCar,
+    left: Arc<AtomicUsize>,
+}
+
+impl Transport for CableOff {
+    fn write(&mut self, data: &[u8]) -> bool {
+        if self.lost() {
+            return false;
+        }
+        self.left.fetch_sub(1, Ordering::SeqCst);
+        self.car.write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        self.car.read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.car.flush_input();
+    }
+    fn name(&self) -> String {
+        self.car.name()
+    }
+    fn lost(&mut self) -> bool {
+        self.left.load(Ordering::SeqCst) == 0
+    }
+}
+
+/// Wherever the cable comes off, a unit was read or was not asked. None is
+/// called missing, and none has an empty fault memory that was not read.
+#[test]
+fn a_cable_that_comes_off_in_a_scan_makes_no_unit_missing_or_fine() {
+    let _lang = german();
+    let list = &demo_ecus()[..3];
+    let mut whole = 0;
+    for commands in 1..80 {
+        let (car, script) = ScriptCar::new();
+        {
+            let mut car = script.lock().unwrap();
+            car.set("3E00", reply(&["7E 00"], &["768 02 7E 00"]));
+            car.set("1902FF", reply(&["59 02 FF 01 33 00 09"], &[]));
+        }
+        let left = Arc::new(AtomicUsize::new(usize::MAX));
+        let mut elm = caruspex_link::Elm327::new();
+        let cable = CableOff {
+            car,
+            left: left.clone(),
+        };
+        elm.connect(Box::new(cable), "6").expect("connects");
+        left.store(commands, Ordering::SeqCst);
+        let ecus = scan(&mut elm, list);
+        assert_eq!(ecus.len(), list.len());
+        for unit in &ecus {
+            assert!(
+                unit.present || unit.refused_by_adapter,
+                "after {commands}: {}",
+                unit.note
+            );
+            assert!(!unit.dtcs_read || unit.dtcs.len() == 1, "after {commands}");
+            if unit.refused_by_adapter {
+                assert_eq!(unit.note, "Die Verbindung zum Adapter ist weg.");
+            }
+        }
+        whole += usize::from(ecus.iter().all(|e| e.dtcs_read));
+    }
+    // The cable came off before the end and after it.
+    assert!((1..79).contains(&whole), "{whole}");
 }

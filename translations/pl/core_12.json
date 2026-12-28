@@ -73,7 +73,7 @@
 "c3071": "Obroty turbosprężarki",
 "c3072": "Turbosprężarka, siłownik wastegate i węże podciśnienia",
 "c3073": "Turcja",
-"c3074": "UDS przez ELM327 wymaga CAN; ten samochód używa innego protokołu.",
+"c3074": "To działa tylko w autach z CAN. To auto używa starszej linii, to nie jest usterka.",
 "c3075": "USA",
 "c3076": "Ukraina",
 "c3077": "Nie można rozładować podciśnienia w zbiorniku paliwa",

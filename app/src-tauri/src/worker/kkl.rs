@@ -57,6 +57,15 @@ fn only_reads_text() -> String {
     .to_string()
 }
 
+/// Why a scan ended in the middle.
+fn cable_gone() -> String {
+    l(
+        "Die Verbindung zum Adapter ist weg.",
+        "The connection to the adapter is gone.",
+    )
+    .to_string()
+}
+
 impl Worker {
     fn kkl_only_reads(&self) -> bool {
         only_reads(cfg!(target_os = "android"), self.kkl_on_can)
@@ -434,6 +443,10 @@ impl Worker {
                     silent.extend(second_round_baud(ecu).map(|baud| (ecu, baud)));
                 }
             }
+            // The rest was never asked: "none reports a fault" would be wrong.
+            if probe.lost() {
+                return (present, with_faults, cable_gone());
+            }
         }
         // With the ignition off or a wrong cable a second round would only
         // cost time. By now the unit has rested while the others were asked.
@@ -455,6 +468,9 @@ impl Worker {
             {
                 present += 1;
                 with_faults += i32::from(faulty);
+            }
+            if probe.lost() {
+                return (present, with_faults, cable_gone());
             }
         }
         (present, with_faults, String::new())
@@ -491,7 +507,9 @@ impl Worker {
             row.present = false;
             // A unit that answered is fitted, and so are engine and ABS in
             // every car (issue 133): then the reason, not a guess.
-            row.note = if probe.heard() || matches!(ecu, Ecu::Engine | Ecu::Abs) {
+            row.note = if probe.lost() {
+                cable_gone()
+            } else if probe.heard() || matches!(ecu, Ecu::Engine | Ecu::Abs) {
                 error.lines().next().unwrap_or_default().to_string()
             } else {
                 w(

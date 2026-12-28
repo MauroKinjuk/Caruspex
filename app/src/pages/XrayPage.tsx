@@ -26,6 +26,7 @@ import { useXrayUnits } from "./xray/useXrayUnits";
 import { useXrayScene } from "./xray/useXrayScene";
 import { useOwnModel } from "./xray/useOwnModel";
 import { useXrayLive } from "./xray/useXrayLive";
+import { unreadText, unreadUnits } from "../lib/unitFaults";
 import { useXrayTour } from "./xray/useXrayTour";
 import { useXrayLabels } from "./xray/useXrayLabels";
 import { useXrayEntries } from "./xray/useXrayEntries";
@@ -43,6 +44,8 @@ export default function XrayPage() {
   const vin = useSession((s) => s.vin);
   const carId = useSession((s) => s.carId);
   const faults = useSession((s) => s.faults);
+  const haveFaults = useSession((s) => s.haveFaults);
+  const unread = useSession((s) => unreadText(unreadUnits([...s.udsOtherBuses, ...s.udsEcus])));
   const udsEcus = useSession((s) => s.udsEcus);
   const j1939Units = useSession((s) => s.j1939Units);
   const protocol = useSession((s) => s.protocol);
@@ -241,7 +244,7 @@ export default function XrayPage() {
             />
           ) : null}
 
-          {tour !== null ? <XrayTour tour={tour} step={step} steps={steps} connected={connected} setTour={setTour} endTour={endTour} /> : null}
+          {tour !== null ? <XrayTour tour={tour} step={step} steps={steps} connected={connected} haveFaults={haveFaults} unread={unread} setTour={setTour} endTour={endTour} /> : null}
         </div>
 
         <div className="xray-side">

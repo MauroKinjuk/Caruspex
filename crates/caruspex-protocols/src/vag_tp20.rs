@@ -122,6 +122,9 @@ impl<L: MessageLink> VagTp20<L> {
 }
 
 impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
+    fn lost(&mut self) -> bool {
+        self.link.lost()
+    }
     fn connect(&mut self, ecu: Ecu) -> Result<(), String> {
         self.disconnect();
         self.ecu = ecu;

@@ -331,6 +331,10 @@ impl Tp20 {
 }
 
 impl MessageLink for Tp20 {
+    fn lost(&mut self) -> bool {
+        self.link.lost()
+    }
+
     fn open_channel(&mut self, address: u8) -> Result<(), String> {
         self.close_channel();
         self.drain();

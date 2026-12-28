@@ -240,7 +240,7 @@
 "u988": "Sbírám hodnoty, zbývá %1 s",
 "u989": "Hotovo",
 "u990": "Nejdřív se připojte.",
-"u991": "Auto nemluví CAN. UDS existuje až u aut s CAN, u starších VW a Audi se řídicí jednotky obsluhují přes kabel KKL.",
+"u991": "Není to závada: toto auto nepoužívá CAN, ale starší linku. Závady motoru, živé hodnoty a připravenost ke kontrole fungují. Ostatní řídicí jednotky, například airbag a ABS, zde Caruspex přečíst nemůže.",
 "u992": "Paměť závad %1 smazána.",
 "u993": "Smazání u %1 se nepovedlo: %2",
 "u994": "Záznam nelze otevřít: %1",

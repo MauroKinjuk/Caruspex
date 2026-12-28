@@ -17,7 +17,7 @@
 //! Afterwards the default OBD addressing is restored.
 
 use caruspex_data::dtc::{decode_dtc, lookup_dtc};
-use caruspex_data::ecu_addresses::{BMW_TESTER, EcuDefinition};
+use caruspex_data::ecu_addresses::{BMW_TESTER, EcuDefinition, wide_unit};
 use caruspex_data::failure_types::failure_type_text;
 use caruspex_i18n::l;
 use caruspex_link::guard::{may_reach_a_car, service_refused};
@@ -27,6 +27,7 @@ use caruspex_link::{
 };
 
 use crate::kwp2000::session_not_opened;
+use crate::obd2::Obd2;
 
 /// How long an ECU may keep answering 7F xx 78 ("still working") before we
 /// give up. ISO 14229 allows 5 s per pending answer (P2* server); clearing a
@@ -89,7 +90,9 @@ pub struct UdsEcu {
     pub definition: EcuDefinition,
     /// Answered at all.
     pub present: bool,
-    /// Never asked, because the adapter refused the address; `note` says so.
+    /// The question did not get to the car: the adapter refused the address,
+    /// the way to it is gone or the bus reports an error; `note` says so.
+    /// Nothing is known about the unit then, not even whether it is fitted.
     pub refused_by_adapter: bool,
     /// Service 19 worked.
     pub dtcs_read: bool,
@@ -190,6 +193,35 @@ pub(crate) fn no_data() -> String {
     .to_string()
 }
 
+/// The units that take part in OBD on a car that talks with 29 bit: they are
+/// there for certain. The usual list knows only 11 bit ids, so without them a
+/// car of an unknown brand would look as if it had no control unit at all.
+pub fn units_heard(elm: &mut Elm327) -> Vec<EcuDefinition> {
+    if !elm.can_29bit() || elm.without_obd() || elm.listen_only() {
+        return Vec::new();
+    }
+    // Only headers say who answers.
+    let headers = elm.headers_on();
+    if !headers && !elm.set_headers(true) {
+        return Vec::new();
+    }
+    let ids = Obd2::new(elm).answering_units();
+    if !headers {
+        elm.set_headers(false);
+    }
+    ids.iter()
+        .filter_map(|id| wide_unit(u32::from_str_radix(id, 16).ok()?))
+        .collect()
+}
+
+fn link_gone() -> String {
+    l(
+        "Die Verbindung zum Adapter ist weg.",
+        "The connection to the adapter is gone.",
+    )
+    .to_string()
+}
+
 /// What came back for one request.
 #[derive(Default)]
 struct Exchange {
@@ -203,6 +235,8 @@ struct Exchange {
     nrc: Option<u8>,
     /// Part of the answer got lost, also when asked again: `data` ends there.
     cut: bool,
+    /// The adapter or the bus failed, so silence says nothing about the unit.
+    not_asked: bool,
 }
 
 /// Why a fault list with a gap is not handed on as if it were the whole one,
@@ -268,6 +302,8 @@ pub struct ExtendedReply {
     /// Reassembled ISO-TP payload, service byte first.
     pub payload: Vec<u8>,
     pub error: String,
+    /// The adapter failed, so silence says nothing about the unit.
+    pub adapter_failed: bool,
 }
 
 /// ISO-TP reassembly of raw frames that start with the tester address.
@@ -350,6 +386,7 @@ pub fn extended_request(
     let raw = elm.send(&raw_frame(&frame), timeout_ms);
     if raw.status == ElmStatus::AdapterError {
         reply.error = raw.message;
+        reply.adapter_failed = true;
         return reply;
     }
 
@@ -409,6 +446,7 @@ fn exchange_extended(
         let r = extended_request(elm, target, tester, bytes, timeout_ms);
         if !r.answered || r.payload.is_empty() {
             ex.error = r.error;
+            ex.not_asked = r.adapter_failed;
             return ex;
         }
         let b = &r.payload;
@@ -517,6 +555,7 @@ fn exchange(
         let raw = elm.send(&command, timeout_ms);
         if raw.status == ElmStatus::AdapterError {
             ex.error = raw.message;
+            ex.not_asked = true;
             return ex;
         }
         // decode_messages knows the adapter's status lines (NO DATA, CAN
@@ -524,6 +563,7 @@ fn exchange(
         let status = decode_messages(&raw.lines, sid, elm.header_format());
         if status.status == ElmStatus::BusError {
             ex.error = status.message;
+            ex.not_asked = !ex.answered;
             return ex;
         }
         let mut pending = false;
@@ -566,6 +606,8 @@ fn exchange(
                 asked_again = true;
                 continue;
             }
+            // The unit is there, only its answer is not whole.
+            ex.answered = true;
             ex.error = long_answer_lost();
             return ex;
         }
@@ -765,6 +807,9 @@ impl<'a> Uds<'a> {
         if !self.elm.connected() {
             return Err(l("Kein Adapter verbunden.", "No adapter connected.").to_string());
         }
+        if self.elm.link_lost() {
+            return Err(link_gone());
+        }
         if self.elm.left_can_by_hand() {
             return Err(l(
                 "Nicht gesendet: Ein Adapterbefehl von Hand hat das Protokoll verstellt. Der Adapter bleibt nicht mehr sicher auf CAN. Bitte neu verbinden.",
@@ -774,8 +819,8 @@ impl<'a> Uds<'a> {
         }
         if !self.elm.is_can() {
             return Err(l(
-                "UDS geht über den ELM327 nur auf CAN; dieses Auto spricht ein anderes Protokoll.",
-                "UDS through the ELM327 needs CAN; this car speaks another protocol.",
+                "Das geht nur bei Autos mit CAN. Dieses Auto spricht die ältere Leitung, das ist kein Fehler.",
+                "This only works on cars with CAN. This car uses the older line, which is not a fault.",
             )
             .to_string());
         }
@@ -829,11 +874,10 @@ impl<'a> Uds<'a> {
                 && at_ok(self.elm, "ATCAF0");
             if !ok {
                 self.restore_default();
-                return Err(l(
+                return Err(self.setup_error(l(
                     "Der Adapter nimmt die Adresse nicht an (ATSH/ATCRA/ATCAF0).",
                     "The adapter does not accept the address (ATSH/ATCRA/ATCAF0).",
-                )
-                .to_string());
+                )));
             }
             self.extended = Some(((ecu.extended_address & 0xFF) as u8, ecu.extended_tester));
             return Ok(());
@@ -863,11 +907,10 @@ impl<'a> Uds<'a> {
         };
         if !ok {
             self.restore_default();
-            return Err(l(
+            return Err(self.setup_error(l(
                 "Der Adapter nimmt die Adresse nicht an (ATSH/ATCRA).",
                 "The adapter does not accept the address (ATSH/ATCRA).",
-            )
-            .to_string());
+            )));
         }
         // After a request to the broadcast address any unit may answer. The
         // receive filter keeps the others out, but some clones say OK to it
@@ -879,11 +922,10 @@ impl<'a> Uds<'a> {
             if !self.elm.headers_on() {
                 if !self.elm.set_headers(true) {
                     self.restore_default();
-                    return Err(l(
+                    return Err(self.setup_error(l(
                         "Der Adapter zeigt nicht an, welches Steuergerät antwortet (ATH1).",
                         "The adapter does not show which control unit answers (ATH1).",
-                    )
-                    .to_string());
+                    )));
                 }
                 self.headers_added = true;
             }
@@ -905,6 +947,16 @@ impl<'a> Uds<'a> {
         // default, and the ISO-TP parsing relies on it.
         at_ok(self.elm, "ATCAF1");
         Ok(())
+    }
+
+    /// Why the adapter could not be set up: a lost connection is not the
+    /// adapter refusing an address.
+    fn setup_error(&mut self, refused: &str) -> String {
+        if self.elm.link_lost() {
+            link_gone()
+        } else {
+            refused.to_string()
+        }
     }
 
     /// Back to the functional OBD address (7DF/7E8 or 18DB33F1).
@@ -1030,10 +1082,14 @@ impl<'a> Uds<'a> {
             .to_string());
         }
         let mut out = Vec::new();
-        let mut i = 2;
-        while i + 3 < response.len() {
-            let r = &response[i..i + 4];
-            i += 4;
+        let (records, rest) = response[2..].as_chunks::<4>();
+        // Some adapters hand on the filling of the last frame, which is one
+        // byte repeated. Anything else is the start of a fault without its end.
+        let cut = ex.cut
+            || rest.first().is_some_and(|f| {
+                !matches!(f, 0x00 | 0x55 | 0xAA | 0xFF) || rest.iter().any(|b| b != f)
+            });
+        for r in records {
             if r[0] == 0 && r[1] == 0 && r[2] == 0 {
                 continue;
             }
@@ -1046,7 +1102,7 @@ impl<'a> Uds<'a> {
                 out.push(decode_uds_dtc(r[0], r[1], r[2], r[3]));
             }
         }
-        if ex.cut {
+        if cut {
             return Err(cut_list_error(out.iter().map(|d| d.code.as_str())));
         }
         Ok(out)
@@ -1255,6 +1311,11 @@ pub fn find_present_ecus(
                             || (m[0] == 0x7F && m.len() >= 3 && m[1] == sid))
                 });
             }
+            // The rest would look like units that are not fitted. From here
+            // on every question says that the way to the car is gone.
+            if elm.link_lost() {
+                return Some(present);
+            }
         }
     }
     Some(present)
@@ -1341,14 +1402,18 @@ fn scan(
             ecu.present = match &presence {
                 Some(found) => found[i],
                 None if heard => true,
-                None if !surveyed.is_empty() => {
-                    uds.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS).answered
-                }
+                // Some ECUs ignore 3E outside an extended session but do
+                // answer the identification.
+                None if surveyed.is_empty() && uds.tester_present() => true,
                 None => {
-                    // Some ECUs ignore 3E outside an extended session but
-                    // do answer the identification.
-                    uds.tester_present()
-                        || uds.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS).answered
+                    let ex = uds.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS);
+                    if ex.not_asked {
+                        ecu.note = ex.error;
+                        ecu.refused_by_adapter = true;
+                        out.push(ecu);
+                        continue;
+                    }
+                    ex.answered
                 }
             };
             if !ecu.present {

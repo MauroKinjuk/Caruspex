@@ -132,6 +132,41 @@ impl Worker {
         }
     }
 
+    /// Why there is no scan of the units on a car without CAN, what works all
+    /// the same, and the cable that reaches the other units, only for the
+    /// brands where one does (issue 485). `family` is the list the user picked.
+    fn no_can_text(&self, family: &str) -> String {
+        let mut text = w(
+            "Das ist kein Fehler: Dieses Auto spricht nicht CAN, sondern die ältere Leitung. Motorfehler, Live-Werte und Prüfbereitschaft gehen. Die übrigen Steuergeräte wie Airbag und ABS kann Caruspex hier nicht lesen.",
+            "This is not a fault: this car does not speak CAN but uses the older line. Engine faults, live values and readiness work. Caruspex cannot read the other control units here, such as airbag and ABS.",
+        );
+        if self.built_by_another {
+            return text;
+        }
+        let own = self.car_family.as_deref().filter(|f| !f.is_empty());
+        let cable = match own.unwrap_or(family) {
+            "VAG" => w(
+                "Bei VW, Audi, Seat und Skoda geht das mit einem KKL-Kabel.",
+                "On VW, Audi, Seat and Skoda that works with a KKL cable.",
+            ),
+            // A Mini shares the tables of BMW, not this way in.
+            "BMW" | "BMW*"
+                if !decode_vin(&self.car_vin, 0)
+                    .brand
+                    .eq_ignore_ascii_case("mini") =>
+            {
+                w(
+                    "Bei BMW geht das mit einem K+DCAN-Kabel.",
+                    "On BMW that works with a K+DCAN cable.",
+                )
+            }
+            _ => return text,
+        };
+        text.push(' ');
+        text.push_str(&cable);
+        text
+    }
+
     /// The family whose code texts fit the car. Empty for a car another
     /// maker builds, while what can set off the alarm still goes by the badge.
     pub(super) fn code_family(&self) -> &str {
@@ -184,15 +219,11 @@ impl Worker {
             return;
         }
         if !self.elm.is_can() {
-            finished(
-                self,
-                0,
-                0,
-                false,
-                w(
-                    "Das Auto spricht kein CAN. UDS gibt es erst bei CAN-Autos, bei älteren VW und Audi gehen die Steuergeräte über das KKL-Kabel.",
-                    "This car does not speak CAN. UDS only exists on CAN cars; on older VW and Audi the control units go through the KKL cable.",
-                ),
+            let note = self.no_can_text(family);
+            // Not a failure: there is nothing on this car the scan could ask.
+            self.emit(
+                "uds_scan_finished",
+                json!({ "present": 0, "withFaults": 0, "cancelled": false, "note": note, "impossible": true }),
             );
             return;
         }

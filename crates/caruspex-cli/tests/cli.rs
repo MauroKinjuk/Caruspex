@@ -353,6 +353,63 @@ fn uds_demo_finds_its_six_units() {
     assert!(r.out.contains("6 of 6 control units answered, "));
 }
 
+const GAPS: &str = "tests/data/scan_gaps.json";
+
+/// Six units: one without faults, one with a fault, one silent when asked for
+/// its faults, one that refuses, one whose code arrives cut, one without
+/// faults. The three in the middle must not pass for units without faults.
+#[test]
+fn uds_names_the_units_whose_fault_memory_was_not_read() {
+    let r = run(&["uds", "--demo-pack", GAPS]);
+    assert_eq!(r.code, 0, "{}", r.err);
+    assert_eq!(
+        r.out.matches("No fault codes stored.").count(),
+        2,
+        "{}",
+        r.out
+    );
+    assert!(
+        r.out.contains(
+            "Fault memory not read: ABS, Airbag, Instruments. They can still have faults."
+        ),
+        "{}",
+        r.out
+    );
+}
+
+/// The cable comes off in the middle of the scan.
+#[test]
+fn uds_says_which_units_a_lost_cable_left_out() {
+    let mut pack: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(GAPS).unwrap()).unwrap();
+    pack["events"] = serde_json::json!([{"at_request": 14, "cable_off": true}]);
+    let file = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("scan_cable_off.json");
+    std::fs::write(&file, pack.to_string()).unwrap();
+    let r = run(&["uds", "--demo-pack", file.to_str().unwrap()]);
+    assert_eq!(r.code, 3, "{}", r.out);
+    assert!(
+        r.out.contains("Climate (744/74C): could not be asked"),
+        "{}",
+        r.out
+    );
+    assert!(!r.out.contains("no answer"), "{}", r.out);
+    assert!(
+        r.out
+            .contains("units could not be asked: The connection to the adapter is gone."),
+        "{}",
+        r.out
+    );
+}
+
+/// A car of an unknown brand that talks with 29 bit: the usual six ids are 11
+/// bit, and the two units that take part in OBD are asked all the same.
+#[test]
+fn uds_asks_the_units_of_an_unknown_29_bit_car() {
+    let r = run(&["uds", "--demo-pack", "can29-two-units", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    assert_eq!(v["asked"], 6 + 2, "{}", r.out);
+}
+
 #[test]
 fn uds_ids_are_parsed_like_before() {
     let r = run(&["uds", "--demo", "--ids", "760,b12,18DA28F1,0x737"]);

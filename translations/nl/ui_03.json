@@ -243,7 +243,7 @@
 "u988": "Waarden verzamelen, nog %1 s",
 "u989": "Klaar",
 "u990": "Maak eerst verbinding.",
-"u991": "Deze auto spreekt geen CAN. UDS bestaat alleen bij CAN-auto's; bij oudere VW en Audi gaan de regeleenheden via de KKL-kabel.",
+"u991": "Dit is geen storing: deze auto spreekt geen CAN, maar gebruikt de oudere lijn. Motorfouten, live-waarden en gereedheid voor de keuring werken. De andere regeleenheden, zoals airbag en ABS, kan Caruspex hier niet lezen.",
 "u992": "Foutgeheugen van %1 gewist.",
 "u993": "Wissen van %1 is niet gelukt: %2",
 "u994": "De opname kan niet worden geopend: %1",

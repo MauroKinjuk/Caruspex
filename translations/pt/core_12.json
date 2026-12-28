@@ -73,7 +73,7 @@
 "c3071": "Rotação do turbo",
 "c3072": "Turbo, atuador da wastegate e mangueiras de vácuo",
 "c3073": "Turquia",
-"c3074": "UDS pelo ELM327 precisa de CAN; este carro fala outro protocolo.",
+"c3074": "Isto só funciona em carros com CAN. Este carro usa a linha mais antiga, não é uma avaria.",
 "c3075": "EUA",
 "c3076": "Ucrânia",
 "c3077": "Não foi possível aliviar o vácuo do tanque de combustível",

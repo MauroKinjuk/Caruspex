@@ -164,6 +164,11 @@ pub trait ByteStream: Send {
         let _ = (baud, parity);
         false
     }
+    /// The cable is known to be gone, see [`Transport::lost`]. A silent unit
+    /// says nothing then.
+    fn lost(&mut self) -> bool {
+        false
+    }
 }
 
 /// Whole diagnostic messages to one control unit at a time, for ways to the
@@ -183,6 +188,10 @@ pub trait MessageLink: Send {
     /// Tells the control unit that the tester is still there.
     fn keep_alive(&mut self) -> Result<(), String>;
     fn name(&self) -> String;
+    /// The way to the car is known to be gone, see [`Transport::lost`].
+    fn lost(&mut self) -> bool {
+        false
+    }
 }
 
 impl<T: MessageLink + ?Sized> MessageLink for Box<T> {
@@ -207,6 +216,9 @@ impl<T: MessageLink + ?Sized> MessageLink for Box<T> {
     fn name(&self) -> String {
         (**self).name()
     }
+    fn lost(&mut self) -> bool {
+        (**self).lost()
+    }
 }
 
 impl<T: ByteStream + ?Sized> ByteStream for Box<T> {
@@ -227,6 +239,9 @@ impl<T: ByteStream + ?Sized> ByteStream for Box<T> {
     }
     fn set_line(&mut self, baud: u32, parity: LineParity) -> bool {
         (**self).set_line(baud, parity)
+    }
+    fn lost(&mut self) -> bool {
+        (**self).lost()
     }
 }
 

@@ -240,7 +240,7 @@
 "u988": "Raccolta dei valori, mancano %1 s",
 "u989": "Fatto",
 "u990": "Prima collega.",
-"u991": "Questa auto non parla CAN. UDS esiste solo sulle auto CAN; sulle VW e Audi più vecchie le centraline si raggiungono con il cavo KKL.",
+"u991": "Non è un guasto: questa auto non parla CAN, usa la linea più vecchia. Errori del motore, valori in tempo reale e stato di prontezza funzionano. Qui Caruspex non può leggere le altre centraline, come airbag e ABS.",
 "u992": "Memoria errori di %1 cancellata.",
 "u993": "La cancellazione di %1 non ha funzionato: %2",
 "u994": "Impossibile aprire la registrazione: %1",
