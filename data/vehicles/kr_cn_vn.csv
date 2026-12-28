@@ -192,7 +192,7 @@ Xpeng,P5,I,2021,0,sedan,E,,,dashleft,,,,,
 Xpeng,G9,I,2022,0,suv,E,,,dashleft,,,,,
 Xpeng,G6,I,2023,0,suv,E,,,dashleft,,,,,
 Lynk & Co,01,I,2017,0,suv,PHX,,,dashleft,,,,,
-Lynk & Co,02,I,2018,0,suv,PHX,,,dashleft,,,,,
+Lynk & Co,02,I,2018,2023,suv,PHX,,,dashleft,,,,,
 Lynk & Co,03,I,2018,0,sedan,PHX,,,dashleft,,,,,
 Lynk & Co,08,I,2023,0,suv,X,,,dashleft,,,,,
 Zeekr,001,I,2021,0,estate,E,,,dashleft,,,,,
@@ -202,7 +202,7 @@ Zeekr,7X,I,2024,0,suv,E,,,dashleft,,,,,
 Zeekr,7GT,I,2026,0,estate,E,,,,007,,,,,RDW e9*2018/858*11684 2026-04
 Leapmotor,T03,I,2020,0,hatch,E,,,dashleft,,,,,
 Leapmotor,C10,I,2023,0,suv,EX,,,dashleft,,,,,
-Leapmotor,B10,I,2025,0,suv,E,,,dashleft,,,,,
+Leapmotor,B10,I,2025,0,suv,XE,,,dashleft,,,,,
 Geely,Emgrand,EC7,2009,2016,sedan,P,,,dashleft,Emgrand EC7|Geely Emgrand EC7,,,,,
 Geely,EX5,I,2024,0,suv,E,,,dashleft,E5|Geely Galaxy E5|Geely Galaxy EX5|Proton eMas 7,,,,,RDW e5*2018/858*00352 2026-05 (as E5)
 Geely,Starray EM-i,I,2026,0,suv,X,,,,Starray PHEV|Galaxy Starship 7|Geely EX5 EM-i|Geely EX5 EM-R|Geely E5 EM-i|Geely Galaxy EX5 EM-i|Geely Starray EM-R|BelGee X80 PHEV|Proton eMas 7 PHEV,,,,,RDW e9*2018/858*11777 2026-05
@@ -212,7 +212,7 @@ ORA,03,I,2021,0,hatch,E,,,dashleft,Funky Cat|Good Cat|Ora Haomao|GWM Ora|GWM Ora
 ORA,07,I,2022,0,sedan,E,,,dashleft,Lightning Cat|GWM Ora 07,,,,,
 Aiways,U5,I,2019,0,suv,E,,,dashleft,,,,,
 Aiways,U6,I,2022,0,suv,E,,,dashleft,,,,,
-Omoda,5,I,2022,0,suv,PE,,,dashleft,E5|Omoda 5|C5|C5 EV|Chery Omoda 5|Chirey Omoda 5,,,,,
+Omoda,5,I,2022,0,suv,PHE,,,dashleft,E5|Omoda 5|C5|C5 EV|Chery Omoda 5|Chirey Omoda 5,,,,,
 Omoda,9,I,2025,0,suv,X,,,,Omoda 9,,,,,RDW e4*2018/858*00238 2025-07
 VinFast,Fadil,I,2019,2022,hatch,P,,,dashleft,,,,,
 VinFast,Lux A2.0,I,2019,2022,sedan,P,,,dashleft,,Technik vom BMW 5er F10.,BMW 5 Series F10 technology.,,
@@ -234,9 +234,9 @@ Chery,Tiggo 4,I,2017,0,suv,PH,,,dashleft,Tiggo 5x|Chery Tiggo 3|Chirey Tiggo 4|C
 Chery,Tiggo 7,I,2016,0,suv,PHX,,,dashleft,Tiggo 7 Pro|Qoros Young|DR F35,,,,,
 Chery,Tiggo 8,I,2018,0,suv,PHX,,,dashleft,Tiggo 8 Pro|Chirey Tiggo 8|Fownix Tiggo 8|Chery Tiggo Grand Tour|DR 7.0|DR7|DR 8 Collection|Sportequipe 7|Ebro S800|Xcite X-Cross 8,,,,,
 Chery,Arrizo 5,I,2016,0,sedan,P,,,dashleft,Chery Arrizo EX|Cowin E5|Sinogold Junxing,,,,,
-Jaecoo,J7,I,2023,0,suv,PX,,,dashleft,Jaecoo 7|Jeland J7|Lucano L7|Chery Tansuo 06|Chery Fulwin T6|Chery Tiggo 7 High Energy,,,,,
+Jaecoo,J7,I,2023,0,suv,PHX,,,dashleft,Jaecoo 7|Jeland J7|Lucano L7|Chery Tansuo 06|Chery Fulwin T6|Chery Tiggo 7 High Energy,,,,,
 Jaecoo,J8,I,2024,0,suv,PX,,,dashleft,Jaecoo 8|Chery Tiggo 9|Chery Fulwin T10|Jeland J8|Lucano L8,,,,,
-Jaecoo,J5,I,2025,0,suv,PE,,,dashleft,Jaecoo 5|5 EV|Jaecoo E5|Jaecoo J6|Jeland J6|Lucano L5,,,,,
+Jaecoo,J5,I,2025,0,suv,PHE,,,dashleft,Jaecoo 5|5 EV|Jaecoo E5|Jaecoo J6|Jeland J6|Lucano L5,,,,,
 Hongqi,HS5,I,2019,0,suv,P,,,dashleft,,,,,
 Hongqi,H9,I,2020,0,sedan,P,,,dashleft,Senat 900,,,,,
 Hongqi,E-HS9,I,2020,0,suv,E,,,dashleft,EHS9,,,,
@@ -244,8 +244,8 @@ Hongqi,EH7,I,2024,0,sedan,E,,,dashleft,Hongqi Tiangong 07,,,,,
 Maxus,Deliver 9,I,2017,0,van,D,,,dashleft,LDV|V90|Maxus eDeliver 9|LDV Deliver 9|LDV eDeliver 9|Avior V90|Volkswagen Tempest,,,,,
 Maxus,eDeliver 3,I,2020,0,van,E,,,dashleft,LDV|EV30|LDV EV30,,,,,
 Maxus,eDeliver 9,I,2021,0,van,E,,,dashleft,LDV,,,,
-Maxus,Mifa 9,I,2021,0,mpv,E,,,dashleft,LDV,,,,
-Maxus,T60,I,2017,0,pickup,D,,,dashleft,LDV|LDV T60|Maxus Interstellar L/R|Maxus Tornado 60|Maxus Tornado 70 Pro|MG TRQ L|Maxus T90|Chevrolet S10 Max|Chevrolet D-Max|Maxus T60 D20|MG Extender,,,,,
+Maxus,Mifa 9,I,2021,0,mpv,XE,,,dashleft,LDV,,,,
+Maxus,T60,I,2017,0,pickup,D,,,dashleft,LDV|LDV T60|Maxus Interstellar L/R|Maxus Tornado 60|Maxus Tornado 70 Pro|MG TRQ L|Chevrolet S10 Max|Chevrolet D-Max|Maxus T60 D20|MG Extender,,,,,
 Maxus,T90 EV,I,2022,0,pickup,E,,,dashleft,LDV|eT60|LDV eT60,,,,,
 Xiaomi,SU7,I,2024,0,sedan,E,,,dashleft,,,,,
 Xiaomi,YU7,I,2025,0,suv,E,,,dashleft,,,,,
@@ -257,7 +257,7 @@ Li Auto,MEGA,I,2024,0,mpv,E,,,dashleft,Li MEGA|Lixiang|Lixiang Mega,,,,,
 Aito,M5,I,2022,0,suv,XE,,,dashleft,Seres|Huawei|AITO M5 Ultra|Seres 5|Seres M5|Eres HM5|NWONE,,,,,
 Aito,M7,I,2022,0,suv,XE,,,dashleft,Seres|Huawei|Seres 7|Seres M7,,,,,
 Aito,M9,I,2023,0,suv,XE,,,dashleft,Seres|Huawei|AITO 9,,,,,
-Voyah,Free,I,2021,0,suv,XE,,,dashleft,Dongfeng|Rabdan One,,,,,
+Voyah,Free,I,2021,2025,suv,XE,,,dashleft,Dongfeng|Rabdan One,,,,,
 Voyah,Dreamer,I,2022,0,mpv,XE,,,dashleft,Dongfeng|Dream|Voyah Dream/Dreamer 9|Rabdan Seven,,,,,
 Voyah,Courage,I,2024,0,suv,E,,,dashleft,Dongfeng|Voyah Zhiyin,,,,,
 Avatr,11,I,2022,0,suv,XE,,,dashleft,Changan|Avatr E11,,,,,
@@ -291,13 +291,13 @@ Hyundai,Entourage,I,2006,2009,mpv,P,,,,,,,,
 Kia,Sonet,QY,2020,0,suv,PD,,,,,,,,,OBDb Kia-Sonet
 Kia,Tasman,TK,2025,0,pickup,PD,,,,,,,,,OBDb Kia-Tasman
 GAC,Aion V,II,2024,0,suv,E,,,,Aion,,,,,OBDb GAC-Aion-V
-Maxus,Deliver 7,I,2024,0,van,D,,,,,,,,,NZTA MVR 2026-03 model years 2024 to 2026
+Maxus,Deliver 7,I,2024,0,van,DE,,,,Maxus eDeliver 7|LDV Deliver 7|LDV eDeliver 7,,,,,NZTA MVR 2026-03 model years 2024 to 2026; RDW MAXUS EDELIVER 7 from 2024 n=235
 Maxus,EV80,I,2017,2020,van,E,,,,LDV EV80,,,,,NZTA MVR 2026-03 model years 2018 to 2020
 Maxus,V80,I,2011,2022,van,D,,,,LDV V80,,,,,NZTA MVR 2026-03 model years 2013 to 2022
 Maxus,D90,I,2017,0,suv,PD,,,,LDV D90,,,,,NZTA MVR 2026-03 model years 2017 to 2026
-Maxus,Terron 9,I,2025,0,pickup,D,,,,,,,,,NZTA MVR 2026-03 model years 2025 to 2026
-Maxus,Euniq 5,I,2020,2023,mpv,E,,,,,,,,,Traficom 2026 first registrations 2020 to 2023
-Maxus,eUniq 6,I,2020,2023,suv,E,,,,Euniq 6,,,,,Traficom 2026 first registrations 2020 to 2023
+Maxus,Terron 9,I,2024,0,pickup,DE,,,,Maxus eTerron 9|LDV Terron 9|LDV eTerron 9|Maxus Interstellar X,,,,,NZTA MVR 2026-03 model years 2025 to 2026; RDW e4*2018/858*00209 from 2024-10 (electric)
+Maxus,Euniq 5,I,2020,2023,mpv,E,,,,eUniq 5|EG50,,,,,Traficom 2026 first registrations 2020 to 2023
+Maxus,eUniq 6,I,2020,2023,suv,XE,,,,Euniq 6,,,,,Traficom 2026 first registrations 2020 to 2023
 BYD,Shark 6,I,2024,0,pickup,X,,,,,,,,,NZTA MVR 2026-03 VIN LPE19W2A
 BYD,Sealion 5,I,2025,0,suv,X,,,,,,,,,NZTA MVR 2026-03 VIN LC0C74C4
 BYD,Sealion 8,I,2025,0,suv,X,,,,,,,,,NZTA MVR 2026-03 VIN LGXCD4C4
