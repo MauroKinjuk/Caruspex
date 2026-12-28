@@ -678,6 +678,210 @@ fn values_that_were_impossible_on_recorded_answers_are_corrected() {
     assert!(!high_voltage(2010) && !high_voltage(2018) && high_voltage(2023));
 }
 
+/// Name, unit and value of what a repository reads at the start of an answer.
+fn unit_and_value(repo: &str, request: &str, name: &str, data: &str) -> (String, Option<f64>) {
+    let _lang = language(Language::English);
+    let pid = obdb_packs()
+        .iter()
+        .filter(|p| p.repo == repo)
+        .flat_map(|p| obdb_pack_pids(&p.id))
+        .find(|p| p.request == request && plain_name(&p.name) == name)
+        .unwrap_or_else(|| panic!("{repo} has no {request} {name}"));
+    let value = TorqueEquation::new(&pid.equation)
+        .evaluate(&hex(data))
+        .unwrap();
+    (
+        pid.unit.clone(),
+        (!pid.no_value.covers(value)).then_some(value),
+    )
+}
+
+#[test]
+fn units_that_were_missing_or_wrong_are_corrected() {
+    // The second half of REPO_FIXES in tools/gen_obdb.py, with the proof there.
+    // The answers are recorded ones where OBDb has any.
+    let toyota = "61002201ad1b4135567b0aec0003d700297a285129040006005d33f4";
+    for (repo, request, name, data, unit, expected) in [
+        (
+            "Toyota-Camry-Hybrid",
+            "221819",
+            "Hybrid battery block 1 average voltage",
+            "BD0B",
+            "V",
+            Some(3.692),
+        ),
+        (
+            "Audi-Q4-e-tron",
+            "2215D6",
+            "Power efficiency",
+            "C8",
+            "%",
+            Some(95.0),
+        ),
+        (
+            "Ford-Bronco",
+            "22DD01",
+            "Transmission odometer",
+            "012EE6",
+            "km",
+            Some(77542.0),
+        ),
+        (
+            "Audi-S4",
+            "22137A",
+            "Ignition angle current cylinder",
+            "59",
+            "°",
+            Some(-2.25),
+        ),
+        (
+            "Audi-TT",
+            "221800",
+            "Front left wheel speed",
+            "01F4",
+            "km/h",
+            Some(50.0),
+        ),
+        (
+            "Dacia-Sandero",
+            "22240D",
+            "Inlet air temperature",
+            "0B54",
+            "°C",
+            Some(17.0),
+        ),
+        (
+            "Ford-F-350",
+            "221674",
+            "Transmission fluid temperature, variant 2",
+            "0441",
+            "°F",
+            Some(136.125),
+        ),
+        (
+            "BMW-3-Series",
+            "22D12A",
+            "Trip average consumption since reset",
+            "00B9",
+            "kWh/100 km",
+            Some(18.5),
+        ),
+        (
+            "Mazda-CX-60",
+            "2261B1",
+            "Fuel level",
+            "64",
+            "%",
+            Some(100.0),
+        ),
+        ("Mazda-CX-5", "2261B1", "Fuel level", "37", "l", Some(55.0)),
+        (
+            "Lexus-IS",
+            "2210CD",
+            "Low fuel pressure sensor",
+            "8F3C",
+            "kPa",
+            Some(390.05),
+        ),
+        (
+            "Dacia-Duster",
+            "222850",
+            "Richness correction, operating",
+            "8000",
+            "",
+            Some(0.999989),
+        ),
+        (
+            "Audi-Q8",
+            "221E3D",
+            "HV battery current",
+            "0245FE",
+            "A",
+            Some(-10.26),
+        ),
+        ("Lexus-GX", "2101", "Coolant temp", toyota, "°C", Some(83.0)),
+        (
+            "Lexus-GX",
+            "2101",
+            "Engine speed",
+            toyota,
+            "1/min",
+            Some(699.0),
+        ),
+        (
+            "Lexus-GX",
+            "2101",
+            "Mass air flow",
+            toyota,
+            "g/s",
+            Some(4.29),
+        ),
+        (
+            "Lexus-GX-460",
+            "2101",
+            "Battery voltage",
+            toyota,
+            "V",
+            Some(13.3),
+        ),
+    ] {
+        let (shown, value) = unit_and_value(repo, request, name, data);
+        assert_eq!(shown, unit, "{repo} {request} {name}");
+        match (value, expected) {
+            (Some(v), Some(e)) => assert!((v - e).abs() < 1e-3, "{repo} {name}: {v}, not {e}"),
+            (v, e) => assert_eq!(v, e, "{repo} {request} {name}"),
+        }
+    }
+
+    // Answers of 25 and 27 bytes, where every value would sit at the wrong place.
+    let engine_data = |repo: &str, year: i32| {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == repo && p.covers(year))
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .any(|p| p.header == "7E0" && p.request == "2101")
+    };
+    assert!(!engine_data("Toyota-Hiace", 2015) && !engine_data("Toyota-RAV4-Hybrid", 2017));
+    assert!(!engine_data("Lexus-GX", 2015) && engine_data("Lexus-GX", 2021));
+}
+
+#[test]
+fn a_value_far_beyond_its_limits_is_no_value() {
+    // OBDb shows the limit there: 255 km/h, 100 A, 300 °C (far_beyond in tools/gen_obdb.py).
+    let speed = "Front right wheel speed";
+    let read = |repo: &str, request: &str, name: &str, data: &str| {
+        unit_and_value(repo, request, name, data).1
+    };
+    assert_eq!(read("Audi-A3", "221001", speed, "01F4"), Some(50.0));
+    assert_eq!(read("Audi-A3", "221001", speed, "2000"), None);
+    // A limit that is a little too narrow does not hide the value or bend it.
+    let torque = "Actual engine percent torque";
+    assert_eq!(read("Ford-F-250", "22F462", torque, "E7"), Some(106.0));
+    // Nothing in a car is at -48 °C or hotter than 1400 °C.
+    let coolant = "Coolant temperature, maximum value";
+    assert_eq!(read("Seat-Leon", "221511", coolant, "00"), None);
+    assert_eq!(read("Seat-Leon", "221511", coolant, "BE"), Some(94.5));
+    let radiator = "Coolant temperature at radiator outlet";
+    assert_eq!(read("Audi-S4", "221135", radiator, "F3ED"), None);
+
+    // Values that recorded answers refute are gone, whatever the model.
+    for (header, request, unit) in [
+        ("7E0", "221340", "Nm"),
+        ("7D2", "221802", "A"),
+        ("7E0", "22F46B", "°C"),
+        ("7E1", "22117A", "%"),
+        ("7E1", "225034", "bar"),
+    ] {
+        assert!(
+            !obdb_packs()
+                .iter()
+                .flat_map(|p| obdb_pack_pids(&p.id))
+                .any(|p| p.header == header && p.request == request && p.unit == unit),
+            "{header} {request}"
+        );
+    }
+}
+
 #[test]
 fn packs_have_titles_categories_and_a_search() {
     let pack = obdb_packs()

@@ -9,8 +9,8 @@ Written by `tools/coverage.py` from the files in the repo, do not edit by hand. 
 | Generations | 8,328 |
 | Generations built in 2024 or later | 2,069 |
 | Model years (generation times build year, up to 2027) | 64,149 |
-| OBDb: cars with values | 643 |
-| OBDb: values | 185,812 |
+| OBDb: cars with values | 653 |
+| OBDb: values | 202,653 |
 
 ## Overview
 
@@ -21,7 +21,7 @@ Share of generations for which something is there. "Weighted" counts each genera
 | Generation from the VIN | 43% | 40% | 99% | 100% | 6699 |
 | Dimensions | 19% | 28% | 90% | 44% | 8328 |
 | Engine codes | 1% | 0% | 17% | 3% | 7728 |
-| OBDb values | 23% | 22% | 75% | 93% | 5221 |
+| OBDb values | 24% | 23% | 78% | 93% | 5221 |
 | Control units | 53% | 46% | 97% | 100% | 4365 |
 | Maker codes | 53% | 42% | 76% | 100% | 5221 |
 | OBD socket | 15% | 13% | 65% | 57% | 5221 |
@@ -113,81 +113,81 @@ Benefit = share on the road (Europe plus USA, per 1,000) times weight of the mis
 | 3 | Opel Corsa E | 2014 to 2019 | 5.6 | 0.0 | Engine codes, OBDb values, Maker codes | 33.5 |
 | 4 | Citroën C1 I | 2005 to 2014 | 4.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 32.1 |
 | 5 | Opel Corsa F | from 2019 | 5.4 | 0.0 | Engine codes, OBDb values partly, Maker codes, OBD socket partly | 30.8 |
-| 6 | Mercedes-Benz Sprinter W907 | from 2018 | 4.4 | 0.6 | Engine codes, OBDb values | 30.1 |
-| 7 | Nissan Altima L33 | 2013 to 2018 | 0.0 | 10.8 | Dimensions, Engine codes, OBD socket partly | 27.1 |
-| 8 | Chevrolet Equinox III | 2018 to 2024 | 0.0 | 7.2 | Dimensions, Engine codes, OBD socket partly | 27.0 |
-| 9 | Chevrolet Malibu IX | 2016 to 2025 | 0.0 | 6.4 | Dimensions, Engine codes, OBDb values partly, OBD socket partly | 26.8 |
-| 10 | Renault Master III | 2010 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 25.4 |
-| 11 | Toyota Camry XV50 | 2011 to 2017 | 0.0 | 10.1 | Dimensions, Engine codes, OBD socket partly | 25.2 |
-| 12 | Opel Mokka A | 2012 to 2019 | 3.8 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 25.0 |
-| 13 | Peugeot 108 I | 2014 to 2021 | 3.5 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 24.2 |
-| 14 | Opel Astra K | 2015 to 2021 | 4.0 | 0.0 | Engine codes, OBDb values, Maker codes | 24.0 |
-| 15 | Dodge Ram III | 2002 to 2008 | 0.1 | 4.2 | Dimensions, Engine codes, OBDb values, OBD socket partly | 23.7 |
-| 16 | Opel Vivaro C | from 2019 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.4 |
-| 17 | Peugeot 208 II | from 2019 | 3.9 | 0.0 | Engine codes, Maker codes, OBD socket | 23.4 |
-| 18 | Opel Crossland I | from 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.3 |
-| 19 | Renault Trafic III | from 2014 | 3.8 | 0.0 | Engine codes, Maker codes, OBD socket | 23.1 |
-| 20 | Lynk & Co 01 I | from 2017 | 1.6 | 0.0 | Engine codes, OBDb values, Control units, Maker codes, OBD socket partly | 22.9 |
-| 21 | Toyota Camry XV70 | 2017 to 2024 | 0.0 | 10.1 | Engine codes, OBD socket partly | 22.8 |
-| 22 | Peugeot 107 I | 2005 to 2014 | 5.7 | 0.0 | Engine codes, Maker codes, OBD socket | 22.8 |
-| 23 | Citroën C3 III | 2016 to 2024 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 22.5 |
-| 24 | Chevrolet Silverado K2XX | 2014 to 2018 | 0.0 | 8.7 | Dimensions, Engine codes, OBD socket partly | 21.9 |
-| 25 | Peugeot Boxer II | from 2006 | 1.8 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 21.7 |
-| 26 | Opel Astra J | 2009 to 2018 | 4.3 | 0.0 | OBDb values, Maker codes | 21.7 |
-| 27 | Nissan Rogue T32 | 2014 to 2020 | 0.0 | 8.5 | Dimensions, Engine codes, OBD socket partly | 21.4 |
-| 28 | Peugeot 2008 II | from 2019 | 3.5 | 0.0 | Engine codes, Maker codes, OBD socket | 20.8 |
-| 29 | Opel Grandland I | 2017 to 2024 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 20.5 |
-| 30 | Peugeot Expert III | from 2016 | 1.9 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 20.4 |
-| 31 | Mini Mini F56 | 2014 to 2024 | 7.1 | 0.5 | Dimensions partly, Engine codes | 19.8 |
-| 32 | Renault Captur II | from 2019 | 3.2 | 0.0 | Engine codes, Maker codes, OBD socket | 19.1 |
-| 33 | Ford F-150 XIII | 2015 to 2020 | 0.0 | 9.3 | Dimensions, Engine codes | 18.7 |
-| 34 | Mercedes-Benz V-Klasse W447 | from 2014 | 3.9 | 0.4 | Engine codes, OBDb values partly, OBD socket partly | 18.2 |
-| 35 | Volvo XC40 I | from 2017 | 5.8 | 0.3 | Engine codes, OBD socket | 18.2 |
-| 36 | Ram 1500 IV | 2009 to 2024 | 0.2 | 7.8 | Engine codes, OBD socket partly | 18.1 |
-| 37 | Chevrolet Silverado T1XX | from 2019 | 0.0 | 8.0 | Engine codes, OBD socket partly | 18.1 |
-| 38 | Nissan Altima L34 | from 2019 | 0.0 | 4.8 | Dimensions, Engine codes, OBD socket partly | 18.0 |
-| 39 | Renault Captur I | 2013 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes, OBD socket | 17.7 |
-| 40 | Ford F-150 XII | 2009 to 2014 | 0.0 | 7.0 | Dimensions, Engine codes, OBD socket partly | 17.6 |
-| 41 | Ford Explorer V | 2011 to 2019 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.3 |
-| 42 | Toyota Camry XV40 | 2006 to 2011 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.2 |
-| 43 | Toyota 4Runner N280 | 2009 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.6 |
-| 44 | Ford Escape III | 2013 to 2019 | 0.0 | 6.6 | Dimensions, Engine codes, OBD socket partly | 16.6 |
-| 45 | Kia Forte BD | 2018 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.5 |
-| 46 | Citroën C1 II | 2014 to 2022 | 2.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 16.4 |
-| 47 | Toyota Aygo X AB70 | from 2022 | 2.4 | 0.0 | Engine codes, OBDb values, OBD socket partly | 16.4 |
-| 48 | Chevrolet Silverado GMT900 | 2007 to 2013 | 0.0 | 6.5 | Dimensions, Engine codes, OBD socket partly | 16.4 |
-| 49 | Suzuki Alto GF | 2009 to 2014 | 2.2 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 16.3 |
-| 50 | Citroën Jumper II | from 2006 | 1.3 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 16.0 |
-| 51 | Opel Combo E | from 2018 | 1.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 16.0 |
-| 52 | Dodge Charger VII | 2011 to 2023 | 0.0 | 6.4 | Dimensions, Engine codes, OBD socket partly | 15.9 |
-| 53 | Suzuki Vitara LY | from 2015 | 2.4 | 0.0 | Engine codes, Control units, OBD socket partly | 15.9 |
-| 54 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
-| 55 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
-| 56 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
-| 57 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
-| 58 | Renault Clio V | 2019 to 2025 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
-| 59 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
-| 60 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
-| 61 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
-| 62 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
-| 63 | Citroën Berlingo III | from 2018 | 1.7 | 0.0 | Engine codes, OBDb values, Maker codes | 14.9 |
-| 64 | Nissan Sentra B17 | 2013 to 2019 | 0.0 | 5.9 | Dimensions, Engine codes, OBD socket partly | 14.7 |
-| 65 | Ford Edge II (USA) | 2015 to 2024 | 0.0 | 3.2 | Dimensions, Engine codes, OBD socket | 14.6 |
-| 66 | Ram 1500 V | from 2019 | 0.3 | 6.2 | Engine codes, OBD socket partly | 14.6 |
-| 67 | Opel Insignia A | 2008 to 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes | 14.2 |
-| 68 | Mitsubishi Space Star A00 | from 2012 | 1.4 | 0.7 | Engine codes, OBDb values, OBD socket partly | 14.2 |
-| 69 | Peugeot 206 I | 1998 to 2012 | 2.2 | 0.0 | Dimensions partly, Engine codes, OBDb values, Maker codes | 14.2 |
-| 70 | Mercedes-Benz Sprinter W906 | 2006 to 2018 | 3.2 | 0.3 | Engine codes, OBDb values | 14.0 |
-| 71 | Opel Karl I | 2015 to 2019 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 14.0 |
-| 72 | Iveco Daily VII | from 2019 | 0.8 | 0.0 | Dimensions, Engine codes, OBDb values, Control units, Maker codes, OBD socket | 13.9 |
-| 73 | Ford Focus Mk3 | 2010 to 2018 | 8.6 | 5.2 | Engine codes | 13.8 |
-| 74 | Renault Clio IV | 2012 to 2019 | 4.5 | 0.0 | Maker codes, OBD socket | 13.5 |
-| 75 | Honda Accord IX | 2012 to 2017 | 0.0 | 8.9 | Engine codes, OBD socket partly | 13.4 |
-| 76 | Toyota Tacoma N300 | 2015 to 2023 | 0.0 | 5.3 | Dimensions, Engine codes, OBD socket partly | 13.3 |
-| 77 | Peugeot 208 I | 2012 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes | 13.3 |
-| 78 | Ford Transit Mk8 | from 2013 | 5.1 | 3.8 | Engine codes | 13.3 |
-| 79 | Citroën Jumpy III | from 2016 | 1.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 13.2 |
-| 80 | Citroën Berlingo II | 2008 to 2018 | 2.2 | 0.0 | Engine codes, OBDb values, Maker codes | 13.1 |
+| 6 | Nissan Altima L33 | 2013 to 2018 | 0.0 | 10.8 | Dimensions, Engine codes, OBD socket partly | 27.1 |
+| 7 | Chevrolet Equinox III | 2018 to 2024 | 0.0 | 7.2 | Dimensions, Engine codes, OBD socket partly | 27.0 |
+| 8 | Chevrolet Malibu IX | 2016 to 2025 | 0.0 | 6.4 | Dimensions, Engine codes, OBDb values partly, OBD socket partly | 26.8 |
+| 9 | Renault Master III | 2010 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 25.4 |
+| 10 | Toyota Camry XV50 | 2011 to 2017 | 0.0 | 10.1 | Dimensions, Engine codes, OBD socket partly | 25.2 |
+| 11 | Opel Mokka A | 2012 to 2019 | 3.8 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 25.0 |
+| 12 | Peugeot 108 I | 2014 to 2021 | 3.5 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 24.2 |
+| 13 | Dodge Ram III | 2002 to 2008 | 0.1 | 4.2 | Dimensions, Engine codes, OBDb values, OBD socket partly | 23.7 |
+| 14 | Opel Vivaro C | from 2019 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.4 |
+| 15 | Peugeot 208 II | from 2019 | 3.9 | 0.0 | Engine codes, Maker codes, OBD socket | 23.4 |
+| 16 | Opel Crossland I | from 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.3 |
+| 17 | Renault Trafic III | from 2014 | 3.8 | 0.0 | Engine codes, Maker codes, OBD socket | 23.1 |
+| 18 | Lynk & Co 01 I | from 2017 | 1.6 | 0.0 | Engine codes, OBDb values, Control units, Maker codes, OBD socket partly | 22.9 |
+| 19 | Toyota Camry XV70 | 2017 to 2024 | 0.0 | 10.1 | Engine codes, OBD socket partly | 22.8 |
+| 20 | Peugeot 107 I | 2005 to 2014 | 5.7 | 0.0 | Engine codes, Maker codes, OBD socket | 22.8 |
+| 21 | Citroën C3 III | 2016 to 2024 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 22.5 |
+| 22 | Chevrolet Silverado K2XX | 2014 to 2018 | 0.0 | 8.7 | Dimensions, Engine codes, OBD socket partly | 21.9 |
+| 23 | Peugeot Boxer II | from 2006 | 1.8 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 21.7 |
+| 24 | Nissan Rogue T32 | 2014 to 2020 | 0.0 | 8.5 | Dimensions, Engine codes, OBD socket partly | 21.4 |
+| 25 | Peugeot 2008 II | from 2019 | 3.5 | 0.0 | Engine codes, Maker codes, OBD socket | 20.8 |
+| 26 | Opel Grandland I | 2017 to 2024 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 20.5 |
+| 27 | Peugeot Expert III | from 2016 | 1.9 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 20.4 |
+| 28 | Mini Mini F56 | 2014 to 2024 | 7.1 | 0.5 | Dimensions partly, Engine codes | 19.8 |
+| 29 | Renault Captur II | from 2019 | 3.2 | 0.0 | Engine codes, Maker codes, OBD socket | 19.1 |
+| 30 | Ford F-150 XIII | 2015 to 2020 | 0.0 | 9.3 | Dimensions, Engine codes | 18.7 |
+| 31 | Mercedes-Benz V-Klasse W447 | from 2014 | 3.9 | 0.4 | Engine codes, OBDb values partly, OBD socket partly | 18.2 |
+| 32 | Volvo XC40 I | from 2017 | 5.8 | 0.3 | Engine codes, OBD socket | 18.2 |
+| 33 | Ram 1500 IV | 2009 to 2024 | 0.2 | 7.8 | Engine codes, OBD socket partly | 18.1 |
+| 34 | Chevrolet Silverado T1XX | from 2019 | 0.0 | 8.0 | Engine codes, OBD socket partly | 18.1 |
+| 35 | Nissan Altima L34 | from 2019 | 0.0 | 4.8 | Dimensions, Engine codes, OBD socket partly | 18.0 |
+| 36 | Renault Captur I | 2013 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes, OBD socket | 17.7 |
+| 37 | Ford F-150 XII | 2009 to 2014 | 0.0 | 7.0 | Dimensions, Engine codes, OBD socket partly | 17.6 |
+| 38 | Ford Explorer V | 2011 to 2019 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.3 |
+| 39 | Toyota Camry XV40 | 2006 to 2011 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.2 |
+| 40 | Toyota 4Runner N280 | 2009 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.6 |
+| 41 | Ford Escape III | 2013 to 2019 | 0.0 | 6.6 | Dimensions, Engine codes, OBD socket partly | 16.6 |
+| 42 | Kia Forte BD | 2018 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.5 |
+| 43 | Citroën C1 II | 2014 to 2022 | 2.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 16.4 |
+| 44 | Toyota Aygo X AB70 | from 2022 | 2.4 | 0.0 | Engine codes, OBDb values, OBD socket partly | 16.4 |
+| 45 | Chevrolet Silverado GMT900 | 2007 to 2013 | 0.0 | 6.5 | Dimensions, Engine codes, OBD socket partly | 16.4 |
+| 46 | Suzuki Alto GF | 2009 to 2014 | 2.2 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 16.3 |
+| 47 | Citroën Jumper II | from 2006 | 1.3 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 16.0 |
+| 48 | Opel Combo E | from 2018 | 1.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 16.0 |
+| 49 | Dodge Charger VII | 2011 to 2023 | 0.0 | 6.4 | Dimensions, Engine codes, OBD socket partly | 15.9 |
+| 50 | Suzuki Vitara LY | from 2015 | 2.4 | 0.0 | Engine codes, Control units, OBD socket partly | 15.9 |
+| 51 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
+| 52 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
+| 53 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
+| 54 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
+| 55 | Renault Clio V | 2019 to 2025 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
+| 56 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
+| 57 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
+| 58 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
+| 59 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
+| 60 | Citroën Berlingo III | from 2018 | 1.7 | 0.0 | Engine codes, OBDb values, Maker codes | 14.9 |
+| 61 | Nissan Sentra B17 | 2013 to 2019 | 0.0 | 5.9 | Dimensions, Engine codes, OBD socket partly | 14.7 |
+| 62 | Ford Edge II (USA) | 2015 to 2024 | 0.0 | 3.2 | Dimensions, Engine codes, OBD socket | 14.6 |
+| 63 | Ram 1500 V | from 2019 | 0.3 | 6.2 | Engine codes, OBD socket partly | 14.6 |
+| 64 | Opel Insignia A | 2008 to 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes | 14.2 |
+| 65 | Mitsubishi Space Star A00 | from 2012 | 1.4 | 0.7 | Engine codes, OBDb values, OBD socket partly | 14.2 |
+| 66 | Peugeot 206 I | 1998 to 2012 | 2.2 | 0.0 | Dimensions partly, Engine codes, OBDb values, Maker codes | 14.2 |
+| 67 | Opel Karl I | 2015 to 2019 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 14.0 |
+| 68 | Iveco Daily VII | from 2019 | 0.8 | 0.0 | Dimensions, Engine codes, OBDb values, Control units, Maker codes, OBD socket | 13.9 |
+| 69 | Ford Focus Mk3 | 2010 to 2018 | 8.6 | 5.2 | Engine codes | 13.8 |
+| 70 | Renault Clio IV | 2012 to 2019 | 4.5 | 0.0 | Maker codes, OBD socket | 13.5 |
+| 71 | Honda Accord IX | 2012 to 2017 | 0.0 | 8.9 | Engine codes, OBD socket partly | 13.4 |
+| 72 | Toyota Tacoma N300 | 2015 to 2023 | 0.0 | 5.3 | Dimensions, Engine codes, OBD socket partly | 13.3 |
+| 73 | Peugeot 208 I | 2012 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes | 13.3 |
+| 74 | Ford Transit Mk8 | from 2013 | 5.1 | 3.8 | Engine codes | 13.3 |
+| 75 | Citroën Jumpy III | from 2016 | 1.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 13.2 |
+| 76 | Citroën Berlingo II | 2008 to 2018 | 2.2 | 0.0 | Engine codes, OBDb values, Maker codes | 13.1 |
+| 77 | Chrysler Voyager V | 2008 to 2016 | 0.1 | 2.8 | Engine codes, OBDb values, OBD socket partly | 13.0 |
+| 78 | Hyundai Elantra CN7 | from 2020 | 0.0 | 3.4 | Dimensions, Engine codes, OBD socket partly | 12.9 |
+| 79 | Ford F-150 XI | 2004 to 2008 | 0.0 | 5.1 | Dimensions, Engine codes, OBD socket partly | 12.7 |
+| 80 | Hyundai Elantra AD | 2015 to 2020 | 0.0 | 5.1 | Dimensions, Engine codes, OBD socket partly | 12.7 |
 
 ### Gaps by maker family
 
@@ -296,7 +296,7 @@ Share of generations with data; empty where the question does not apply.
 | Aito | 7 | 2022 to today | 29% | 14% | 0% | 0% | 0% | 0% | 21% | 0.0 |
 | Aiways | 2 | 2019 to today | 0% | 100% |  | 28% | 0% | 0% | 50% | 0.0 |
 | Aixam | 11 | 1992 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Alfa Romeo | 40 | 1950 to today | 53% | 49% | 0% | 11% | 100% | 100% | 0% | 3.0 |
+| Alfa Romeo | 40 | 1950 to today | 53% | 49% | 0% | 21% | 100% | 100% | 0% | 3.0 |
 | Alkè | 1 | 2014 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Alpina | 45 | 1978 to 2025 | 0% | 2% | 0% | 4% | 0% | 0% | 8% | 0.0 |
 | Alpine | 4 | 1991 to today | 25% | 100% | 0% | 0% | 100% | 0% | 0% | 0.1 |
@@ -401,7 +401,7 @@ Share of generations with data; empty where the question does not apply.
 | De La Chapelle | 1 | 1985 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | De Tomaso | 7 | 1964 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Dearcc | 1 | 2017 to 2018 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Deepal | 6 | 2022 to today | 17% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Deepal | 6 | 2022 to today | 17% | 33% | 0% | 17% | 0% | 0% | 0% | 0.0 |
 | DeLorean | 1 | 1981 to 1983 | 0% | 100% | 0% |  |  |  |  | 0.0 |
 | Denza | 14 | 2014 to today | 21% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | DeSoto | 10 | 1934 to 1963 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -449,7 +449,7 @@ Share of generations with data; empty where the question does not apply.
 | Ferrari | 52 | 1948 to today | 72% | 52% | 0% | 0% | 0% | 0% | 0% | 0.3 |
 | Fiat | 115 | 1932 to today | 44% | 31% | 0% | 19% | 100% | 100% | 5% | 24.7 |
 | Fiberfab | 1 | 1966 to 1978 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Fisker | 2 | 2011 to 2024 | 0% | 100% | 0% | 0% | 0% | 0% | 25% | 0.0 |
+| Fisker | 2 | 2011 to 2024 | 0% | 100% | 0% | 50% | 0% | 0% | 25% | 0.0 |
 | FNM | 2 | 1960 to 1974 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Foday | 2 | 2002 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Force | 3 | 1987 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
@@ -612,7 +612,7 @@ Share of generations with data; empty where the question does not apply.
 | Mekong | 1 | 1992 to 1997 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Melex | 2 | 2016 to today | 0% | 50% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Melkus | 2 | 1969 to 2012 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Mercedes-Benz | 159 | 1930 to today | 75% | 44% | 4% | 50% | 100% | 100% | 38% | 69.4 |
+| Mercedes-Benz | 159 | 1930 to today | 75% | 44% | 4% | 52% | 100% | 100% | 38% | 69.4 |
 | Mercury | 82 | 1939 to 2011 | 70% | 1% | 0% | 0% | 100% | 100% | 24% | 2.5 |
 | Merkur | 2 | 1984 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Messerschmitt | 3 | 1953 to 1964 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -651,7 +651,7 @@ Share of generations with data; empty where the question does not apply.
 | Oldsmobile | 69 | 1930 to 2004 | 42% | 5% | 0% | 0% |  | 100% | 18% | 0.4 |
 | Omoda | 4 | 2022 to today | 25% | 50% | 0% | 0% | 0% | 0% | 12% | 0.4 |
 | Onvo | 2 | 2024 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Opel | 120 | 1931 to today | 84% | 44% | 3% | 3% | 100% | 0% | 33% | 70.3 |
+| Opel | 120 | 1931 to today | 84% | 44% | 3% | 9% | 100% | 0% | 33% | 70.3 |
 | ORA | 8 | 2018 to today | 12% | 9% | 0% | 0% | 0% | 0% | 12% | 0.0 |
 | OSCA | 1 | 1960 to 1963 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Otosan | 1 | 1971 to 1991 | 0% | 0% | 0% |  |  |  |  | 0.0 |
@@ -739,7 +739,7 @@ Share of generations with data; empty where the question does not apply.
 | SiTech | 1 | 2018 to 2026 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Škoda | 59 | 1931 to today | 62% | 44% | 5% | 17% | 100% | 100% | 45% | 26.8 |
 | Skywell | 2 | 2015 to today | 50% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Smart | 11 | 1998 to today | 82% | 68% | 0% | 27% | 100% | 100% | 27% | 2.1 |
+| Smart | 11 | 1998 to today | 82% | 68% | 0% | 55% | 100% | 100% | 27% | 2.1 |
 | Solectria | 1 | 1991 to 2004 | 0% | 0% |  |  |  |  |  | 0.0 |
 | Soueast | 6 | 2003 to today | 17% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Sportequipe | 7 | 2023 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
@@ -774,7 +774,7 @@ Share of generations with data; empty where the question does not apply.
 | Tofaş | 6 | 1971 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Togg | 2 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Tommykaira | 1 | 1996 to 2000 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Toyota | 376 | 1955 to today | 37% | 15% | 1% | 42% | 100% | 100% | 21% | 195.1 |
+| Toyota | 376 | 1955 to today | 37% | 15% | 1% | 43% | 100% | 100% | 21% | 195.1 |
 | Trabant | 2 | 1964 to 1991 | 0% | 62% | 0% |  |  |  |  | 0.0 |
 | Tramontana | 1 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Trekka | 1 | 1966 to 1972 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -797,7 +797,7 @@ Share of generations with data; empty where the question does not apply.
 | VinFast | 13 | 2019 to today | 0% | 23% | 0% | 0% | 0% | 0% | 31% | 0.0 |
 | Volga | 5 | 1956 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Volkswagen | 204 | 1938 to today | 49% | 36% | 9% | 41% | 100% | 100% | 28% | 127.5 |
-| Volvo | 66 | 1930 to today | 90% | 55% | 0% | 39% | 100% | 100% | 14% | 32.5 |
+| Volvo | 66 | 1930 to today | 90% | 55% | 0% | 42% | 100% | 100% | 14% | 32.5 |
 | Voyah | 7 | 2021 to today | 29% | 36% | 0% | 0% | 0% | 0% | 21% | 0.0 |
 | VPG | 1 | 2011 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | VUHL | 1 | 2015 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
@@ -1022,10 +1022,10 @@ Share of generations with data; empty where the question does not apply.
 | 159 I | 2005 to 2011 | yes | yes | no | no | yes | yes | no |
 | Brera I | 2005 to 2010 | yes | yes | no | no | yes | yes | no |
 | MiTo I | 2008 to 2018 | yes | yes | no | yes | yes | yes | no |
-| Giulietta 940 | 2010 to 2020 | yes | no | no | no | yes | yes | no |
+| Giulietta 940 | 2010 to 2020 | yes | no | no | yes | yes | yes | no |
 | 4C I | 2013 to 2020 | yes | yes | no | no | yes | yes | no |
 | Giulia 952 | from 2016 | yes | yes | no | yes | yes | yes | no |
-| Stelvio 949 | from 2017 | yes | yes | no | no | yes | yes | no |
+| Stelvio 949 | from 2017 | yes | yes | no | partly | yes | yes | no |
 | Tonale I | from 2022 | yes | yes | no | no | yes | yes | no |
 | Junior I | from 2024 | yes | yes | no | no | yes | yes | no |
 | 1900 I | 1950 to 1959 |  | no | no |  |  |  |  |
@@ -3471,7 +3471,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | S05 I | from 2026 | no | yes | no | no | no | no | no |
-| S07 I | from 2026 | yes | yes |  | no | no | no | no |
+| S07 I | from 2026 | yes | yes |  | yes | no | no | no |
 | G318 I | from 2024 | no | no | no | no | no | no | no |
 | L06 I | from 2025 | no | no | no | no | no | no | no |
 | S09 I | from 2025 | no | no | no | no | no | no | no |
@@ -4397,7 +4397,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Karma I | 2011 to 2012 | no | yes | no | no | no | no | partly |
-| Ocean I | 2022 to 2024 | no | yes |  | no | no | no | no |
+| Ocean I | 2022 to 2024 | no | yes |  | yes | no | no | no |
 
 </details>
 
@@ -8079,9 +8079,9 @@ Share of generations with data; empty where the question does not apply.
 | Vito W638 | 1996 to 2003 | yes | yes | no | partly |  | yes | no |
 | Vito W639 | 2003 to 2014 | yes | yes | no | yes | yes | yes | yes |
 | V-Klasse W447 | from 2014 | yes | yes | no | partly | yes | yes | partly |
-| Sprinter W901 | 1995 to 2006 | yes | no | no | no |  | yes | no |
-| Sprinter W906 | 2006 to 2018 | yes | yes | no | no | yes | yes | yes |
-| Sprinter W907 | from 2018 | yes | yes | no | no | yes | yes | yes |
+| Sprinter W901 | 1995 to 2006 | yes | no | no | partly |  | yes | no |
+| Sprinter W906 | 2006 to 2018 | yes | yes | no | yes | yes | yes | yes |
+| Sprinter W907 | from 2018 | yes | yes | no | yes | yes | yes | yes |
 | Citan W415 | 2012 to 2021 | yes | yes | no | no | yes | yes | partly |
 | Citan W420 | from 2021 | yes | yes | no | no | yes | yes | partly |
 | X-Klasse 470 | 2017 to 2020 | yes | yes | no | no | yes | yes | partly |
@@ -9385,11 +9385,11 @@ Share of generations with data; empty where the question does not apply.
 | Corsa E | 2014 to 2019 | yes | yes | no | no | yes | no | yes |
 | Corsa F | from 2019 | yes | yes | no | partly | yes | no | partly |
 | Astra F | 1991 to 2003 | yes | yes | no | no |  | no | no |
-| Astra G | 1998 to 2009 | yes | yes | no | no | yes | no | yes |
-| Astra H | 2004 to 2014 | yes | yes | yes | no | yes | no | yes |
-| Astra J | 2009 to 2018 | yes | yes | yes | no | yes | no | yes |
-| Astra K | 2015 to 2021 | yes | yes | no | no | yes | no | yes |
-| Astra L | from 2021 | yes | yes | no | no | yes | no | partly |
+| Astra G | 1998 to 2009 | yes | yes | no | partly | yes | no | yes |
+| Astra H | 2004 to 2014 | yes | yes | yes | partly | yes | no | yes |
+| Astra J | 2009 to 2018 | yes | yes | yes | yes | yes | no | yes |
+| Astra K | 2015 to 2021 | yes | yes | no | yes | yes | no | yes |
+| Astra L | from 2021 | yes | yes | no | yes | yes | no | partly |
 | Tigra A | 1994 to 2001 | yes | yes | no | no |  | no | no |
 | Tigra TwinTop B | 2004 to 2009 | yes | yes | no | no | yes | no | no |
 | Zafira A | 1999 to 2005 | yes | partly | no | no |  | no | no |
@@ -10968,11 +10968,11 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | Fortwo 450 | 1998 to 2007 | yes | partly | no | yes |  | yes | no |
 | Roadster 452 | 2003 to 2005 | yes | yes | no | no |  | yes | no |
-| Forfour 454 | 2004 to 2006 | yes | no | no | no |  | yes | no |
+| Forfour 454 | 2004 to 2006 | yes | no | no | yes |  | yes | no |
 | Fortwo 451 | 2007 to 2014 | yes | yes | no | yes | yes | yes | partly |
 | Fortwo 453 | 2014 to 2024 | yes | yes | no | yes | yes | yes | partly |
-| Forfour 453 | 2014 to 2021 | yes | yes | no | no | yes | yes | partly |
-| #1 HX11 | from 2022 | yes | yes |  | no | yes | yes | partly |
+| Forfour 453 | 2014 to 2021 | yes | yes | no | yes | yes | yes | partly |
+| #1 HX11 | from 2022 | yes | yes |  | yes | yes | yes | partly |
 | #3 HC11 | from 2023 | yes | yes |  | no | yes | yes | partly |
 | #5 I | from 2025 | yes | yes | no | no | yes | yes | partly |
 | #2 I | from 2026 | no | no |  | no | yes | yes | no |
@@ -11724,8 +11724,8 @@ Share of generations with data; empty where the question does not apply.
 | Land Cruiser J200 | 2007 to 2021 | yes | partly | no | yes | yes | yes | partly |
 | Land Cruiser J300 | from 2021 | yes | partly | no | yes | yes | yes | partly |
 | Land Cruiser Prado J90 | 1996 to 2002 | yes | no | no | no |  | yes | no |
-| Land Cruiser Prado J120 | 2002 to 2009 | yes | no | no | no | yes | yes | partly |
-| Land Cruiser Prado J150 | 2009 to 2023 | yes | no | no | no | yes | yes | partly |
+| Land Cruiser Prado J120 | 2002 to 2009 | yes | no | no | partly | yes | yes | partly |
+| Land Cruiser Prado J150 | 2009 to 2023 | yes | no | no | yes | yes | yes | partly |
 | Land Cruiser J250 | from 2023 | yes | no | no | yes | yes | yes | partly |
 | Hilux N80 | 1988 to 1997 | yes | no | no | yes |  | yes | no |
 | Hilux N140 | 1997 to 2005 | yes | no | no | yes |  | yes | no |
@@ -12596,7 +12596,7 @@ Share of generations with data; empty where the question does not apply.
 | V50 I | 2004 to 2012 | yes | yes | no | yes | yes | yes | no |
 | V60 I | 2010 to 2018 | yes | yes | no | yes | yes | yes | no |
 | V60 II | from 2018 | yes | yes | no | yes | yes | yes | no |
-| V90 II | 2016 to 2025 | yes | yes | no | no | yes | yes | no |
+| V90 II | 2016 to 2025 | yes | yes | no | yes | yes | yes | no |
 | C40 I | from 2021 | yes | yes |  | no | yes | yes | no |
 | EM90 I | from 2024 | no | no |  | no | yes | yes | no |
 | XC70 (China) III | from 2025 | no | no | no | no | yes | yes | no |

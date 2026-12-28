@@ -88,28 +88,32 @@
      "name": "Front right tire temperature",
      "equation": "SIGNED(Y)",
      "unit": "°C",
-     "expected": -6.0
+     "expected": -6.0,
+     "nullmin": -47.0
     },
     {
      "id": "TLX_TT_FL",
      "name": "Front left tire temperature",
      "equation": "SIGNED(Z)",
      "unit": "°C",
-     "expected": -6.0
+     "expected": -6.0,
+     "nullmin": -47.0
     },
     {
      "id": "TLX_TT_RR",
      "name": "Rear right tire temperature",
      "equation": "SIGNED(AA)",
      "unit": "°C",
-     "expected": -7.0
+     "expected": -7.0,
+     "nullmin": -47.0
     },
     {
      "id": "TLX_TT_RL",
      "name": "Rear left tire temperature",
      "equation": "SIGNED(AB)",
      "unit": "°C",
-     "expected": -5.0
+     "expected": -5.0,
+     "nullmin": -47.0
     }
    ]
   },
@@ -135,9 +139,10 @@
     {
      "id": "TLX_AAT_C",
      "name": "Outside air temperature",
-     "equation": "MAX(((((Q-((Q>4)<4))<8)+R)-BIT((((Q-((Q>4)<4))<8)+R):11)*4096):-40)",
+     "equation": "((((Q-((Q>4)<4))<8)+R)-BIT((((Q-((Q>4)<4))<8)+R):11)*4096)",
      "unit": "°C",
      "expected": null,
+     "nullmin": -40.5,
      "nullmax": 61.0
     }
    ]
@@ -237,7 +242,7 @@
     {
      "id": "BYD_LOWEST_V_CELL_7E7",
      "name": "Lowest voltage cell value",
-     "equation": "MIN(INT16(B:A)/1000:65.53)",
+     "equation": "INT16(B:A)/1000",
      "unit": "V",
      "expected": 3.081
     }
@@ -397,21 +402,24 @@
      "name": "Motor temperature",
      "equation": "SIGNED16(INT16(AA:Z))/100",
      "unit": "°C",
-     "expected": 19.27
+     "expected": 19.27,
+     "nullmin": -47.0
     },
     {
      "id": "IONIQ5_INVERTER_T",
      "name": "Inverter temperature",
      "equation": "SIGNED16(INT16(AC:AB))/100",
      "unit": "°C",
-     "expected": 18.21
+     "expected": 18.21,
+     "nullmin": -47.0
     },
     {
      "id": "IONIQ5_HEAT_SINK_T",
      "name": "Heat sink temperature",
      "equation": "SIGNED16(INT16(BF:BE))/100",
      "unit": "°C",
-     "expected": 16.09
+     "expected": 16.09,
+     "nullmin": -47.0
     }
    ]
   },
@@ -445,9 +453,10 @@
     {
      "id": "IONIQ5_HVBAT_CP_DUTY_CYCLE",
      "name": "Control pilot duty cycle",
-     "equation": "MIN(INT16(H:I)/10:100)",
+     "equation": "INT16(H:I)/10",
      "unit": "%",
-     "expected": 25.4
+     "expected": 25.4,
+     "nullmax": 125.0
     },
     {
      "id": "IONIQ5_HVBAT_PD_VOLTAGE",
@@ -468,9 +477,10 @@
     {
      "id": "IONIQ5_HVBAT_SOC_VCMS",
      "name": "High voltage battery, state of charge",
-     "equation": "MIN(P/2:100)",
+     "equation": "P/2",
      "unit": "%",
-     "expected": 79.0
+     "expected": 79.0,
+     "nullmax": 125.0
     },
     {
      "id": "IONIQ5_HVBAT_TARGET_VOLT",
@@ -594,9 +604,10 @@
     {
      "id": "IONIQ5_HVBAT_SOC",
      "name": "HV battery charge, dashboard",
-     "equation": "MIN(E/2:100)",
+     "equation": "E/2",
      "unit": "%",
-     "expected": 23.0
+     "expected": 23.0,
+     "nullmax": 125.0
     },
     {
      "id": "IONIQ5_HV_CHARGING",
@@ -636,58 +647,73 @@
     {
      "id": "IONIQ5_BATTERY_DC_VOLTAGE",
      "name": "Battery DC voltage",
-     "equation": "MIN(INT16(M:N)/10:1000)",
+     "equation": "INT16(M:N)/10",
      "unit": "V",
-     "expected": 675.9
+     "expected": 675.9,
+     "nullmax": 1250.0
     },
     {
      "id": "IONIQ5_BATTERY_MAX_T",
      "name": "Battery max temperature",
-     "equation": "MAX(MIN(SIGNED(O):80):-40)",
+     "equation": "SIGNED(O)",
      "unit": "°C",
-     "expected": 27.0
+     "expected": 27.0,
+     "nullmin": -40.5,
+     "nullmax": 110.0
     },
     {
      "id": "IONIQ5_BATTERY_MIN_T",
      "name": "Battery min temperature",
-     "equation": "MAX(MIN(SIGNED(P):80):-40)",
+     "equation": "SIGNED(P)",
      "unit": "°C",
-     "expected": 25.0
+     "expected": 25.0,
+     "nullmin": -40.5,
+     "nullmax": 110.0
     },
     {
      "id": "IONIQ5_BATTERY_PACK_B01",
      "name": "Battery pack B01",
-     "equation": "MAX(MIN(SIGNED(Q):80):-40)",
+     "equation": "SIGNED(Q)",
      "unit": "°C",
-     "expected": 27.0
+     "expected": 27.0,
+     "nullmin": -40.5,
+     "nullmax": 110.0
     },
     {
      "id": "IONIQ5_BATTERY_PACK_B02",
      "name": "Battery pack B02",
-     "equation": "MAX(MIN(SIGNED(R):80):-40)",
+     "equation": "SIGNED(R)",
      "unit": "°C",
-     "expected": 26.0
+     "expected": 26.0,
+     "nullmin": -40.5,
+     "nullmax": 110.0
     },
     {
      "id": "IONIQ5_BATTERY_PACK_B03",
      "name": "Battery pack B03",
-     "equation": "MAX(MIN(SIGNED(S):80):-40)",
+     "equation": "SIGNED(S)",
      "unit": "°C",
-     "expected": 25.0
+     "expected": 25.0,
+     "nullmin": -40.5,
+     "nullmax": 110.0
     },
     {
      "id": "IONIQ5_BATTERY_PACK_B04",
      "name": "Battery pack B04",
-     "equation": "MAX(MIN(SIGNED(T):80):-40)",
+     "equation": "SIGNED(T)",
      "unit": "°C",
-     "expected": 27.0
+     "expected": 27.0,
+     "nullmin": -40.5,
+     "nullmax": 110.0
     },
     {
      "id": "IONIQ5_BATTERY_PACK_B05",
      "name": "Battery pack B05",
-     "equation": "MAX(MIN(SIGNED(U):80):-40)",
+     "equation": "SIGNED(U)",
      "unit": "°C",
-     "expected": 27.0
+     "expected": 27.0,
+     "nullmin": -40.5,
+     "nullmax": 110.0
     },
     {
      "id": "IONIQ5_BATTERY_INLET_T",
@@ -699,9 +725,11 @@
     {
      "id": "IONIQ5_MAXIMUM_CELL_VOLTAGE",
      "name": "Maximum cell voltage",
-     "equation": "MAX(MIN(X/50:4.2):2.8)",
+     "equation": "X/50",
      "unit": "V",
-     "expected": 3.52
+     "expected": 3.52,
+     "nullmin": 2.45,
+     "nullmax": 4.55
     },
     {
      "id": "IONIQ5_MAXIMUM_CELL_VOLTAGE_NO",
@@ -713,9 +741,11 @@
     {
      "id": "IONIQ5_MINIMUM_CELL_VOLTAGE",
      "name": "Minimum cell voltage",
-     "equation": "MAX(MIN(Z/50:4.2):2.8)",
+     "equation": "Z/50",
      "unit": "V",
-     "expected": 3.5
+     "expected": 3.5,
+     "nullmin": 2.45,
+     "nullmax": 4.55
     },
     {
      "id": "IONIQ5_MINIMUM_CELL_VOLTAGE_NO",
@@ -727,23 +757,27 @@
     {
      "id": "IONIQ5_BATTERY_FAN_STATUS",
      "name": "Battery fan status",
-     "equation": "MIN(AB:9)",
+     "equation": "AB",
      "unit": "",
-     "expected": 0.0
+     "expected": 0.0,
+     "nullmax": 11.25
     },
     {
      "id": "IONIQ5_BATTERY_FAN_FEEDBACK",
      "name": "Battery fan feedback",
-     "equation": "MIN(AC:120)",
+     "equation": "AC",
      "unit": "Hz",
-     "expected": 0.0
+     "expected": 0.0,
+     "nullmax": 150.0
     },
     {
      "id": "IONIQ5_AUXILLARY_BATTERY_VOLTAGE",
      "name": "Auxiliary battery voltage",
-     "equation": "MAX(MIN(AD/10:14.6):11)",
+     "equation": "AD/10",
      "unit": "V",
-     "expected": 13.4
+     "expected": 13.4,
+     "nullmin": 10.1,
+     "nullmax": 15.5
     },
     {
      "id": "IONIQ5_CUMULATIVE_CHARGE_CURRENT",
@@ -790,7 +824,7 @@
     {
      "id": "IONIQ5_INVERTER_CAPACITOR_VOLTAGE",
      "name": "Inverter capacitor voltage",
-     "equation": "MIN(INT16(AZ:BA):1000)",
+     "equation": "INT16(AZ:BA)",
      "unit": "V",
      "expected": 672.0,
      "nullmax": 1000.0
@@ -812,9 +846,10 @@
     {
      "id": "IONIQ5_ISOLATION_RESISTANCE",
      "name": "Isolation resistance",
-     "equation": "MIN(INT16(BF:BG):3000)",
+     "equation": "INT16(BF:BG)",
      "unit": "kΩ",
-     "expected": 3000.0
+     "expected": 3000.0,
+     "nullmax": 3750.0
     }
    ]
   },
@@ -869,9 +904,10 @@
     {
      "id": "ZOE_PLUG",
      "name": "Charge plug present",
-     "equation": "MIN((A-((A>4)<4)):1)",
+     "equation": "(A-((A>4)<4))",
      "unit": "",
-     "expected": 0.0
+     "expected": 0.0,
+     "nullmax": 1.25
     }
    ]
   },
@@ -1167,16 +1203,18 @@
     {
      "id": "X5_HVBAT_CT_MIN",
      "name": "HV battery cell temperature, min",
-     "equation": "MAX(SIGNED16(INT16(A:B))/100:-327.67)",
+     "equation": "SIGNED16(INT16(A:B))/100",
      "unit": "°C",
-     "expected": 22.98
+     "expected": 22.98,
+     "nullmin": -47.0
     },
     {
      "id": "X5_HVBAT_CT_MAX",
      "name": "HV battery cell temperature, max",
-     "equation": "MAX(SIGNED16(INT16(C:D))/100:-327.67)",
+     "equation": "SIGNED16(INT16(C:D))/100",
      "unit": "°C",
-     "expected": 23.98
+     "expected": 23.98,
+     "nullmin": -47.0
     }
    ]
   },
@@ -1195,10 +1233,10 @@
     {
      "id": "3SERIES_EOT_DME_K",
      "name": "Engine oil temperature",
-     "equation": "MIN(INT16(A:B)/100-273.15:382.2)",
+     "equation": "INT16(A:B)/100-273.15",
      "unit": "°C",
      "expected": null,
-     "nullmin": -200.0
+     "nullmin": -47.0
     }
    ]
   },
@@ -1217,10 +1255,11 @@
     {
      "id": "SUPRA_EOT",
      "name": "Engine oil temperature",
-     "equation": "MAX(MIN(SIGNED16(INT16(A:B))-48:250):-49)",
+     "equation": "SIGNED16(INT16(A:B))-48",
      "unit": "°C",
      "expected": null,
-     "nullmin": -49.0
+     "nullmin": -47.0,
+     "nullmax": 324.75
     }
    ]
   },
@@ -1239,9 +1278,10 @@
     {
      "id": "SUPRA_VSS",
      "name": "Vehicle speed",
-     "equation": "MIN(INT16(A:B)/10:255)",
+     "equation": "INT16(A:B)/10",
      "unit": "km/h",
-     "expected": 156.4
+     "expected": 156.4,
+     "nullmax": 318.75
     }
    ]
   },
@@ -1261,37 +1301,42 @@
     {
      "id": "RAV4_TT_1",
      "name": "Front left tire temperature",
-     "equation": "MIN(A-40:150)",
+     "equation": "A-40",
      "unit": "°C",
-     "expected": 3.0
+     "expected": 3.0,
+     "nullmax": 197.5
     },
     {
      "id": "RAV4_TT_2",
      "name": "Front right tire temperature",
-     "equation": "MIN(B-40:150)",
+     "equation": "B-40",
      "unit": "°C",
-     "expected": 4.0
+     "expected": 4.0,
+     "nullmax": 197.5
     },
     {
      "id": "RAV4_TT_3",
      "name": "Rear left tire temperature",
-     "equation": "MIN(C-40:150)",
+     "equation": "C-40",
      "unit": "°C",
-     "expected": 7.0
+     "expected": 7.0,
+     "nullmax": 197.5
     },
     {
      "id": "RAV4_TT_4",
      "name": "Rear right tire temperature",
-     "equation": "MIN(D-40:150)",
+     "equation": "D-40",
      "unit": "°C",
-     "expected": 6.0
+     "expected": 6.0,
+     "nullmax": 197.5
     },
     {
      "id": "RAV4_TT_5",
      "name": "Spare tire temperature",
-     "equation": "MIN(E-40:150)",
+     "equation": "E-40",
      "unit": "°C",
-     "expected": -40.0
+     "expected": -40.0,
+     "nullmax": 197.5
     }
    ]
   },
@@ -1365,16 +1410,18 @@
     {
      "id": "MG4_HVBAT_CMU01_MINVOLT",
      "name": "HV battery module 01 min voltage",
-     "equation": "MIN(INT16(A:B)*0.0005+1:10)",
+     "equation": "INT16(A:B)*0.0005+1",
      "unit": "V",
-     "expected": 3.706
+     "expected": 3.706,
+     "nullmax": 12.5
     },
     {
      "id": "MG4_HVBAT_CMU01_MAXVOLT",
      "name": "HV battery module 01 max voltage",
-     "equation": "MIN(INT16(C:D)*0.0005+1:10)",
+     "equation": "INT16(C:D)*0.0005+1",
      "unit": "V",
-     "expected": 3.7075
+     "expected": 3.7075,
+     "nullmax": 12.5
     },
     {
      "id": "MG4_HVBAT_CMU01_MINTEMP",
@@ -1406,9 +1453,10 @@
     {
      "id": "MG4_EVCC_CURRENT",
      "name": "Current",
-     "equation": "MIN(INT16(A:B)*0.2-409.6:250)",
+     "equation": "INT16(A:B)*0.2-409.6",
      "unit": "A",
-     "expected": 0.4
+     "expected": 0.4,
+     "nullmax": 414.9
     }
    ]
   }
