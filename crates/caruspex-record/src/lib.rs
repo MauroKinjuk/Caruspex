@@ -32,7 +32,7 @@ pub use fuel_source::{
 };
 pub use json_writer::{JsonWriter, ToJson};
 pub use live_log::{LiveFrame, live_frames};
-pub use mask::mask_private;
+pub use mask::{VIN_KEEP, mask_private, plain_port};
 pub use obdb::{
     BatteryValue, OBDB_KEY_BASE, ObdbPack, ObdbStats, obdb_battery_values, obdb_pack,
     obdb_pack_pids, obdb_packs, obdb_packs_for, obdb_pid, obdb_search, obdb_stats,
@@ -49,7 +49,8 @@ pub use recording::{
     stop_recording, write_recording,
 };
 pub use report::{
-    Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_text, holds_known,
+    Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_shown, clean_text,
+    holds_known,
 };
 pub use session::ExtendedSessions;
 pub use share::{SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording};

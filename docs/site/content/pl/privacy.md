@@ -56,9 +56,9 @@ Aplikacja może użyczyć temu serwerowi swojego połączenia, ale tylko wtedy, 
 
 Nagrania z prawdziwych aut pomagają ulepszać Caruspex dla większej liczby aut. **Udostępnij nagranie** przygotowuje kopię i dokładnie pokazuje, co zostaje, a co znika:
 
-- **Usuwane**: ostatnie cyfry numeru VIN (wszędzie w pliku), nazwa portu i adres Bluetooth lub sieciowy adaptera, godzina.
+- **Usuwane**: ostatnie cyfry numeru VIN (wszędzie w pliku), nazwa portu i adres Bluetooth lub sieciowy adaptera, godzina, numery seryjne i kody warsztatów, numery immobilizera i adaptera.
 - **Nigdy w nagraniu**: twoja lokalizacja i dane użytkownika.
-- **Zostaje**: zapytania i odpowiedzi, typ adaptera, protokół i data. Odpowiedzi mogą zawierać numery seryjne sterowników.
+- **Zostaje**: zapytania i odpowiedzi, typ adaptera, protokół i data. Jeśli producent trzyma numer seryjny we własnym miejscu, może on nadal być w odpowiedzi.
 
 Plik zostaje na twoim komputerze, dopóki sam go nie zapiszesz i nie dołączysz do zgłoszenia na GitHubie. Nic nie jest wysyłane automatycznie.
 

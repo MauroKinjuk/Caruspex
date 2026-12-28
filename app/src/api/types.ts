@@ -1614,6 +1614,8 @@ export interface SharePreview {
   // Every VIN found, as it now reads, the last hiddenDigits characters 0.
   vins: string[];
   vinPlaces: number;
+  // Answers with a serial number, a workshop code or an id that were blanked.
+  idsHidden: number;
   hiddenDigits: number;
   // The port, Bluetooth or network name was removed.
   transportRemoved: boolean;

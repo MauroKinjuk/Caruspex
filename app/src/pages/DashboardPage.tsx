@@ -17,7 +17,7 @@ import { readEverything, useReadAll } from "../state/readAll";
 import { useAllFaults } from "../state/allFaults";
 import { useProMode, useSession } from "../state/session";
 import { ShareDialog } from "../report/ShareDialog";
-import { sessionFacts, shareText } from "../report/share";
+import { sessionFacts } from "../report/share";
 import { useHealthRating } from "./dashboard/useHealthRating";
 import { ReadAllCard } from "./dashboard/ReadAllCard";
 import { WhatToDoCard } from "./dashboard/WhatToDoCard";
@@ -192,7 +192,7 @@ export default function DashboardPage() {
           <GaugeCard connected={connected} />
         </>
       )}
-      {sharing ? <ShareDialog text={shareText(sessionFacts())} onClose={() => setSharing(false)} /> : null}
+      {sharing ? <ShareDialog facts={sessionFacts()} onClose={() => setSharing(false)} /> : null}
     </Page>
   );
 }

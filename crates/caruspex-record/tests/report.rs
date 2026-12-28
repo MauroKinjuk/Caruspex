@@ -4,7 +4,7 @@
 // that what helps to find the problem is still there.
 
 use caruspex_record::{
-    Known, LogView, ProblemReport, REPORT_BYTES, Trace, clean_text, holds_known,
+    Known, LogView, ProblemReport, REPORT_BYTES, Trace, clean_shown, clean_text, holds_known,
 };
 use proptest::prelude::*;
 
@@ -436,6 +436,31 @@ fn the_log_window_stays_readable() {
         ),
     ] {
         assert_eq!(log.line(line), shown);
+    }
+}
+
+#[test]
+fn a_copy_of_the_window_names_no_adapter() {
+    let known = Known {
+        names: &["OBDII von Jakob"],
+        ..Known::default()
+    };
+    for (line, copied) in [
+        (
+            "09:14:05    > 01 0C -> 410C1AF8",
+            "09:14:05    > 01 0C -> 410C1AF8",
+        ),
+        (
+            "09:14:05  Verbinde mit OBDII von Jakob ...",
+            "09:14:05  Verbinde mit <removed> ...",
+        ),
+        (
+            "09:14:05    > ATI -> OBDII von Jakob",
+            "09:14:05    [line hidden]",
+        ),
+        ("Verbunden", "Verbunden"),
+    ] {
+        assert_eq!(clean_shown(line, &known), copied);
     }
 }
 

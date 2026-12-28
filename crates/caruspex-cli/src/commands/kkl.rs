@@ -333,7 +333,7 @@ fn groups_without_address(opt: &Options) -> bool {
 
 fn verbose_log(opt: &Options) -> Option<KLineLog> {
     opt.verbose
-        .then(|| Arc::new(|line: &str| say(&format!("  {}\n", mask_private(line)))) as KLineLog)
+        .then(|| Arc::new(crate::out::verbose_log(opt.include_vin, false)) as KLineLog)
 }
 
 /// `caruspex_cli kkl --port /dev/ttyUSB0 [--scan] [--address 01 [--groups 1,5,115]]`
@@ -593,7 +593,7 @@ mod tests {
         ];
         assert_eq!(
             join_identification(&lines),
-            "8Z0920900F  KOMBI | WAUZZZ8Z01N******"
+            "8Z0920900F  KOMBI | WAUZZZ8Z01*******"
         );
     }
 

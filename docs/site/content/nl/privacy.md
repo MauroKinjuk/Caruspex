@@ -56,9 +56,9 @@ De app kan haar verbinding aan deze server uitlenen, maar alleen als je in de in
 
 Opnames van echte auto's helpen om Caruspex beter te maken voor meer auto's. **Opname delen** maakt een kopie en laat je precies zien wat blijft en wat verdwijnt:
 
-- **Verwijderd**: de laatste cijfers van het VIN (overal in het bestand), de poortnaam en het Bluetooth- of netwerkadres van de adapter, het tijdstip.
+- **Verwijderd**: de laatste cijfers van het VIN (overal in het bestand), de poortnaam en het Bluetooth- of netwerkadres van de adapter, het tijdstip, serienummers en werkplaatscodes, de nummers van de startonderbreker en de adapter.
 - **Nooit in een opname**: je locatie en gebruikersgegevens.
-- **Blijft**: de aanvragen en antwoorden, het adaptertype, het protocol en de datum. De antwoorden kunnen serienummers van regeleenheden bevatten.
+- **Blijft**: de aanvragen en antwoorden, het adaptertype, het protocol en de datum. Bewaart een fabrikant een serienummer op een eigen plek, dan kan het nog in een antwoord staan.
 
 Het bestand blijft op je computer tot je het opslaat en zelf aan een GitHub-issue toevoegt. Er wordt niets automatisch geüpload.
 

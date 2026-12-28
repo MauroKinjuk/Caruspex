@@ -9,7 +9,7 @@ per l'officina.
 - Nell'app: dal garage mentre l'auto è collegata, oppure alla fine di un controllo. Su un computer è un PDF, su un telefono
   una pagina HTML che ogni browser può mostrare e stampare.
 - Da un terminale: `caruspex_cli report --port COM5 report.pdf`
-- Un codice QR può passare una versione breve a un altro telefono.
+- Un codice QR può passare una versione breve a un altro telefono. Del VIN mostra solo marca, modello e anno.
 
 Il rapporto contiene il VIN, perché all'officina serve. Guardalo prima di passarlo ad altri.
 
@@ -29,7 +29,7 @@ tua auto.
 
 | Tolto dalla copia | Resta nella copia |
 |---|---|
-| le ultime cifre del VIN, porta e indirizzo dell'adattatore, l'orario | richieste e risposte, tipo di adattatore, protocollo, data |
+| le ultime cifre del VIN, porta e indirizzo dell'adattatore, l'orario, numeri di serie e codici officina | richieste e risposte, tipo di adattatore, protocollo, data |
 
 Una registrazione si può riprodurre nella pagina **Connetti** o con `--replay <file>`, nell'app e dalla riga di comando.
 

@@ -157,6 +157,9 @@ export function ShareDialog({
                 ? tr("Die letzten %1 Stellen der VIN, an %2 Stellen im Mitschnitt", p.hiddenDigits, p.vinPlaces)
                 : tr("Keine VIN im Mitschnitt gefunden")}
             </li>
+            {p.idsHidden > 0 ? (
+              <li>{tr("Seriennummern, Werkstattcodes und Nummern von Wegfahrsperre und Adapter: %1 Stellen", p.idsHidden)}</li>
+            ) : null}
             <li>{p.transportRemoved ? tr("Anschluss, Bluetooth- oder Netzwerkadresse") : tr("Kein Anschlussname enthalten")}</li>
             <li>{tr("Die Uhrzeit der Aufnahme")}</li>
             <li>{tr("Standort und Nutzerdaten: stehen in Aufnahmen nie drin")}</li>

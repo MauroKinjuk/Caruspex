@@ -11,8 +11,9 @@
 mod text;
 mod trace;
 
+pub(crate) use text::private_places;
 pub use text::{Known, clean_text, holds_known};
-pub use trace::{LogView, Trace};
+pub use trace::{LogView, Trace, clean_shown};
 
 use crate::json_writer::JsonWriter;
 

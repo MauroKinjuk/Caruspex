@@ -56,9 +56,9 @@ L'app può prestare la sua connessione a questo server, ma solo se attivi **L'IA
 
 Le registrazioni di auto vere aiutano a rendere Caruspex migliore per più auto. **Condividi registrazione** prepara una copia e ti mostra esattamente cosa resta e cosa sparisce:
 
-- **Rimosso**: le ultime cifre del VIN (ovunque nel file), il nome della porta e l'indirizzo Bluetooth o di rete dell'adattatore, l'ora del giorno.
+- **Rimosso**: le ultime cifre del VIN (ovunque nel file), il nome della porta e l'indirizzo Bluetooth o di rete dell'adattatore, l'ora del giorno, i numeri di serie e i codici officina, i numeri dell'immobilizzatore e dell'adattatore.
 - **Mai in una registrazione**: la tua posizione e i dati utente.
-- **Resta**: le richieste e le risposte, il tipo di adattatore, il protocollo e la data. Le risposte possono contenere numeri di serie delle centraline.
+- **Resta**: le richieste e le risposte, il tipo di adattatore, il protocollo e la data. Se un costruttore tiene un numero di serie in un posto tutto suo, può ancora comparire in una risposta.
 
 Il file resta sul tuo computer finché non lo salvi e lo alleghi tu stesso a una segnalazione su GitHub. Niente viene caricato automaticamente.
 

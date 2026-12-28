@@ -396,9 +396,14 @@ pub(crate) fn open_log_file(app: &AppHandle, values: &AppSettings) {
     if want && slot.is_none() {
         match OpenOptions::new().create(true).append(true).open(&path) {
             Ok(mut file) => {
+                // Everything as the car said it, so nobody posts it unawares.
                 let header = format!(
-                    "\n=== Caruspex, {} ===\n",
-                    jiff::ZonedDateTime::now().strftime("%d.%m.%Y %H:%M")
+                    "\n=== Caruspex, {} ===\n{}\n",
+                    jiff::ZonedDateTime::now().strftime("%d.%m.%Y %H:%M"),
+                    mw(
+                        "Diese Datei ist nur für dich: Sie enthält alles, auch die Fahrgestellnummer. Zum Weitergeben nimm \"Problem melden\" in der App.",
+                        "This file is for you only: it holds everything, also the VIN. To pass something on, use \"Report a problem\" in the app.",
+                    )
                 );
                 let _ = file.write_all(header.as_bytes());
                 *slot = Some((path, file));
@@ -1354,6 +1359,7 @@ pub(crate) fn share_json(shared: &caruspex_record::SharedRecording) -> Value {
             "created": p.created,
             "vins": p.vins,
             "vinPlaces": p.vin_places,
+            "idsHidden": p.ids_hidden,
             "transportRemoved": p.transport_removed,
             "requests": p.requests.iter().map(|(kind, count)| json!({ "kind": kind, "count": count })).collect::<Vec<_>>(),
             "sample": p.sample,
