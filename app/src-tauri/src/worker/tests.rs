@@ -598,7 +598,7 @@ fn used_car_check_on_the_demo_car() {
 /// A Fiat Doblo as in issue 427: 29-bit addresses, a VIN of spaces, and an
 /// engine that lets the first two questions of a scan pass.
 #[derive(Default)]
-struct BlankVin {
+pub(crate) struct BlankVin {
     answer: Vec<u8>,
     header: String,
     senders: bool,

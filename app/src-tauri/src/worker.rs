@@ -884,7 +884,7 @@ impl Worker {
                 Some(job @ Job::AskedByAi(_)) => self.handle(job),
                 Some(job) => {
                     #[cfg(desktop)]
-                    self.along.working(true);
+                    self.along.working(job.goes_before_ai());
                     self.handle(job);
                     #[cfg(desktop)]
                     self.along.working(false);
