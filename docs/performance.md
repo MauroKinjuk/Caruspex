@@ -336,6 +336,10 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
   keep one formatter per language and form; building one costs about two hundred times as much as using it.
 - **Large data loads on the first visit.** The fault code lexicon fetches and draws its table when it is first
   opened (it was ten thousand elements at start).
+- **Pages built on demand load their code then.** A page marked `onDemand` in `app/src/shell/pages.tsx` is its
+  own chunk; the page before stays on screen until it is there, one frame later (median of 5 cold starts
+  27 to 35 ms from the click instead of 12 to 28 ms). Its styles stay in the sheet of the start: the shared
+  styles come after them, and a sheet loaded later would change the look.
 - **One backend subscription per event name.** `app/src/api/hub.ts` shares one Tauri `listen()` between all
   handlers of an event, so a hundred `useBackendEvent` calls at start are about fifty round trips, not a
   hundred. A handler that throws does not stop the others.
@@ -355,7 +359,7 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 ### Budget in the CI
 
 `python tools/bundle_budget.py` runs after `npm --prefix app run build` in the Checks job. The budgets leave
-room on purpose (entry chunk 900 KB / 300 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 76 KB
+room on purpose (entry chunk 784 KB / 264 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 76 KB
 gzip, any other later chunk 900 KB / 260 KB gzip, the whole build 7.75 MB, no chunk of the demo backend at all)
 and catch a large dependency or data file that slipped into the start or into the app, not a few kilobytes.
 `python tools/bundle_budget.py --demo --dist app/dist-demo` checks the demo build (`npm --prefix app run

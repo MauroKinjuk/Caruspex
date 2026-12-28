@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { CustomRow, GarageCar } from "../api";
 import { garageStore, importGarage, setOwnValues } from "./garage";
-import { cleanOwnValues, isOff, packOff, refOf, switchAll, switchValue } from "./ownValues";
+import { cleanOwnValues, isOff, toOffer, packOff, refOf, switchAll, switchValue } from "./ownValues";
 
 const row = (key: number, name: string, pack = ""): CustomRow => ({ key, name, shortName: name, unit: "%", pack, source: "", request: "2216C1", header: "C410F1" });
 const none = cleanOwnValues(null);
@@ -22,6 +22,12 @@ describe("own values", () => {
     const one = switchValue(off, pack[1]!, true, pack);
     expect(pack.map((r) => isOff(one, r))).toEqual([true, false, true]);
     expect(switchAll(one, pack, true).off).toEqual([]);
+  });
+
+  it("a value of two packs is offered once, but one in use can still be changed", () => {
+    const pack = [row(1, "A", "obdb"), { ...row(2, "B", "obdb"), twin: true }, { ...row(3, "C", "obdb"), twin: true }];
+    expect(toOffer(none, pack).map((r) => r.name)).toEqual(["A"]);
+    expect(toOffer({ ...none, along: [refOf(pack[2]!)] }, pack).map((r) => r.name)).toEqual(["A", "C"]);
   });
 
   it("imported later stays on when all before were switched off", () => {

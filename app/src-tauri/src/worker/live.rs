@@ -201,6 +201,8 @@ impl Worker {
             .zip(readings)
             .filter(|(pid, _)| self.custom_poll_keys.contains(&pid.key))
             .unzip();
+        #[cfg(desktop)]
+        self.keep_custom_for_ai(&readings);
         rows.append(&mut Self::reading_rows(&list, readings).0);
         self.send_polled(rows);
         self.note_car_answers(answered, true);
@@ -388,6 +390,9 @@ impl Worker {
         }
         let before = self.polled_with_sources();
         self.custom_poll_keys = keys;
+        // The next rounds fill it again, without what was left out.
+        #[cfg(desktop)]
+        self.measured.clear();
         self.forget_unread(&before);
         self.leave_unused_sessions();
         self.poll_timer

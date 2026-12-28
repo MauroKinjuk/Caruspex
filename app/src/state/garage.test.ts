@@ -360,6 +360,36 @@ describe("uniform car ids and manual VINs", () => {
   });
 });
 
+describe("the owner says which car this is", () => {
+  const before = { protocol: "1", calid: "CAL-1", cvn: "11111111", pidBitmaps: ["BF9FB910"], ecuAddresses: ["10"], ecuName: "ECM" };
+  const after = { protocol: "1", calid: "CAL-2", cvn: "22222222", pidBitmaps: ["BF9FB911", "80000000"], ecuAddresses: ["10", "18"] };
+
+  // A control unit with new software answers with other numbers. Keeping the
+  // old ones would ask the owner again at every connection.
+  it("takes over what the car answers now", () => {
+    garageStore.set({ cars: [], loaded: true });
+    const id = createManualCar("Van", "", before);
+    updateCarFingerprint(id, after, true);
+    expect(findCar(id)?.fingerprint).toEqual({ ...after, ecuName: "ECM" });
+  });
+
+  it("keeps the stored values when nobody confirmed the car", () => {
+    garageStore.set({ cars: [], loaded: true });
+    const id = createManualCar("Van", "", before);
+    updateCarFingerprint(id, after);
+    expect(findCar(id)?.fingerprint?.calid).toBe("CAL-1");
+  });
+
+  // Joined visits keep the control units in the order they were seen.
+  it("joins the same car of two devices that saw its control units in another order", () => {
+    garageStore.set({ cars: [], loaded: true });
+    const id = createManualCar("Van", "", { ...before, ecuAddresses: ["18", "10"] });
+    const mine = findCar(id)!;
+    importGarage(JSON.stringify({ cars: [{ ...mine, fingerprint: { ...before, ecuAddresses: ["10", "18"] } }] }));
+    expect(garageStore.get().cars).toHaveLength(1);
+  });
+});
+
 describe("two devices, blank manual cars, and adapter replacement", () => {
   const blank = (id: string, name: string, extra: Partial<GarageCar> = {}): GarageCar => ({
     id,

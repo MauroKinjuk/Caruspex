@@ -7,7 +7,7 @@ use caruspex_data::pids::{default_live_pids, find_pid};
 use caruspex_link::Elm327;
 use caruspex_protocols::obd2::DEFAULT_FREEZE_FRAMES;
 use caruspex_protocols::{Fault, LiveValue, Obd2};
-use caruspex_vehicles::catalog::{self, CatalogMatch};
+use caruspex_vehicles::catalog::{self, CatalogMatch, VehicleGeneration};
 use caruspex_vehicles::vin::{VinInfo, decode_vin};
 use serde_json::{Value, json};
 
@@ -58,6 +58,24 @@ impl Car {
             matched,
             brand,
             code_brand,
+        }
+    }
+
+    /// A car that tells no VIN, as the model the person chose in the app.
+    pub(crate) fn picked(model: &'static VehicleGeneration) -> Self {
+        Self {
+            info: VinInfo {
+                brand: model.brand.to_string(),
+                ..VinInfo::default()
+            },
+            matched: CatalogMatch {
+                generation: Some(model),
+                brand: model.brand.to_string(),
+                ..CatalogMatch::default()
+            },
+            brand: model.brand.to_string(),
+            code_brand: catalog::code_brand(model).to_string(),
+            ..Self::default()
         }
     }
 
@@ -151,6 +169,14 @@ pub(crate) fn alarm_question(real: bool, elm: &Elm327, car: &Car) -> Option<Stri
 
 fn identify(car: &Car) -> Value {
     if car.vin.is_empty() {
+        if let Some(g) = car.matched.generation {
+            return json!({
+                "known": true,
+                "brand": car.brand,
+                "catalog": lookup::car_row(g, 0),
+                "note": "The car does not report a VIN. The person chose this model in the app; nothing the car said confirms it.",
+            });
+        }
         return json!({
             "known": false,
             "note": "The car does not report a VIN. Ask the person for brand, model and year, and use find_vehicle.",
@@ -231,7 +257,11 @@ fn read_faults(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
 }
 
 pub(crate) fn value_row(v: &LiveValue) -> Value {
-    let mut row = json!({"pid": format!("{:02X}", v.pid), "name": v.name});
+    let mut row = json!({"name": from_car(&v.name)});
+    // Values of the maker and those the person wrote have none.
+    if v.pid > 0 {
+        row["pid"] = format!("{:02X}", v.pid).into();
+    }
     if v.text.is_empty() {
         row["value"] = json!((v.value * 100.0).round() / 100.0);
         row["unit"] = v.unit.clone().into();
