@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use caruspex_record::{Known, LogView, ProblemReport, Trace};
+use caruspex_record::{Known, LogView, ProblemReport, Trace, clean_shown, plain_port};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Manager, State};
@@ -340,20 +340,89 @@ fn names_of(job: &Job) -> Vec<String> {
     }
 }
 
+/// What the owner calls the car, unless it is only what the catalogue calls
+/// it: "Golf" must not be cut out of a report about a Golf.
+fn own_name(car: &crate::garage::GarageCar) -> Option<&str> {
+    let words = |text: &str| -> Vec<String> {
+        text.split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_lowercase)
+            .collect()
+    };
+    let catalogue = words(&format!("{} {}", car.description, car.model));
+    words(&car.name)
+        .iter()
+        .any(|w| !catalogue.contains(w))
+        .then_some(car.name.as_str())
+}
+
 /// The names this computer knows that must not get into a report.
 fn names_in(cars: &[crate::garage::GarageCar], last_port: &str, tried: &[String]) -> Vec<String> {
     let mut names = vec![last_port.to_string()];
     names.extend_from_slice(tried);
     for car in cars {
         names.extend(car.note.lines().map(str::to_string));
+        names.extend(own_name(car).map(str::to_string));
         if let Some(way) = &car.connection {
             names.push(way.device.clone());
             names.push(way.name.clone());
         }
     }
     // A plain port says nothing about anybody and helps to understand.
-    names.retain(|n| n.trim().len() >= 3 && !n.starts_with("COM") && !n.starts_with("/dev/"));
+    names.retain(|n| n.trim().len() >= 3 && !plain_port(n));
     names
+}
+
+/// Everything this computer knows that must not leave it.
+struct Secrets {
+    vins: Vec<String>,
+    names: Vec<String>,
+    home: String,
+}
+
+impl Secrets {
+    /// `vin`: of the connected car, which need not be in the garage.
+    fn of(state: &AppState, vin: &str) -> Self {
+        let cars = crate::garage::load(&state.garage_path).unwrap_or_default();
+        let last_port = state
+            .settings
+            .lock()
+            .map(|s| s.last_port.clone())
+            .unwrap_or_default();
+        let tried = state.problems.tried.lock().map(|t| t.clone());
+        let mut vins: Vec<String> = cars.iter().map(|c| c.vin.clone()).collect();
+        vins.push(vin.to_string());
+        vins.retain(|v| !v.is_empty());
+        Self {
+            vins,
+            names: names_in(&cars, &last_port, &tried.unwrap_or_default()),
+            home: home(),
+        }
+    }
+
+    fn with<T>(&self, work: impl FnOnce(&Known<'_>) -> T) -> T {
+        let vins: Vec<&str> = self.vins.iter().map(String::as_str).collect();
+        let names: Vec<&str> = self.names.iter().map(String::as_str).collect();
+        work(&Known {
+            vins: &vins,
+            names: &names,
+            home: &self.home,
+        })
+    }
+}
+
+/// Lines of the log window on their way to the clipboard: also without the
+/// names of adapters, which the window itself shows.
+#[tauri::command]
+pub(crate) async fn log_to_copy(app: AppHandle, text: String, vin: String) -> Result<String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        Secrets::of(&app.state::<AppState>(), &vin).with(|known| {
+            let lines: Vec<String> = text.lines().map(|l| clean_shown(l, known)).collect();
+            lines.join("\n")
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 /// Makes the report and returns it exactly as it would be sent.
@@ -362,33 +431,16 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let wipes = *state.problems.wipes();
-        let cars = crate::garage::load(&state.garage_path).unwrap_or_default();
-        let last_port = state
-            .settings
-            .lock()
-            .map(|s| s.last_port.clone())
-            .unwrap_or_default();
-        let tried = state.problems.tried.lock().map(|t| t.clone());
-        let names = names_in(&cars, &last_port, &tried.unwrap_or_default());
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let mut vins: Vec<&str> = cars.iter().map(|c| c.vin.as_str()).collect();
-        vins.push(&input.vin);
-        vins.retain(|v| !v.is_empty());
-        let home = home();
-        let known = Known {
-            vins: &vins,
-            names: &names,
-            home: &home,
-        };
+        let secrets = Secrets::of(&state, &input.vin);
         let problems = &state.problems;
         // What a repair was is about the car alone.
         let repair = input.kind == "repair";
         let unless_repair = |of: fn() -> String| if repair { String::new() } else { of() };
-        let body = ProblemReport {
+        let report = ProblemReport {
             trace: if repair {
                 Vec::new()
             } else {
-                problems.exchanges(input.failed, &known)
+                secrets.with(|known| problems.exchanges(input.failed, known))
             },
             kind: input.kind,
             app: env!("CARGO_PKG_VERSION").to_string(),
@@ -414,8 +466,8 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
             year: input.year,
             details: input.details,
             contact: input.contact,
-        }
-        .body(&known);
+        };
+        let body = secrets.with(|known| report.body(known));
         problems.show(wipes, &body);
         Ok(body)
     })
@@ -524,6 +576,21 @@ mod tests {
         assert_eq!(p.for_window("  > 03   ->   4300 | "), "  > 03 -> 4300");
         let sent = p.exchanges(false, &Known::default());
         assert_eq!(sent, [p.for_window(raw).trim_start()]);
+    }
+
+    #[test]
+    fn a_name_of_the_garage_goes_unless_it_is_the_model() {
+        let car = |name: &str| crate::garage::GarageCar {
+            name: name.into(),
+            description: "VW Golf VI, 2009 to 2012".into(),
+            ..Default::default()
+        };
+        assert_eq!(names_in(&[car("VW Golf VI")], "COM5", &[]), [""; 0]);
+        let port = "/dev/cu.usbserial-A50285BI";
+        assert_eq!(
+            names_in(&[car("Omas Golf")], port, &[]),
+            [port, "Omas Golf"]
+        );
     }
 
     #[test]

@@ -16,7 +16,7 @@ use caruspex_record::{
 use common::language;
 
 const VIN: &str = "WVWZZZ1KZ6W123456";
-const MASKED: &str = "WVWZZZ1KZ6W000000";
+const MASKED: &str = "WVWZZZ1KZ60000000";
 
 fn event(t: f64, direction: RecordedDirection, data: &str) -> RecordedEvent {
     RecordedEvent {
@@ -139,7 +139,7 @@ fn a_known_vin_is_hidden_even_where_the_traffic_hides_it_well() {
     let text = String::from_utf8(shared.file).unwrap();
     assert!(text.contains(MASKED), "{text}");
     assert!(!text.contains("123456"));
-    assert_eq!(VIN_HIDDEN, 6);
+    assert_eq!(VIN_HIDDEN, 7);
 }
 
 #[test]
@@ -244,7 +244,7 @@ fn a_vin_with_another_unit_answering_in_between_is_hidden() {
 }
 
 #[test]
-fn a_vin_with_a_line_missing_loses_its_digits() {
+fn a_vin_with_a_line_missing_goes_whole() {
     use RecordedDirection::{Rx, Tx};
     let answers = [
         // K-line, the third line is lost.
@@ -295,4 +295,125 @@ fn a_vin_with_a_line_missing_loses_its_digits() {
     };
     let shared = share_recording(&recording, &[]);
     assert_eq!(shared.preview.vin_places, 0);
+}
+
+/// The answers after sharing, one string per request.
+fn answers_after(exchanges: &[(&str, &str)]) -> (Vec<String>, usize) {
+    use RecordedDirection::{Rx, Tx};
+    let mut events = Vec::new();
+    for (request, answer) in exchanges {
+        let t = 0.1 * events.len() as f64;
+        events.push(event(t, Tx, &format!("{request}\r")));
+        events.push(event(t + 0.05, Rx, &format!("{answer}\r\r>")));
+    }
+    let recording = Recording {
+        version: 1,
+        events,
+        ..Recording::default()
+    };
+    let shared = share_recording(&recording, &[]);
+    let again = parse_recording(&shared.file).expect("still a recording");
+    let answers = again
+        .events
+        .iter()
+        .filter(|e| e.direction == Rx)
+        .map(|e| {
+            String::from_utf8_lossy(&e.data)
+                .trim_end_matches(['\r', '>'])
+                .to_string()
+        })
+        .collect();
+    (answers, shared.preview.ids_hidden)
+}
+
+#[test]
+fn serial_numbers_and_workshop_codes_are_blanked() {
+    let _lang = language(Language::English);
+    let (after, hidden) = answers_after(&[
+        // Serial number on CAN with headers: frames and lengths stay.
+        (
+            "22F18C",
+            "7E8 10 0D 62 F1 8C 41 42 43\r7E8 21 31 32 33 34 35 36 37",
+        ),
+        // Workshop code, headers off.
+        ("22F198", "009\r0:62F198010203\r1:040506"),
+        // Fingerprint on a K-line.
+        ("1A98", "5A98313233343536"),
+        // The part number of a VW group unit stays, the workshop goes.
+        (
+            "1A9B",
+            "5A9B384C30393036303138204D20303131300412D687",
+        ),
+        ("2703", "67 03 A1 B2 C3 D4"),
+    ]);
+    assert_eq!(
+        after,
+        [
+            "7E8 10 0D 62 F1 8C 30 30 30\r7E8 21 30 30 30 30 30 30 30",
+            "009\r0:62F198303030\r1:303030",
+            "5A98303030303030",
+            "5A9B384C30393036303138204D203031313030303030",
+            "67 03 30 30 30 30",
+        ]
+    );
+    assert_eq!(hidden, 5);
+}
+
+#[test]
+fn values_refusals_and_the_traffic_of_the_car_stay() {
+    let _lang = language(Language::English);
+    let same = [
+        ("22F18C", "7E8 03 7F 22 31"),
+        ("22F18C", "7F2231"),
+        ("22F18C", "NO DATA"),
+        ("22F187", "62F187384C30393036303138"),
+        ("22F18C", "18DAF110037F2231"),
+        ("2101", "6101313233343536"),
+        ("ATMA", "7E8 03 41 0C 31 32\r3B3 31 32 33 34 35 36 37 38"),
+        ("ATI", "ELM327 v1.5"),
+        ("STDI", "OBDLink EX r1.0"),
+        ("ATSP6", "OK"),
+    ];
+    let (after, hidden) = answers_after(&same);
+    let before: Vec<&str> = same.iter().map(|(_, answer)| *answer).collect();
+    assert_eq!(after, before);
+    assert_eq!(hidden, 0);
+}
+
+#[test]
+fn the_adapter_is_not_told_apart_from_another_one() {
+    let _lang = language(Language::English);
+    let (after, hidden) = answers_after(&[
+        ("AT@2", "JAKOBS-ADAPTER"),
+        ("STSN", "STSN\r112233445566"),
+        ("ATI", "OBDII 11:22:33:44:55:66"),
+    ]);
+    let all = after.join("|");
+    for secret in ["JAKOBS", "1122", "44:55"] {
+        assert!(!all.contains(secret), "{all}");
+    }
+    assert!(all.contains("OBDII"), "{all}");
+    assert_eq!(hidden, 3);
+}
+
+#[test]
+fn a_truck_loses_its_serial_number() {
+    let (after, _) = answers_after(&[(
+        "00FEEC",
+        "18ECFF0020120003FFECFE00\r18EBFF00015756575A5A5A31\r18EBFF00024B5A3657313233\r18EBFF00033435362AFFFFFF",
+    )]);
+    assert!(after[0].contains("18EBFF00015756575A5A5A31"), "{after:?}");
+    for part in ["313233", "343536"] {
+        assert!(!after[0].contains(part), "{after:?}");
+    }
+}
+
+#[test]
+fn a_vin_in_another_answer_is_found_too() {
+    let (after, _) = answers_after(&[(
+        "2101",
+        "7E8 10 14 61 01 00 57 56 57\r7E8 21 5A 5A 5A 31 4B 5A 36\r7E8 22 57 31 32 33 34 35 36",
+    )]);
+    assert!(after[0].contains("5A 5A 5A 31 4B 5A 36"), "{after:?}");
+    assert!(!after[0].contains("32 33 34"), "{after:?}");
 }

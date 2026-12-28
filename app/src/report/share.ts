@@ -8,6 +8,13 @@ import { session } from "../state/session";
 
 const US = "caruspex::Usability";
 
+// Maker, model and year; what tells one car from another is hidden.
+export function shortVin(vin: string): string {
+  const dash = vin.indexOf("-");
+  const keep = dash > 0 ? dash + 1 : Math.min(10, vin.length - 7);
+  return vin.slice(0, Math.max(0, keep)).padEnd(vin.length, "*");
+}
+
 export interface ShareFacts {
   car: string;
   vin: string;

@@ -534,6 +534,7 @@ pub fn run() {
             commands::crash_report_pending,
             commands::crash_report_done,
             problem::problem_draft,
+            problem::log_to_copy,
             problem::problem_send,
             problem::problem_retry,
             problem::problem_reports,

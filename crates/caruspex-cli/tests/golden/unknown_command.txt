@@ -106,10 +106,12 @@ Options:
                       this vehicle, such as serial numbers, are replaced by
                       anonymous values everywhere in the pack, and the summary
                       lists every original, its replacement and how often it
-                      was replaced, because packs are meant to be shared
+                      was replaced, because packs are meant to be shared.
+                      With -v: log the answers in full, for yourself only
   --force             pack-from-recording: replace the output file if it exists;
                       the recording itself is never replaced
-  -v                  log every command sent to the adapter
+  -v                  log every command sent to the adapter, without VIN, serial
+                      numbers and other answers that identify the car
 
 Options of mcp (what the tools return goes to the AI you chose):
   --allow-recordings DIR   recordings in this folder may be opened (can be repeated)

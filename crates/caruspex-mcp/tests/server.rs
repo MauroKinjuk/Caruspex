@@ -308,7 +308,7 @@ fn read_everything(p: &mut Program, adapter: &str, vin: &str) {
     let mut answers = Vec::new();
     let car = p.good("identify_car", json!({"connection": c}));
     assert_eq!(car["known"], true);
-    assert_eq!(car["vin"], format!("{}******", &vin[..11]));
+    assert_eq!(car["vin"], format!("{}*******", &vin[..10]));
     answers.push(car);
 
     let faults = p.good(
@@ -396,7 +396,7 @@ fn a_recording_is_read_like_a_car() {
     let faults = p.good("read_fault_codes", json!({"connection": c}));
     assert!(!faults["codes"].as_array().unwrap().is_empty());
     let car = p.good("identify_car", json!({"connection": c}));
-    assert!(car["vin"].as_str().unwrap().ends_with("******"));
+    assert!(car["vin"].as_str().unwrap().ends_with("*******"));
     let c = p.connect("recording:demo-uds.jsonl");
     let scan = p.good("scan_control_units", json!({"connection": c}));
     assert!(scan["answered"].as_u64().unwrap() > 0, "{scan}");
@@ -417,8 +417,8 @@ fn a_vin_in_the_name_of_a_recording_is_shortened_and_still_opens() {
     let mut p = Program::legacy(config, json!({}));
     let list = p.good("list_adapters", json!({})).to_string();
     assert!(!list.contains("000001"), "{list}");
-    assert!(list.contains("recording:wvwzzz1kz6w******.jsonl"), "{list}");
-    p.connect("recording:wvwzzz1kz6w******.jsonl");
+    assert!(list.contains("recording:wvwzzz1kz6*******.jsonl"), "{list}");
+    p.connect("recording:wvwzzz1kz6*******.jsonl");
     p.end();
 }
 

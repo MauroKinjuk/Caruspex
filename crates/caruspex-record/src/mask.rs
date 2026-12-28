@@ -1,60 +1,112 @@
-//! Shortens the VIN and the immobiliser id that some control units put into
-//! their identification, for logs and reports that get posted in public.
+//! Shortens VINs and immobiliser ids in text that keeps the rest: part
+//! numbers and names of control units in the report of the KKL test, on the
+//! command line and in the answers for an AI. A log of the traffic goes
+//! through [`crate::LogView`] instead, and a problem report through
+//! [`crate::clean_text`], which take out much more.
 
-/// Characters kept of a VIN: maker, model and model year, as the test
-/// report form asks.
-const VIN_KEEP: usize = 11;
+/// Characters kept of a VIN: maker and model (1 to 9) and the model year
+/// (10). They tell which car it is, not whose.
+pub const VIN_KEEP: usize = 10;
+pub(crate) const VIN_LENGTH: usize = 17;
 /// Characters kept of an immobiliser id (VWZ7Z0..., AUZ7Z0...).
 const IMMO_KEEP: usize = 7;
 
 fn vin_char(c: char) -> bool {
+    let c = c.to_ascii_uppercase();
     (c.is_ascii_uppercase() && !matches!(c, 'I' | 'O' | 'Q')) || c.is_ascii_digit()
 }
 
-fn masks(run: &str) -> Option<usize> {
-    let digits = run.chars().filter(char::is_ascii_digit).count();
-    let letters = run.chars().filter(char::is_ascii_uppercase).count();
-    if run.len() == 17 && run.chars().all(vin_char) && digits > 0 && letters > 0 {
+fn digits(run: &[char]) -> usize {
+    run.iter().filter(|c| c.is_ascii_digit()).count()
+}
+
+/// A VIN with other letters or digits right next to it ends in a number.
+fn vin_within(run: &[char]) -> bool {
+    run.iter().all(|&c| vin_char(c))
+        && run.iter().any(char::is_ascii_alphabetic)
+        && digits(&run[VIN_LENGTH - 4..]) == 4
+}
+
+/// From where on a run of letters and digits has to go.
+fn hidden_from(run: &[char]) -> Option<usize> {
+    let count = digits(run);
+    if run.len() == VIN_LENGTH && run.iter().all(|&c| vin_char(c)) && count > 0 && count < 17 {
         return Some(VIN_KEEP);
+    }
+    if run.len() > VIN_LENGTH {
+        return run
+            .windows(VIN_LENGTH)
+            .position(vin_within)
+            .map(|at| at + VIN_KEEP);
     }
     // VAG immobiliser ids: 14 characters, the maker's letters, Z, then
     // mostly digits.
-    let b = run.as_bytes();
-    if run.len() == 14
-        && b[0].is_ascii_uppercase()
-        && b[1].is_ascii_uppercase()
-        && b[2] == b'Z'
-        && digits >= 6
-    {
-        return Some(IMMO_KEEP);
+    let letter = |i: usize| run[i].is_ascii_alphabetic();
+    (run.len() == 14
+        && letter(0)
+        && letter(1)
+        && run[2].eq_ignore_ascii_case(&'Z')
+        && count >= 6)
+        .then_some(IMMO_KEEP)
+}
+
+/// Hides a VIN written as hex digits, with or without spaces.
+fn mask_hex(chars: &mut [char]) {
+    let mut from = 0;
+    while from < chars.len() {
+        let part = |c: char| c.is_ascii_hexdigit() || c == ' ';
+        let to = chars[from..]
+            .iter()
+            .position(|&c| !part(c))
+            .map_or(chars.len(), |n| from + n);
+        let places: Vec<usize> = (from..to).filter(|&i| chars[i] != ' ').collect();
+        for start in 0..places.len().saturating_sub(2 * VIN_LENGTH - 1) {
+            let window = &places[start..start + 2 * VIN_LENGTH];
+            let vin: Vec<char> = window
+                .chunks_exact(2)
+                .filter_map(|pair| {
+                    let high = chars[pair[0]].to_digit(16)?;
+                    char::from_u32(high * 16 + chars[pair[1]].to_digit(16)?)
+                })
+                .collect();
+            if vin.len() == VIN_LENGTH && vin_within(&vin) {
+                for &i in &window[2 * VIN_KEEP..] {
+                    chars[i] = '*';
+                }
+            }
+        }
+        from = to + 1;
     }
-    None
 }
 
 /// The text with every VIN and immobiliser id shortened.
 pub fn mask_private(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut run = String::new();
-    let flush = |run: &mut String, out: &mut String| {
-        match masks(run) {
-            Some(keep) => {
-                out.push_str(&run[..keep]);
-                out.push_str(&"*".repeat(run.len() - keep));
-            }
-            None => out.push_str(run),
+    let mut chars: Vec<char> = text.chars().collect();
+    let mut from = 0;
+    while from < chars.len() {
+        let to = chars[from..]
+            .iter()
+            .position(|c| !c.is_ascii_alphanumeric())
+            .map_or(chars.len(), |n| from + n);
+        if let Some(keep) = hidden_from(&chars[from..to]) {
+            chars[from + keep..to].fill('*');
         }
-        run.clear();
-    };
-    for c in text.chars() {
-        if c.is_ascii_uppercase() || c.is_ascii_digit() {
-            run.push(c);
-        } else {
-            flush(&mut run, &mut out);
-            out.push(c);
-        }
+        from = to + 1;
     }
-    flush(&mut run, &mut out);
-    out
+    mask_hex(&mut chars);
+    chars.into_iter().collect()
+}
+
+/// Whether the name of a port says nothing but which one it is. On macOS and
+/// Linux it may hold the serial number of the cable
+/// (/dev/cu.usbserial-A50285BI) or the name of a Bluetooth device.
+pub fn plain_port(name: &str) -> bool {
+    ["COM", "/dev/ttyUSB", "/dev/ttyACM", "/dev/ttyS", "/dev/rfcomm"]
+        .iter()
+        .filter_map(|start| name.strip_prefix(start))
+        .any(|number| {
+            (1..=3).contains(&number.len()) && number.bytes().all(|b| b.is_ascii_digit())
+        })
 }
 
 #[cfg(test)]
@@ -67,12 +119,51 @@ mod tests {
         let masked = mask_private(text);
         assert_eq!(
             masked,
-            "WAUZZZ8Z01N****** | AUZ7Z0A******* | 8Z0920900F  KOMBI"
+            "WAUZZZ8Z01******* | AUZ7Z0A******* | 8Z0920900F  KOMBI"
         );
         // Part numbers and ordinary words stay.
-        assert_eq!(
-            mask_private("036906034AM MARELLI 4LV"),
-            "036906034AM MARELLI 4LV"
-        );
+        for text in [
+            "036906034AM MARELLI 4LV",
+            "SearchingForTheCar",
+            "12345678901234567",
+            "",
+        ] {
+            assert_eq!(mask_private(text), text);
+        }
+    }
+
+    #[test]
+    fn a_vin_is_masked_in_any_spelling() {
+        for (text, masked) in [
+            ("wauzzz8z01n000417", "wauzzz8z01*******"),
+            ("vinWAUZZZ8Z01N000417", "vinWAUZZZ8Z0********"),
+            ("WAUZZZ8Z01N0004172026", "WAUZZZ8Z01***********"),
+            (
+                "5A 90 57 41 55 5A 5A 5A 38 5A 30 31 4E 30 30 30 34 31 37 E1",
+                "5A 90 57 41 55 5A 5A 5A 38 5A 30 31 ** ** ** ** ** ** ** E1",
+            ),
+        ] {
+            assert_eq!(mask_private(text), masked);
+        }
+        let masked = mask_private("<62F19057 41555A5A5A385A30314E303030343137>");
+        assert!(masked.starts_with("<62F19057 41555A5A5A"), "{masked}");
+        assert!(!masked.contains("3034"), "{masked}");
+    }
+
+    #[test]
+    fn a_port_with_a_serial_number_is_not_plain() {
+        for port in ["COM5", "COM12", "/dev/ttyUSB0", "/dev/rfcomm1"] {
+            assert!(plain_port(port), "{port}");
+        }
+        for port in [
+            "/dev/cu.usbserial-A50285BI",
+            "/dev/serial/by-id/usb-FTDI_FT232R_A50285BI-if00-port0",
+            "/dev/cu.OBDIIvonJakob",
+            "COM",
+            "COM5 von Jakob",
+            "",
+        ] {
+            assert!(!plain_port(port), "{port}");
+        }
     }
 }

@@ -14,7 +14,7 @@ import { session } from "../state/session";
 import { usedCarStore } from "../state/usedCar";
 import { collectReportExtras, collectReportState, garageHtml, modelKnowledge, reportHtml, usedCarHtml } from "./report";
 import { ShareDialog } from "./ShareDialog";
-import { garageFacts, sessionFacts, shareText } from "./share";
+import { garageFacts, sessionFacts } from "./share";
 import "./ReportPreview.css";
 
 const R = "caruspex::Report";
@@ -35,7 +35,7 @@ export function ReportPreview() {
   // connected car (also for the used car check, which reads the same car).
   const shareSummary = () => {
     const car = garageVin ? findCar(garageVin) : undefined;
-    return shareText(car ? garageFacts(car) : sessionFacts());
+    return car ? garageFacts(car) : sessionFacts();
   };
 
   // The document is written once when the preview opens: what the car said
@@ -145,7 +145,7 @@ export function ReportPreview() {
           <iframe ref={frame} className="report-frame fade-in" title={title} sandbox="allow-same-origin allow-modals" srcDoc={html} />
         )}
       </div>
-      {sharing ? <ShareDialog text={shareSummary()} onClose={() => setSharing(false)} /> : null}
+      {sharing ? <ShareDialog facts={shareSummary()} onClose={() => setSharing(false)} /> : null}
     </Modal>
   );
 }
