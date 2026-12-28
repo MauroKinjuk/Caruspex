@@ -1,7 +1,9 @@
 //! Whatever leaves the program goes through one of a few functions: a shared
 //! recording, a problem report, the log window and its copy, a KKL report.
 //! Cars, serial numbers and names made up with a fixed seed go through all of
-//! them in every form the traffic has, and nothing of them may come out.
+//! them in every form the traffic has, and nothing of them may come out. A
+//! failure names the round and not what was found: with the fixed seed the
+//! round is enough to see it again.
 
 mod common;
 
@@ -222,7 +224,7 @@ fn nothing_private_is_in_a_shared_recording() {
             let cut = rng.below(answer.len());
             event(RecordedDirection::Rx, &answer[..cut]);
             event(RecordedDirection::Rx, &answer[cut..]);
-            secrets.push((request, lines, secret));
+            secrets.push(secret);
         }
         event(RecordedDirection::Note, format!("VIN {vin}").as_bytes());
         let recording = Recording {
@@ -237,12 +239,9 @@ fn nothing_private_is_in_a_shared_recording() {
         // Answer by answer, as the program would read it.
         for answer in String::from_utf8_lossy(&all).split('>') {
             let lines: Vec<String> = answer.split('\r').map(str::to_string).collect();
-            for (request, before, secret) in &secrets {
-                let found = leak(&lines, secret, &vin);
-                assert!(
-                    found.is_none(),
-                    "round {round}, {request}: {found:?} of {before:?} is in {lines:?}"
-                );
+            for secret in &secrets {
+                let found = leak(&lines, secret, &vin).is_some();
+                assert!(!found, "round {round}: something is left in {lines:?}");
             }
         }
         assert!(String::from_utf8_lossy(&all).contains("410C1AF8"));
@@ -274,11 +273,8 @@ fn nothing_private_is_in_a_report_or_in_the_log_window() {
         out.push(clean_shown(&format!("12:34:56  {greeting}"), &known));
         for line in &out {
             let parts: Vec<String> = line.split(['|', '>']).map(str::to_string).collect();
-            let found = leak(&parts, &secret, &vin);
-            assert!(
-                found.is_none(),
-                "round {round}: {found:?} of {raw} in {line}"
-            );
+            let found = leak(&parts, &secret, &vin).is_some();
+            assert!(!found, "round {round}: something is left in {line}");
             assert!(!line.contains(&name), "round {round}: {line}");
         }
         assert!(out[0].contains("410C1AF8"), "{}", out[0]);
@@ -306,12 +302,10 @@ fn nothing_private_is_left_in_a_text() {
             LogView::default().line(&text),
         ] {
             let lines = std::slice::from_ref(&clean);
-            let found =
-                leak(lines, tail, &vin).or_else(|| leak(lines, &tail.to_ascii_lowercase(), &vin));
-            assert!(
-                found.is_none(),
-                "round {round}: {found:?} of {text} in {clean}"
-            );
+            let found = [tail.to_string(), tail.to_ascii_lowercase()]
+                .iter()
+                .any(|tail| leak(lines, tail, &vin).is_some());
+            assert!(!found, "round {round}: something is left in {clean}");
         }
     }
 }
