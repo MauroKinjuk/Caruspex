@@ -21,7 +21,7 @@ Share of generations for which something is there. "Weighted" counts each genera
 | Generation from the VIN | 44% | 41% | 99% | 100% | 6742 |
 | Dimensions | 18% | 28% | 90% | 44% | 8372 |
 | Engine codes | 1% | 0% | 17% | 3% | 7767 |
-| OBDb values | 23% | 22% | 76% | 93% | 5251 |
+| OBDb values | 23% | 22% | 75% | 93% | 5251 |
 | Control units | 53% | 46% | 97% | 100% | 4390 |
 | Maker codes | 53% | 42% | 76% | 100% | 5251 |
 | OBD socket | 15% | 13% | 65% | 57% | 5251 |
@@ -161,33 +161,33 @@ Benefit = share on the road (Europe plus USA, per 1,000) times weight of the mis
 | 51 | Opel Combo E | from 2018 | 1.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 16.0 |
 | 52 | Dodge Charger VII | 2011 to 2023 | 0.0 | 6.4 | Dimensions, Engine codes, OBD socket partly | 15.9 |
 | 53 | Suzuki Vitara LY | from 2015 | 2.4 | 0.0 | Engine codes, Control units, OBD socket partly | 15.9 |
-| 54 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
-| 55 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
-| 56 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
-| 57 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
-| 58 | Renault Clio V | 2019 to 2025 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
-| 59 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
-| 60 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
-| 61 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
-| 62 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
-| 63 | Citroën Berlingo III | from 2018 | 1.7 | 0.0 | Engine codes, OBDb values, Maker codes | 14.9 |
-| 64 | Nissan Sentra B17 | 2013 to 2019 | 0.0 | 5.9 | Dimensions, Engine codes, OBD socket partly | 14.7 |
-| 65 | Ford Edge II (USA) | 2015 to 2024 | 0.0 | 3.2 | Dimensions, Engine codes, OBD socket | 14.6 |
-| 66 | Ram 1500 V | from 2019 | 0.3 | 6.2 | Engine codes, OBD socket partly | 14.6 |
-| 67 | Opel Insignia A | 2008 to 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes | 14.2 |
-| 68 | Mitsubishi Space Star A00 | from 2012 | 1.4 | 0.7 | Engine codes, OBDb values, OBD socket partly | 14.2 |
-| 69 | Peugeot 206 I | 1998 to 2012 | 2.2 | 0.0 | Dimensions partly, Engine codes, OBDb values, Maker codes | 14.2 |
-| 70 | Mercedes-Benz Sprinter W906 | 2006 to 2018 | 3.2 | 0.3 | Engine codes, OBDb values | 14.0 |
-| 71 | Opel Karl I | 2015 to 2019 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 14.0 |
-| 72 | Iveco Daily VII | from 2019 | 0.8 | 0.0 | Dimensions, Engine codes, OBDb values, Control units, Maker codes, OBD socket | 13.9 |
-| 73 | Ford Focus Mk3 | 2010 to 2018 | 8.6 | 5.2 | Engine codes | 13.8 |
-| 74 | Renault Clio IV | 2012 to 2019 | 4.5 | 0.0 | Maker codes, OBD socket | 13.5 |
-| 75 | Honda Accord IX | 2012 to 2017 | 0.0 | 8.9 | Engine codes, OBD socket partly | 13.4 |
-| 76 | Toyota Tacoma N300 | 2015 to 2023 | 0.0 | 5.3 | Dimensions, Engine codes, OBD socket partly | 13.3 |
-| 77 | Peugeot 208 I | 2012 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes | 13.3 |
-| 78 | Ford Transit Mk8 | from 2013 | 5.1 | 3.8 | Engine codes | 13.3 |
-| 79 | Citroën Jumpy III | from 2016 | 1.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 13.2 |
-| 80 | Citroën Berlingo II | 2008 to 2018 | 2.2 | 0.0 | Engine codes, OBDb values, Maker codes | 13.1 |
+| 54 | Suzuki Swift AZ | 2017 to 2024 | 1.6 | 0.0 | Engine codes, OBDb values partly, Control units, OBD socket partly | 15.8 |
+| 55 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
+| 56 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
+| 57 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
+| 58 | Suzuki Swift FZ | 2010 to 2017 | 2.1 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.5 |
+| 59 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
+| 60 | Renault Clio V | 2019 to 2025 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
+| 61 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
+| 62 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
+| 63 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
+| 64 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
+| 65 | Citroën Berlingo III | from 2018 | 1.7 | 0.0 | Engine codes, OBDb values, Maker codes | 14.9 |
+| 66 | Nissan Sentra B17 | 2013 to 2019 | 0.0 | 5.9 | Dimensions, Engine codes, OBD socket partly | 14.7 |
+| 67 | Ford Edge II (USA) | 2015 to 2024 | 0.0 | 3.2 | Dimensions, Engine codes, OBD socket | 14.6 |
+| 68 | Ram 1500 V | from 2019 | 0.3 | 6.2 | Engine codes, OBD socket partly | 14.6 |
+| 69 | Opel Insignia A | 2008 to 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes | 14.2 |
+| 70 | Mitsubishi Space Star A00 | from 2012 | 1.4 | 0.7 | Engine codes, OBDb values, OBD socket partly | 14.2 |
+| 71 | Peugeot 206 I | 1998 to 2012 | 2.2 | 0.0 | Dimensions partly, Engine codes, OBDb values, Maker codes | 14.2 |
+| 72 | Mercedes-Benz Sprinter W906 | 2006 to 2018 | 3.2 | 0.3 | Engine codes, OBDb values | 14.0 |
+| 73 | Opel Karl I | 2015 to 2019 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 14.0 |
+| 74 | Iveco Daily VII | from 2019 | 0.8 | 0.0 | Dimensions, Engine codes, OBDb values, Control units, Maker codes, OBD socket | 13.9 |
+| 75 | Ford Focus Mk3 | 2010 to 2018 | 8.6 | 5.2 | Engine codes | 13.8 |
+| 76 | Renault Clio IV | 2012 to 2019 | 4.5 | 0.0 | Maker codes, OBD socket | 13.5 |
+| 77 | Suzuki Swift RS | 2004 to 2010 | 1.8 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 13.5 |
+| 78 | Honda Accord IX | 2012 to 2017 | 0.0 | 8.9 | Engine codes, OBD socket partly | 13.4 |
+| 79 | Toyota Tacoma N300 | 2015 to 2023 | 0.0 | 5.3 | Dimensions, Engine codes, OBD socket partly | 13.3 |
+| 80 | Peugeot 208 I | 2012 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes | 13.3 |
 
 ### Gaps by maker family
 
@@ -759,7 +759,7 @@ Share of generations with data; empty where the question does not apply.
 | Sunbeam | 8 | 1948 to 1976 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Superformance | 1 | 1996 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Sussita | 4 | 1960 to 1975 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Suzuki | 168 | 1955 to today | 28% | 14% | 0% | 12% | 0% | 100% | 8% | 19.5 |
+| Suzuki | 168 | 1955 to today | 28% | 14% | 0% | 8% | 0% | 100% | 8% | 19.5 |
 | SWM | 5 | 2016 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | TAC | 1 | 2009 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Talbot | 10 | 1977 to 1993 | 0% | 22% | 0% |  |  |  |  | 0.0 |
@@ -11312,11 +11312,11 @@ Share of generations with data; empty where the question does not apply.
 | Alto RF410 | 2002 to 2008 | yes | no | no | no | no | yes | no |
 | Alto GF | 2009 to 2014 | yes | yes | no | no | no | yes | partly |
 | Swift SA | 1983 to 1989 | yes | no | no |  |  |  |  |
-| Swift AA | 1989 to 2003 | yes | partly | no | yes |  | yes | no |
-| Swift RS | 2004 to 2010 | yes | yes | no | yes | no | yes | partly |
-| Swift FZ | 2010 to 2017 | yes | yes | no | yes | no | yes | partly |
-| Swift AZ | 2017 to 2024 | yes | yes | no | yes | no | yes | partly |
-| Swift AZH | from 2024 | yes | yes | no | yes | no | yes | partly |
+| Swift AA | 1989 to 2003 | yes | partly | no | no |  | yes | no |
+| Swift RS | 2004 to 2010 | yes | yes | no | no | no | yes | partly |
+| Swift FZ | 2010 to 2017 | yes | yes | no | no | no | yes | partly |
+| Swift AZ | 2017 to 2024 | yes | yes | no | partly | no | yes | partly |
+| Swift AZH | from 2024 | yes | yes | no | no | no | yes | partly |
 | Vitara ET | 1988 to 1998 | yes | no | no | yes |  | yes | no |
 | Grand Vitara FT | 1998 to 2005 | yes | no | no | no |  | yes | no |
 | Grand Vitara JT | 2005 to 2015 | yes | no | no | no | no | yes | partly |
