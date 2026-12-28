@@ -1,6 +1,6 @@
 # Support period and end of support
 
-Status: 25 December 2026, Caruspex 0.33.
+Status: 28 December 2026, Caruspex 0.36.
 
 ## What users can expect today
 

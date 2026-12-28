@@ -6,9 +6,10 @@ import type { FaultRow, LiveRow, VehicleIdentifiedEvent } from "../api";
 import { emit } from "../api/mock/runtime";
 import { searchText } from "../pages/LexiconPage";
 import { onApp } from "../lib/store";
+import { DEMO_VIN } from "../lib/vehicleIdentity";
 import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
-import { garageStore, touchCar } from "./garage";
+import { createManualCar, garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
 import { chooseModel, live, liveFrames, recordCheck, session, startSession } from "./session";
 
@@ -358,6 +359,48 @@ describe("reconnecting state", () => {
 });
 
 describe("connect-time vehicle_identified handling", () => {
+  function reportedVin(carId: string) {
+    emit("connected", { adapter: "ELM327", transport: "COM7", protocol: "CAN", route: { kind: "serial", device: "COM7" } });
+    emit("vehicle_identified", {
+      outcome: "selected", carId, vin: DEMO_VIN, fingerprint: { protocol: "6" }, candidates: [], adapterMismatch: false,
+    });
+    emit("vehicle_info", { vin: DEMO_VIN, freezeCode: "", freezeRows: [] });
+  }
+
+  it("restores the identity when the worker selects a saved car by VIN", async () => {
+    garageStore.set({ cars: [], loaded: true });
+    touchCar(DEMO_VIN, "Demo", "", 0);
+    const id = garageStore.get().cars[0]!.id!;
+    reportedVin(id);
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    expect(session.get().carId).toBe(id);
+    expect(garageStore.get().cars).toHaveLength(1);
+  });
+
+  it("keeps a dedicated car with a manually entered VIN under its original id", async () => {
+    garageStore.set({ cars: [], loaded: true });
+    const id = createManualCar("My car", "", undefined, { kind: "serial", device: "COM7" }, DEMO_VIN);
+    reportedVin(id);
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    expect(garageStore.get().cars).toMatchObject([{ id, name: "My car", vinSource: "manual" }]);
+  });
+
+  it("ignores a pending VIN lookup after disconnect", async () => {
+    garageStore.set({ cars: [], loaded: true });
+    reportedVin(DEMO_VIN);
+    emit("closed", {});
+    await Promise.resolve();
+    expect(session.get().identity).toBeNull();
+    expect(garageStore.get().cars).toEqual([]);
+  });
+
+  it("keeps the first fingerprint when the reported VIN is new", async () => {
+    garageStore.set({ cars: [], loaded: true });
+    reportedVin(DEMO_VIN);
+    await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+    expect(garageStore.get().cars[0]?.fingerprint?.protocol).toBe("6");
+  });
+
   it("selects a VIN-less car on vehicle_identified selected and records checks under its id", () => {
     garageStore.set({
       cars: [

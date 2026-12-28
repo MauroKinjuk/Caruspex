@@ -42,7 +42,7 @@ larger change saves you work.
   shows what stays before you save it. Never post a full VIN, a number plate or your name.
 - **Report a bug** or **suggest a feature** with the forms under [New issue](https://github.com/SenseiIssei/Caruspex/issues/new/choose).
   Without a GitHub account, a mail to [dev@senseiissei.dev](mailto:dev@senseiissei.dev) works too.
-- **Improve a translation.** No native speaker has checked most of the 18 languages yet. Set the app or the
+- **Improve a translation.** Most translations still need a native speaker's review. Set the app or the
   [website](https://senseiissei.github.io/Caruspex/) to your language and post what reads oddly, together with the
   better text; you need neither Git nor JSON for that. If you want to change the files yourself, see
   [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -263,7 +263,7 @@ annotated tag follow `object.url` to the commit).
 
 ## How texts and translations work
 
-Caruspex speaks 19 languages. German and English are written in the code, the other 17 come from JSON files.
+German and English are written in the code. Translations for the other languages come from JSON files.
 The full guide is [translations/TRANSLATING.md](translations/TRANSLATING.md); the short version:
 
 - **Rust (core texts)**: write `caruspex_i18n::l("German", "English")` or `Text::new("German", "English")`. The
@@ -273,8 +273,8 @@ The full guide is [translations/TRANSLATING.md](translations/TRANSLATING.md); th
   2. `python tools/i18n_rust.py --write --area NAME` puts them into their own file
      `translations/source/core_NAME.json` with ids `c-NAME-1`, `c-NAME-2`, ... Choose a short NAME for your piece
      of work (`--area used-car`); separate files keep parallel branches from handing out the same id.
-  3. Add the translations as `translations/<code>/core_NAME.json`, one JSON object from id to text, for all 16
-     other languages.
+  3. For each language code under [`translations/`](translations/), add `translations/<code>/core_NAME.json`
+     with one JSON object mapping each id to its translated text. Skip `source/`, which holds the originals.
 - **Interface (TypeScript)**: pages call `translator("caruspex::SomePage")` and write `tr("German text")`. A new
   text goes into `app/src/i18n/new-texts/<area>.json` with `context`, `de`, `en` and a `tr` object with the text
   for every other language code. `app/scripts/gen-i18n.mjs` builds the catalogs in `app/src/i18n/generated/`
@@ -483,7 +483,7 @@ Bauen: `npm --prefix app ci`, `npm --prefix app run build`, dann `cargo run -p c
 (eingebautes Demo-Auto, kein Auto nötig). Live-Neuladen: `npm --prefix app run dev:app`. Vor dem Pull Request
 die Prüfungen aus [What a pull request must pass](#what-a-pull-request-must-pass) laufen lassen.
 
-Die Regeln in Kürze: Texte auf Deutsch und Englisch im Code, die anderen 16 Sprachen in JSON
+Die Regeln in Kürze: Texte auf Deutsch und Englisch im Code, alle anderen Sprachen in JSON
 (`tools/i18n_rust.py --write --area NAME`); keine langen Gedankenstriche; Kommentare erklären das Warum; kleine
 Pull Requests; kein Code aus GPL-Projekten; nur frei lizenzierte Daten mit Quelle; nur lesen; alles, was das
 Auto etwas tun lässt, nur nach Rückfrage; Werte schreiben nur über die feste Liste im Treiber, mit Sicherung,
