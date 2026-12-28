@@ -165,6 +165,11 @@ impl Worker {
         let answered = rows.len();
         self.send_polled(rows);
         self.note_car_answers(answered, true);
+        let asked: Vec<_> = slice
+            .iter()
+            .map(|&pid| (pid, values.iter().any(|v| v.pid == pid)))
+            .collect();
+        self.note_missed(&asked);
     }
 
     /// One tick while the car is quiet: a single value is asked, the next
@@ -196,6 +201,15 @@ impl Worker {
     fn custom_round(&mut self, keys: &[i32]) {
         let (list, readings, answered) = self.ask_custom(keys);
         let mut rows = self.stand_in_rows(&list, &readings);
+        let asked: Vec<_> = list
+            .iter()
+            .zip(&readings)
+            .filter(|(pid, _)| self.custom_poll_keys.contains(&pid.key))
+            .map(|(pid, r)| {
+                let shown = r.no_value || r.invalid || (r.missing && !r.withheld);
+                (pid.key, r.ok || shown)
+            })
+            .collect();
         let (list, readings): (Vec<_>, Vec<_>) = list
             .into_iter()
             .zip(readings)
@@ -206,6 +220,7 @@ impl Worker {
         rows.append(&mut Self::reading_rows(&list, readings).0);
         self.send_polled(rows);
         self.note_car_answers(answered, true);
+        self.note_missed(&asked);
     }
 
     // --- Manufacturer and user values (CustomPids) ------------------------------

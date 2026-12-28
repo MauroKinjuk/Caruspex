@@ -161,6 +161,9 @@ impl Worker {
             return;
         }
         self.supported.clone_from(supported);
+        // The pages hear of it here as well: right after connecting, long
+        // before somebody reads the faults.
+        self.emit("car_pids", json!({ "pids": supported }));
         self.share_out();
         self.tell_stand_ins();
     }
