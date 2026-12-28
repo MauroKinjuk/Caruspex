@@ -4,9 +4,16 @@ import { call } from "../../api";
 import type { GarageCar, GarageFuelSource } from "../../api";
 import { translator } from "../../i18n";
 import { generationOf } from "../../lib/vehicleIdentity";
-import { chooseFuelHit, confirmFuelSource, setFuelSource, setFuelSourceEnabled } from "../../state/fuelSourceState";
+import {
+  chooseFuelHit,
+  confirmFuelSource,
+  failFuelSearch,
+  setFuelSource,
+  setFuelSourceEnabled,
+  startFuelSearch,
+} from "../../state/fuelSourceState";
 import { carKey, useGarage } from "../../state/garage";
-import { session } from "../../state/session";
+import { session, useSession } from "../../state/session";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -47,15 +54,25 @@ function labelOf(hit: GarageFuelSource): string {
   return hit.name && hit.name !== hit.request ? `${hit.name} (${where})` : where;
 }
 
+function readingOf(hit: GarageFuelSource): string {
+  if (typeof hit.reading !== "number" || !Number.isFinite(hit.reading)) return "";
+  const rounded = Math.round(hit.reading * 10) / 10;
+  return hit.unit ? `${rounded} ${hit.unit}` : `${rounded}`;
+}
+
 export function FuelSourceControl({ car }: { car: GarageCar }) {
   const id = carKey(car);
+  const connected = useSession((s) => s.connected);
+  const currentCarId = useSession((s) => s.carId || s.vin);
+  const isCurrent = connected && currentCarId !== "" && currentCarId === id;
   const search = useGarage((s) => s.fuelSearch[id]);
   const current = car.fuelSource;
-  const [busy, setBusy] = useState(false);
+  const busy = isCurrent && search?.searching === true;
   const [familyAsk, setFamilyAsk] = useState(false);
 
   const run = async (family: boolean) => {
-    setBusy(true);
+    if (!isCurrent) return;
+    startFuelSearch(id);
     setFamilyAsk(false);
     try {
       const who = await carForFuel(car);
@@ -68,12 +85,13 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
         yearTo: who.yearTo,
         family,
       });
-    } finally {
-      setBusy(false);
+    } catch {
+      failFuelSearch(id);
     }
   };
 
-  const outcome = search?.outcome;
+  const outcome = isCurrent ? search?.outcome : undefined;
+  if (!current && !isCurrent) return null;
   return (
     <div className="garage-tank-size">
       <div className="garage-manual-vin">{tr("Kraftstoffquelle")}</div>
@@ -103,15 +121,22 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
           </button>
         </div>
       ) : null}
-      <button type="button" className="btn" disabled={busy} onClick={() => void run(false)}>
-        {tr("Kraftstoffstand suchen")}
-      </button>
-      {outcome?.kind === "needModel" ? (
+      {isCurrent ? (
+        <button type="button" className="btn" disabled={busy} onClick={() => void run(false)}>
+          {tr("Kraftstoffstand suchen")}
+        </button>
+      ) : null}
+      {busy ? (
+        <div className="small garage-tank-size-hint" role="status">
+          {tr("Kraftstoffstand wird gesucht...")}
+        </div>
+      ) : null}
+      {!busy && outcome?.kind === "needModel" ? (
         <div className="small garage-tank-size-hint" role="alert">
           {tr("Marke und Baujahr sind nicht bekannt. Bitte das Auto im Katalog wählen.")}
         </div>
       ) : null}
-      {outcome?.kind === "offerFamily" || familyAsk ? (
+      {!busy && (outcome?.kind === "offerFamily" || familyAsk) ? (
         <div className="small garage-tank-size-hint">
           <div>{tr("Für dieses Modell wurde kein Kraftstoffstand gefunden.")}</div>
           <div>{tr("Die Suche fragt Werte anderer Modelle dieses Herstellers aus denselben Jahren. Zündung einschalten und das Auto aufschließen. Steuergeräte, die die Alarmanlage auslösen können, werden nicht gefragt.")}</div>
@@ -120,24 +145,35 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
           </button>
         </div>
       ) : null}
-      {outcome?.kind === "noneFound" ? (
+      {!busy && outcome?.kind === "noneFound" ? (
         <div className="small garage-tank-size-hint" role="status">
           {tr("Kein Kraftstoffstand gefunden. Bitte melden, wenn dieses Auto keinen zeigt.")}
         </div>
       ) : null}
-      {outcome?.kind === "choose" ? (
+      {!busy && outcome?.kind === "choose" ? (
         <div className="small garage-tank-size-hint" role="alert">
-          <div>{tr("Mehrere Kraftstoffquellen passen – bitte auswählen.")}</div>
-          {outcome.choices.map((choice) => (
-            <button key={`${choice.pack}-${choice.key}-${choice.request}`} type="button" className="btn" onClick={() => chooseFuelHit(id, choice)}>
-              {labelOf(choice)} · {choice.source}
-            </button>
-          ))}
+          <div>{tr("Mehrere Kraftstoffquellen passen, bitte auswählen.")}</div>
+          {outcome.choices.map((choice) => {
+            const reading = readingOf(choice);
+            return (
+              <button
+                key={`${choice.pack ?? ""}-${choice.header ?? ""}-${choice.request}-${choice.name}`}
+                type="button"
+                className="btn"
+                onClick={() => chooseFuelHit(id, choice)}
+              >
+                {reading ? `${reading} · ` : ""}{labelOf(choice)} · {choice.source}
+              </button>
+            );
+          })}
         </div>
       ) : null}
-      {outcome?.kind === "selected" && outcome.needsConfirmation ? (
+      {!busy && outcome?.kind === "selected" && outcome.needsConfirmation ? (
         <div className="small garage-tank-size-hint">
-          <div>{labelOf(outcome.hit)}</div>
+          <div>
+            {readingOf(outcome.hit) ? `${readingOf(outcome.hit)} · ` : ""}
+            {labelOf(outcome.hit)}
+          </div>
           <div className="subtle">{tr("Von anderen Modellen dieses Herstellers, für dieses Auto nicht bestätigt")}</div>
           <div className="subtle">{outcome.hit.source}</div>
           <button

@@ -4,7 +4,7 @@ import type { GarageFuelSource } from "../../api";
 vi.mock("../../api", () => ({ call: vi.fn(() => Promise.resolve()) }));
 
 const { createManualCar, findCar, garageStore, importGarage, serialiseGarage } = await import("../../state/garage");
-const { applyFuelSearch, chooseFuelHit, confirmFuelSource, fuelStandIn, setFuelSource, setFuelSourceEnabled } = await import("../../state/fuelSourceState");
+const { applyFuelSearch, chooseFuelHit, confirmFuelSource, failFuelSearch, fuelStandIn, setFuelSource, setFuelSourceEnabled, startFuelSearch } = await import("../../state/fuelSourceState");
 
 const E350: GarageFuelSource = {
   pack: "ford-e-series-1999-pwm",
@@ -31,14 +31,37 @@ describe("garage fuelSource", () => {
     expect(findCar(id)?.fuelSource?.enabled).toBe(false);
   });
 
-  it("does not store a value from other models until the owner confirms it", () => {
+  it("does not store a value from other models until the owner confirms it in one click", () => {
     const id = createManualCar("Truck", "");
-    const family = { ...E350, otherModels: true, request: "22002F", header: "7E0" };
+    const family = { ...E350, otherModels: true, request: "22002F", header: "7E0", reading: 43 };
     applyFuelSearch(id, { kind: "selected", hit: family, enabled: false, needsConfirmation: true });
     expect(findCar(id)?.fuelSource).toBeUndefined();
     chooseFuelHit(id, family);
-    expect(findCar(id)?.fuelSource?.enabled).toBe(false);
-    expect(findCar(id)?.fuelSource?.needsConfirmation).toBe(true);
+    expect(findCar(id)?.fuelSource?.enabled).toBe(true);
+    expect(findCar(id)?.fuelSource?.needsConfirmation).toBe(false);
+    expect(findCar(id)?.fuelSource?.key).toBeUndefined();
+  });
+
+  it("keeps searching active until fuel_source_detected arrives or fails", () => {
+    const id = createManualCar("Coupe", "");
+    startFuelSearch(id);
+    expect(garageStore.get().fuelSearch[id]?.searching).toBe(true);
+    applyFuelSearch(id, { kind: "offerFamily" });
+    expect(garageStore.get().fuelSearch[id]?.searching).toBe(false);
+    expect(garageStore.get().fuelSearch[id]?.outcome?.kind).toBe("offerFamily");
+
+    startFuelSearch(id);
+    applyFuelSearch(id, { kind: "notConnected" });
+    expect(garageStore.get().fuelSearch[id]).toBeUndefined();
+
+    startFuelSearch(id);
+    failFuelSearch(id);
+    expect(garageStore.get().fuelSearch[id]?.searching).toBe(false);
+  });
+
+  it("confirmFuelSource activates a legacy unconfirmed source", () => {
+    const id = createManualCar("Wagon", "");
+    setFuelSource(id, { ...E350, enabled: false, needsConfirmation: true });
     confirmFuelSource(id);
     expect(findCar(id)?.fuelSource?.enabled).toBe(true);
     expect(findCar(id)?.fuelSource?.needsConfirmation).toBe(false);

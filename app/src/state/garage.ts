@@ -10,11 +10,13 @@ import { joinLimits, withReading } from "./limitHistory";
 
 const G = "caruspex::Garage";
 
+export interface FuelSearchState {
+  searching?: boolean;
+  outcome?: FuelSearchOutcome;
+}
+
 // locked: there is a garage file, but it could not be opened. Saving then
 // would replace every car in it with the few of this session.
-export interface FuelSearchState {
-  outcome: FuelSearchOutcome;
-}
 
 interface GarageState {
   cars: GarageCar[];

@@ -50,11 +50,36 @@ function storedHit(hit: GarageFuelSource, enabled: boolean, needsConfirmation: b
 // model and year. A value from other models is stored only after the owner
 // confirms it. A search does not replace a source the owner already has,
 // unless the owner started it again.
-export function applyFuelSearch(id: string, outcome: FuelSearchOutcome): void {
+export function startFuelSearch(id: string): void {
   const existing = findCar(id);
   if (!existing) return;
   garageStore.set({
-    fuelSearch: { ...garageStore.get().fuelSearch, [carKey(existing)]: { outcome } },
+    fuelSearch: { ...garageStore.get().fuelSearch, [carKey(existing)]: { searching: true } },
+  });
+}
+
+export function failFuelSearch(id: string): void {
+  const existing = findCar(id);
+  if (!existing) return;
+  const key = carKey(existing);
+  const prev = garageStore.get().fuelSearch[key];
+  garageStore.set({
+    fuelSearch: { ...garageStore.get().fuelSearch, [key]: { ...prev, searching: false } },
+  });
+}
+
+export function applyFuelSearch(id: string, outcome: FuelSearchOutcome): void {
+  const existing = findCar(id);
+  if (!existing) return;
+  const key = carKey(existing);
+  if (outcome.kind === "notConnected") {
+    const fuelSearch = { ...garageStore.get().fuelSearch };
+    delete fuelSearch[key];
+    garageStore.set({ fuelSearch });
+    return;
+  }
+  garageStore.set({
+    fuelSearch: { ...garageStore.get().fuelSearch, [key]: { searching: false, outcome } },
   });
   if (outcome.kind !== "selected") return;
   if (outcome.needsConfirmation) return;
@@ -64,9 +89,9 @@ export function applyFuelSearch(id: string, outcome: FuelSearchOutcome): void {
   }));
 }
 
+// Picking a candidate or clicking confirm activates the fuel source in one step.
 export function chooseFuelHit(id: string, hit: GarageFuelSource): void {
-  const needs = hit.otherModels === true;
-  setFuelSource(id, storedHit(hit, !needs, needs));
+  setFuelSource(id, storedHit(hit, true, false));
 }
 
 
