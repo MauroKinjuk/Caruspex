@@ -1,7 +1,7 @@
 # Older VW and BMW cars
 
 These pages are for cars that are older than CAN diagnosis. They are in Pro mode under **Older cars (K-Line)** and use a
-cable with a serial chip instead of an ELM327. They work on a computer, not on a phone.
+cable with a serial chip instead of an ELM327. They work on a computer. An Android phone can read over a KKL cable on an OTG adapter (new in 0.36, not tried on a car yet).
 
 ## VW, Audi, Seat and Skoda with a KKL cable
 

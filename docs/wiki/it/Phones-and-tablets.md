@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Telefoni e tablet
 
 L'app per telefono è lo stesso programma del computer, con un'impaginazione per schermi piccoli. **Né l'app Android né quella
@@ -10,8 +10,9 @@ Richiede Android 7 o successivo su un dispositivo ARM a 64 bit. Installala come 
 
 | Funziona | Non funziona |
 |---|---|
-| Wi-Fi, Bluetooth classico, Bluetooth LE | cavi KKL e interfacce CAN |
+| Wi-Fi, Bluetooth classico, Bluetooth LE | interfacce CAN su USB |
 | adattatori USB con un cavo OTG (FTDI, CH340, CP210x, PL2303) | cavi di rete (ENET, DoIP) |
+| cavi KKL con un adattatore OTG, solo in lettura (novità della 0.36, non ancora provato su un'auto) | cavi K+DCAN per BMW |
 | auto demo e registrazioni | misurare in secondo piano |
 
 - **Autorizzazione**: Android 12 e successivi chiedono l'accesso ai *dispositivi nelle vicinanze*. Senza, non si può

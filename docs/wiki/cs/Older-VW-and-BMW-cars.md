@@ -1,8 +1,8 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # Starší vozy VW a BMW
 
 Tyto stránky jsou pro auta starší než diagnostika přes CAN. Najdete je v režimu Profesionál pod **Starší auta
-(K-Line)** a místo ELM327 používají kabel se sériovým čipem. Fungují na počítači, ne na telefonu.
+(K-Line)** a místo ELM327 používají kabel se sériovým čipem. Fungují na počítači. Telefon s Androidem umí číst přes kabel KKL s OTG adaptérem (nové ve verzi 0.36, zatím nevyzkoušeno na autě).
 
 ## VW, Audi, Seat a Škoda s kabelem KKL
 

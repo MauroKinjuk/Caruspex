@@ -230,6 +230,7 @@ Los coches totalmente eléctricos no tienen por qué ofrecer datos de emisiones 
   Caruspex aquí también solo lee; la codificación y el flasheo quedan para E-Sys, ISTA o las herramientas de tuning.
 - Cualquier **cable KKL (VAG 409.1)**. Los cables basados en FTDI o CP2102 son mucho más fiables en la K-Line que los
   clones más baratos; para KWP1281 se recomienda un FTDI FT232RL original.
+  También en un móvil Android con un adaptador OTG, solo para leer (nuevo en 0.36, aún sin probar en un coche).
 
 Las interfaces propietarias como Delphi DS150E, Autocom o VAS 5054A no son compatibles, no hablan ELM327.
 

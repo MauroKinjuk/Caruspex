@@ -8,6 +8,7 @@ Um cabo KKL é um cabo USB com um chip serial e um driver de K-Line, sem ELM327 
 - KWP1281 e KWP2000 (ISO 14230), detectados automaticamente pelos bytes-chave depois do despertar.
 - Memória de falhas por central, blocos de medição e o ajuste básico real do corpo de borboleta (bloco de medição 060 ou 098, somente por KWP1281; por KWP2000 e TP 2.0 está bloqueado por enquanto, porque não há um método seguro documentado).
 - Os canais de adaptação são só leitura, de propósito. O teste de saídas aciona peças reais e só começa depois da sua confirmação. O teste de saídas só está disponível para o motor (01), o ar-condicionado (08) e a elétrica central (09).
+- Também num celular Android com adaptador OTG, só para leitura (novo na 0.36, ainda não testado num carro). Apagar, testar atuadores e os ajustes básicos precisam de um computador.
 
 Estas páginas estão no **modo profissional**: **Centrais via KKL**, **Corpo de borboleta** e **Adaptação e testes de saídas**. Cada uma abre o cabo por conta própria: escolha a porta serial, a central e comece.
 

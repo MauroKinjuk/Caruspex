@@ -230,6 +230,7 @@ Každé vozidlo s OBD-II nebo EOBD: v Evropě benzinová auta od roku 2001 a die
   I zde Caruspex jen čte; kódování a flashování zůstává na E-Sys, ISTA nebo tuningových nástrojích.
 - Jakýkoli **kabel KKL (VAG 409.1)**. Kabely založené na FTDI nebo CP2102 jsou na K-Line mnohem spolehlivější než
   nejlevnější klony; pro KWP1281 se doporučuje originální FTDI FT232RL.
+  Také na telefonu s Androidem přes OTG adaptér, jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě).
 
 Proprietární rozhraní jako Delphi DS150E, Autocom nebo VAS 5054A nejsou podporována, nemluví ELM327.
 

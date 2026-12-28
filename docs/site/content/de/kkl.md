@@ -8,6 +8,7 @@ Ein KKL-Kabel ist ein USB-Kabel mit einem seriellen Chip und einem K-Line-Treibe
 - KWP1281 und KWP2000 (ISO 14230), automatisch erkannt an den Schlüsselbytes nach dem Wecken.
 - Fehlerspeicher je Steuergerät, Messwertblöcke und die echte Grundeinstellung der Drosselklappe (Messwertblock 060 oder 098, nur über KWP1281; über KWP2000 und TP 2.0 vorerst gesperrt, weil kein sicherer Weg belegt ist).
 - Anpassungskanäle werden mit Absicht nur gelesen. Die Stellglieddiagnose schaltet echte Teile und startet erst nach einer Bestätigung. Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09).
+- Auch am Android-Handy mit einem OTG-Adapter, dort nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt). Löschen, Stellgliedtest und Grundeinstellung brauchen einen Computer.
 
 Diese Seiten gibt es im **Profimodus**: **Steuergeräte über KKL**, **Drosselklappe** und **Anpassung und Stellglieder**. Jede öffnet das Kabel selbst: seriellen Anschluss wählen, Steuergerät wählen, starten.
 

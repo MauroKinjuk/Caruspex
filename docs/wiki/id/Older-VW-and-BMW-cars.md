@@ -1,8 +1,8 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # Mobil VW dan BMW lama
 
 Halaman-halaman ini untuk mobil yang lebih tua dari diagnosis CAN. Letaknya dalam mode profesional di bawah **Mobil lama (K-Line)** dan memakai
-kabel dengan chip serial, bukan ELM327. Jalan di komputer, tidak di ponsel.
+kabel dengan chip serial, bukan ELM327. Jalan di komputer. Ponsel Android bisa membaca lewat kabel KKL dengan adaptor OTG (baru di 0.36, belum dicoba di mobil).
 
 ## VW, Audi, Seat, dan Skoda dengan kabel KKL
 

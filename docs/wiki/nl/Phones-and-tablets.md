@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Telefoons en tablets
 
 De telefoonapp is hetzelfde programma als op de computer, met een indeling voor kleine schermen. **Noch de Android- noch de
@@ -11,8 +11,9 @@ Heeft Android 7 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zo
 
 | Werkt | Werkt niet |
 |---|---|
-| Wifi, klassieke Bluetooth, Bluetooth LE | KKL-kabels en CAN-interfaces |
+| Wifi, klassieke Bluetooth, Bluetooth LE | CAN-interfaces via USB |
 | USB-adapters aan een OTG-kabel (FTDI, CH340, CP210x, PL2303) | netwerkkabels (ENET, DoIP) |
+| KKL-kabels aan een OTG-adapter, alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd) | K+DCAN-kabels voor BMW |
 | demo-auto en opnames | meten op de achtergrond |
 
 - **Toestemming**: Android 12 en nieuwer vragen om toegang tot *apparaten in de buurt*. Zonder die toestemming is geen enkele

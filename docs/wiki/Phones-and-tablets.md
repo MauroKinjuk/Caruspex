@@ -9,8 +9,9 @@ Needs Android 7 or newer on a 64-bit ARM device. Install it as described on [Ins
 
 | Works | Does not work |
 |---|---|
-| Wi-Fi, classic Bluetooth, Bluetooth LE | KKL cables and CAN interfaces |
+| Wi-Fi, classic Bluetooth, Bluetooth LE | CAN interfaces on USB |
 | USB adapters on an OTG cable (FTDI, CH340, CP210x, PL2303) | network cables (ENET, DoIP) |
+| KKL cables on an OTG adapter, reading only (new in 0.36, not tried on a car yet) | K+DCAN cables for BMW |
 | demo car and recordings | measuring in the background |
 
 - **Permission**: Android 12 and newer ask for access to *nearby devices*. Without it no Bluetooth adapter can be reached.
