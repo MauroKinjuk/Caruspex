@@ -88,9 +88,7 @@
 "u324": "Kilometre sayacı geri gitti",
 "u325": "%1 tarihinde %2 km gösteriyordu, %3 tarihinde yalnızca %4 km. Bu değiştirilmiş bir gösterge paneli olabilir, ama geri sarılmış bir kilometre sayacı da olabilir. İkinci el araç alırken bunu sorun.",
 "u326": "her %1 km'de",
-"u327": [
-"her %n ayda bir"
-],
+"u327": ["her ay", "her %n ayda bir"],
 "u328": " veya ",
 "u329": "En son yapılan: %1",
 "u330": "Yapıldı",
