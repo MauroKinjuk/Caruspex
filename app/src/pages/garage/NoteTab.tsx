@@ -54,7 +54,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
       </Suspense>
       {!detected ? (
         <label className="garage-manual-vin">
-          {tr("VIN (optional)")}
+          {tr("Fahrgestellnummer (freiwillig)")}
           <input
             className="input"
             value={vin}

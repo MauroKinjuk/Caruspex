@@ -7,7 +7,7 @@
 // translation applies unchanged.
 //
 //   t("caruspex::MainWindow", "Verbinde mit %1:%2 ...", host, port)
-//   tn("caruspex::MainWindow", "%n Anschluss/Anschlüsse gefunden.", ports)
+//   tn("caruspex::MainWindow", "%n {Anschluss|Anschlüsse} gefunden.", ports)
 //
 // %1 to %9 are replaced the way QString::arg() does; %n takes the count and
 // picks the plural form in the order Qt uses for the language. German shows
@@ -188,16 +188,26 @@ export function t(context: string, de: string, ...args: unknown[]): string {
   return applyArgs(pick(lookup(context, de), de, null), args);
 }
 
+// German has no catalog with plural forms, its source text carries both:
+// "Test(s)" for an ending, "{Eintrag|Einträge}" for another word.
+function germanForm(de: string, n: number): string {
+  const one = n === 1;
+  return de
+    .replace(/\{([^{|}]*)\|([^{|}]*)\}/g, (_, single: string, many: string) => (one ? single : many))
+    .replace(/(\p{L})\((e|en|n|s)\)/gu, (_, letter: string, ending: string) => (one ? letter : letter + ending));
+}
+
 // A text with a count: %n becomes n (and picks the plural form), %1 ... %9
 // are filled from args.
 export function tn(context: string, de: string, n: number, ...args: unknown[]): string {
-  const form = pick(lookup(context, de), de, n);
+  const entry = lookup(context, de);
+  const form = entry === undefined ? germanForm(de, n) : pick(entry, de, n);
   return applyArgs(form.replace(/%n/g, String(n)), args);
 }
 
 // A translator bound to one context, for pages with many texts:
 //   const tr = translator("caruspex::FaultsPage");
-//   tr("Fehler lesen"); tr.n("%n Einträge", rows.length)
+//   tr("Fehler lesen"); tr.n("%n {Eintrag|Einträge}", rows.length)
 export interface Translator {
   (de: string, ...args: unknown[]): string;
   n(de: string, n: number, ...args: unknown[]): string;

@@ -94,10 +94,14 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
   if (!current && !isCurrent) return null;
   return (
     <div className="garage-tank-size">
-      <div className="garage-manual-vin">{tr("Kraftstoffquelle")}</div>
+      <div className="garage-manual-vin">{tr("Tankstand aus dem Auto")}</div>
+      {!current ? (
+        <div className="small subtle">{tr("Fehlt in Caruspex der Tankstand, kannst du ihn hier suchen lassen. Dabei wird nur gelesen.")}</div>
+      ) : null}
       {current ? (
         <div className="small">
-          <div>{labelOf(current)}</div>
+          {current.standard ? <div>{tr("Das Auto meldet seinen Tankstand selbst.")}</div> : null}
+          <div className={current.standard ? "subtle" : undefined}>{labelOf(current)}</div>
           {current.source ? <div className="subtle">{tr("Quelle: %1", current.source)}</div> : null}
           {current.unconfirmed ? <div className="subtle">{tr("unbestätigt")}</div> : null}
           {current.otherModels ? (
@@ -109,7 +113,7 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
               checked={current.enabled && !current.needsConfirmation}
               onChange={(e) => setFuelSourceEnabled(id, e.target.checked)}
             />
-            {tr("Diese Kraftstoffquelle verwenden")}
+            {tr("Diesen Wert als Tankstand anzeigen")}
           </label>
           {current.needsConfirmation ? (
             <button type="button" className="btn" onClick={() => confirmFuelSource(id)}>
@@ -117,18 +121,18 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
             </button>
           ) : null}
           <button type="button" className="btn" onClick={() => setFuelSource(id, undefined)}>
-            {tr("Kraftstoffquelle entfernen")}
+            {tr("Diesen Wert entfernen")}
           </button>
         </div>
       ) : null}
       {isCurrent ? (
         <button type="button" className="btn" disabled={busy} onClick={() => void run(false)}>
-          {tr("Kraftstoffstand suchen")}
+          {tr("Tankstand suchen")}
         </button>
       ) : null}
       {busy ? (
         <div className="small garage-tank-size-hint" role="status">
-          {tr("Kraftstoffstand wird gesucht...")}
+          {tr("Tankstand wird gesucht ...")}
         </div>
       ) : null}
       {!busy && outcome?.kind === "needModel" ? (
@@ -138,7 +142,7 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
       ) : null}
       {!busy && (outcome?.kind === "offerFamily" || familyAsk) ? (
         <div className="small garage-tank-size-hint">
-          <div>{tr("Für dieses Modell wurde kein Kraftstoffstand gefunden.")}</div>
+          <div>{tr("Für dieses Modell wurde kein Tankstand gefunden.")}</div>
           <div>{tr("Die Suche fragt Werte anderer Modelle dieses Herstellers aus denselben Jahren. Zündung einschalten und das Auto aufschließen. Steuergeräte, die die Alarmanlage auslösen können, werden nicht gefragt.")}</div>
           <button type="button" className="btn" disabled={busy} onClick={() => void run(true)}>
             {tr("Andere Modelle dieses Herstellers fragen")}
@@ -147,12 +151,12 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
       ) : null}
       {!busy && outcome?.kind === "noneFound" ? (
         <div className="small garage-tank-size-hint" role="status">
-          {tr("Kein Kraftstoffstand gefunden. Bitte melden, wenn dieses Auto keinen zeigt.")}
+          {tr("Kein Tankstand gefunden. Zeigt das Auto selbst einen an, melde es bitte.")}
         </div>
       ) : null}
       {!busy && outcome?.kind === "choose" ? (
         <div className="small garage-tank-size-hint" role="alert">
-          <div>{tr("Mehrere Kraftstoffquellen passen, bitte auswählen.")}</div>
+          <div>{tr("Mehrere Werte könnten der Tankstand sein. Wähle den, der zur Tankanzeige im Auto passt.")}</div>
           {outcome.choices.map((choice) => {
             const reading = readingOf(choice);
             return (
