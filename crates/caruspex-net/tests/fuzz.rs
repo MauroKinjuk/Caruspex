@@ -4,8 +4,9 @@
 //! answers rubbish. Normal `cargo test`, stable toolchain; PROPTEST_CASES
 //! raises the number of cases.
 
-use caruspex_link::Transport;
+use caruspex_link::{MessageLink, Transport};
 use caruspex_net::enet::{DiagAnswer, DiagLink, EnetElm, Flavor, doip, hsfz};
+use caruspex_net::tp20::Tp20;
 use caruspex_net::{
     CanElm, CanFrame, CanLink, SlcanLink, decode_can_signal, parse_can_signal,
     parse_monitor_request,
@@ -115,6 +116,46 @@ fn can_frame() -> impl Strategy<Value = CanFrame> {
         prop::collection::vec(any::<u8>(), 0..9),
     )
         .prop_map(|(id, extended, data)| CanFrame { id, extended, data })
+}
+
+/// A gateway that says the same frames over and over. Each round ends with
+/// a hang-up, a new channel and its parameters, so no wait runs its time.
+struct RubbishGateway {
+    frames: Vec<CanFrame>,
+    next: usize,
+}
+
+impl CanLink for RubbishGateway {
+    fn send(&mut self, _frame: &CanFrame) -> bool {
+        true
+    }
+    fn receive(&mut self, _timeout_ms: u64) -> Option<CanFrame> {
+        let frame = self.frames[self.next % self.frames.len()].clone();
+        self.next += 1;
+        Some(frame)
+    }
+    fn name(&self) -> String {
+        "fuzz".into()
+    }
+}
+
+/// Packets of a TP 2.0 channel: data in and out of order, acknowledgements,
+/// parameters, tests and answers to the channel setup.
+fn tp20_frame() -> impl Strategy<Value = CanFrame> {
+    let data = prop::collection::vec(any::<u8>(), 0..8);
+    prop_oneof![
+        6 => (0u8..0x40, data.clone()).prop_map(|(first, mut rest)| {
+            rest.insert(0, first);
+            (0x300, rest)
+        }),
+        2 => (0xB0u8..0xC0).prop_map(|first| (0x300, vec![first])),
+        1 => (prop::sample::select(vec![0xA0u8, 0xA1, 0xA3, 0x90]), data.clone()).prop_map(|(first, mut rest)| {
+            rest.insert(0, first);
+            (0x300, rest)
+        }),
+        1 => (prop::sample::select(vec![0x201u32, 0x300]), data),
+    ]
+    .prop_map(|(id, data)| CanFrame { id, extended: false, data })
 }
 
 fn talk(elm: &mut dyn Transport, commands: &[String]) {
@@ -246,5 +287,29 @@ proptest! {
         let mut all = vec!["ATZ".to_string(), "ATST10".to_string(), "ATH1".to_string(), "0100".to_string(), "0902".to_string()];
         all.extend(commands);
         talk(&mut elm, &all);
+    }
+
+    #[test]
+    fn a_tp20_channel_survives_any_gateway(mut frames in prop::collection::vec(tp20_frame(), 0..60), request in prop::collection::vec(any::<u8>(), 1..40)) {
+        for (id, data) in [
+            (0x300, vec![0xA8]),
+            (0x201, vec![0x00, 0xD0, 0x00, 0x03, 0x40, 0x07, 0x01]),
+            (0x300, vec![0xA1, 0x0F, 0x01, 0xFF, 0x01, 0xFF]),
+        ] {
+            frames.push(CanFrame { id, extended: false, data });
+        }
+        let mut link = Tp20::new(Box::new(RubbishGateway { frames, next: 0 }));
+        for _ in 0..3 {
+            if link.open_channel(0x01).is_err() {
+                continue;
+            }
+            let _ = link.receive_message(200);
+            let _ = link.send_message(&request);
+            if let Ok(message) = link.receive_message(200) {
+                prop_assert!(message.len() <= usize::from(u16::MAX));
+            }
+            let _ = link.keep_alive();
+            link.close_channel();
+        }
     }
 }

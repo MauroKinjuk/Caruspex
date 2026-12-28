@@ -36,6 +36,9 @@ pub(crate) struct FakeEcu {
     pub last_adaptation_channel: i32,
     pub actuator_test_count: i32,
     pub clear_was_called: bool,
+    /// Answer the clearing with the list as it is afterwards (these bytes)
+    /// instead of a bare acknowledgement.
+    pub list_after_clear: Option<Vec<u8>>,
     pub last_group_requested: i32,
     pub last_basic_setting_group: i32,
     pub end_output_count: i32,
@@ -103,6 +106,7 @@ impl FakeEcu {
             last_adaptation_channel: -1,
             actuator_test_count: 0,
             clear_was_called: false,
+            list_after_clear: None,
             last_group_requested: -1,
             last_basic_setting_group: -1,
             end_output_count: 0,
@@ -200,7 +204,10 @@ impl FakeEcu {
             block::CLEAR_FAULTS => {
                 self.clear_was_called = true;
                 self.fault_payload.clear();
-                self.begin_block(block::ACK, &[]);
+                match self.list_after_clear.clone() {
+                    Some(list) => self.begin_block(block::FAULT_LIST, &list),
+                    None => self.begin_block(block::ACK, &[]),
+                }
             }
             block::READ_GROUP => {
                 self.last_group_requested = first;

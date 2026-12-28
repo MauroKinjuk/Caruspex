@@ -51,6 +51,8 @@ pub struct ElmResult {
     /// A part of a long answer got lost, so `messages` holds less than the
     /// car sent (nothing, if the first part is missing).
     pub incomplete: bool,
+    /// One control unit refused while another answered.
+    pub one_refused: bool,
     /// Plain-text message on errors.
     pub message: String,
 }
@@ -812,6 +814,8 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
             continue;
         }
         if bytes[0] == 0x7F && bytes.len() >= 3 {
+            // 78 only asks for more time, the answer follows.
+            result.one_refused |= bytes[2] != 0x78;
             refusal.get_or_insert(bytes[2]);
             continue;
         }
@@ -826,6 +830,7 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
         }
     }
     if result.messages.is_empty() {
+        result.one_refused = false;
         if let Some(code) = refusal {
             result.status = ElmStatus::Negative;
             result.message = format!(
