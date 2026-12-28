@@ -3099,7 +3099,8 @@ fn a_silent_k_line_unit_has_no_codes_as_long_as_the_car_answers() {
         });
         (worker, sink)
     };
-    // An ELM327 on ISO 9141-2: mode 07 stays without an answer.
+    // An ELM327 on ISO 9141-2: mode 07 stays without an answer, 0101 says
+    // that there are no codes.
     struct KLine(Vec<u8>, Arc<AtomicBool>);
     impl Transport for KLine {
         fn write(&mut self, data: &[u8]) -> bool {
@@ -3108,6 +3109,7 @@ fn a_silent_k_line_unit_has_no_codes_as_long_as_the_car_answers() {
                 "ATZ" | "ATI" => "ELM327 v1.4b",
                 "ATDPN" => "3",
                 l if l.starts_with("0100") && !self.1.load(Ordering::SeqCst) => "4100BE3EB811",
+                l if l.starts_with("0101") && !self.1.load(Ordering::SeqCst) => "410100076500",
                 l if l.starts_with("010C") => "410C0FA0",
                 l if l.starts_with("AT") => "OK",
                 _ => "NO DATA",

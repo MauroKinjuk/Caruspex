@@ -1,0 +1,68 @@
+# Nissan Rogue (T33) of model year 2026 with the CVT and all-wheel drive:
+# values of the engine, the gearbox, the brakes, the air conditioning and the
+# body control unit that the OBDb pack of the car does not have.
+#
+# Source:
+#   Rogue-t33-obd-decode   github.com/Bronzorg/Rogue-t33-obd-decode,
+#          data/signals.csv at commit c1b4042d67 (MIT, see
+#          LICENSE-Rogue-t33-obd-decode). Its authors recorded one car of 2026
+#          and compared the values with the standard OBD values, the display
+#          and what they did in the car. Taken over are values they rate
+#          "high" or "medium-high", and the oil temperature ("medium", it
+#          follows 01 5C).
+# Not listed: the values of the gearbox that come as 32 bit floating point
+# numbers, which our equations cannot read.
+# Older T33 and the X-Trail may answer differently. Not tested on a car by us.
+#
+#@ id: nissan-rogue-t33
+#@ title_de: Nissan Rogue (2026)
+#@ title_en: Nissan Rogue (2026)
+#@ category: custom
+#@ match: Nissan|Rogue|2026-2026
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: Rogue-t33-obd-decode data/signals.csv, engine 18DA15F1
+Engine oil temperature,Oil T,22111F,A-50,-50,205,°C,18DA15F1,18DAF115,Öltemperatur,Öltemp.
+Intake air temperature,Intake air temperature,221106,A-50,-50,205,°C,18DA15F1,18DAF115,Ansauglufttemperatur,Ansauglufttemperatur
+EGR temperature,EGR temperature,221143,A-50,-50,205,°C,18DA15F1,18DAF115,Temperatur Abgasrückführung,Temperatur Abgasrückführung
+Rear oxygen sensor voltage,Oxygen sensor,22111A,A/200,0,1.3,V,18DA15F1,18DAF115,Spannung der hinteren Lambdasonde,Lambdasonde
+Fuel rail pressure,Fuel rail pressure,22120C,INT16(A:B)*0.30518,0,20000,kPa,18DA15F1,18DAF115,Raildruck,Raildruck
+Engine stopped by start-stop,Stop-start system,222012,A,0,1,,18DA15F1,18DAF115,Motor durch Start-Stopp abgestellt,Start-Stopp-System
+Cruise control active,Cruise control,22205D,A,0,1,,18DA15F1,18DAF115,Tempomat aktiv,Tempomat
+"Selector (0 = P, 1 = R, 2 = N, 3 = D, 4 = M)",Gear selector,2229A9,A,0,4,,18DA15F1,18DAF115,"Wählhebel (0 = P, 1 = R, 2 = N, 3 = D, 4 = M)",Gangwahlschalter
+# Source: Rogue-t33-obd-decode data/signals.csv, gearbox 18DA18F1
+"CVT program (0 = normal, 1 = Eco, 2 = Sport)",Mode,221124,A,0,2,,18DA18F1,18DAF118,"Programm des CVT (0 = normal, 1 = Eco, 2 = Sport)",Modus
+# Source: Rogue-t33-obd-decode data/signals.csv, brakes 18DA2DF1
+Brake pedal pressed,Brake,224B11,A,0,1,,18DA2DF1,18DAF12D,Bremspedal getreten,Bremse
+Parking brake on,Parking brake,224D1F,A,0,1,,18DA2DF1,18DAF12D,Feststellbremse an,Feststellbremse
+Stability control off,Stability control off,224B59,{A:7},0,1,,18DA2DF1,18DAF12D,Stabilitätsregelung aus,Stabilitätsregelung aus
+# Source: Rogue-t33-obd-decode data/signals.csv, air conditioning 744
+Cabin temperature,Cabin T,224009,INT16(A:B)/10-40,-40,100,°C,744,764,Innenraumtemperatur,Innenraum
+# 08 is LO and 3C is HI on the display.
+Cabin temperature setpoint,Cabin set T,224004,A/2,0,30,°C,744,764,Eingestellte Innenraumtemperatur,Soll innen
+Climate control on,Climate control,22424A,A,0,1,,744,764,Klimaanlage an,Klimaanlage
+Fan level,Fan,224337,A,0,7,,744,764,Gebläsestufe,Gebläse
+"Air outlet (0 = off, 1 = feet, 2 = face, 3 = feet and face, 8 = windshield)",Climate control,224338,A,0,8,,744,764,"Luftverteilung (0 = aus, 1 = Füße, 2 = Gesicht, 3 = Füße und Gesicht, 8 = Frontscheibe)",Klimaanlage
+Steering wheel heater,Steering wheel heater,22433B,A,0,1,,744,764,Lenkradheizung,Lenkradheizung
+Driver seat heater,Driver seat heater,22444E,A,0,3,,744,764,Sitzheizung Fahrer,Sitzheizung Fahrer
+Passenger seat heater,Passenger seat heater,224450,A,0,3,,744,764,Sitzheizung Beifahrer,Sitzheizung Beifahrer
+# Source: Rogue-t33-obd-decode data/signals.csv, body control unit 745
+12 V battery,12 V battery,228000,INT16(A:B)/100,0,20,V,745,765,12-Volt-Batterie,12-Volt-Batterie
+"Turn signal lamp (0 = off, 1 = left, 2 = right)",Turn signal lamp,226290,A,0,2,,745,765,"Blinkleuchte (0 = aus, 1 = links, 2 = rechts)",Blinkleuchte
+Driver door open,Driver door,226026,{A:7},0,1,,745,765,Fahrertür offen,Fahrertür
+Rear left door open,Door,2260B5,{A:7},0,1,,745,765,Tür hinten links offen,Tür
+Rear right door open,Door,2260B7,{A:7},0,1,,745,765,Tür hinten rechts offen,Tür
+Tailgate open,Tailgate,22609B,{A:7},0,1,,745,765,Heckklappe offen,Heckklappe
+Driver seat belt open,Belt,2260B8,{A:7},0,1,,745,765,Fahrergurt offen,Gurt
+Start-stop switched off,Stop-start system,2260D1,{A:7},0,1,,745,765,Start-Stopp ausgeschaltet,Start-Stopp-System
+# The authors compared the pressures with the display: at most 4.2 kPa apart.
+# 03FF says that the sensors sleep.
+# No value: - 751
+Tire pressure front left,Tire FL,226304,INT16(A:B)*0.735,0,600,kPa,745,765,Reifendruck vorne links,Reifen VL
+# No value: - 751
+Tire pressure front right,Tire FR,226305,INT16(A:B)*0.735,0,600,kPa,745,765,Reifendruck vorne rechts,Reifen VR
+# No value: - 751
+Tire pressure rear left,Tire RL,226306,INT16(A:B)*0.735,0,600,kPa,745,765,Reifendruck hinten links,Reifen HL
+# No value: - 751
+Tire pressure rear right,Tire RR,226307,INT16(A:B)*0.735,0,600,kPa,745,765,Reifendruck hinten rechts,Reifen HR
+# Source: Rogue-t33-obd-decode data/signals.csv, all-wheel drive 748
+"Drive mode (0 = Auto, 2 = Sport, 4 = Eco, 6 = Snow, 8 = Off-road)",Mode,220152,A,0,8,,748,768,"Fahrmodus (0 = Auto, 2 = Sport, 4 = Eco, 6 = Schnee, 8 = Gelände)",Modus

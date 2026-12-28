@@ -76,6 +76,18 @@ sources below were added.
 - obd-things by JakeIwen, https://github.com/JakeIwen/obd-things at commit
   0b20684c42a76555de78f675570b2a81f20482ce: projects/tpms/README.md
   (`ram-promaster-2022.csv`). Licence: `LICENSE-obd-things`.
+- Rogue-t33-obd-decode by the rogue-obd-decode contributors,
+  https://github.com/Bronzorg/Rogue-t33-obd-decode at commit c1b4042d67:
+  data/signals.csv (`nissan-rogue-t33.csv`, and the unit of the oil
+  temperature in data/obdb, see COMMAND_FIXES in tools/gen_obdb.py). Licence:
+  `LICENSE-Rogue-t33-obd-decode`.
+- Santa-Fe-OBD-Monitor by NorthDevStudio,
+  https://github.com/dmt-north-dev/Santa-Fe-OBD-Monitor at commit 46f8a00:
+  .memory/CONTEXT.md (`hyundai-santa-fe-dm.csv`). Licence:
+  `LICENSE-Santa-Fe-OBD-Monitor`.
+- LeafDash by Sungeun "Sonny" Jeon, https://github.com/chamnit/LeafDash at
+  commit 000225720a: src/main.cpp (the odometer of
+  `nissan-leaf-ze0-aze0.csv`). Licence: `LICENSE-LeafDash`.
 - model3dbc, https://github.com/joshwardell/model3dbc (Tesla pack). Licence:
   `data/tesla/LICENSE-model3dbc`.
 
