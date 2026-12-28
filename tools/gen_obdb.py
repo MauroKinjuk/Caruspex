@@ -2826,7 +2826,8 @@ and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of {FI
 corrected and that of {DROPPED_FIELDS} left out. REPO_FIXES: {repo_fixes_text()}.
 IMPOSSIBLE: values that OBDb's recorded answers refute, {impossible_text()}.
 `left-out.csv` in this folder lists the {stats['skip: no free source or another make']} signals that were left out because OBDb
-took them from a source without a free licence or from a car of another make.
+took them from a source without a free licence or from a car of another make, or because
+hardly any car has shown them.
 The scaling of 22 1802 (battery current) of the Porsche Taycan and eight of its values
 (at 713, 742 and 7E0, for 2022) are from Rosenberger and
 others, World Electr. Veh. J. 2025, 16, 296, table A2, licensed under the

@@ -1,7 +1,8 @@
 # Values of OBDb that tools/gen_obdb.py leaves out because of where they come
 # from: OBDb took them from a source that is not under a free licence (a table
 # of ScanGauge, a forum, the page of an owner, a GPL project, a project without
-# a licence) or from a car of another make, and no car has confirmed them.
+# a licence) or from a car of another make. For the smart forfour and the new
+# values of the Renault 5 it is that hardly any or only one car has shown them.
 # One line per change in OBDb: the repository, its commit, the reason, and the
 # ids of the signals that came with it (* for every signal of the repository).
 # The generator stops when an id is no longer in OBDb. A line can go once OBDb
