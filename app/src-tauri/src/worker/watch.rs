@@ -10,9 +10,9 @@ use caruspex_i18n::l;
 use caruspex_protocols::Fault;
 use serde_json::json;
 
-use super::Worker;
 use super::convert::{fault_row, is_permanent_kind, status_row};
 use super::faults::with_brand_texts;
+use super::{Worker, clock};
 use crate::rows::FaultRow;
 use crate::texts::args;
 
@@ -90,7 +90,7 @@ impl FaultWatch {
         if !self.started {
             return Vec::new();
         }
-        self.last = Some(Instant::now());
+        self.last = Some(clock::now());
         if std::mem::take(&mut self.after_break) {
             new
         } else {
@@ -169,14 +169,14 @@ impl Worker {
         on.then(|| {
             self.watch
                 .last
-                .map_or_else(Instant::now, |t| t + self.watch.every)
+                .map_or_else(clock::now, |t| t + self.watch.every)
         })
     }
 
     /// Asks for the pending codes when it is time. True if this tick of the
     /// live loop went to it.
     pub(super) fn look_for_new_faults(&mut self) -> bool {
-        let now = Instant::now();
+        let now = clock::now();
         if !self.settings.watch_faults
             || !self.watch.due(now)
             || self.elm.listen_only()

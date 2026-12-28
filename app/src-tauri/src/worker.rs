@@ -34,6 +34,7 @@ mod ai;
 mod ble;
 mod bmw;
 mod car_values;
+mod clock;
 mod connect;
 mod convert;
 mod faults;
@@ -386,7 +387,7 @@ struct Timer {
 impl Timer {
     fn start(&mut self) {
         self.active = true;
-        self.next = Some(Instant::now() + Duration::from_millis(self.interval_ms));
+        self.next = Some(clock::now() + Duration::from_millis(self.interval_ms));
     }
     fn stop(&mut self) {
         self.active = false;
@@ -400,7 +401,7 @@ impl Timer {
     }
     fn rearm(&mut self) {
         if self.active {
-            self.next = Some(Instant::now() + Duration::from_millis(self.interval_ms));
+            self.next = Some(clock::now() + Duration::from_millis(self.interval_ms));
         }
     }
     /// The next tick `gap` after `start`, at once if that is past. The gap is
@@ -936,7 +937,7 @@ impl Worker {
 
     /// Runs every timer whose time has come (one tick each).
     pub fn run_due_timers(&mut self) {
-        let now = Instant::now();
+        let now = clock::now();
         if self.poll_timer.due(now) {
             self.poll_tick();
             // The interval counts from the start of the tick: a slow adapter

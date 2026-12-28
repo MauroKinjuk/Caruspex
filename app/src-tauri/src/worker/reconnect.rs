@@ -10,7 +10,7 @@ use caruspex_i18n::l;
 use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
 use serde_json::json;
 
-use super::{Job, Worker};
+use super::{Job, Worker, clock};
 use crate::rows::ConnectRoute;
 use crate::texts::args;
 
@@ -323,8 +323,9 @@ impl Worker {
         if !quiet.answered || quiet.quiet {
             return;
         }
-        let since = *quiet.quiet_since.get_or_insert_with(Instant::now);
-        if since.elapsed() >= self.car_quiet_after {
+        let now = clock::now();
+        let since = *quiet.quiet_since.get_or_insert(now);
+        if now.saturating_duration_since(since) >= self.car_quiet_after {
             // Ask 0100 once before calling the car quiet: if the car still
             // answers standard OBD, only the chosen values had no reply.
             let alive = self.elm.request("0100", 0x01, 2_000);
@@ -366,7 +367,7 @@ impl Worker {
         let pause = self
             .silence
             .pause
-            .map(|t| t.saturating_duration_since(Instant::now()));
+            .map(|t| t.saturating_duration_since(clock::now()));
         Duration::from_millis(ms).max(pause.unwrap_or_default())
     }
 }

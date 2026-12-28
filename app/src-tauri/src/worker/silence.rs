@@ -9,12 +9,13 @@ use std::time::{Duration, Instant};
 use caruspex_i18n::l;
 use caruspex_record::{CustomPid, CustomReading, DirectAsk, single_unit};
 
-use super::Worker;
+use super::{Worker, clock};
 
 /// The 5.2 s measured, and a little more.
 const WINDOW: Duration = Duration::from_millis(5500);
-/// The part of that time in which an answer shows that a unit is not silent.
-const AT_ONCE: u32 = 5;
+/// An answer before this shows that a unit is not silent. Not much shorter: over
+/// a slow adapter a question to one unit alone takes more than a second.
+const NOT_SILENT: Duration = Duration::from_millis(4500);
 /// Beside standard values a silent unit is asked again this often: it may
 /// have been switched off, or be another car's by now.
 const AGAIN: Duration = Duration::from_secs(10);
@@ -24,7 +25,7 @@ const MISSES: u8 = 3;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {
     Unknown,
-    /// Answers right after a request to all, or never.
+    /// Answers soon after a request to all, or never.
     Ordinary,
     /// No answer yet, and every question came too soon to tell why.
     Suspected,
@@ -41,24 +42,11 @@ struct Unit {
     asked: Option<Instant>,
 }
 
+#[derive(Default)]
 pub(super) struct Silence {
     units: Vec<Unit>,
     /// The next tick of the live loop has nothing to ask before this.
     pub(super) pause: Option<Instant>,
-    /// Shorter in tests.
-    pub(super) window: Duration,
-    pub(super) again: Duration,
-}
-
-impl Default for Silence {
-    fn default() -> Self {
-        Self {
-            units: Vec::new(),
-            pause: None,
-            window: WINDOW,
-            again: AGAIN,
-        }
-    }
 }
 
 impl Silence {
@@ -86,8 +74,15 @@ impl Silence {
         self.units.iter().any(|u| u.kind == Kind::Silent)
     }
 
-    fn note(&mut self, asks: &[DirectAsk]) {
+    /// The questions of one round, `alone` without standard values beside it.
+    fn note(&mut self, asks: &[DirectAsk], alone: bool) {
         for ask in asks {
+            // A unit that answers another question of the round is not
+            // silent, it only has nothing to say to this one.
+            let spoke = |a: &DirectAsk| a.answered && a.unit == ask.unit;
+            if !ask.answered && asks.iter().any(spoke) {
+                continue;
+            }
             let at = self.units.iter().position(|u| u.id == ask.unit);
             let at = at.unwrap_or_else(|| {
                 self.units.push(Unit {
@@ -100,17 +95,22 @@ impl Silence {
                 self.units.len() - 1
             });
             let unit = &mut self.units[at];
-            unit.asked = Some(Instant::now());
-            let soon = ask.over.is_some_and(|t| t < self.window);
-            // The silence ends a little before the window does, so an answer
-            // late in it is none of a unit that answers at once.
-            let at_once = ask.over.is_some_and(|t| t < self.window / AT_ONCE);
-            let later = ask.sent.is_none_or(|t| t >= self.window);
+            unit.asked = Some(clock::now());
+            let soon = ask.over.is_some_and(|t| t < WINDOW);
+            // Beside standard values any answer shows it: whatever the unit
+            // does, it can be asked there. Alone the silence ends a little
+            // before the window does, so a late one can come from a silent
+            // unit.
+            let not_silent = !alone || ask.over.is_some_and(|t| t < NOT_SILENT);
+            let later = ask.sent.is_none_or(|t| t >= WINDOW);
             match (ask.answered, unit.kind) {
                 (_, Kind::Ordinary) => {}
-                (true, _) if at_once => unit.kind = Kind::Ordinary,
+                (true, _) if not_silent => unit.kind = Kind::Ordinary,
                 (true, Kind::Suspected) => unit.kind = Kind::Silent,
-                (true, _) => unit.later = 0,
+                (true, _) => {
+                    unit.soon = 0;
+                    unit.later = 0;
+                }
                 (false, Kind::Silent) => {}
                 (false, _) if soon => {
                     unit.soon = unit.soon.saturating_add(1);
@@ -149,13 +149,12 @@ impl Worker {
         if keys.is_empty() || !self.silence.units.iter().any(known) {
             return keys;
         }
-        let window = self.silence.window;
         let since = self.elm.since_broadcast();
-        let Some(since) = since.filter(|&t| t < window) else {
+        let Some(since) = since.filter(|&t| t < WINDOW) else {
             return keys;
         };
+        let now = clock::now();
         let alone = self.poll_pids.is_empty();
-        let again = self.silence.again;
         let mut tried = Vec::new();
         keys.retain(|&key| {
             if !self.custom_poll_keys.contains(&key) {
@@ -166,20 +165,22 @@ impl Worker {
                 return true;
             };
             if alone && unit.kind == Kind::Silent {
-                let first = unit.asked.is_none_or(|t| t.elapsed() > since);
+                let first = unit
+                    .asked
+                    .is_none_or(|t| now.saturating_duration_since(t) >= since);
                 let ask = first && !tried.contains(&unit.id);
                 tried.push(unit.id);
                 ask
             } else if alone {
                 true
             } else {
-                unit.asked.is_none_or(|t| t.elapsed() >= again)
+                unit.asked
+                    .is_none_or(|t| now.saturating_duration_since(t) >= AGAIN)
             }
         });
         if keys.is_empty() && alone {
             // The look for new fault codes comes as punctually as ever.
-            let now = Instant::now();
-            let end = now + (window - since);
+            let end = now + (WINDOW - since);
             self.silence.pause = Some(self.next_fault_look().map_or(end, |t| t.clamp(now, end)));
         }
         keys
@@ -196,8 +197,9 @@ impl Worker {
         if self.interrupted() || self.elm.known_lost() || self.elm.silent() {
             return;
         }
-        self.silence.note(asks);
-        if self.poll_pids.is_empty() || !self.poll_timer.active {
+        let alone = self.poll_pids.is_empty();
+        self.silence.note(asks, alone);
+        if alone || !self.poll_timer.active {
             return;
         }
         for (pid, r) in list.iter().zip(readings) {
