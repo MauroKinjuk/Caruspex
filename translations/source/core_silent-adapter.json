@@ -1,0 +1,32 @@
+[
+ {
+  "id": "c-silent-adapter-1",
+  "de": "'. Steckt er noch fest, oder benutzt ihn gerade eine andere App?",
+  "en": "'. Is it still plugged in, or is another app using it?"
+ },
+ {
+  "id": "c-silent-adapter-2",
+  "de": "Eine andere OBD-App, etwa Torque oder Car Scanner, hat den Adapter vielleicht noch offen, auch im Hintergrund. Die meisten Adapter antworten nur einer App. Die andere ganz schließen und noch einmal verbinden.",
+  "en": "Another OBD app, such as Torque or Car Scanner, may still have the adapter open, even in the background. Most adapters answer one app only. Close the other one completely and connect again."
+ },
+ {
+  "id": "c-silent-adapter-3",
+  "de": "Klassisches Bluetooth",
+  "en": "Classic Bluetooth"
+ },
+ {
+  "id": "c-silent-adapter-4",
+  "de": "Manche Adapter zeigen sich über Bluetooth LE, antworten aber nur über klassisches Bluetooth. Steht deiner noch einmal mit dem Zusatz „klassisch“ in der Liste, diesen Eintrag wählen. Sonst den Adapter in den Bluetooth-Einstellungen des Geräts koppeln (PIN meist 1234 oder 0000) und neu suchen.",
+  "en": "Some adapters show up over Bluetooth LE but answer over classic Bluetooth only. If yours is in the list a second time, marked \"classic\", choose that entry. If not, pair the adapter in the Bluetooth settings of this device (PIN usually 1234 or 0000) and search again."
+ },
+ {
+  "id": "c-silent-adapter-5",
+  "de": "Neu koppeln",
+  "en": "Pair again"
+ },
+ {
+  "id": "c-silent-adapter-6",
+  "de": "In den Bluetooth-Einstellungen von Android die Kopplung mit dem Adapter löschen, falls es eine gibt. Den Adapter abziehen, nach ein paar Sekunden wieder einstecken, neu koppeln (PIN meist 1234 oder 0000) und noch einmal verbinden. Das hat bei einem Adapter geholfen, der verbunden war, aber nicht antwortete.",
+  "en": "Remove the pairing with the adapter in the Bluetooth settings of Android, if there is one. Unplug the adapter, plug it in again after a few seconds, pair it again (PIN usually 1234 or 0000) and connect once more. This helped with an adapter that was connected but did not answer."
+ }
+]
