@@ -314,6 +314,10 @@ pub(crate) struct GarageCar {
     /// recognise the car.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub vin_source: String,
+    /// The control unit that told this VIN because the engine tells none.
+    /// Such a VIN counts like a typed one: `vin_source` is "manual".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub vin_unit: String,
     #[serde(default)]
     pub name: String,
     #[serde(default)]

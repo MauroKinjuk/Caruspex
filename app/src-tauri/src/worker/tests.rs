@@ -603,6 +603,23 @@ struct BlankVin {
     header: String,
     senders: bool,
     asked: usize,
+    /// Other units by their address and the VIN each of them tells.
+    vins: Vec<(u8, &'static str)>,
+}
+
+/// 62 F1 90 and the VIN of a unit at a 29-bit address, as its frames.
+fn vin_frames(unit: u8, vin: &str) -> String {
+    let data: Vec<u8> = [0x62, 0xF1, 0x90].into_iter().chain(vin.bytes()).collect();
+    let hex = |b: &[u8]| b.iter().map(|b| format!("{b:02X}")).collect::<String>();
+    let mut lines = vec![format!(
+        "18DAF1{unit:02X}10{:02X}{}",
+        data.len(),
+        hex(&data[..6])
+    )];
+    for (i, part) in data[6..].chunks(7).enumerate() {
+        lines.push(format!("18DAF1{unit:02X}2{:X}{}", i + 1, hex(part)));
+    }
+    lines.join("\r")
 }
 
 impl Transport for BlankVin {
@@ -614,11 +631,18 @@ impl Transport for BlankVin {
         let engine = self.header == "DA10F1";
         self.asked += usize::from(engine && !line.starts_with("AT"));
         self.senders |= line == "ATH1";
+        let unit = |(unit, _): &&(u8, &str)| self.header == format!("DA{unit:02X}F1");
+        let other = self.vins.iter().find(unit);
         let answer = match line.as_str() {
             "ATZ" | "ATI" => "ELM327 v2.3".to_string(),
             "ATDPN" => "7".to_string(),
             "ATDP" => "ISO 15765-4 (CAN 29/500)".to_string(),
             l if l.starts_with("AT") => "OK".to_string(),
+            l if other.is_some() => match (l, other) {
+                ("3E00", Some((unit, _))) => format!("18DAF1{unit:02X}027E00"),
+                ("22F190", Some((unit, vin))) => vin_frames(*unit, vin),
+                _ => "NO DATA".to_string(),
+            },
             "0100" if !self.senders => "4100983B0011".to_string(),
             "0100" if !engine => "18DAF110064100983B0011".to_string(),
             "0902" if !engine => [
@@ -677,6 +701,72 @@ fn a_car_with_a_blank_vin_and_29_bit_is_still_scanned() {
     });
     assert_eq!(worker.car_family, None);
     assert_eq!(worker.picked_for(""), "");
+}
+
+/// The engine tells a VIN of spaces: what the other units say about it.
+fn unit_vin_of(vins: &[(u8, &'static str)]) -> (Worker, Vec<Value>) {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(BlankVin {
+            vins: vins.to_vec(),
+            ..BlankVin::default()
+        }),
+        protocol_order: "7".into(),
+    });
+    sink.take();
+    worker.handle(Job::ScanUds(String::new()));
+    let events = sink.take();
+    let units = Collect::named(&events, "uds_ecu_result");
+    assert_eq!(units.len(), 1 + vins.len(), "{units:?}");
+    let told = Collect::named(&events, "unit_vin")
+        .into_iter()
+        .map(|v| json!(v))
+        .collect();
+    (worker, told)
+}
+
+#[test]
+fn the_vin_of_another_unit_counts_when_the_engine_tells_none() {
+    let (mut worker, told) = unit_vin_of(&[(0x40, "ZFA26300009123456")]);
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0]["vin"], "ZFA26300009123456");
+    assert_eq!(told[0]["conflict"], false);
+    assert_ne!(told[0]["unit"], "");
+    assert_eq!(worker.car_family.as_deref(), Some("FIAT"));
+    // It proves nothing about which car this is, and ends with the connection.
+    assert_eq!(worker.car_vin, "");
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(BlankVin::default()),
+        protocol_order: "7".into(),
+    });
+    assert_eq!(worker.car_family, None);
+}
+
+#[test]
+fn units_that_tell_different_vins_or_none_settle_nothing() {
+    let (worker, told) = unit_vin_of(&[(0x40, "ZFA26300009123456"), (0x60, "ZFA26300009123457")]);
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0]["vin"], "");
+    assert_eq!(told[0]["conflict"], true);
+    assert_eq!(worker.car_family, None);
+
+    // The same one twice is no conflict.
+    let (_, told) = unit_vin_of(&[(0x40, "ZFA26300009123456"), (0x60, "ZFA26300009123456")]);
+    assert_eq!(told[0]["conflict"], false);
+
+    // Unwritten, with a letter no VIN has, and of a maker nobody knows.
+    for vin in [
+        "00000000000000000",
+        "ZFA263O0009123456",
+        "               ",
+        "99999999999999999",
+    ] {
+        let (worker, told) = unit_vin_of(&[(0x40, vin)]);
+        assert!(told.is_empty(), "{vin}: {told:?}");
+        assert_eq!(worker.car_family, None);
+    }
 }
 
 /// The word of the owner counts for the car it was said about.

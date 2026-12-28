@@ -620,11 +620,10 @@ export function setManualVin(id: string, vin: string): void {
   const clean = vin.trim().toUpperCase();
   changeCar(id, (car) => {
     if (car.vinSource && car.vinSource !== "manual" && car.vin) return null;
-    if (!clean) {
-      const { vinSource: _s, ...rest } = car;
-      return { ...rest, vin: "" };
-    }
-    return { ...car, vin: clean, vinSource: "manual" };
+    // Leaving the field as it was types nothing.
+    if (clean === car.vin) return null;
+    const { vinSource: _s, vinUnit: _u, ...rest } = car;
+    return clean ? { ...rest, vin: clean, vinSource: "manual" } : { ...rest, vin: "" };
   });
 }
 
@@ -1032,6 +1031,7 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   const out: Partial<GarageCar> = {};
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";
   if (text(c.model)) out.model = c.model;
+  if (text(c.vinUnit)) out.vinUnit = c.vinUnit;
   if (text(c.xrayModel) && /\.(glb|gltf)$/i.test(c.xrayModel) && !/^[\\/]{2}/.test(c.xrayModel)) {
     out.xrayModel = c.xrayModel;
     if (c.xrayModelTurned === true) out.xrayModelTurned = true;

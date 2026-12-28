@@ -522,6 +522,10 @@ export interface Events {
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
+  // Before uds_scan_finished, when the car itself told no VIN: the one its
+  // control units tell and the unit it comes from. Two different ones are a
+  // conflict, then vin is empty.
+  unit_vin: { vin: string; unit: string; conflict: boolean };
   uds_clear_result: { name: string; ok: boolean; message: string };
   car_writes: CarWrites;
   // BMW on the K-line: index counts every address and protocol of the
