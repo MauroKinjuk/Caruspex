@@ -189,7 +189,7 @@ impl DtcCounts {
     }
 }
 
-fn id_text(d: &EcuDefinition, response: bool) -> String {
+pub(super) fn id_text(d: &EcuDefinition, response: bool) -> String {
     let id = if response { d.response } else { d.request };
     if d.extended29 {
         format!("{id:08X}")
@@ -575,6 +575,10 @@ mod tests {
         let aptiv = |vin: &str| default_scan(vin).list.iter().any(|d| d.request == 0x73D);
         assert!(aptiv("5N1AT3AB0NC000001"));
         assert!(!aptiv("5N1AT2MT0GC000001"));
+        // The same with the Renault 5 and a Clio.
+        let sounder = |vin: &str| default_scan(vin).list.iter().any(|d| d.request == 0x73F);
+        assert!(sounder("VYSP0100000000001"));
+        assert!(!sounder("VF1RFA00012345678"));
 
         let golf = default_scan("WVWZZZ1KZ6W000001");
         assert_eq!(golf.family, "VAG");

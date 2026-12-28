@@ -59,7 +59,10 @@ This is the output of `caruspex_cli help`:
 ## Good to know
 
 - `clear`, and `j1939 --clear`, clear the fault memory **without asking**, because the command itself is the decision. Read
-  [what clearing does](Faults-and-what-to-do.md#clearing-faults) first. All other commands only read.
+  [what clearing does](Faults-and-what-to-do.md#clearing-faults) first. All other commands only read; with
+  `mcp` clearing has to be allowed first.
+- `caruspex_cli mcp` is meant for [AI programs](AI-programs.md). In a terminal it only waits.
+- `ecus --json` gives `null` with a reason for `status` and `misfires` when they could not be read.
 - `log` never overwrites an existing file.
 - With `--json` or CSV on the standard output, the lines of `-v` go to the error output.
 - `--did` needs `--ids`, and `--groups` needs `--address`.

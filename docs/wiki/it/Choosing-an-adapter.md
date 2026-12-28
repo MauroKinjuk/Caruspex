@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # Scegliere un adattatore
 
 L'adattatore è la spina tra la presa diagnostica dell'auto e il tuo computer o telefono. Quale va bene dipende dall'**auto** e
@@ -18,8 +18,8 @@ dal **dispositivo** che vuoi usare.
 |---|---|
 | Windows | tutto quello che c'è in questa pagina |
 | Linux, macOS | tutto tranne J2534; su macOS meglio USB, Wi-Fi o Bluetooth LE |
-| Android | Wi-Fi, Bluetooth classico, Bluetooth LE e adattatori USB con un cavo OTG; cavi KKL con un adattatore OTG solo in lettura (novità della 0.36, non ancora provato su un'auto), interfacce CAN solo via Wi-Fi |
-| iPhone, iPad | **solo adattatori Bluetooth LE e Wi-Fi** |
+| Android | Wi-Fi, Bluetooth classico, Bluetooth LE e adattatori USB con un cavo OTG; cavi KKL con un adattatore OTG solo in lettura (novità della 0.36, non ancora provato su un'auto), interfacce CAN ed ENET solo via Wi-Fi |
+| iPhone, iPad | **solo adattatori Bluetooth LE e Wi-Fi**, anche interfacce CAN ed ENET via Wi-Fi |
 
 La tabella completa è in [Adattatori e sistemi](Adapters-and-systems.md).
 

@@ -1,4 +1,4 @@
-<!-- en: 1523edb7 -->
+<!-- en: 2f2fc4c8 -->
 # Nilai langsung
 
 ## Halamannya
@@ -11,6 +11,7 @@ melihat apa yang disediakan mobilmu.
 - Centang nilai untuk menggambarnya dalam satu grafik, cari atau saring sisanya.
 - Setiap nilai punya minimum, rata-rata, dan maksimum.
 - **Batas peringatanmu sendiri**: saat sebuah nilai melewatinya, sebuah pesan muncul di setiap halaman, dengan bunyi kalau kamu mau.
+- **Simpan menit-menit terakhir** menyimpan hingga sepuluh menit setelah kejadian, bahkan ketika tidak ada perekaman yang berjalan.
 - **Simpan rekaman** menyimpan nilainya, **Simpan daftar nilai** menyimpan nilai mana saja yang disediakan mobil.
 - Lebih sedikit nilai sekaligus berarti nilai lebih cepat. Mobil dengan K-line memang lambat dari sananya.
 
@@ -26,7 +27,7 @@ Kamu juga bisa memuat daftar dalam format CSV aplikasi Torque. Caruspex hanya me
 alamat diagnostik yang lazim. Baris lain dilewati dan ia menyebutkan alasannya.
 
 Daftar seperti itu bisa memuat rumus dengan syarat, teks, jumlah, dan rata-rata, lihat [Equations](../equations.md)
-(bahasa Inggris). Untuk nilai yang menjumlahkan atau menghaluskan seiring waktu, kamu memilih apakah nilai itu berlanjut dari
+(bahasa Inggris). Tabel titik meluruskan sensor yang pembacaannya tidak rata, misalnya yang ada di tangki bahan bakar. Untuk nilai yang menjumlahkan atau menghaluskan seiring waktu, kamu memilih apakah nilai itu berlanjut dari
 sana pada pengukuran berikutnya untuk mobil ini.
 
 Tombol di samping nilai seperti itu mengaturnya untuk mobil ini: nonaktifkan sepenuhnya, baca di setiap pengukuran, atau
@@ -52,7 +53,7 @@ perangkat. Tampilan kaca depan mencerminkan gambarnya, untuk ponsel yang diletak
 |---|---|
 | Komputer perjalanan | jarak, konsumsi, biaya, dan gaya mengemudi; perjalanannya disimpan di garasi |
 | Tenaga | waktu untuk 0 sampai 100 km/h, 80 sampai 120 km/h, 0 sampai 60 mph, seperempat mil, dan pengereman, hanya di jalan tertutup |
-| Bandingkan perjalanan | menumpuk dua perjalanan yang direkam, misalnya sebelum dan sesudah perbaikan |
+| Bandingkan perjalanan | menampilkan satu perjalanan tersimpan dengan nilai terendah dan tertingginya, atau menumpuk dua perjalanan, misalnya sebelum dan sesudah perbaikan |
 | Statistik | minimum, rata-rata, dan maksimum dari pengukuran yang sedang berjalan |
 
 Konsumsi yang tidak dilaporkan mobil sendiri dihitung dari massa udara dan hanya perkiraan.

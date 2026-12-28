@@ -35,7 +35,11 @@ No. Fault texts, catalog and recalls are built in. Only the update check uses th
 
 ### Does Caruspex send my data anywhere?
 
-No, see [Privacy](Privacy.md).
+Not by itself, see [Privacy](Privacy.md).
+
+### Can an AI read my car?
+
+Yes, if you set it up yourself. What it can do and who gets the answers is on [AI programs](AI-programs.md).
 
 ### Why does my adapter say version 2.1 and still fail?
 

@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Bezpieczeństwo i ograniczenia
 
 Caruspex to darmowy projekt hobbystyczny bez żadnej gwarancji, jak mówi [licencja MIT](../../LICENSE). Używasz go na własne ryzyko.
@@ -21,13 +21,18 @@ Cała reszta tylko odczytuje.
 | Podstawowe ustawienie przepustnicy | kabel KKL | najpierw pyta; tylko silnik przez KWP1281, tylko bloki 060 i 098 |
 
 Narzędzie wiersza poleceń może tylko kasować i robi to bez pytania, bo samo polecenie jest decyzją.
+[Program AI](AI-programs.md#allowing-it-to-clear-faults) może kasować tylko wtedy, gdy pozwoliłeś na to na początku i za
+każdym razem mówisz tak.
+
+Na telefonie z Androidem strony dla kabla KKL tylko odczytują.
 
 Polecenia wpisywane ręcznie i listy twoich własnych wartości mogą tylko odczytywać. Niektóre wartości wymagają rozszerzonej sesji diagnostycznej, którą
 Caruspex otwiera tylko po to, żeby je odczytać, zobacz [Wartości na żywo](Live-values.md#values-of-the-maker).
 
 ## Czego ta wersja nie robi
 
-Nie koduje sterowników i nie zapisuje wartości adaptacji.
+Nie koduje sterowników i nie zapisuje wartości adaptacji. Kasowanie przypomnienia serwisowego to tylko podgląd na
+[samochodzie demo](Service.md#the-preview-on-the-demo-car).
 
 ## Czego nigdy nie robi
 

@@ -10,9 +10,7 @@ use std::time::Instant;
 use caruspex_link::{Elm327, FrameLink, Transport};
 use caruspex_net::{J1939Can, listens_first, open_truck_interface};
 use caruspex_protocols::j1939::params::Reading;
-use caruspex_protocols::j1939::{
-    AckKind, ClearResult, J1939Session, UnitFaults, address_label, describe,
-};
+use caruspex_protocols::j1939::{ClearResult, J1939Session, UnitFaults, address_label, describe};
 use caruspex_record::JsonWriter;
 
 use crate::args::Options;
@@ -30,12 +28,12 @@ fn rates(opt: &Options) -> Vec<u32> {
     }
 }
 
-/// Opens the way to the bus: a raw CAN interface, or an ELM327 (cable,
-/// Wi-Fi, the demo truck) switched to protocol A. Returns the link and
-/// the lines for the header.
 /// The lines of the header: label and value.
 type Header = Vec<(String, String)>;
 
+/// Opens the way to the bus: a raw CAN interface, or an ELM327 (cable,
+/// Wi-Fi, the demo truck) switched to protocol A. Returns the link and
+/// the lines for the header.
 fn open(opt: &Options) -> Result<(Box<dyn FrameLink>, Header), String> {
     if !opt.can_spec.is_empty() {
         let (base, given) = match opt.can_spec.rsplit_once('@') {
@@ -139,6 +137,12 @@ fn lamps_text(unit: &UnitFaults) -> String {
 }
 
 fn print_faults(title: &str, units: &[UnitFaults], with_lamps: bool) {
+    if units.is_empty() {
+        say(&format!(
+            "{title}: not read, no control unit reported any\n"
+        ));
+        return;
+    }
     let count: usize = units.iter().map(|u| u.dtcs.len()).sum();
     say(&format!("{title}: {count}\n"));
     for unit in units
@@ -303,7 +307,7 @@ pub(crate) fn command(opt: &Options) -> i32 {
         }
         json.end_object();
         say(&json.text());
-        return 0;
+        return clear_code(cleared.as_ref());
     }
 
     for (name, value) in &header {
@@ -346,9 +350,36 @@ pub(crate) fn command(opt: &Options) -> i32 {
         say("\n");
         say(&clear_line("Cleared active faults (DM11)", a));
         say(&clear_line("Cleared previous faults (DM3)", p));
-        if a.acks.iter().any(|(_, k)| *k != AckKind::Positive) {
-            return 4;
-        }
     }
-    0
+    clear_code(cleared.as_ref())
+}
+
+/// 4 when one of the two memories was not cleared, so that a script sees it.
+fn clear_code(cleared: Option<&(ClearResult, ClearResult)>) -> i32 {
+    match cleared {
+        Some((active, previous)) if !(active.confirmed() && previous.confirmed()) => 4,
+        _ => 0,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use caruspex_protocols::j1939::AckKind;
+
+    use super::*;
+
+    #[test]
+    fn a_memory_that_was_not_cleared_ends_with_code_4() {
+        let answer = |acks: &[AckKind]| ClearResult {
+            acks: acks.iter().map(|k| (0, *k)).collect(),
+        };
+        let yes = answer(&[AckKind::Positive]);
+        let no = answer(&[AckKind::Positive, AckKind::Negative]);
+        assert_eq!(clear_code(None), 0);
+        assert_eq!(clear_code(Some(&(yes.clone(), yes.clone()))), 0);
+        assert_eq!(clear_code(Some(&(no.clone(), yes.clone()))), 4);
+        // The previous faults count as well, and so does no answer at all.
+        assert_eq!(clear_code(Some(&(yes.clone(), no))), 4);
+        assert_eq!(clear_code(Some(&(yes, answer(&[])))), 4);
+    }
 }

@@ -38,7 +38,7 @@ impl Default for Unit {
         Self {
             ident: "4F0907401A  3.2l V6 FSI     0030".into(),
             // 0x4066 = 16486 (P0102), 0x0231 = 561
-            faults: vec![(0x4066, 0xE0), (0x0231, 0x60)],
+            faults: vec![(0x4066, 0xE0), (0x0231, 0x20)],
             tester_block: 15,
             own_block: 15,
         }

@@ -185,6 +185,10 @@ pub(crate) struct CustomRow {
     /// unless the user picks the value.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub alarm: bool,
+    /// An OBDb value that one of our own packs for this car has as well: not
+    /// offered a second time.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub twin: bool,
     /// The scale the file gives an imported value; absent without one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub range: Option<[f64; 2]>,

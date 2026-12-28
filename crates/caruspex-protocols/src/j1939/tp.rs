@@ -283,6 +283,25 @@ impl TpCollector {
         self.transfers.get(&(source, destination))?.first_missing()
     }
 
+    /// Who is in the middle of a broadcast of `pgn`.
+    pub(crate) fn broadcasting(&self, pgn: u32) -> impl Iterator<Item = u8> + '_ {
+        self.transfers
+            .iter()
+            .filter(move |((_, to), t)| *to == GLOBAL && t.pgn == pgn)
+            .map(|((from, _), _)| *from)
+    }
+
+    /// Whether `source` is in the middle of any broadcast.
+    pub(crate) fn is_broadcasting(&self, source: u8) -> bool {
+        self.transfers.contains_key(&(source, GLOBAL))
+    }
+
+    /// Forgets broadcasts of `pgn` whose end never came.
+    pub(crate) fn forget_broadcasts(&mut self, pgn: u32) {
+        self.transfers
+            .retain(|(_, to), t| *to != GLOBAL || t.pgn != pgn);
+    }
+
     /// Forgets a transfer (after an abort sent by us).
     pub(crate) fn drop_transfer(&mut self, source: u8, destination: u8) {
         self.transfers.remove(&(source, destination));

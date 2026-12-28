@@ -1274,3 +1274,69 @@ fn a_late_answer_is_not_taken_for_the_next_request() {
     };
     late_answers_stay_with_their_request(&mut DoipSession::new(Box::new(doip_car)), 0x1001);
 }
+
+/// The gearbox has no faults and says so at once. The engine first asks for
+/// more time; its faults must not get lost.
+#[test]
+fn a_unit_that_needs_longer_is_waited_for_after_the_answer_of_another() {
+    /// Hands out one message per look, the last one after a pause.
+    struct Slow {
+        messages: VecDeque<Vec<u8>>,
+        pause: Duration,
+    }
+    impl NetStream for Slow {
+        fn send(&mut self, _data: &[u8]) -> bool {
+            true
+        }
+        fn receive(&mut self, buffer: &mut [u8], timeout_ms: u64) -> Option<usize> {
+            if timeout_ms == 0 {
+                return Some(0);
+            }
+            if self.messages.len() == 1 && !self.pause.is_zero() {
+                let step = self.pause.min(Duration::from_millis(timeout_ms));
+                std::thread::sleep(step);
+                self.pause -= step;
+                return Some(0);
+            }
+            let Some(message) = self.messages.pop_front() else {
+                std::thread::sleep(Duration::from_millis(timeout_ms));
+                return Some(0);
+            };
+            buffer[..message.len()].copy_from_slice(&message);
+            Some(message.len())
+        }
+    }
+    let faults = [0x43, 0x01, 0x04, 0x20];
+    let hsfz_line = |source, uds: &[u8]| {
+        let f = answer(source, uds);
+        hsfz::encode(f.control, &f.payload)
+    };
+    let doip_line = |source, uds: &[u8]| {
+        let m = diag(source, uds);
+        doip::encode(m.payload_type, &m.payload)
+    };
+    let slow = |messages: [Vec<u8>; 3]| {
+        Box::new(Slow {
+            messages: messages.into(),
+            pause: Duration::from_millis(400),
+        })
+    };
+    let mut bmw = HsfzSession::new(slow([
+        hsfz_line(0x12, &[0x7F, 0x03, 0x78]),
+        hsfz_line(0x18, &[0x43, 0x00]),
+        hsfz_line(0x12, &faults),
+    ]));
+    let mut other = DoipSession::new(slow([
+        doip_line(0x1001, &[0x7F, 0x03, 0x78]),
+        doip_line(0x1002, &[0x43, 0x00]),
+        doip_line(0x1001, &faults),
+    ]));
+    for answers in [
+        bmw.request(u16::from(hsfz::FUNCTIONAL), &[0x03], 500),
+        other.request(doip::OBD_FUNCTIONAL, &[0x03], 500),
+    ] {
+        let answers = answers.expect("answers");
+        assert_eq!(answers.len(), 2);
+        assert_eq!(answers[1].data, faults);
+    }
+}

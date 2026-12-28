@@ -602,6 +602,8 @@ mod tests {
                     | "MG"
                     | "PORSCHE"
                     | "NISSAN"
+                    | "RENAULT"
+                    | "FIAT"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -1097,6 +1099,29 @@ mod tests {
         );
         assert_eq!(scanned("MAZDA", 0x733).1, "Climate control");
         assert_eq!(scanned("FORD", 0x716), (0, String::new()));
+        // Read on one car only: named, but the scan of the brand does not ask them.
+        for (family, request, response, name) in [
+            (
+                "RENAULT",
+                0x73F,
+                0x761,
+                "Pedestrian warning sounder (Renault 5)",
+            ),
+            (
+                "FIAT",
+                0x18DA_17F1,
+                0x18DA_F117,
+                "Engine control 2 (cylinder bank 2, Giulia Quadrifoglio)",
+            ),
+        ] {
+            assert_eq!(scanned(family, request), (0, String::new()), "{family}");
+            assert!(
+                ecu_names(family)
+                    .iter()
+                    .any(|d| d.request == request && d.response == response && d.name == name),
+                "{family}"
+            );
+        }
     }
 
     /// Four ids of the 9-3 that control units send on themselves: nothing
@@ -1151,6 +1176,12 @@ mod tests {
         assert!(answers(["Nissan", "Rogue", "T32"]).is_empty());
         assert!(answers(["Nissan", "Qashqai", "J11"]).is_empty());
         assert!(answers(["", "", ""]).is_empty());
+        assert_eq!(
+            units_of_model("RENAULT", "Renault", "5 E-Tech", "I").len(),
+            13
+        );
+        // The Renault 5 of 1972 is another car.
+        assert!(units_of_model("RENAULT", "Renault", "5", "I").is_empty());
         assert!(units_of_model("VAG", "Nissan", "Ariya", "FE0").is_empty());
 
         for (family, response, _) in ASKED_AT {

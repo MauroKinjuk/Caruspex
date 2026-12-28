@@ -8,8 +8,8 @@ use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
 use super::{
-    fault_details, fault_text, json_adapter, json_faults, json_status, json_value, number_or_null,
-    print_value, read_vin_context,
+    VinContext, fault_details, fault_text, json_adapter, json_faults, json_status, json_value,
+    number_or_null, print_value, read_vin_context,
 };
 use crate::out::{ljust, say};
 
@@ -317,10 +317,13 @@ pub(crate) fn freeze(elm: &mut Elm327, as_json: bool) -> i32 {
         Ok(frames) => frames,
         Err(error) => return super::fail(as_json, &format!("Freeze frame not read: {error}"), 4),
     };
-    let brand = if frames.is_empty() {
-        String::new()
+    // The codes are looked up like those of `read`.
+    let VinContext {
+        brand, code_brand, ..
+    } = if frames.is_empty() {
+        VinContext::default()
     } else {
-        read_vin_context(&mut obd).brand
+        read_vin_context(&mut obd)
     };
 
     if as_json {
@@ -332,7 +335,7 @@ pub(crate) fn freeze(elm: &mut Elm327, as_json: bool) -> i32 {
             json.begin_object()
                 .field("frame", &f.frame)
                 .field("dtc", &f.dtc)
-                .field("text", &fault_text(&f.dtc, &brand));
+                .field("text", &fault_text(&f.dtc, &code_brand));
             if !f.ecu_source.is_empty() {
                 json.field("ecu", &f.ecu).field("ecuSource", &f.ecu_source);
             }
@@ -359,7 +362,7 @@ pub(crate) fn freeze(elm: &mut Elm327, as_json: bool) -> i32 {
             "Freeze frame {}: {} {}{}{}\n",
             f.frame,
             full_code(&f.dtc, f.failure_type),
-            fault_text(&f.dtc, &brand),
+            fault_text(&f.dtc, &code_brand),
             if f.ecu.is_empty() { "" } else { "  " },
             f.ecu
         ));

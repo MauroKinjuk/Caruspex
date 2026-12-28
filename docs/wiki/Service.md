@@ -10,4 +10,9 @@ inspection. Caruspex writes nothing to the car for this.
 
 > First the work, then the reset. A reminder that was reset without an oil change reminds you too late.
 
+## The preview on the demo car
+
+On the demo car the page also shows how Caruspex could reset the reminder itself later: a check, a preview, a backup of the old
+value and a way back. **On a real car Caruspex refuses this.**
+
 When something is due next, by distance or by time, can be kept in the [garage](Garage-and-backup.md#what-a-car-has).

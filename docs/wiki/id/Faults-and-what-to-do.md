@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Kesalahan dan apa yang harus dilakukan
 
 ## Memori kesalahan
@@ -10,7 +10,7 @@ Halaman **Memori kesalahan** membaca apa yang disimpan unit kontrol dan menjelas
 Untuk setiap kode kamu melihat:
 
 - apakah statusnya **tersimpan**, **tertunda**, atau **permanen**, dan unit kontrol mana yang melaporkannya,
-- lampu lalu lintas dan jawaban untuk pertanyaan pertama: *apakah saya masih boleh berkendara?*
+- seberapa mendesak, sama di setiap halaman. Kerusakan yang paling mendesak ada di paling atas dan sudah terbuka,
 - penyebab yang umum, apa yang bisa kamu periksa sendiri, dan kisaran biaya kasar,
 - di bagian mana komponennya berada di mobil.
 
@@ -19,6 +19,8 @@ Untuk setiap kode kamu melihat:
 | Tertunda | Pernah terlihat sekali, belum dipastikan. Lampu peringatan masih mati. |
 | Tersimpan | Sudah dipastikan. Lampu mesin biasanya menyala. |
 | Permanen | Tidak bisa dihapus secara manual. Mobil menghapusnya setelah melihat sendiri bahwa kesalahannya sudah hilang. |
+
+Untuk rem, kemudi, airbag, dan ABS, Caruspex tidak menjanjikan bahwa kamu masih boleh berkendara. Kode kerusakan tidak bisa mengetahui hal itu.
 
 Kode pabrikan seperti P1xxx artinya berbeda untuk tiap merek. Caruspex memakai arti untuk merek yang
 terdeteksi. Kalau hanya satu sumber yang memberikan arti, ia menyatakannya.
@@ -51,10 +53,9 @@ Caruspex bertanya sebelum menghapus dan membaca memorinya lagi setelahnya.
 
 Satu unit kontrol hanya bisa dihapus kalau pemindaian terakhir menemukannya, lihat [Unit kontrol](Control-units.md).
 
-Nanti halaman kerusakan menunjukkan apakah perbaikannya bertahan dan bertanya **Akhirnya apa penyebabnya?** Kamu memilih
-komponennya, dan jawabannya tetap bersama mobil. Jika kode kembali, kamu melihat apa penyebabnya terakhir kali. Kalau mau, kamu
-membagikan jawabannya: hanya kode, jenis mobil, komponen, dan kalimatmu yang dikirim. Setelah cukup banyak orang bercerita,
-Caruspex menampilkan apa penyebab suatu kode biasanya.
+### Apakah perbaikannya bertahan?
+
+Setelah penghapusan, garasi mengingat kodenya. Setelah setiap pembacaan, halaman kerusakan mengatakan apa yang terjadi dengan kode itu: muncul lagi, belum diuji, atau sejauh ini belum muncul lagi. Halaman itu juga bertanya **Akhirnya apa penyebabnya?** Kamu memilih komponennya, dan jawabannya tetap bersama mobil. Jika kode kembali, kamu melihat apa penyebabnya terakhir kali. Kalau mau, kamu membagikan jawabannya: hanya kode, jenis mobil, komponen, dan kalimatmu yang dikirim. Setelah cukup banyak orang bercerita, Caruspex menampilkan apa penyebab suatu kode biasanya.
 
 ## Truk
 

@@ -10,8 +10,8 @@ use caruspex_link::MessageLink;
 
 use crate::kwp1281::{Ecu, KLineLog, Kwp1281Fault, MeasuringValue, ecu_name};
 use crate::kwp2000::{
-    KLineProtocol, answers, check_request, faults_from_reply, identification_text,
-    negative_response_text, no_basic_setting, service, session, values_from_reply,
+    KLineProtocol, answers, check_request, cut_kwp_list, faults_from_reply, identification_text,
+    list_is_whole, negative_response_text, no_basic_setting, service, session, values_from_reply,
 };
 use crate::vag_kline::VagDiagnosis;
 
@@ -189,7 +189,12 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
         self.need_session()?;
         // 0xFF 0x00 means: all faults, regardless of status.
         let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])?;
-        Ok(faults_from_reply(&reply, self.ecu.address()))
+        let faults = faults_from_reply(&reply, self.ecu.address());
+        if list_is_whole(&reply) {
+            Ok(faults)
+        } else {
+            Err(cut_kwp_list(&faults))
+        }
     }
 
     fn clear_faults(&mut self) -> Result<(), String> {

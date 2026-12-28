@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Veiligheid en grenzen
 
 Caruspex is een gratis hobbyproject zonder enige garantie, zoals de [MIT-licentie](../../LICENSE) zegt. Je gebruikt het op eigen
@@ -22,14 +22,19 @@ Al het andere leest alleen.
 | Uitgangstest | KKL-kabel | vraagt eerst; alleen motor, airconditioning en centrale elektronica; beweegt echte onderdelen |
 | Basisinstelling van de gasklep | KKL-kabel | vraagt eerst; alleen de motor via KWP1281, alleen blokken 060 en 098 |
 
-Het opdrachtregelprogramma kan alleen wissen, en doet dat zonder te vragen, omdat het commando de beslissing is.
+Het opdrachtregelprogramma kan alleen wissen, en doet dat zonder te vragen, omdat het commando de beslissing is. Een
+[AI-programma](AI-programs.md#allowing-it-to-clear-faults) kan alleen wissen als je dat bij de start hebt toegestaan en elke
+keer ja zegt.
+
+Op een Android-telefoon lezen de pagina's voor de KKL-kabel alleen uit.
 
 Zelf getypte commando's en lijsten met eigen waarden kunnen alleen lezen. Voor sommige waarden is de uitgebreide
 diagnosesessie nodig, die Caruspex alleen opent om ze te lezen, zie [Live-waarden](Live-values.md#values-of-the-maker).
 
 ## Wat deze versie niet doet
 
-Ze codeert geen regeleenheden en schrijft geen adaptatiewaarden.
+Ze codeert geen regeleenheden en schrijft geen adaptatiewaarden. Het terugzetten van de onderhoudsmelding is alleen een
+voorbeeld op de [demo-auto](Service.md#the-preview-on-the-demo-car).
 
 ## Wat het nooit doet
 

@@ -23,6 +23,8 @@ export interface BoardValue {
   warn?: readonly [number, number];
   // The owner has switched it off.
   off?: boolean;
+  // Offered by a built-in pack already; a tile that has it keeps it.
+  twin?: boolean;
 }
 
 const NO_PACKS: PidPackInfo[] = [];
@@ -75,7 +77,7 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
         // A board starts by itself, so nothing on it may set off an alarm.
         if (row.alarm) continue;
         const ref = packRef(pack.id, row);
-        map.set(ref, { ref, key: row.key, name: row.name, unit: row.unit, group: pack.title, note: pack.unconfirmed, off: isOff(own, row) });
+        map.set(ref, { ref, key: row.key, name: row.name, unit: row.unit, group: pack.title, note: pack.unconfirmed, off: isOff(own, row), twin: row.twin });
       }
     }
     for (const row of imported) {

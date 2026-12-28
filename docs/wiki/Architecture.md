@@ -4,7 +4,7 @@ Caruspex is one Cargo workspace in Rust with a Tauri app on top. The interface i
 system. The full map is [docs/ARCHITECTURE.md](../ARCHITECTURE.md), this is the overview.
 
 ```mermaid
-flowchart LR
+flowchart TD
   page["Page<br/>app/src"] -- command --> tauri["Tauri command"]
   tauri -- job --> worker["Worker thread"]
   worker --> protocol["Protocol"]
@@ -37,6 +37,7 @@ flowchart LR
 | `caruspex-tune` | the tuning simulator, without any way to a car |
 | `caruspex-pdf` | a small PDF writer |
 | `caruspex-i18n` | the 19 languages |
+| `caruspex-mcp`, `caruspex-local` | the server for AI programs, and the connection between it and the open app |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | command line tool, code lookup, browser version |
 | `app/src-tauri` | the app: window, worker, settings, garage, updater |
 

@@ -1,17 +1,17 @@
-<!-- en: 07b6c315 -->
+<!-- en: 0492ee84 -->
 # 구조
 
 Caruspex는 Rust로 된 하나의 Cargo 작업 공간 위에 Tauri 앱을 올린 구조예요. 화면은 시스템의 웹 뷰에서 도는 React와 TypeScript예요. 전체 지도는 [docs/ARCHITECTURE.md](../ARCHITECTURE.md)에 있고, 여기는 개요예요.
 
 ```mermaid
-flowchart LR
-  page["Page<br/>app/src"] -- command --> tauri["Tauri command"]
-  tauri -- job --> worker["Worker thread"]
-  worker --> protocol["Protocol"]
-  protocol --> transport["Transport"]
-  transport --> adapter["Adapter"]
-  adapter --> car["Car"]
-  worker -- events --> page
+flowchart TD
+  page["페이지<br/>app/src"] -- 명령 --> tauri["Tauri 명령"]
+  tauri -- 작업 --> worker["작업 스레드"]
+  worker --> protocol["프로토콜"]
+  protocol --> transport["전송 계층"]
+  transport --> adapter["어댑터"]
+  adapter --> car["차량"]
+  worker -- 이벤트 --> page
 ```
 
 ## 핵심 아이디어
@@ -36,6 +36,7 @@ flowchart LR
 | `caruspex-tune` | 차로 가는 길이 전혀 없는 튜닝 시뮬레이터 |
 | `caruspex-pdf` | 작은 PDF 생성기 |
 | `caruspex-i18n` | 19개 언어 |
+| `caruspex-mcp`, `caruspex-local` | AI 프로그램용 서버, 그리고 그 서버와 열려 있는 앱 사이의 연결 |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | 명령줄 도구, 코드 조회, 브라우저 버전 |
 | `app/src-tauri` | 앱: 창, 워커, 설정, 차고, 업데이트 |
 

@@ -329,3 +329,154 @@ fn a_sender_that_starts_its_transfer_over_does_not_break_the_cts() {
     let _ = session.read_vin(&mut bus);
     assert!(bus.calls < 40, "{}", bus.calls);
 }
+
+/// A frame of the unit at `source` to everybody (or to `to`).
+fn from_unit(source: u8, pgn: u32, to: u8, data: &[u8]) -> caruspex_link::BusFrame {
+    let low = if pgn & 0xFF00 < 0xF000 {
+        u32::from(to) << 8
+    } else {
+        0
+    };
+    caruspex_link::BusFrame {
+        id: (6 << 26) | (pgn << 8) | low | u32::from(source),
+        data: data.to_vec(),
+    }
+}
+
+const DM1: u32 = 0xFECA;
+const DM2: u32 = 0xFECB;
+
+/// Three faults, 14 bytes in two packets: SPN 110, 100 and 190, FMI 0.
+const LONG_LIST: [u8; 14] = [0x04, 0xFF, 110, 0, 0, 1, 100, 0, 0, 1, 190, 0, 0, 1];
+
+/// The long list of the engine: the announcement and both packets.
+fn long_list(pgn: u32) -> [caruspex_link::BusFrame; 3] {
+    let p = pgn.to_le_bytes();
+    let packet = |n: usize| {
+        let mut data = vec![n as u8];
+        data.extend_from_slice(&LONG_LIST[(n - 1) * 7..n * 7]);
+        from_unit(0, 0xEB00, 0xFF, &data)
+    };
+    [
+        from_unit(0, 0xEC00, 0xFF, &[32, 14, 0, 2, 0xFF, p[0], p[1], p[2]]),
+        packet(1),
+        packet(2),
+    ]
+}
+
+/// The gearbox has no faults.
+fn gearbox(pgn: u32) -> caruspex_link::BusFrame {
+    from_unit(3, pgn, 0xFF, &[0, 0xFF, 0, 0, 0, 0, 0xFF, 0xFF])
+}
+
+fn scripted_session(
+    script: fn(usize, u8) -> Vec<caruspex_link::BusFrame>,
+) -> (J1939Session, ScriptedBus) {
+    let mut session = J1939Session::new();
+    session.set_waits(10, 10);
+    let bus = ScriptedBus {
+        calls: 0,
+        tester: 0,
+        script,
+    };
+    (session, bus)
+}
+
+fn spns(units: &[caruspex_protocols::j1939::UnitFaults], address: u8) -> Vec<u32> {
+    let unit = units.iter().find(|u| u.address == address);
+    let unit = unit.unwrap_or_else(|| panic!("nothing from {address:02X}"));
+    unit.dtcs.iter().map(|d| d.spn).collect()
+}
+
+/// A long list takes seconds on the bus. The gearbox without faults must not
+/// speak for an engine whose list is still on its way.
+#[test]
+fn a_long_list_of_active_faults_is_heard_to_its_end() {
+    // Cut at every place, also with the announcement before the listening.
+    for cut in 0..3 {
+        let script: fn(usize, u8) -> Vec<caruspex_link::BusFrame> = match cut {
+            0 => |call, _| match call {
+                0 => [&[gearbox(DM1)][..], &long_list(DM1)[..1]].concat(),
+                1 => long_list(DM1)[1..].to_vec(),
+                _ => Vec::new(),
+            },
+            1 => |call, _| match call {
+                0 => [&[gearbox(DM1)][..], &long_list(DM1)[..2]].concat(),
+                1 => long_list(DM1)[2..].to_vec(),
+                _ => Vec::new(),
+            },
+            _ => |call, _| match call {
+                0 => [&long_list(DM1)[2..], &[gearbox(DM1)][..]].concat(),
+                1 => long_list(DM1).to_vec(),
+                _ => Vec::new(),
+            },
+        };
+        let (mut session, mut bus) = scripted_session(script);
+        let active = session.active_faults(&mut bus).expect("read");
+        assert_eq!(spns(&active, 0), [110, 100, 190], "cut {cut}");
+        assert!(spns(&active, 3).is_empty());
+    }
+}
+
+#[test]
+fn a_long_list_of_previous_faults_is_heard_to_its_end() {
+    let (mut session, mut bus) = scripted_session(|call, _| match call {
+        // The address claim comes first.
+        1 => [&[gearbox(DM2)][..], &long_list(DM2)[..2]].concat(),
+        2 => long_list(DM2)[2..].to_vec(),
+        _ => Vec::new(),
+    });
+    let previous = session.previous_faults(&mut bus).expect("read");
+    assert_eq!(spns(&previous, 0), [110, 100, 190]);
+}
+
+#[test]
+fn a_list_that_never_ends_is_no_empty_one() {
+    let (mut session, mut bus) = scripted_session(|call, _| match call {
+        0 => [&[gearbox(DM1)][..], &long_list(DM1)[..2]].concat(),
+        _ => Vec::new(),
+    });
+    let error = session.active_faults(&mut bus).expect_err("cut");
+    assert!(error.contains("(00)"), "{error}");
+    let (mut session, mut bus) = scripted_session(|call, _| match call {
+        1 => [&[gearbox(DM2)][..], &long_list(DM2)[..2]].concat(),
+        _ => Vec::new(),
+    });
+    assert!(session.previous_faults(&mut bus).is_err());
+    assert!(bus.calls < 20, "{}", bus.calls);
+}
+
+/// The engine sends its answer in packets to the tester alone, and the
+/// gearbox answers in between.
+#[test]
+fn an_answer_during_the_transfer_of_another_unit_is_kept() {
+    let (mut session, mut bus) = scripted_session(|call, tester| {
+        let p = DM2.to_le_bytes();
+        match call {
+            1 => vec![from_unit(
+                0,
+                0xEC00,
+                tester,
+                &[16, 14, 0, 2, 0xFF, p[0], p[1], p[2]],
+            )],
+            2 => {
+                let mut frames = vec![from_unit(
+                    3,
+                    DM2,
+                    0xFF,
+                    &[4, 0xFF, 177, 0, 0, 1, 0xFF, 0xFF],
+                )];
+                for n in 1..=2usize {
+                    let mut data = vec![n as u8];
+                    data.extend_from_slice(&LONG_LIST[(n - 1) * 7..n * 7]);
+                    frames.push(from_unit(0, 0xEB00, tester, &data));
+                }
+                frames
+            }
+            _ => Vec::new(),
+        }
+    });
+    let previous = session.previous_faults(&mut bus).expect("read");
+    assert_eq!(spns(&previous, 0), [110, 100, 190]);
+    assert_eq!(spns(&previous, 3), [177]);
+}

@@ -14,6 +14,9 @@ const PACK_LIST: PackInfo[] = [
   { id: "iso9141-no-vin", name: "ISO 9141-2 without VIN", protocol: "3" },
   { id: "can29-two-units", name: "CAN 29 bit with two units", protocol: "7" },
   { id: "refuel-and-disconnect", name: "Refuel and disconnect", protocol: "6" },
+  { id: "kwp-fast", name: "KWP2000 fast init", protocol: "5" },
+  { id: "multi-ecu-legacy", name: "Two units on J1850 VPW", protocol: "2" },
+  { id: "intermittent-faults", name: "Intermittent faults", protocol: "6" },
 ];
 
 export function builtinPackList(): PackInfo[] {

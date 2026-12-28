@@ -1,4 +1,4 @@
-<!-- en: 03184d66 -->
+<!-- en: 9c1c769c -->
 # Première connexion
 
 Il vous faut la voiture, un [adaptateur](Choosing-an-adapter.md) et environ cinq minutes. Pas de voiture sous la main ? Prenez la [voiture de démo](Demo-car.md).
@@ -20,16 +20,19 @@ Au tout premier démarrage, un assistant vous guide à travers les mêmes étape
 | Adaptateur | Que faire |
 |---|---|
 | USB | Branchez-le sur l'ordinateur ; laissez le port sur automatique. |
-| Bluetooth LE | Lancez la recherche et choisissez-le. Pas d'appairage, sauf pour l'OBDLink CX : il n'accepte un nouvel appareil que dans les cinq premières minutes après son branchement. |
+| Bluetooth LE | Lancez la recherche et choisissez-le. Pas d'appairage, à deux exceptions près : l'OBDLink CX n'accepte un nouvel appareil que dans les cinq premières minutes après son branchement, et le [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) demande six chiffres. |
 | Bluetooth classique | Sur un ordinateur, appairez-le d'abord dans les réglages du système, le code PIN est en général `1234` ou `0000`. |
-| Wi-Fi | Rejoignez d'abord le réseau de l'adaptateur. La plupart utilisent l'adresse `192.168.0.10` et le port `35000`, qui sont préréglés. |
+| Wi-Fi | Rejoignez d'abord le réseau de l'adaptateur. La plupart utilisent l'adresse `192.168.0.10` et le port `35000`, qui sont préréglés. Laissez-les tels quels, Caruspex essaie alors aussi d'autres adresses connues de ce réseau. |
 | ENET ou DoIP | Branchez le câble, attendez jusqu'à une minute qu'une adresse automatique soit attribuée, choisissez **Câble réseau** et laissez le champ vide. |
-| Interface CAN | Choisissez **Interface CAN**, sélectionnez l'appareil et 500 kbit/s. |
+| ENET avec son propre Wi-Fi | Rejoignez son réseau. Sur un téléphone, choisissez **ENET par Wi-Fi**, sur un ordinateur **Câble réseau**. Sur l'iPhone, saisissez l'adresse de la voiture. |
+| Interface CAN | Choisissez **Interface CAN**, sélectionnez l'appareil et 500 kbit/s. [Certaines clés](Adapters-and-systems.md#can-sticks-listen-first) écoutent d'abord et reprennent le débit de la voiture. |
+| Interface CAN avec Wi-Fi | Rejoignez son réseau, choisissez **Interface CAN par Wi-Fi** et vérifiez l'adresse. La plupart utilisent `192.168.4.1:23`. |
 | Câble KKL | A ses propres pages en mode Expert, voir [Anciennes VW et BMW](Older-VW-and-BMW-cars.md). |
 
 ## Ce qui se passe après la connexion
 
-Caruspex lit le VIN et vous dit de quelle voiture il s'agit. Quand plusieurs modèles correspondent, il demande. La voiture reçoit sa fiche dans le [garage](Garage-and-backup.md), et Caruspex mémorise l'adaptateur, le port et le protocole : la fois suivante est plus rapide.
+Caruspex lit le VIN et vous dit de quelle voiture il s'agit. Quand plusieurs modèles correspondent, il demande. La voiture reçoit
+sa fiche dans le [garage](Garage-and-backup.md), même [sans VIN](Garage-and-backup.md#cars-without-a-vin), et Caruspex mémorise l'adaptateur, le port et le protocole : la fois suivante est plus rapide.
 
 Appuyez ensuite sur **Tout lire** sur la page d'accueil. Caruspex lit à tour de rôle la voiture, ses défauts et chaque calculateur. Il ne fait que lire et ne change rien. À la fin, vous pouvez créer un rapport d'essai, qui laisse de côté le VIN et la plaque d'immatriculation.
 

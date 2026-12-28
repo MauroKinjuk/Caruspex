@@ -1,4 +1,4 @@
-<!-- en: 91b0c4f9 -->
+<!-- en: a3fdaeb9 -->
 # Servis
 
 Halaman **Servis** menjelaskan cara mengatur ulang pengingat servis **dengan tombol mobil itu sendiri** setelah ganti oli atau
@@ -10,5 +10,9 @@ inspeksi. Caruspex tidak menulis apa pun ke mobil untuk ini.
 - Kalau mobilmu tidak tercakup, lihat buku panduan pemilik.
 
 > Kerjakan dulu, baru atur ulang. Pengingat yang diatur ulang tanpa ganti oli akan mengingatkanmu terlambat.
+
+## Pratinjau di mobil demo
+
+Di mobil demo, halaman ini juga menunjukkan bagaimana Caruspex nantinya bisa mereset pengingat itu sendiri: pemeriksaan, pratinjau, cadangan nilai lama, dan jalan untuk kembali. **Di mobil asli, Caruspex menolak melakukannya.**
 
 Kapan sesuatu jatuh tempo berikutnya, menurut jarak atau waktu, bisa disimpan di [garasi](Garage-and-backup.md#what-a-car-has).

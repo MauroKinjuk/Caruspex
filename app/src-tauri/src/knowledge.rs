@@ -22,6 +22,7 @@ use caruspex_protocols::kwp1281::{ecu_name, known_ecus, output_test_allowed};
 use caruspex_record::{
     car_packs_for, listen_packs_for, obdb_pack_pids, obdb_packs_for, pack_category, pack_listens,
     pack_names, pack_names_cars, pack_title, pack_title_en, pack_values_en, packs_for_model,
+    twin_keys,
 };
 use caruspex_vehicles::anatomy;
 use caruspex_vehicles::catalog::{self, BodyType, VehicleGeneration};
@@ -293,6 +294,7 @@ fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
         let values: Vec<CustomRow> = pack_values_en(id)
             .into_iter()
             .map(|v| CustomRow {
+                twin: false,
                 alarm: v.pid.asks_one_of(alarm),
                 key: v.pid.key,
                 name: v.pid.name,
@@ -348,7 +350,9 @@ pub(crate) fn packs_for_car(generation_id: Option<usize>) -> Vec<&'static str> {
 /// The OBDb packs for a car of the catalog (generation id and model year,
 /// 0 = any), in the shape of [`pid_packs`], followed by our own packs for this
 /// car and the opendbc packs for listening ("listen": true). Empty without a
-/// generation.
+/// generation. A value that our own packs for this car have as well is marked
+/// in the OBDb pack ("twin"), so that the lists offer it once: ours are
+/// translated and have a source of their own.
 /// The OBDb value names stay as OBDb writes them; the titles are translated.
 pub(crate) fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
     let Some(g) = generation_id.and_then(|id| catalog::all().get(id)) else {
@@ -370,6 +374,13 @@ pub(crate) fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
             }
         }
     }
+    let ours: Vec<_> = packs_for_model(g.brand, g.model)
+        .into_iter()
+        .chain(built_in.iter().copied())
+        .filter(|id| !pack_listens(id))
+        .flat_map(pack_values_en)
+        .map(|v| v.pid)
+        .collect();
     let alarm = alarm_units(&family_of_brand(g.brand));
     let built_in = built_in
         .into_iter()
@@ -378,9 +389,12 @@ pub(crate) fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
         packs
             .into_iter()
             .map(|pack| {
-                let values: Vec<CustomRow> = obdb_pack_pids(&pack.id)
+                let pids = obdb_pack_pids(&pack.id);
+                let twins = twin_keys(&ours, &pids);
+                let values: Vec<CustomRow> = pids
                     .into_iter()
                     .map(|p| CustomRow {
+                        twin: twins.contains(&p.key),
                         alarm: p.asks_one_of(&alarm),
                         key: p.key,
                         name: p.name,
@@ -940,6 +954,30 @@ mod tests {
             assert_eq!(pack["category"], PidCategory::HybridEv as i32);
             assert_eq!(pack["listen"], false);
         }
+    }
+
+    #[test]
+    fn a_value_of_our_own_packs_is_marked_in_the_obdb_pack() {
+        let twins = |search: &str, year: i32| {
+            let id = catalog_search(search, 5)[0]["id"].as_u64().unwrap() as usize;
+            let packs = obdb_packs(Some(id), year);
+            let rows = packs.as_array().unwrap().iter().flat_map(|p| {
+                let obdb = p["obdb"] == true;
+                let values = p["values"].as_array().unwrap().iter();
+                values.map(move |v| (obdb, v["twin"] == true))
+            });
+            let rows: Vec<(bool, bool)> = rows.collect();
+            // Ours always stay.
+            assert!(rows.iter().all(|(obdb, twin)| *obdb || !twin), "{search}");
+            rows.iter().filter(|(_, twin)| *twin).count()
+        };
+        assert_eq!(twins("mg4", 2023), 6);
+        assert_eq!(twins("mg5", 2021), 27);
+        // Two of them in mV there and in V here.
+        assert_eq!(twins("i-pace", 2020), 9);
+        assert!(twins("hyundai kona", 2020) > 15);
+        // Without a pack of our own nothing is hidden.
+        assert_eq!(twins("suzuki swift", 2020), 0);
     }
 
     #[test]

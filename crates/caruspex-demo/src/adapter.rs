@@ -249,6 +249,7 @@ pub(crate) struct Impl {
 fn pack_seed_without_environment(pack: &crate::pack::VehiclePack) -> u64 {
     match pack.default_seed() {
         crate::pack::SeedChoice::Fixed(n) => n,
+        crate::pack::SeedChoice::Random => crate::pack::random::os_seed(),
     }
 }
 

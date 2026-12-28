@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Dépannage
 
 Essayez d'abord la [voiture de démo](Demo-car.md). Si elle marche, Caruspex va bien et le problème se situe entre l'ordinateur et la voiture.
@@ -21,7 +21,8 @@ Essayez d'abord la [voiture de démo](Demo-car.md). Si elle marche, Caruspex va 
 
 ### Bluetooth
 
-- Les adaptateurs Bluetooth LE ne s'appairent pas dans le système, on les cherche seulement dans Caruspex.
+- Les adaptateurs Bluetooth LE ne s'appairent pas dans le système, on les cherche seulement dans Caruspex. L'OBDLink CX et le
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) demandent un appairage à la connexion.
 - Les adaptateurs classiques s'appairent d'abord dans le système, le code PIN est en général `1234` ou `0000`.
 - Un adaptateur ne parle qu'à un seul appareil. Désactivez le Bluetooth sur le téléphone qui l'utilisait avant.
 - iPhone : le Bluetooth classique, et avec lui les OBDLink MX+ et LX, ne peut pas fonctionner, voir [Téléphones et tablettes](Phones-and-tablets.md#iphone-and-ipad).
@@ -29,7 +30,8 @@ Essayez d'abord la [voiture de démo](Demo-car.md). Si elle marche, Caruspex va 
 ### Wi-Fi
 
 - Rejoignez d'abord le réseau de l'adaptateur. Y voir « Pas d'internet » est normal.
-- La plupart utilisent `192.168.0.10:35000`, certains `192.168.4.1:35000`.
+- La plupart utilisent `192.168.0.10:35000`. Si vous laissez cela tel quel, Caruspex essaie aussi d'autres adresses connues, mais
+  seulement dans le réseau où se trouve votre appareil. Si le vôtre en a une autre, saisissez-la.
 - iPhone : autorisez l'accès au réseau local. Android : restez sur le réseau même s'il n'a pas internet.
 
 ## L'adaptateur répond, pas la voiture
@@ -40,11 +42,20 @@ Essayez d'abord la [voiture de démo](Demo-car.md). Si elle marche, Caruspex va 
 - Les VW, Audi, Seat et Skoda d'avant 2004 environ ont souvent besoin d'un [câble KKL](Older-VW-and-BMW-cars.md).
 - Le fusible de la prise de diagnostic ou de l'allume-cigare a-t-il sauté ? Alors l'adaptateur n'a pas de voyant non plus.
 
+## Une clé CAN indique que le bus est silencieux
+
+- Le contact est-il mis ? Une voiture endormie n'envoie rien.
+- Beaucoup de voitures plus récentes ne disent rien à la prise tant qu'on ne les interroge pas. Appuyez sur **Se connecter à 500 kbit/s**.
+- Si vous avez choisi un débit et que la voiture tourne à l'autre, Caruspex n'envoie rien et indique le bon.
+
 ## La connexion se coupe
 
+- En Bluetooth et en Wi-Fi, Caruspex essaie de se reconnecter tout seul, toutes les minutes après les quatre premiers essais. Un
+  bouton y met fin.
 - USB : pas de concentrateur, un autre câble. Bluetooth et Wi-Fi : rapprochez l'ordinateur.
 - Augmentez **Patience avec l'adaptateur** dans les réglages pour un clone lent.
-- Quand on coupe le contact, beaucoup de voitures mettent fin à la conversation. C'est normal.
+- Quand on coupe le contact, beaucoup de voitures mettent fin à la conversation. C'est normal. Caruspex interroge alors de moins
+  en moins souvent et s'arrête au bout de 15 minutes.
 
 ## Un câble réseau ne trouve rien
 

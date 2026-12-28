@@ -1,4 +1,4 @@
-<!-- en: 1523edb7 -->
+<!-- en: 2f2fc4c8 -->
 # Live-waarden
 
 ## De pagina
@@ -12,6 +12,7 @@ je ziet alleen wat jouw auto aanbiedt.
 - Elke waarde heeft haar minimum, gemiddelde en maximum.
 - **Je eigen waarschuwingsgrenzen**: gaat een waarde erover, dan verschijnt er op elke pagina een melding, met een toon als je
   wilt.
+- **Laatste minuten opslaan** bewaart achteraf tot tien minuten, ook als er geen opname liep.
 - **Opname opslaan** bewaart de waarden, **Waardenlijst opslaan** bewaart welke waarden de auto aanbiedt.
 - Minder waarden tegelijk betekent snellere waarden. Auto's op de K-lijn zijn van nature traag.
 
@@ -27,8 +28,9 @@ instellingen.
 Je kunt ook een lijst in het CSV-formaat van de app Torque laden. Caruspex verstuurt daaruit alleen regels die **lezen**, en
 alleen naar de gebruikelijke diagnoseadressen. Andere regels slaat het over en het zegt waarom.
 
-Zo'n lijst kan formules met voorwaarden, teksten, sommen en gemiddelden bevatten, zie [Equations](../equations.md) (Engels).
-Bij een waarde die over de tijd optelt of afvlakt, kies je of die bij de volgende meting van deze auto daar verdergaat.
+Zo'n lijst kan formules met voorwaarden, teksten, sommen en gemiddelden bevatten, zie [Equations](../equations.md) (Engels). Een
+tabel met punten trekt een sensor recht die ongelijkmatig meet, bijvoorbeeld die in de brandstoftank. Bij een waarde die over de
+tijd optelt of afvlakt, kies je of die bij de volgende meting van deze auto daar verdergaat.
 
 Met de knop naast zo'n waarde stel je hem voor deze auto in: helemaal uitschakelen, bij elke meting meelezen of als
 standaardwaarde gebruiken. Geeft je auto het brandstofpeil niet op de gebruikelijke manier, dan vult je eigen waarde de
@@ -52,7 +54,7 @@ met de stem van het apparaat. De voorruitweergave spiegelt het beeld, voor een t
 |---|---|
 | Boordcomputer | afstand, verbruik, kosten en rijstijl; de rit wordt in de garage bewaard |
 | Vermogen | tijden voor 0 tot 100 km/h, 80 tot 120 km/h, 0 tot 60 mph, de kwart mijl en remmen, alleen op afgesloten wegen |
-| Ritten vergelijken | legt twee opgenomen ritten over elkaar, bijvoorbeeld voor en na een reparatie |
+| Ritten vergelijken | toont een opgeslagen rit met de laagste en hoogste waarden, of legt er twee over elkaar, bijvoorbeeld voor en na een reparatie |
 | Statistieken | minimum, gemiddelde en maximum van de lopende meting |
 
 Verbruik dat de auto niet zelf meldt, wordt uit de luchtmassa berekend en is maar een schatting.

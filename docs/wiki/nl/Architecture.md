@@ -1,18 +1,18 @@
-<!-- en: 07b6c315 -->
+<!-- en: 0492ee84 -->
 # Architectuur
 
 Caruspex is één Cargo-workspace in Rust met daarbovenop een Tauri-app. De interface is React en TypeScript in de webweergave
 van het systeem. De volledige kaart is [docs/ARCHITECTURE.md](../ARCHITECTURE.md), dit is het overzicht.
 
 ```mermaid
-flowchart LR
-  page["Page<br/>app/src"] -- command --> tauri["Tauri command"]
-  tauri -- job --> worker["Worker thread"]
+flowchart TD
+  page["Pagina<br/>app/src"] -- commando --> tauri["Tauri-commando"]
+  tauri -- taak --> worker["Werkthread"]
   worker --> protocol["Protocol"]
   protocol --> transport["Transport"]
   transport --> adapter["Adapter"]
-  adapter --> car["Car"]
-  worker -- events --> page
+  adapter --> car["Auto"]
+  worker -- gebeurtenissen --> page
 ```
 
 ## Het idee
@@ -38,6 +38,7 @@ flowchart LR
 | `caruspex-tune` | de tuningsimulator, zonder enige weg naar een auto |
 | `caruspex-pdf` | een kleine PDF-schrijver |
 | `caruspex-i18n` | de 19 talen |
+| `caruspex-mcp`, `caruspex-local` | de server voor AI-programma's, en de verbinding tussen die server en de geopende app |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | opdrachtregelprogramma, codes opzoeken, browserversie |
 | `app/src-tauri` | de app: venster, worker, instellingen, garage, updater |
 

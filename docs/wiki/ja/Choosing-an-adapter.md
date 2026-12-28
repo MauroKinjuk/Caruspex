@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # アダプターの選び方
 
 アダプターは、車の診断コネクターとコンピューターやスマートフォンをつなぐ差し込み部品です。どれが合うかは **車** と、使いたい **端末** で決まります。
@@ -17,8 +17,8 @@
 |---|---|
 | Windows | このページのすべて |
 | Linux、macOS | J2534 以外のすべて。macOS では USB、Wi-Fi、Bluetooth LE がおすすめ |
-| Android | Wi-Fi、クラシック Bluetooth、Bluetooth LE、OTG ケーブル経由の USB アダプター。KKL ケーブルは OTG アダプター経由で読み取りのみ（0.36 の新機能、実車では未確認）。CAN インターフェースは Wi-Fi 経由のみ |
-| iPhone、iPad | **Bluetooth LE と Wi-Fi のアダプターだけ** |
+| Android | Wi-Fi、クラシック Bluetooth、Bluetooth LE、OTG ケーブル経由の USB アダプター。KKL ケーブルは OTG アダプター経由で読み取りのみ（0.36 の新機能、実車では未確認）。CAN インターフェースと ENET は Wi-Fi 経由のみ |
+| iPhone、iPad | **Bluetooth LE と Wi-Fi のアダプターだけ**。Wi-Fi 経由の CAN インターフェースと ENET も含みます |
 
 完全な表は[アダプターと対応システム](Adapters-and-systems.md)にあります。
 

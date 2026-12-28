@@ -253,7 +253,7 @@ impl Worker {
         );
         match self.load_truck_faults() {
             Some(Ok(found)) => {
-                input.faults_read = true;
+                input.faults_read = !found.active.is_empty();
                 input.units = analysis_units(&found);
             }
             Some(Err(error)) => {
@@ -362,10 +362,10 @@ impl Worker {
         let mut health = TruckHealthInput::default();
         match self.load_truck_faults() {
             Some(Ok(found)) => {
-                input.faults_read = true;
+                input.faults_read = !found.active.is_empty();
                 input.previous_read = !found.previous.is_empty();
                 input.faults = analysis_units(&found);
-                health.faults_read = true;
+                health.faults_read = input.faults_read;
                 health.units = input.faults.clone();
             }
             Some(Err(error)) => {

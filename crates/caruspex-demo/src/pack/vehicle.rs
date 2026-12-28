@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use super::model::*;
+use super::random::{derive, unit_at};
 use super::signal::{SignalCtx, encode_value, eval_named};
 use crate::codec::{put_dtc, support_mask};
 
@@ -19,6 +20,7 @@ pub struct BusReply {
     pub source: Source,
     pub payload: Vec<u8>,
     pub delay_ms: f64,
+    pub collision: Option<Collision>,
     pub raw_lines: Option<Vec<String>>,
 }
 
@@ -49,7 +51,11 @@ struct UnitState {
 
 #[derive(Clone, Debug)]
 struct EventState {
+    fired: u32,
+    last_fire: f64,
     done: bool,
+    draws: u64,
+    seed: u64,
 }
 
 #[derive(Clone, Debug)]
@@ -91,7 +97,14 @@ impl PackRuntime {
         let events = pack
             .events
             .iter()
-            .map(|_| EventState { done: false })
+            .enumerate()
+            .map(|(i, _)| EventState {
+                fired: 0,
+                last_fire: f64::NEG_INFINITY,
+                done: false,
+                draws: 0,
+                seed: derive(seed, "event", &pack.id, i),
+            })
             .collect();
         PackRuntime {
             pack,
@@ -192,6 +205,36 @@ impl PackRuntime {
             }
             Action::RawLine(line) => self.pending_raw.push(line),
         }
+        let state = &mut self.events[index];
+        state.fired += 1;
+        state.last_fire = t;
+        if let Some(max) = self.pack.events[index].max_times
+            && state.fired >= max
+        {
+            state.done = true;
+        }
+    }
+
+    fn eligible(&self, index: usize, t: f64) -> bool {
+        let event = &self.pack.events[index];
+        let state = &self.events[index];
+        if state.done {
+            return false;
+        }
+        if t < event.after_s || t >= event.before_s {
+            return false;
+        }
+        if state.fired > 0 && t < state.last_fire + event.cooldown_s {
+            return false;
+        }
+        true
+    }
+
+    fn draw(&mut self, index: usize) -> f64 {
+        let state = &mut self.events[index];
+        let value = unit_at(state.seed, state.draws);
+        state.draws += 1;
+        value
     }
 
     /// Process one-second ticks up to time `t`.
@@ -201,6 +244,15 @@ impl PackRuntime {
             self.processed_second += 1;
             let tick_t = self.processed_second as f64;
             self.fire_deterministic_time(tick_t);
+            for i in 0..self.pack.events.len() {
+                if let Trigger::RatePerMinute(rate) = self.pack.events[i].trigger {
+                    let p = 1.0 - (-rate / 60.0).exp();
+                    let roll = self.draw(i);
+                    if roll < p && self.eligible(i, tick_t) {
+                        self.apply(i, tick_t);
+                    }
+                }
+            }
         }
         self.fire_deterministic_time(t);
     }
@@ -213,6 +265,14 @@ impl PackRuntime {
             {
                 self.apply(i, t);
                 self.events[i].done = true;
+            }
+        }
+        for i in 0..self.pack.events.len() {
+            if let Trigger::ChancePerRequest(p) = self.pack.events[i].trigger {
+                let roll = self.draw(i);
+                if roll < p && self.eligible(i, t) {
+                    self.apply(i, t);
+                }
             }
         }
     }
@@ -374,6 +434,7 @@ impl PackRuntime {
         let physical = Self::header_matches(header, &unit.request_header);
         let delay = self.units[index].delay_ms;
         let source = self.source_of(protocol, unit);
+        let collision = unit.collision;
 
         // A request that is defined only for another header is not answered
         // here, not even with a negative response.
@@ -417,6 +478,7 @@ impl PackRuntime {
                 source,
                 payload,
                 delay_ms: delay,
+                collision: rule.collision.or(collision),
                 raw_lines,
             });
         }
@@ -426,6 +488,7 @@ impl PackRuntime {
             source,
             payload,
             delay_ms: delay,
+            collision,
             raw_lines: None,
         })
     }

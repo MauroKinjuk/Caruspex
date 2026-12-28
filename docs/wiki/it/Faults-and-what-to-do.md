@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Errori e cosa fare
 
 ## La memoria errori
@@ -10,7 +10,7 @@ La pagina **Memoria errori** legge quello che le centraline hanno memorizzato e 
 Per ogni codice vedi:
 
 - se è **memorizzato**, **in sospeso** o **permanente**, e quale centralina l'ha segnalato,
-- un semaforo e la risposta alla prima domanda: *posso continuare a guidare?*
+- quanto è urgente, uguale in tutte le pagine. Il guasto più urgente sta in cima ed è già aperto,
 - le cause più comuni, cosa puoi controllare da te e una fascia di costo indicativa,
 - dove si trova il componente nell'auto.
 
@@ -19,6 +19,8 @@ Per ogni codice vedi:
 | In sospeso | Visto una volta, non ancora confermato. La spia è ancora spenta. |
 | Memorizzato | Confermato. Di solito la spia motore è accesa. |
 | Permanente | Non si può cancellare a mano. L'auto lo toglie dopo aver verificato da sé che il guasto è sparito. |
+
+Per freni, sterzo, airbag e ABS Caruspex non promette che puoi continuare a guidare. Un codice di errore non può saperlo.
 
 I codici dei costruttori come P1xxx hanno un significato diverso per ogni marca. Caruspex usa quello della marca che ha
 riconosciuto. Quando un significato arriva da una sola fonte, lo dice.
@@ -51,10 +53,12 @@ Caruspex chiede prima di cancellare e poi rilegge la memoria.
 
 Una singola centralina si può cancellare solo se l'ultima scansione l'ha trovata, vedi [Centraline](Control-units.md).
 
-Più tardi la pagina dei guasti mostra se la riparazione tiene e chiede **Che cos'era alla fine?** Scegli il pezzo e la
-risposta resta con l'auto. Se il codice torna, vedi che cos'era l'ultima volta. Se vuoi, condividi la risposta: escono solo il
-codice, il tipo di auto, il pezzo e la tua frase. Quando l'avranno raccontato abbastanza persone, Caruspex mostra che cos'era
-di solito un codice.
+### La riparazione tiene?
+
+Dopo la cancellazione il garage ricorda i codici. Dopo ogni lettura la pagina dei guasti dice che fine hanno fatto: tornati, non
+ancora controllati o finora non tornati. Chiede anche **Che cos'era alla fine?** Scegli il pezzo e la risposta resta con l'auto.
+Se il codice torna, vedi che cos'era l'ultima volta. Se vuoi, condividi la risposta: escono solo il codice, il tipo di auto, il
+pezzo e la tua frase. Quando l'avranno raccontato abbastanza persone, Caruspex mostra che cos'era di solito un codice.
 
 ## Camion
 

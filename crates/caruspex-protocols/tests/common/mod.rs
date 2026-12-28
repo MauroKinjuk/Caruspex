@@ -243,7 +243,7 @@ impl Transport for FaultTransport {
             "03" => answer(&["43 05 07 00 00 00 00"]),
             "07" => answer(&["47 01 21 00 00 00 00"]),
             "050101" => answer(&["45 01 01 8C"]),
-            "0601" => answer(&["46 01 01 00 96 00 50 00 C8"]),
+            "0601" => answer(&["46 01 81 00 96 00 50"]),
             _ => answer(&["NO DATA"]),
         };
         true

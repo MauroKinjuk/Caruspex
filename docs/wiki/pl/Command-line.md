@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Wiersz poleceń
 
 `caruspex_cli` robi bez okna to, co aplikacja z oknem: dla skryptów, serwerów i osób, które lubią terminal. Jest
@@ -60,7 +60,10 @@ To wynik `caruspex_cli help`:
 ## Dobrze wiedzieć
 
 - `clear` oraz `j1939 --clear` kasują pamięć usterek **bez pytania**, bo samo polecenie jest decyzją. Najpierw przeczytaj,
-  [co robi kasowanie](Faults-and-what-to-do.md#clearing-faults). Wszystkie inne polecenia tylko odczytują.
+  [co robi kasowanie](Faults-and-what-to-do.md#clearing-faults). Wszystkie inne polecenia tylko odczytują; w trybie
+  `mcp` na kasowanie trzeba najpierw pozwolić.
+- `caruspex_cli mcp` jest przeznaczone dla [programów AI](AI-programs.md). W terminalu tylko czeka.
+- `ecus --json` podaje `null` wraz z powodem dla `status` i `misfires`, gdy nie udało się ich odczytać.
 - `log` nigdy nie nadpisuje istniejącego pliku.
 - Przy `--json` lub CSV na standardowym wyjściu linie z `-v` trafiają na wyjście błędów.
 - `--did` wymaga `--ids`, a `--groups` wymaga `--address`.

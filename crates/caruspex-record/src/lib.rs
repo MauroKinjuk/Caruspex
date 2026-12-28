@@ -17,6 +17,7 @@ pub mod recording;
 pub mod report;
 pub mod session;
 pub mod share;
+pub mod twins;
 
 pub use custom_pids::{
     AddressBytes, CustomPid, CustomPidReader, CustomReading, EquationFault, EquationState,
@@ -48,7 +49,8 @@ pub use recording::{
     stop_recording, write_recording,
 };
 pub use report::{
-    Known, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_text, holds_known,
+    Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_text, holds_known,
 };
 pub use session::ExtendedSessions;
 pub use share::{SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording};
+pub use twins::twin_keys;

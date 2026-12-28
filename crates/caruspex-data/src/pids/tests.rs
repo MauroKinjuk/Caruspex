@@ -478,6 +478,29 @@ fn short_answers_do_not_panic() {
     }
 }
 
+/// The tables know German and English; a French driver read the German names.
+#[test]
+fn the_monitors_have_a_name_in_every_language() {
+    let names = |lang| {
+        let _lang = crate::test_support::with(lang);
+        [monitors_b(), monitors_c(), monitors_c_diesel()]
+            .concat()
+            .iter()
+            .map(|m| (monitor_key(m.name).to_string(), monitor_name(m.name)))
+            .collect::<Vec<_>>()
+    };
+    let german = names(Language::German);
+    let english = names(Language::English);
+    let french = names(Language::French);
+    assert_eq!(french[0].1, "Ratés d'allumage");
+    for ((de, en), fr) in german.iter().zip(&english).zip(&french) {
+        assert_eq!(de.0, en.0);
+        assert_eq!(fr.0, en.0);
+        assert_ne!(fr.1, de.1);
+    }
+    assert_eq!(monitor_key("anything else"), "anything else");
+}
+
 #[test]
 fn readiness_monitors_and_defaults() {
     {
