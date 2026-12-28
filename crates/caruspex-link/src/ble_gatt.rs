@@ -13,8 +13,10 @@
 use caruspex_i18n::l;
 
 use crate::ble_profile::{
-    BleCharacteristicDesc, BleServiceDesc, choose_ble_channel, is_obd_adapter,
+    BleCharacteristicDesc, BleServiceDesc, choose_ble_channel, is_obd_adapter, is_standard_service,
+    normalize_ble_uuid,
 };
+use crate::bluetooth::{BleDevice, parse_address};
 use crate::transport::Transport;
 
 /// The property bits of a characteristic as Android reports them
@@ -67,8 +69,13 @@ pub struct GattPlan {
 /// The channel to use on a device with this name and these services, or why
 /// nothing may be sent to it. Devices that are not recognised as OBD
 /// adapters are refused here, before anything is written to them, not even
-/// the descriptor that switches notifications on.
-pub fn plan_channel(name: &str, services: &[BleServiceDesc]) -> Result<GattPlan, String> {
+/// the descriptor that switches notifications on. `confirmed`: the user said
+/// that this device is the adapter, whatever its name.
+pub fn plan_channel(
+    name: &str,
+    confirmed: bool,
+    services: &[BleServiceDesc],
+) -> Result<GattPlan, String> {
     let channel = choose_ble_channel(services);
     let (Some(service), Some(notify), Some(write)) = (
         channel.service,
@@ -76,17 +83,13 @@ pub fn plan_channel(name: &str, services: &[BleServiceDesc]) -> Result<GattPlan,
         channel.write_characteristic,
     ) else {
         return Err(l(
-            "Auf diesem Gerät wurde kein serieller Kanal für OBD gefunden. Ist es ein OBD-Adapter mit Bluetooth LE?",
-            "No serial channel for OBD was found on this device. Is it an OBD adapter with Bluetooth LE?",
+            "Dieses Gerät nimmt über Bluetooth LE keine Befehle an, wie ein OBD-Adapter sie braucht. Caruspex hat ihm nichts geschickt. Ist es wirklich der OBD-Adapter?",
+            "This device takes no commands over Bluetooth LE the way an OBD adapter needs them. Caruspex sent nothing to it. Is it really the OBD adapter?",
         )
         .to_string());
     };
-    if !is_obd_adapter(name, &channel) {
-        return Err(l(
-            "Das Gerät sieht nicht wie ein OBD-Adapter aus. An unbekannte Geräte sendet Caruspex nichts.",
-            "The device does not look like an OBD adapter. Caruspex sends nothing to unknown devices.",
-        )
-        .to_string());
+    if !confirmed && !is_obd_adapter(name, &channel) {
+        return Err(unknown_device_text());
     }
     let answers = &services[service].characteristics[notify];
     Ok(GattPlan {
@@ -97,6 +100,92 @@ pub fn plan_channel(name: &str, services: &[BleServiceDesc]) -> Result<GattPlan,
         indicate: !answers.notify && answers.indicate,
         profile: channel.profile,
     })
+}
+
+/// Why nothing is sent to a device nobody confirmed.
+pub fn unknown_device_text() -> String {
+    l(
+        "Das Gerät sieht nicht wie ein OBD-Adapter aus. An unbekannte Geräte sendet Caruspex nichts.",
+        "The device does not look like an OBD adapter. Caruspex sends nothing to unknown devices.",
+    )
+    .to_string()
+}
+
+/// Why a Bluetooth LE device was not opened, and what it offers if it came
+/// that far.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct NotOpened {
+    pub text: String,
+    /// [`describe_services`]
+    pub services: String,
+}
+
+impl From<String> for NotOpened {
+    fn from(text: String) -> Self {
+        Self {
+            text,
+            services: String::new(),
+        }
+    }
+}
+
+/// So many services and characteristics of each are described.
+const DESCRIBED: usize = 6;
+
+/// The services of a device in one line, for a problem report: "fff0 (fff1
+/// notify, fff2 write)". The ones every device has are left out, and so is
+/// one that carries the address of the device in its number.
+pub fn describe_services(device: &BleDevice, services: &[BleServiceDesc]) -> String {
+    let address = parse_address(&device.id).map(|a| {
+        let backwards = u64::from_be_bytes(a.to_le_bytes()) >> 16;
+        [format!("{a:012x}"), format!("{backwards:012x}")]
+    });
+    let short = |uuid: &str| {
+        let uuid = normalize_ble_uuid(uuid);
+        let digits = uuid.replace('-', "");
+        if uuid.is_empty() {
+            return String::from("?");
+        }
+        if address
+            .iter()
+            .flatten()
+            .any(|a| digits.contains(a.as_str()))
+        {
+            return String::from("(address)");
+        }
+        match uuid.strip_suffix("-0000-1000-8000-00805f9b34fb") {
+            Some(short) => short.strip_prefix("0000").unwrap_or(short).to_string(),
+            None => uuid,
+        }
+    };
+    services
+        .iter()
+        .filter(|s| !is_standard_service(&normalize_ble_uuid(&s.uuid)))
+        .take(DESCRIBED)
+        .map(|s| {
+            let characteristics: Vec<String> = s
+                .characteristics
+                .iter()
+                .take(DESCRIBED)
+                .map(|c| {
+                    let mut text = short(&c.uuid);
+                    for (has, word) in [
+                        (c.notify, " notify"),
+                        (c.indicate, " indicate"),
+                        (c.write, " write"),
+                        (c.write_no_response, " write-no-response"),
+                    ] {
+                        if has {
+                            text.push_str(word);
+                        }
+                    }
+                    text
+                })
+                .collect();
+            format!("{} ({})", short(&s.uuid), characteristics.join(", "))
+        })
+        .collect::<Vec<_>>()
+        .join("; ")
 }
 
 /// How long switching the answers on may take without a confirmation. Most
@@ -337,7 +426,7 @@ mod tests {
                 ],
             ),
         ];
-        let plan = plan_channel("IOS-Vlink", &services).expect("an adapter");
+        let plan = plan_channel("IOS-Vlink", false, &services).expect("an adapter");
         assert_eq!(
             plan,
             GattPlan {
@@ -360,7 +449,7 @@ mod tests {
                 PROPERTY_INDICATE | PROPERTY_WRITE,
             )],
         )];
-        let plan = plan_channel("vLinker MC-IOS", &services).expect("an adapter");
+        let plan = plan_channel("vLinker MC-IOS", false, &services).expect("an adapter");
         assert!(plan.indicate);
         assert!(!plan.write_without_response);
         assert_eq!((plan.notify, plan.write), (0, 0));
@@ -392,7 +481,7 @@ mod tests {
                 ("fff2", PROPERTY_WRITE | PROPERTY_WRITE_NO_RESPONSE),
             ],
         )];
-        let plan = plan_channel("OBDLink CX", &services).expect("an adapter");
+        let plan = plan_channel("OBDLink CX", false, &services).expect("an adapter");
         assert_eq!((plan.notify, plan.write), (0, 1));
         assert!(plan.write_without_response && !plan.indicate);
         assert_eq!(plan.profile, "FFF0");
@@ -407,8 +496,45 @@ mod tests {
                 PROPERTY_NOTIFY | PROPERTY_WRITE_NO_RESPONSE,
             )],
         )];
-        assert!(plan_channel("D110-E814021234", &printer).is_err());
-        assert!(plan_channel("", &printer).is_err());
+        assert!(plan_channel("D110-E814021234", false, &printer).is_err());
+        assert!(plan_channel("", false, &printer).is_err());
+    }
+
+    #[test]
+    fn a_device_the_user_confirmed_is_opened_whatever_its_name() {
+        let services = vec![svc(
+            "fff0",
+            &[("fff1", PROPERTY_NOTIFY), ("fff2", PROPERTY_WRITE)],
+        )];
+        assert!(plan_channel("BT-7", false, &services).is_err());
+        assert!(plan_channel("BT-7", true, &services).is_ok());
+        // Without a channel there is nothing to open.
+        let sensor = [svc("180f", &[("2a19", PROPERTY_NOTIFY)])];
+        assert!(plan_channel("BT-7", true, &sensor).is_err());
+    }
+
+    #[test]
+    fn the_services_are_described_without_the_address() {
+        let device = BleDevice {
+            id: "AA:BB:CC:DD:EE:0F".into(),
+            ..BleDevice::default()
+        };
+        let services = vec![
+            svc("1800", &[("2a00", 0x02)]),
+            svc(
+                "0000fff0-0000-1000-8000-00805f9b34fb",
+                &[
+                    ("fff1", PROPERTY_NOTIFY),
+                    ("fff2", PROPERTY_WRITE | PROPERTY_WRITE_NO_RESPONSE),
+                ],
+            ),
+            svc("6e400001-b5a3-f393-e0a9-aabbccddee0f", &[]),
+            svc("6e400001-b5a3-f393-e0a9-0feeddccbbaa", &[]),
+        ];
+        assert_eq!(
+            describe_services(&device, &services),
+            "fff0 (fff1 notify, fff2 write write-no-response); (address) (); (address) ()"
+        );
     }
 
     #[test]
@@ -421,10 +547,11 @@ mod tests {
             ],
         )];
         caruspex_i18n::with_language(caruspex_i18n::Language::English, || {
-            let refused = plan_channel("Govee_H6008_1A2B", &lamp).unwrap_err();
+            let refused = plan_channel("Govee_H6008_1A2B", false, &lamp).unwrap_err();
             assert!(refused.contains("does not look like an OBD adapter"));
-            let nothing = plan_channel("OBDII", &[svc("180f", &[("2a19", PROPERTY_NOTIFY)])]);
-            assert!(nothing.unwrap_err().contains("No serial channel"));
+            let nothing =
+                plan_channel("OBDII", false, &[svc("180f", &[("2a19", PROPERTY_NOTIFY)])]);
+            assert!(nothing.unwrap_err().contains("takes no commands"));
         });
     }
 }

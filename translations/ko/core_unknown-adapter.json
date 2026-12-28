@@ -1,0 +1,5 @@
+{
+ "c-unknown-adapter-1": "기기가 자신을 %1(이)라고 알립니다.",
+ "c-unknown-adapter-2": "기기가 OBD 어댑터처럼 답하지 않습니다. Caruspex는 무엇인지 묻기만 하고 바로 연결을 끊었습니다. 목록에서 맞는 항목을 골랐나요?",
+ "c-unknown-adapter-3": "이 기기는 OBD 어댑터에 필요한 명령을 Bluetooth LE로 받지 않습니다. Caruspex는 아무것도 보내지 않았습니다. 정말 OBD 어댑터인가요?"
+}

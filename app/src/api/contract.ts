@@ -198,7 +198,9 @@ export interface Commands {
   request_bluetooth_access: Cmd<None, BluetoothAccess>;
   open_app_settings: Cmd<None, void>;
   // kinds: 1 = Bluetooth LE, 2 = classic, 3 = both. Empty id scans.
-  open_ble: Cmd<{ id: string; name: string; kinds: number; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
+  // confirmed: the user chose this device; one with an unknown name is
+  // refused without it.
+  open_ble: Cmd<{ id: string; name: string; kinds: number; confirmed: boolean; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   open_replay: Cmd<{ path: string; realTime: boolean; protocolOrder: string }, void>;
   close_adapter: Cmd<None, void>;
   // The app came to the screen (true) or went into the background (false).
@@ -433,6 +435,8 @@ export interface Events {
   // The automatic search found the adapter on this port.
   adapter_found: { device: string };
   ble_adapter_found: { id: string; name: string; kinds: number };
+  // What the device tried last offers, only for a problem report.
+  ble_services: { services: string };
   ble_scan_finished: { devices: BleDeviceRow[]; error: string };
   // lost: why, when nobody asked for it (the cable was pulled, the adapter
   // no longer answers). Empty after Disconnect and a cancelled connect.

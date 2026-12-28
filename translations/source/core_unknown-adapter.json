@@ -1,0 +1,17 @@
+[
+ {
+  "id": "c-unknown-adapter-1",
+  "de": "Das Gerät meldet sich als %1.",
+  "en": "The device calls itself %1."
+ },
+ {
+  "id": "c-unknown-adapter-2",
+  "de": "Das Gerät antwortet nicht wie ein OBD-Adapter. Caruspex hat es nur gefragt, wer es ist, und die Verbindung gleich wieder getrennt. Ist es der richtige Eintrag in der Liste?",
+  "en": "The device does not answer like an OBD adapter. Caruspex only asked it who it is and disconnected at once. Is it the right entry in the list?"
+ },
+ {
+  "id": "c-unknown-adapter-3",
+  "de": "Dieses Gerät nimmt über Bluetooth LE keine Befehle an, wie ein OBD-Adapter sie braucht. Caruspex hat ihm nichts geschickt. Ist es wirklich der OBD-Adapter?",
+  "en": "This device takes no commands over Bluetooth LE the way an OBD adapter needs them. Caruspex sent nothing to it. Is it really the OBD adapter?"
+ }
+]
