@@ -52,7 +52,13 @@ impl PackSession {
         let mut saved = self.saved.lock().unwrap_or_else(|e| e.into_inner());
         let run = saved.as_ref()?;
         if run.resumable && run.seed == seed && same_pack(&run.pack, pack) {
-            let run = saved.take()?;
+            let mut run = saved.take()?;
+            // The continued run is a new connection: the pack disconnect that
+            // saved it is over, so a later manual disconnect ends the run, and
+            // nothing of the old connection's transport is left over.
+            run.runtime.ended_by_pack_disconnect = false;
+            run.runtime.pending_raw.clear();
+            run.runtime.bus_init_sent = false;
             Some((run.runtime, run.origin))
         } else {
             *saved = None;

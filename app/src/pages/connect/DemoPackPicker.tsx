@@ -45,7 +45,7 @@ export default function DemoPackPicker() {
           />
         </label>
       ) : null}
-      {resolved ? (
+      {pack !== "" && resolved ? (
         <Button
           onClick={() => {
             void navigator.clipboard?.writeText(resolved);

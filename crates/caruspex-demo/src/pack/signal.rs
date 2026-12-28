@@ -13,6 +13,8 @@ pub(super) struct SignalCtx<'a> {
     pub engine_start: f64,
     pub overrides: &'a BTreeMap<String, f64>,
     pub signals: &'a BTreeMap<String, Signal>,
+    /// How often each sequence signal was read, by signal name.
+    pub signal_sequences: &'a std::cell::RefCell<BTreeMap<String, usize>>,
 }
 
 fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
@@ -197,11 +199,23 @@ pub(super) fn eval_signal(
             if values.is_empty() {
                 return 0.0;
             }
-            let i = ctx.request_count as usize;
-            if *repeat {
-                values[i % values.len()]
+            // Each sequence signal counts its own reads, like a reply
+            // sequence counts the requests for that reply: the first read
+            // gives values[0], and other requests do not move it on.
+            let len = values.len();
+            let mut counters = ctx.signal_sequences.borrow_mut();
+            let slot = counters.entry(name.to_string()).or_insert(0);
+            let index = *slot;
+            if index >= len {
+                if *repeat {
+                    *slot = 1;
+                    values[0]
+                } else {
+                    values[len - 1]
+                }
             } else {
-                values[i.min(values.len() - 1)]
+                *slot = index + 1;
+                values[index]
             }
         }
         Signal::Hold { signal, seconds } => {
@@ -214,6 +228,7 @@ pub(super) fn eval_signal(
                 engine_start: ctx.engine_start,
                 overrides: ctx.overrides,
                 signals: ctx.signals,
+                signal_sequences: ctx.signal_sequences,
             };
             eval_named(signal, &held, depth)
         }
@@ -355,6 +370,7 @@ mod tests {
             );
             let pack = VehiclePack::from_json(&text).unwrap_or_else(|e| panic!("{n}: {e}"));
             let overrides = BTreeMap::new();
+            let sequences = std::cell::RefCell::new(BTreeMap::new());
             let ctx = SignalCtx {
                 t: 0.0,
                 request_count: 0,
@@ -362,6 +378,7 @@ mod tests {
                 engine_start: 0.0,
                 overrides: &overrides,
                 signals: &pack.signals,
+                signal_sequences: &sequences,
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
         }

@@ -1569,3 +1569,183 @@ fn manual_disconnect_or_another_seed_starts_the_run_at_zero() {
     let mut rig = open(&session, &clock, 8);
     assert_eq!(answer(&mut rig), "01", "another seed starts a new run");
 }
+
+// Review follow-up: pack sessions, sequence signals and signal chains.
+
+fn review_rig(
+    session: &caruspex_demo::PackSession,
+    clock: &DemoClock,
+    pack: &Arc<VehiclePack>,
+) -> Rig {
+    let mut options = DemoOptions::with_clock(clock);
+    options.pack = Some(pack.clone());
+    options.seed = Some(DemoSeed::Fixed(7));
+    options.session = Some(session.clone());
+    let mut demo = DemoTransport::new(options);
+    demo.flush_input();
+    let mut rig = Rig {
+        clock: clock.clone(),
+        demo,
+    };
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    rig
+}
+
+fn compact(answer: String) -> String {
+    answer
+        .replace("SEARCHING...", "")
+        .replace(['\r', ' ', '>'], "")
+}
+
+const RESUME_PACK: &str = r#"{"format":1,"id":"resume","protocol":"6","units":[{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true,"requests":[{"request":"221234","reply":{"sequence":[{"bytes":"01"},{"bytes":"02"},{"bytes":"03"},{"bytes":"04"}]}}]}],"events":[{"at_s":300,"disconnect":{"seconds":5}}]}"#;
+
+fn resume_answer(rig: &mut Rig) -> String {
+    compact(rig.ask("221234"))
+}
+
+#[test]
+fn pack_disconnect_then_manual_disconnect_starts_the_run_at_zero() {
+    let pack = Arc::new(VehiclePack::from_json(RESUME_PACK).expect("pack"));
+    let session = caruspex_demo::PackSession::new();
+    let clock = DemoClock::new(0.0);
+    let mut rig = review_rig(&session, &clock, &pack);
+    assert_eq!(resume_answer(&mut rig), "01");
+    clock.set(301.0);
+    rig.ask("0100");
+    assert!(rig.demo.lost());
+    drop(rig);
+    // Reconnect: the run continues.
+    clock.set(310.0);
+    let mut rig = review_rig(&session, &clock, &pack);
+    assert_eq!(resume_answer(&mut rig), "02");
+    // Manual disconnect of the continued run.
+    drop(rig);
+    clock.set(320.0);
+    let mut rig = review_rig(&session, &clock, &pack);
+    assert_eq!(
+        resume_answer(&mut rig),
+        "01",
+        "a manual disconnect after a continued run starts a new run"
+    );
+}
+
+#[test]
+fn pack_disconnect_then_the_built_in_demo_car_starts_the_run_at_zero() {
+    let pack = Arc::new(VehiclePack::from_json(RESUME_PACK).expect("pack"));
+    let session = caruspex_demo::PackSession::new();
+    let clock = DemoClock::new(0.0);
+    let mut rig = review_rig(&session, &clock, &pack);
+    assert_eq!(resume_answer(&mut rig), "01");
+    clock.set(301.0);
+    rig.ask("0100");
+    assert!(rig.demo.lost());
+    drop(rig);
+    // The app opens the built-in demo car, which resets the pack session.
+    session.reset();
+    clock.set(310.0);
+    let mut rig = review_rig(&session, &clock, &pack);
+    assert_eq!(
+        resume_answer(&mut rig),
+        "01",
+        "after the built-in demo car the pack starts a new run"
+    );
+}
+
+fn sequence_pack(repeat: &str) -> Arc<VehiclePack> {
+    let text = format!(
+        r#"{{"format":1,"id":"seq","protocol":"6","units":[{{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true,"mode01":{{"supported":["0C","0D"],"values":{{"0C":{{"signal":"s","encode":"u8"}},"0D":{{"bytes":"10"}}}}}}}}],"signals":{{"s":{{"sequence":[10,20,30]{repeat}}}}}}}"#
+    );
+    Arc::new(VehiclePack::from_json(&text).unwrap_or_else(|e| panic!("{text}: {e}")))
+}
+
+fn seq_value(rig: &mut Rig) -> String {
+    let answer = compact(rig.ask("010C"));
+    let at = answer.find("410C").unwrap_or_else(|| panic!("{answer}"));
+    answer[at + 4..at + 6].to_string()
+}
+
+#[test]
+fn a_sequence_signal_starts_at_its_first_value_and_moves_only_when_read() {
+    let pack = sequence_pack("");
+    let mut rig = Rig::with(pack);
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    // Unrelated requests before the first read.
+    rig.ask("0100");
+    rig.ask("010D");
+    rig.ask("0902");
+    assert_eq!(seq_value(&mut rig), "0A", "the first read gives values[0]");
+    rig.ask("010D");
+    rig.ask("010D");
+    rig.ask("0100");
+    assert_eq!(
+        seq_value(&mut rig),
+        "14",
+        "unrelated requests do not move it"
+    );
+    assert_eq!(seq_value(&mut rig), "1E");
+    assert_eq!(seq_value(&mut rig), "0A", "repeat defaults to true");
+
+    let pack = sequence_pack(r#","repeat":false"#);
+    let mut rig = Rig::with(pack);
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    assert_eq!(seq_value(&mut rig), "0A");
+    assert_eq!(seq_value(&mut rig), "14");
+    assert_eq!(seq_value(&mut rig), "1E");
+    assert_eq!(
+        seq_value(&mut rig),
+        "1E",
+        "repeat false stays at the last value"
+    );
+}
+
+/// A chain of n named signals through hold, noise and slosh in turn.
+fn event_chain(n: usize) -> String {
+    let mut signals = Vec::new();
+    for i in 0..n {
+        if i + 1 < n {
+            let next = i + 1;
+            signals.push(match i % 3 {
+                0 => format!(r#""s{i}":{{"hold":{{"signal":"s{next}","seconds":1}}}}"#),
+                1 => format!(r#""s{i}":{{"noise":{{"input":"s{next}","amplitude":0}}}}"#),
+                _ => format!(
+                    r#""s{i}":{{"slosh":{{"input":"s{next}","amplitude":0,"period_s":2}}}}"#
+                ),
+            });
+        } else {
+            signals.push(format!(r#""s{i}":{{"const":42}}"#));
+        }
+    }
+    format!(
+        r#"{{"format":1,"id":"chain","protocol":"6","units":[{{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true,"mode01":{{"supported":["0C"],"values":{{"0C":{{"signal":"s0","encode":"u8"}}}}}}}}],"signals":{{{}}}}}"#,
+        signals.join(",")
+    )
+}
+
+#[test]
+fn chains_through_hold_noise_and_slosh_keep_their_value_or_are_refused() {
+    for n in [8usize, 16] {
+        let mut rig = Rig::json(&event_chain(n));
+        rig.ask("ATE0");
+        rig.ask("ATS0");
+        assert_eq!(seq_value(&mut rig), "2A", "chain of {n}");
+    }
+    let err = VehiclePack::from_json(&event_chain(17)).expect_err("too deep");
+    assert!(err.contains("chain of more than 16 named signals"), "{err}");
+    assert!(err.contains("s0 -> s1"), "{err}");
+
+    for signals in [
+        r#""a":{"hold":{"signal":"b","seconds":1}},"b":{"noise":{"input":"a","amplitude":1}}"#,
+        r#""a":{"slosh":{"input":"a","amplitude":1,"period_s":2}}"#,
+        r#""a":{"noise":{"input":"b","amplitude":1}},"b":{"slosh":{"input":"c","amplitude":1,"period_s":2}},"c":{"hold":{"signal":"a","seconds":1}}"#,
+    ] {
+        let text = format!(
+            r#"{{"format":1,"id":"cycle","protocol":"6","units":[],"signals":{{{signals}}}}}"#
+        );
+        let err = VehiclePack::from_json(&text).expect_err(signals);
+        assert!(err.contains("cycle"), "{signals}: {err}");
+        assert!(err.contains("cannot be repaired"), "{signals}: {err}");
+    }
+}

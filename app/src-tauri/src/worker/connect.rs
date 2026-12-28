@@ -963,6 +963,8 @@ impl Worker {
                 }
             }
         }
+        // A seed is only for a pack; the built-in demo car ignores it.
+        let chosen_seed = chosen_seed.filter(|_| pack.is_some());
         let seed = match chosen_seed {
             Some(text) => match caruspex_demo::DemoSeed::parse(&text) {
                 Ok(seed) => Some(seed),
@@ -986,6 +988,11 @@ impl Worker {
             self.busy(false);
             self.connect_failed(error.to_string());
             return;
+        }
+        if pack_protocol.is_none() {
+            // Another car was opened, so a pack run saved by a pack
+            // disconnect is not continued when that pack is chosen again.
+            self.demo_session.reset();
         }
         crate::demo_choice::set_resolved(demo.resolved_seed());
         if let Some(seed) = demo.resolved_seed() {

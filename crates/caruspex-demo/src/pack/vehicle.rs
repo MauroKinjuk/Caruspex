@@ -61,6 +61,8 @@ pub struct PackRuntime {
     events: Vec<EventState>,
     overrides: BTreeMap<String, f64>,
     sequences: BTreeMap<String, usize>,
+    /// How often each sequence signal was read, by signal name.
+    signal_sequences: std::cell::RefCell<BTreeMap<String, usize>>,
     processed_second: i64,
     pub disconnected_until: f64,
     pub cable_off: bool,
@@ -99,6 +101,7 @@ impl PackRuntime {
             events,
             overrides: BTreeMap::new(),
             sequences: BTreeMap::new(),
+            signal_sequences: std::cell::RefCell::new(BTreeMap::new()),
             processed_second: 0,
             disconnected_until: f64::NEG_INFINITY,
             cable_off: false,
@@ -131,6 +134,7 @@ impl PackRuntime {
             engine_start: self.engine_start,
             overrides: &self.overrides,
             signals: &self.pack.signals,
+            signal_sequences: &self.signal_sequences,
         }
     }
 
