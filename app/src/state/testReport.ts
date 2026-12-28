@@ -3,19 +3,12 @@
 // unplugging the adapter does not take it away. The backend cleans it like
 // any report (problem_draft); the user sends it, nothing goes out by itself.
 import { call, type ConnectRoute, type FaultRow, type ProblemInput, type UdsEcuRow } from "../api";
+import { mailTo, testReportUrl } from "../lib/issue";
 import { createStore } from "../lib/store";
 import { isActive, unitName } from "../lib/unitFaults";
 import { problemInput } from "./problem";
 import { readAllStore, type ReadAllState, STEPS } from "./readAll";
 import { session, type SessionState } from "./session";
-
-const FORM = "https://github.com/SenseiIssei/Caruspex/issues/new";
-const MAIL = "mailto:dev@senseiissei.dev";
-
-// GitHub takes about 8000 characters in an address, the mail programs of
-// Windows about 2000.
-const FORM_MOST = 7000;
-const MAIL_MOST = 1900;
 
 export type Answer = "" | "yes" | "no";
 
@@ -164,42 +157,14 @@ export async function makeTestReport(run: TestRun, answers: Answers): Promise<Te
   return { text, form: formUrl(cleaned, run.adapterKind, text) };
 }
 
-// The whole lines from the start that fit into an address.
-export function fitting(text: string, most: number): string {
-  if (encodeURIComponent(text).length <= most) return text;
-  const lines = text.split("\n");
-  let used = encodeURIComponent("...").length;
-  let n = 0;
-  for (; n < lines.length; n++) {
-    used += encodeURIComponent(`${lines[n]}\n`).length;
-    if (used > most) break;
-  }
-  return [...lines.slice(0, n), "..."].join("\n");
-}
-
 function formUrl(r: Cleaned, kind: string, text: string): string {
-  const fields: [string, string][] = [
-    ["template", "test-report.yml"],
-    ["title", `Test report: ${r.model || "unknown car"}`],
-    ["car", r.model ?? ""],
-    ["year", r.year ? String(r.year) : ""],
-    ["interface", kind],
-    ["adapter", r.adapter ?? ""],
-    ["system", `${r.app} on ${r.system}`],
-  ];
-  const start = fields
-    .filter(([, value]) => value)
-    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
-    .join("&");
-  const details = fitting(text, FORM_MOST - FORM.length - start.length);
-  return `${FORM}?${start}&details=${encodeURIComponent(details)}`;
+  const fields = { car: r.model, year: r.year ? String(r.year) : "", interface: kind, adapter: r.adapter, system: `${r.app} on ${r.system}` };
+  return testReportUrl(`Test report: ${r.model || "unknown car"}`, fields, text);
 }
 
 // `whole` is false when the report is too long for the address of a mail;
 // the user pastes it then.
 export function mailUrl(text: string): { url: string; whole: boolean } {
   const first = text.split("\n").find((l) => l.startsWith("Car: ")) ?? "";
-  const start = `${MAIL}?subject=${encodeURIComponent(`Test report: ${first.slice("Car: ".length)}`)}`;
-  const url = `${start}&body=${encodeURIComponent(text.replaceAll("\n", "\r\n"))}`;
-  return url.length <= MAIL_MOST ? { url, whole: true } : { url: start, whole: false };
+  return mailTo(`Test report: ${first.slice("Car: ".length)}`, text);
 }

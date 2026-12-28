@@ -7,8 +7,9 @@ import { Modal } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { Button, Chip, Note, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
+import { ISSUE_PAGE, mailTo, openIssue } from "../../lib/issue";
 import { useStore } from "../../lib/store";
-import { ISSUE_PAGE, SecurityLink } from "../../shell/ShareRecording";
+import { PasteNote, SecurityLink } from "../../shell/ShareRecording";
 import { findCar, useGarage } from "../../state/garage";
 import { problemStore } from "../../state/problem";
 import { answerFor, noteRepair, noteShared } from "../../state/repairs";
@@ -18,7 +19,6 @@ const tr = translator("caruspex::Repairs");
 const tp = translator("caruspex::Problem");
 
 const NOTHING = "nothing";
-const MAIL = "dev@senseiissei.dev";
 
 export function useRepairParts(code: string, brand: string): RepairParts | null {
   const [parts, setParts] = useState<RepairParts | null>(null);
@@ -214,10 +214,7 @@ export function repairIssueUrl(repair: GarageRepair, text: string): string {
   return `${ISSUE_PAGE}?title=${encodeURIComponent(heading(repair))}&body=${encodeURIComponent(body)}`;
 }
 
-function repairMail(repair: GarageRepair, text: string): string {
-  const body = `What it was in the end:\n\n${text}\n`.replace(/\n/g, "\r\n");
-  return `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${heading(repair)}`)}&body=${encodeURIComponent(body)}`;
-}
+const mailText = (text: string) => `What it was in the end:\n\n${text}\n`;
 
 export function ShareRepair({
   carId,
@@ -243,7 +240,15 @@ export function ShareRepair({
   }, [carId, mine]);
 
   // Whether it is posted there in the end, nobody here knows.
-  const open = (url: string) => void call("open_url", { url }).then(onClose, (e: unknown) => toast(String(e), "warning"));
+  const open = (opening: Promise<unknown>) => void opening.then(onClose, (e: unknown) => toast(String(e), "warning"));
+  const mail = async (report: string) => {
+    const { url, whole } = mailTo(`Caruspex: ${heading(mine)}`, mailText(report));
+    if (!whole) {
+      await navigator.clipboard.writeText(mailText(report));
+      toast(tp("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
+    }
+    await call("open_url", { url });
+  };
   const send = async () => {
     if (text === null) return;
     setSending(true);
@@ -268,7 +273,7 @@ export function ShareRepair({
           <Button variant="ghost" onClick={onClose}>
             {tr("Nein danke")}
           </Button>
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={() => open(repairIssueUrl(mine, text ?? ""))}>
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={() => open(openIssue(repairIssueUrl(mine, text ?? "")))}>
             {tr("Auf GitHub teilen")}
           </Button>
           {receiver ? (
@@ -296,10 +301,11 @@ export function ShareRepair({
         ) : (
           <p className="muted small">{tr("Auf GitHub ist es öffentlich, steht unter deinem Konto und geht erst raus, wenn du dort auf Absenden drückst.")}</p>
         )}
-        <button type="button" className="problem-link" disabled={!ready} onClick={() => open(repairMail(mine, text ?? ""))}>
+        <button type="button" className="problem-link" disabled={!ready} onClick={() => open(mail(text ?? ""))}>
           {tp("Per E-Mail schicken")}
         </button>
         <p className="muted small">{tp("Per E-Mail ist die Meldung nicht anonym: Deine Mailadresse steht dann dabei.")}</p>
+        <PasteNote />
         <SecurityLink />
       </div>
     </Modal>

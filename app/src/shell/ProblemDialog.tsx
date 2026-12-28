@@ -7,22 +7,18 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Chip, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
-import { isMobileApp } from "../lib/platform";
+import { ISSUE_LIMIT, ISSUE_PAGE, MAIL_LIMIT, openIssue } from "../lib/issue";
 import { useStore } from "../lib/store";
 import { shortDateTime } from "../pages/garage/shared";
 import { closeProblem, crashTitle, problemInput, problemStore, reportProblem, saysNothing, type Problem } from "../state/problem";
 import { applySettings, settingsStore, useSettings } from "../state/session";
-import { ISSUE_PAGE, SecurityLink } from "./ShareRecording";
+import { PasteNote, SecurityLink } from "./ShareRecording";
 
 const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
 
 const MAIL = "dev@senseiissei.dev";
-
-// GitHub takes about 8000 characters in the address of a new issue. They
-// count as written in the address, where a Chinese character has nine.
-const ISSUE_LIMIT = 7000;
 
 // What of `chars` fits into `most` characters of an address.
 function fitting(chars: string[], most: number): string[] {
@@ -66,10 +62,6 @@ export function problemIssueUrl(text: string): string {
   const words = shortened(reportWords(text), ISSUE_LIMIT / 3);
   return make(words, shortened(text, ISSUE_LIMIT - make(words, "").length));
 }
-
-// Windows hands about 2000 characters of an address to the mail program and
-// cuts off the rest without a word; phones take much more.
-const MAIL_LIMIT = isMobileApp ? 30_000 : 1900;
 
 // A mail with the whole report, or, when that is too long, one with a place
 // to paste it.
@@ -185,7 +177,7 @@ function ProblemDialog({ problem }: { problem: Problem }) {
     if (where) toast(ts("Gespeichert: %1", where), "success");
   };
   const github = () => {
-    if (text !== null) void call("open_url", { url: problemIssueUrl(text) });
+    if (text !== null) void openIssue(problemIssueUrl(text)).catch((e: unknown) => toast(String(e), "warning"));
   };
 
   const email = async () => {
@@ -294,6 +286,7 @@ function ProblemDialog({ problem }: { problem: Problem }) {
             <p className="muted small">{tr("Die Adresse steht dann im Bericht. Er ist damit nicht mehr anonym.")}</p>
           </details>
         ) : null}
+        <PasteNote />
         <SecurityLink />
       </div>
     </Modal>
