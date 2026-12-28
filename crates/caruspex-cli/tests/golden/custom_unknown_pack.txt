@@ -6,6 +6,7 @@ Unknown pack: nope. Built-in packs:
   bmw-gen5-i4  (BMW i4 (G26), high voltage battery and odometer over ENET)
   fiat-doblo-diesel  (Fiat Doblò, diesel)
   fiat-e-doblo  (Fiat e-Doblò (from 2022))
+  ford-e-series-1999-pwm  (Ford E-Series (1999), fuel level)
   honda-eny1  (Honda e:Ny1 (from 2023))
   hyundai-elantra-cn7  (Hyundai Elantra CN7 1.6 MPI (2023), engine, 12 V battery and tire sensors)
   hyundai-ioniq-28  (Hyundai Ioniq Electric 28 kWh (2016 to 2019))

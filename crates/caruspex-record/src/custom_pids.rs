@@ -64,7 +64,7 @@ mod csv;
 mod equation;
 mod reader;
 
-pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
+pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{
     EquationFault, EquationState, EquationValue, EquationValues, LookupTables, TorqueEquation,
 };

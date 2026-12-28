@@ -589,3 +589,8 @@ pub fn write_torque_csv(pids: &[CustomPid]) -> String {
     }
     out
 }
+
+/// Whether a 6-digit header may be sent on this ELM327 protocol.
+pub fn legacy_header_allowed(header: &str, protocol: char) -> bool {
+    is_allowed_legacy_header(header, protocol)
+}

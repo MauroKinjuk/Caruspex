@@ -1,11 +1,15 @@
 // The note tab.
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { GarageCar } from "../../api";
 import { translator } from "../../i18n";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
 import { carKey, setManualVin, setNote, setTankLitres } from "../../state/garage";
 
 const tr = translator("caruspex::GaragePage");
+
+const FuelSourceControl = lazy(() =>
+  import("./FuelSourceControl").then((m) => ({ default: m.FuelSourceControl })),
+);
 
 // The note is saved shortly after typing stops, and right away when another
 // car is picked, so nothing typed gets lost.
@@ -45,6 +49,9 @@ export function NoteTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <TankSize car={car} />
+      <Suspense fallback={null}>
+        <FuelSourceControl car={car} />
+      </Suspense>
       {!detected ? (
         <label className="garage-manual-vin">
           {tr("VIN (optional)")}

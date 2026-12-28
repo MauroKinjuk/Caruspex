@@ -1446,6 +1446,33 @@ pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::
     job(&state, Job::SetOwnValues(values));
 }
 
+/// Searches pack fuel level values for the connected Garage car.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn detect_fuel_source(
+    state: State<'_, AppState>,
+    car_id: String,
+    brand: String,
+    model: String,
+    year: i32,
+    year_from: i32,
+    year_to: i32,
+    family: bool,
+) {
+    job(
+        &state,
+        Job::DetectFuelSource {
+            car_id,
+            brand,
+            model,
+            year,
+            year_from,
+            year_to,
+            family,
+        },
+    );
+}
+
 /// The imported values. With the car (catalog id of its generation) the ones
 /// that ask a unit of its alarm are marked.
 #[tauri::command]

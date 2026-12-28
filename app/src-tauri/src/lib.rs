@@ -560,6 +560,7 @@ pub fn run() {
             commands::start_custom_poll,
             commands::import_custom_csv,
             commands::set_own_values,
+            commands::detect_fuel_source,
             commands::user_custom_pids,
             commands::remove_custom_pid,
             commands::clear_custom_pids,

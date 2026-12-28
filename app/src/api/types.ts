@@ -768,6 +768,44 @@ export interface GarageCar {
   // Where tankLitres came from: entered by the owner, or estimated from
   // litres and percentage readings; absent without a tank size.
   tankSizeSource?: "user" | "derived";
+  // Fuel level source found for this car, or chosen by the owner.
+  fuelSource?: GarageFuelSource;
+}
+
+export interface GarageFuelSource {
+  pack?: string;
+  key?: number;
+  name: string;
+  header?: string;
+  request: string;
+  response?: string;
+  unit: string;
+  source: string;
+  unconfirmed?: boolean;
+  otherModels?: boolean;
+  enabled: boolean;
+  needsConfirmation?: boolean;
+  standard?: boolean;
+  reading?: number | null;
+}
+
+export type FuelSearchOutcome =
+  | {
+      kind: "selected";
+      hit: GarageFuelSource;
+      enabled: boolean;
+      needsConfirmation: boolean;
+    }
+  | { kind: "choose"; choices: GarageFuelSource[] }
+  | { kind: "offerFamily" }
+  | { kind: "noneFound" }
+  | { kind: "needModel" }
+  | { kind: "notConnected" };
+
+export interface FuelSourceDetectedEvent {
+  carId: string;
+  family: boolean;
+  outcome: FuelSearchOutcome;
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",

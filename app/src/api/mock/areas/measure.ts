@@ -1403,6 +1403,8 @@ export const measureHandlers: PartialHandlers = {
     tellStandIns();
   },
 
+  detect_fuel_source: () => {},
+
   remove_custom_pid: ({ key }) => {
     const before = userRows.length;
     userRows = userRows.filter((r) => r.key !== key);

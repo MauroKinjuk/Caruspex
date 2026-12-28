@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
@@ -10,15 +10,22 @@ import { joinLimits, withReading } from "./limitHistory";
 
 const G = "caruspex::Garage";
 
+export interface FuelSearchState {
+  searching?: boolean;
+  outcome?: FuelSearchOutcome;
+}
+
 // locked: there is a garage file, but it could not be opened. Saving then
 // would replace every car in it with the few of this session.
+
 interface GarageState {
   cars: GarageCar[];
   loaded: boolean;
   locked: boolean;
+  fuelSearch: Record<string, FuelSearchState>;
 }
 
-export const garageStore = createStore<GarageState>({ cars: [], loaded: false, locked: false });
+export const garageStore = createStore<GarageState>({ cars: [], loaded: false, locked: false, fuelSearch: {} });
 
 export function useGarage<S>(selector: (s: GarageState) => S): S {
   return useStore(garageStore, selector);
@@ -992,6 +999,29 @@ function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
   return { tankLitres: c.tankLitres, ...source };
 }
 
+// The fuel level source of a backup, without positional keys.
+function cleanFuelSource(raw: unknown): GarageFuelSource | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const s = raw as Partial<GarageFuelSource>;
+  if (typeof s.request !== "string" || s.request === "") return undefined;
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const out: GarageFuelSource = {
+    name: text(s.name),
+    request: s.request,
+    unit: text(s.unit),
+    source: text(s.source),
+    unconfirmed: s.unconfirmed === true,
+    otherModels: s.otherModels === true,
+    enabled: s.enabled !== false,
+    needsConfirmation: s.needsConfirmation === true,
+    standard: s.standard === true,
+  };
+  if (text(s.pack)) out.pack = s.pack;
+  if (text(s.header)) out.header = s.header;
+  if (text(s.response)) out.response = s.response;
+  return out;
+}
+
 // What the owner said about a car and how it was connected, out of a backup.
 // The file may come from anywhere: a wrong type would make the backend refuse
 // the whole garage, and a path on another computer would be asked for.
@@ -1023,6 +1053,8 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   }
   const tables = lookupTables(c.lookupTables);
   if (tables) out.lookupTables = tables;
+  const fs = cleanFuelSource(c.fuelSource);
+  if (fs) out.fuelSource = fs;
   if (Array.isArray(c.dedicatedAdapters)) {
     const adapters: AdapterKey[] = c.dedicatedAdapters
       .filter((a): a is AdapterKey => !!a && text(a.kind) && text(a.device))
@@ -1198,6 +1230,7 @@ export function importGarage(text: string): number {
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
     if (car.lookupTables) mine.lookupTables ??= car.lookupTables;
+    if (car.fuelSource) mine.fuelSource ??= car.fuelSource;
     if (car.dedicatedAdapters?.length) {
       const existing = mine.dedicatedAdapters ?? [];
       for (const a of car.dedicatedAdapters) {

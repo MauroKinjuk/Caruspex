@@ -679,6 +679,10 @@ export function startSession(): void {
     session.set({ pendingIdPrompt: ev });
   });
 
+  on("fuel_source_detected", (ev) => {
+    if (ev.carId) void import("./fuelSourceState").then((m) => m.applyFuelSearch(ev.carId, ev.outcome));
+  });
+
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));
 
   on("identity", ({ vin, calibration, ecuName }) => {
