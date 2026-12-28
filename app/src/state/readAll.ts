@@ -5,6 +5,7 @@
 import { call, on } from "../api";
 import type { EventName, Events } from "../api";
 import { createStore, useStore } from "../lib/store";
+import { noteStep } from "./noteStep";
 import { session } from "./session";
 
 export const STEPS = ["car", "faults", "units"] as const;
@@ -51,7 +52,11 @@ function whenQuiet(quiet: () => void): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const heard = (busy = session.get().busy) => {
     clearTimeout(timer);
-    timer = setTimeout(quiet, busy ? WORKING_MS : IDLE_MS);
+    const wait = busy ? WORKING_MS : IDLE_MS;
+    timer = setTimeout(() => {
+      noteStep(`read all gives up on this step: ${wait / 1000} s without a word from ${busy ? "a busy" : "an idle"} connection`);
+      quiet();
+    }, wait);
   };
   const off = [
     on("busy", ({ active }) => heard(active)),
@@ -97,7 +102,10 @@ function recognised(): Promise<void> {
       stop();
       resolve();
     };
-    const timer = setTimeout(end, LOOKUP_MS);
+    const timer = setTimeout(() => {
+      noteStep(`read all goes on without the car: not found behind the VIN in ${LOOKUP_MS / 1000} s`);
+      end();
+    }, LOOKUP_MS);
     const stop = session.subscribe(() => {
       if (known()) end();
     });

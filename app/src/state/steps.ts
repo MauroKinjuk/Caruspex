@@ -3,14 +3,12 @@
 // go there: a button with a name of the user on it (a car of the garage, a
 // Bluetooth device) says only that something was pressed, and nothing typed
 // is looked at.
-import { call } from "../api";
 import { shownText } from "../i18n";
 import { onApp } from "../lib/store";
 import type { PageId } from "../shell/pages";
+import { noteStep as note } from "./noteStep";
 import { readAllStore, STEPS } from "./readAll";
 import { session, type SessionState } from "./session";
-
-const note = (text: string): void => void call("note_step", { text }).catch(() => undefined);
 
 // The step "Alles auslesen" is at, and since when.
 let at = "";
@@ -19,7 +17,8 @@ let since = 0;
 function noteReadAll(): void {
   const { steps, running, stopping } = readAllStore.get();
   const step = running && steps ? (STEPS.find((id) => steps[id] === "running") ?? "") : "";
-  if (step === at) return;
+  // Between two steps none runs for a moment.
+  if (step === at || (running && !step)) return;
   if (step) note(`read all: ${step}`);
   else if (steps) note(`read all ended: ${STEPS.map((id) => `${id} ${steps[id]}`).join(", ")}${stopping ? ", stopped" : ""}`);
   at = step;
@@ -41,7 +40,8 @@ export function waits(): string {
   const parts: string[] = [];
   if (at) {
     const seconds = Math.round((Date.now() - since) / 1000);
-    const detail = unit ? `, unit ${unit.index} of ${unit.total}` : at === "car" && connected && vin && !identity ? ", the car behind the VIN is not known yet" : "";
+    let detail = unit ? `, unit ${unit.index} of ${unit.total}` : "";
+    if (at === "car" && connected && !identity) detail = vin ? ", the car behind the VIN is not known yet" : ", no VIN yet";
     parts.push(`read all: ${at} for ${seconds} s${detail}`);
   }
   if (pendingIdPrompt) parts.push("the user is asked which car it is");

@@ -91,7 +91,9 @@ Every line of `trace` begins with the seconds since the start of the program:
 long it took. `#` is a message of the program, `~` says that the lines before came again or that some are left out. The
 rest are exchanges. A button that shows a name of the user is only "a button with other text".
 
-Start with `running` and `waits`: when something hangs, they say where. Then look at the last `=` without a "done".
+Start with `running` and `waits`: when something hangs, they say where. "read all gives up on this step" in the history
+means that no answer came at all, a step that ends as "failed" without it got one and had nothing to show. Then look at
+the last `=` without a "done".
 
 The ring holds 300 lines or 32 KB. The first 60 lines of a connection stay besides, because they explain most of what goes
 wrong later. Live values ask the same again and again: up to 16 lines that come three times in a row take the room of one

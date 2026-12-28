@@ -1,5 +1,5 @@
 // What of the interface gets into the history of a problem report.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 const notes: string[] = [];
 vi.mock("../api", async (original) => ({
@@ -12,7 +12,7 @@ vi.mock("../api", async (original) => ({
 
 import { t } from "../i18n";
 import { emitApp } from "../lib/store";
-import { readAllStore } from "./readAll";
+import { readAllStore, readEverything } from "./readAll";
 import { session } from "./session";
 import { recognised, startSteps, waits } from "./steps";
 
@@ -27,6 +27,8 @@ vi.stubGlobal("document", { addEventListener: (_: string, fn: typeof click) => (
 const stop = startSteps();
 
 const car = { steps: { car: "running", faults: "waiting", units: "waiting" }, running: true } as const;
+
+afterAll(() => stop());
 
 afterEach(() => {
   notes.length = 0;
@@ -53,6 +55,25 @@ describe("the steps in a report", () => {
     expect(notes.at(-1)).toBe("read all ended: car done, faults failed, units stopped");
     expect(waits()).toBe("");
     session.set({ connected: false, vin: "" });
-    stop();
+  });
+
+  it("say when reading everything gave up waiting", async () => {
+    vi.useFakeTimers();
+    session.set({ connected: true, vin: "", identity: null });
+    const reading = readEverything();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(waits()).toBe("read all: car for 5 s, no VIN yet");
+    session.set({ vin: "WAUZZZ8Z01N000417" });
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(notes).toEqual(["read all: car", "read all gives up on this step: 15 s without a word from an idle connection"]);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(notes.slice(2)).toEqual(["read all goes on without the car: not found behind the VIN in 10 s", "read all: faults"]);
+    session.set({ busy: true });
+    await vi.advanceTimersByTimeAsync(400_000);
+    await reading;
+    expect(notes).toContain("read all gives up on this step: 180 s without a word from a busy connection");
+    expect(notes.at(-1)).toBe("read all ended: car done, faults failed, units failed");
+    session.set({ connected: false, vin: "", busy: false });
+    vi.useRealTimers();
   });
 });
