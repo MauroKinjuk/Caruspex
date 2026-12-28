@@ -23,7 +23,7 @@ Rules that must stay true:
 - A report is cleaned before it is stored anywhere, not only before it is sent.
 - Nothing is sent without a yes: one press for each report, or the switch in the settings, which is off at first.
 - No question while driving, once per problem and run, never for the demo car or a replay.
-- At most 10 reports wait, 64 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
+- At most 10 reports wait, 60 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
 - About the device a report says the system with its version and whether Bluetooth is allowed (`problem/device.rs`), and
   no name, model or number.
 - About a Bluetooth LE device it says the numbers of its services (`services`), so that an adapter with an unknown name

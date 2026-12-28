@@ -17,7 +17,7 @@ import { CURRENCIES, setUnits } from "../lib/units";
 import { aiStore, showAiCalls, switchAi } from "../state/aiAlong";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
-import { MyReports } from "../shell/ProblemDialog";
+import { MyReports } from "../shell/MyReports";
 import { proHintOnPhone } from "../state/kLine";
 import { tickLogFile, writesLogFile } from "../state/logFile";
 import { problemStore, reportProblem } from "../state/problem";

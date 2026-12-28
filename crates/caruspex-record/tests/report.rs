@@ -965,7 +965,7 @@ fn a_report_that_is_too_long_keeps_how_it_began() {
         .map(|n| format!("{n}.00 > 22 F1 90 -> {}", "0".repeat(60)))
         .collect();
     let body = report.body(&Known::default());
-    assert!(body.len() <= 64 * 1024, "{}", body.len());
+    assert!(body.len() <= REPORT_BYTES, "{}", body.len());
     let json: serde_json::Value = serde_json::from_str(&body).unwrap();
     let trace = json["trace"].as_array().unwrap();
     assert!(trace[0].as_str().unwrap().starts_with("0.00 "));

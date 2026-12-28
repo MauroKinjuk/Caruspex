@@ -344,6 +344,7 @@
 .problem-more .share-sample { white-space: pre-wrap; overflow-wrap: anywhere; }
 .problem-more[open] { display: flex; flex-direction: column; gap: 8px; }
 .problem-link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--text-muted); font-size: var(--text-small); text-align: start; text-decoration: underline; cursor: pointer; }
+.problem-ways { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 8px 12px; }
 .problem-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .report-button { align-self: flex-start; }
 .test-question .segmented { align-self: flex-start; }
@@ -372,6 +373,7 @@
   .form { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
+  .problem-ways { grid-template-columns: 1fr; }
   .titlebar .capsule-text { max-width: 140px; }
   .window-button { width: 38px; }
 }

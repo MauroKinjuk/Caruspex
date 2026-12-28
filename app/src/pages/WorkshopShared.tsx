@@ -7,7 +7,7 @@ import { Modal } from "../components/Modal";
 import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
 import { noKLineCable, noKklCable } from "../lib/platform";
-import { ReportButton } from "../shell/ProblemDialog";
+import { ReportButton } from "../shell/ProblemHost";
 import { noWayOnPhone } from "../state/kLine";
 import { lastCable, noteChips } from "../state/problem";
 import { useSession } from "../state/session";

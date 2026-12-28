@@ -567,6 +567,12 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
     .map_err(|e| e.to_string())?
 }
 
+/// The report the window shows, packed for an address (`pack_report`).
+#[tauri::command]
+pub(crate) fn problem_packed(text: String) -> String {
+    caruspex_record::pack_report(&text)
+}
+
 #[derive(Debug, Serialize)]
 pub(crate) struct Delivery {
     /// "sent", "waiting" (no internet), "busy" (it waits too) or "refused".

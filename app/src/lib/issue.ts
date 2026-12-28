@@ -6,7 +6,7 @@ import { call } from "../api";
 import { isMobileApp } from "./platform";
 
 export const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
-const MAIL = "dev@senseiissei.dev";
+export const MAIL = "dev@senseiissei.dev";
 
 // GitHub takes about 8000 characters in an address. They count as written
 // there, where a Chinese character has nine.
@@ -61,9 +61,9 @@ export function testReportUrl(title: string, fields: FormFields, details: string
 }
 
 // Opens the page. On a phone the text is copied first, in case it gets lost
-// on the way; PasteNote says so.
-export async function openIssue(url: string): Promise<void> {
-  if (isMobileApp) {
+// on the way; PasteNote says so. Not when the caller copied something better.
+export async function openIssue(url: string, copied = false): Promise<void> {
+  if (isMobileApp && !copied) {
     try {
       await navigator.clipboard.writeText(new URL(url).searchParams.get("body") ?? "");
     } catch {
