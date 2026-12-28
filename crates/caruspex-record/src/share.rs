@@ -142,7 +142,158 @@ pub fn find_vins(recording: &Recording) -> Vec<String> {
             add(&legacy, &mut found);
         }
     }
+    let (rx, filter) = received(recording);
+    for vin in broadcast(&rx, |at| passes_only_405(&filter, at), &[]).vins {
+        if !found.contains(&vin) {
+            found.push(vin);
+        }
+    }
     found
+}
+
+/// The VIN where a car sends it on its own, piece by piece between other
+/// frames.
+#[derive(Default)]
+struct Broadcast {
+    vins: Vec<String>,
+    /// Where the hidden characters stand: both hex digits in the buffer.
+    hidden: Vec<[usize; 2]>,
+    places: usize,
+}
+
+/// Looks for a VIN in broadcast frames: vehicle identification (PGN FEEC) in
+/// J1939 packets, and the frame 405 of a Tesla. `only_405` tells for a buffer
+/// position whether the adapter let nothing but that frame through, because
+/// then the id may be missing. `known` finds packets whose start is missing.
+fn broadcast(buffer: &[u8], only_405: impl Fn(usize) -> bool, known: &[String]) -> Broadcast {
+    struct Packets {
+        size: usize,
+        text: [u8; 17],
+        got: usize,
+    }
+    let mut out = Broadcast::default();
+    let mut open: BTreeMap<[u8; 4], Packets> = BTreeMap::new();
+    let mut tesla = [[0u8; 7]; 3];
+    let add = |vins: &mut Vec<String>, text: &[u8]| {
+        if plausible_vin(text) {
+            let vin = String::from_utf8_lossy(text).into_owned();
+            if !vins.contains(&vin) {
+                vins.push(vin);
+            }
+        }
+    };
+    for line in line_digits(buffer) {
+        let value = |at: usize| (line[at].1 << 4) | line[at + 1].1;
+        let (id, data) = match line.len() {
+            24 => (8, 8),
+            19 => (3, 3),
+            16 => (0, 0),
+            _ => continue,
+        };
+        let bytes: [u8; 8] = std::array::from_fn(|i| value(data + 2 * i));
+        let digits = |i: usize| [line[data + 2 * i].0, line[data + 2 * i + 1].0];
+        if id < 8 {
+            let from_405 = match id {
+                3 => line[0].1 == 4 && line[1].1 == 0 && line[2].1 == 5,
+                _ => only_405(line[0].0),
+            };
+            // 21 characters in three frames, the VIN is the last 17.
+            if !from_405 || !(0x10..=0x12).contains(&bytes[0]) {
+                continue;
+            }
+            tesla[usize::from(bytes[0] - 0x10)].copy_from_slice(&bytes[1..]);
+            if bytes[0] == 0x12 && bytes[1..].iter().all(|&b| vin_char(b)) {
+                add(&mut out.vins, &tesla.concat()[4..]);
+                out.hidden.extend((2..8).map(digits));
+                out.places += 1;
+            }
+            continue;
+        }
+        // "18EBFF00 ..." and "6 0EBFF 00 ..." have the PDU format, the
+        // target and the source at the same digits.
+        let way: [u8; 4] = std::array::from_fn(|i| line[4 + i].1);
+        match value(2) {
+            // Announced (broadcast) or requested to send (to one tester).
+            0xEC if matches!(bytes[0], 0x10 | 0x20) => {
+                open.remove(&way);
+                if bytes[5..] == [0xEC, 0xFE, 0x00] {
+                    let size = usize::from(bytes[1]) | usize::from(bytes[2]) << 8;
+                    let packets = Packets {
+                        size,
+                        text: [0; 17],
+                        got: 0,
+                    };
+                    open.insert(way, packets);
+                }
+            }
+            0xEB if bytes[0] > 0 => {
+                let first = 7 * usize::from(bytes[0] - 1);
+                let told = open.get_mut(&way);
+                let fits = |vin: &String| {
+                    let rest = vin.as_bytes().get(first..).unwrap_or_default();
+                    let n = rest.len().min(7);
+                    first > 0 && n > 0 && bytes[1..=n] == rest[..n]
+                };
+                if told.is_none() && !known.iter().any(fits) {
+                    continue;
+                }
+                let end = told.as_ref().map_or(17, |p| p.size.min(17));
+                let mut new = false;
+                for i in (0..7).filter(|i| first + i < end) {
+                    if first + i >= 17 - VIN_HIDDEN && vin_char(bytes[1 + i]) {
+                        out.hidden.push(digits(1 + i));
+                        new = true;
+                    }
+                }
+                // Counted once: the last piece is always in the third one.
+                out.places += usize::from(new && first == 14);
+                if let Some(packets) = told {
+                    for i in (0..7).filter(|i| first + i < end) {
+                        packets.text[first + i] = bytes[1 + i];
+                    }
+                    packets.got += 1;
+                    if packets.got == 3 {
+                        add(&mut out.vins, &packets.text);
+                    }
+                    if first + 7 >= packets.size {
+                        open.remove(&way);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// All received bytes in one buffer, and from which position on the adapter
+/// passes only the frame 405 (or no longer).
+fn received(recording: &Recording) -> (Vec<u8>, Vec<(usize, bool)>) {
+    let mut rx = Vec::new();
+    let mut filter = Vec::new();
+    for e in &recording.events {
+        match e.direction {
+            RecordedDirection::Rx => rx.extend_from_slice(&e.data),
+            RecordedDirection::Tx => {
+                let command = normalize_command(&e.data);
+                let command = String::from_utf8_lossy(&command);
+                let sets = [
+                    "ATCRA", "ATAR", "ATZ", "ATD", "STFPA", "STFAP", "STFAC", "STFCP",
+                ];
+                if sets.iter().any(|s| command.starts_with(s)) {
+                    let only = ["ATCRA405", "STFPA0405", "STFAP0405"];
+                    filter.push((rx.len(), only.iter().any(|s| command.starts_with(s))));
+                }
+            }
+            RecordedDirection::Note => {}
+        }
+    }
+    (rx, filter)
+}
+
+fn passes_only_405(filter: &[(usize, bool)], at: usize) -> bool {
+    let after = filter.partition_point(|&(from, _)| from <= at);
+    after > 0 && filter[after - 1].1
 }
 
 /// Hex digits of one line: (position in the buffer, value).
@@ -349,15 +500,13 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
 
     // All rx bytes in one buffer, so a VIN split over two reads is found;
     // masking keeps every length, so the pieces go back where they were.
-    let mut rx: Vec<u8> = Vec::new();
-    for e in out
-        .events
-        .iter()
-        .filter(|e| e.direction == RecordedDirection::Rx)
-    {
-        rx.extend_from_slice(&e.data);
+    let (mut rx, filter) = received(&out);
+    let sent = broadcast(&rx, |at| passes_only_405(&filter, at), &vins);
+    for [high, low] in sent.hidden {
+        rx[high] = b'3';
+        rx[low] = b'0';
     }
-    let mut places = 0;
+    let mut places = sent.places;
     for vin in &vins {
         places += mask_hex(&mut rx, vin.as_bytes());
         places += mask_text(&mut rx, vin.as_bytes());

@@ -403,6 +403,11 @@ fn vag_model_codes_find_the_generation() {
     assert_eq!(golf8.generation.unwrap().generation, "VIII");
     assert_eq!(golf8.year, 2021);
 
+    // Still built: W is 2028 or 1998, and there is no last year for it.
+    let next = catalog::match_vin(&decode_vin("WVWZZZCDZWW123456", 2027));
+    assert_eq!(next.generation.unwrap().generation, "VIII");
+    assert_eq!(next.year, 2028);
+
     let octavia = catalog::match_vin(&decode_vin("TMBZZZ1ZZ8B123456", 2026));
     let o = octavia.generation.unwrap();
     assert_eq!(o.model, "Octavia");

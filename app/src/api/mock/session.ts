@@ -515,7 +515,7 @@ export const sessionHandlers: PartialHandlers = {
   bruteforce_clear: async ({ attempts }) => {
     if (!link.connected) {
       emit("clear_progress", { line: t(W, "Nicht verbunden.") });
-      emit("clear_finished", { everythingGone: false, remaining: 0 });
+      emit("clear_finished", { everythingGone: false, remaining: null });
       return;
     }
     await busy(async () => {

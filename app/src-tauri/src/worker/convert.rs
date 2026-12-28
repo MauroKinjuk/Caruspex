@@ -1,5 +1,6 @@
 // From the results of the core to the rows the interface shows.
 use caruspex_analysis::common::TrafficLight;
+use caruspex_data::pids::monitor_name;
 use caruspex_i18n::l;
 use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{Fault, LiveValue, MonitorResult, VehicleStatus};
@@ -75,7 +76,7 @@ pub(super) fn status_row(st: &VehicleStatus) -> StatusRow {
         valid: st.valid,
         mil: st.mil_on,
         fault_count: st.fault_count,
-        monitor_names: st.readiness.iter().map(|i| i.name.clone()).collect(),
+        monitor_names: st.readiness.iter().map(|i| monitor_name(&i.name)).collect(),
         monitor_ready: st.readiness.iter().map(|i| i.ready).collect(),
     }
 }

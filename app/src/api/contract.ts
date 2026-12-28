@@ -483,7 +483,8 @@ export interface Events {
   // error: why no unit answered; empty when one did.
   scan_finished: { present: number; withFaults: number; cancelled: boolean; error?: string };
   clear_progress: { line: string };
-  clear_finished: { everythingGone: boolean; remaining: number };
+  // remaining: null when the memory could not be read back.
+  clear_finished: { everythingGone: boolean; remaining: number | null };
   kkl_test_step: { step: KklTestStep };
   kkl_test_finished: { report: KklTestReport };
   adaptation_result: { channel: number; value: number };

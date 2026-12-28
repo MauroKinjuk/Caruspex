@@ -225,6 +225,8 @@ impl Worker {
             return;
         }
         if cut_short {
+            // The plan is gone with it: nobody tries any more.
+            self.emit("reconnecting", json!({ "active": false }));
             return;
         }
         // The adapter answered, the car did not: the ignition is probably

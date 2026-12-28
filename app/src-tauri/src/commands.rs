@@ -348,7 +348,8 @@ pub(crate) fn save_settings(
     values: AppSettings,
 ) -> Result<()> {
     let values = values.sanitized();
-    settings::save_settings(&state.config_dir, &values)?;
+    // They hold for this session even if the file cannot be written.
+    let saved = settings::save_settings(&state.config_dir, &values);
     if let Ok(mut current) = state.settings.lock() {
         if current.auto_report && !values.auto_report {
             state.problems.stop_automatic();
@@ -357,7 +358,7 @@ pub(crate) fn save_settings(
     }
     open_log_file(&app, &values);
     job(&state, Job::ApplySettings(values));
-    Ok(())
+    saved
 }
 
 #[tauri::command]

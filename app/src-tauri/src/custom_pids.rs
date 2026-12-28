@@ -39,9 +39,8 @@ fn has_non_comment_lines(text: &str) -> bool {
 /// UTF-8, unparseable rows, or non-empty garbage), a copy is kept next to it
 /// as `custom_pids.csv.damaged` so a later save does not lose it.
 pub(crate) fn load(path: &Path) -> Vec<CustomPid> {
-    let bytes = match std::fs::read(path) {
-        Ok(bytes) => bytes,
-        Err(_) => return Vec::new(),
+    let Ok(Some(bytes)) = settings::read_or_note(path) else {
+        return Vec::new();
     };
     let utf8_ok = std::str::from_utf8(&bytes).is_ok();
     let text = String::from_utf8_lossy(&bytes);
@@ -63,6 +62,7 @@ pub(crate) fn load(path: &Path) -> Vec<CustomPid> {
 /// Saves the user custom PIDs atomically. An empty list removes the file.
 pub(crate) fn save(path: &Path, pids: &[CustomPid]) -> Result<(), String> {
     if pids.is_empty() {
+        settings::may_write(path)?;
         return match std::fs::remove_file(path) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == ErrorKind::NotFound => Ok(()),
