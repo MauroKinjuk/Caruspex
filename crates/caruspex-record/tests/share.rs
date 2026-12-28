@@ -304,8 +304,12 @@ fn a_truck_vin_in_packets_loses_the_serial_number() {
     }
     // Packets of something else stay as they are.
     let other = joined([&start.replace("EC FE", "CA FE"), packets]).replace("5A 5A 5A", "5A 1F 5A");
-    let (text, places, _) = shared_text(vec![event(0.2, Rx, &other)], &[]);
-    assert_eq!((text, places), (other.replace(' ', ""), 0));
+    let (text, places, _) =
+        shared_text(vec![event(0.1, Tx, "ATMA\r"), event(0.2, Rx, &other)], &[]);
+    assert_eq!(
+        (text, places),
+        (format!("ATMA\r{}", other.replace(' ', "")), 0)
+    );
 }
 
 #[test]
