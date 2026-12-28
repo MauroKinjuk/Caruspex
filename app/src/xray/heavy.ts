@@ -102,6 +102,7 @@ export const HEAVY_ROWS: HeavyRow[] = [
   ...rows("AM General", "rigid", 2, ["Humvee"], "conventional"),
   ...rows("Avia", "rigid", 2, ["A15 / A20 / A30", "A21 / A31", "A60 to A80", "D-Reihe"]),
   ...rows("Chevrolet", "rigid", 2, ["Kodiak", "Silverado 4500HD to 6500HD"], "conventional"),
+  ...rows("Chevrolet", "rigid", 2, ["N-Series", "F-Series"]),
   ...rows("Citroën", "rigid", 2, ["Belphégor"]),
   ...rows("Citroën", "rigid", 2, ["U23", "Typ 45", "Typ 55"], "conventional"),
   ...rows("DAF", "rigid", 2, ["F1600 to F2700", "80", "45/55", "65/75/85", "CF", "LF", "XB", "XD"]),
