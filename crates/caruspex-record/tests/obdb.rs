@@ -824,6 +824,54 @@ fn units_that_were_missing_or_wrong_are_corrected() {
             "V",
             Some(13.3),
         ),
+        (
+            "Toyota-Avalon-Hybrid",
+            "2129",
+            "Fuel input",
+            "7B",
+            "l",
+            Some(61.5),
+        ),
+        (
+            "Lexus-CT-200h",
+            "2129",
+            "Set temperature, driver side, raw",
+            "0A",
+            "",
+            Some(10.0),
+        ),
+        (
+            "Peugeot-2008",
+            "22D475",
+            "Cruise control set speed",
+            "FF",
+            "km/h",
+            None,
+        ),
+        (
+            "Peugeot-308",
+            "22D476",
+            "Vehicle speed limiter set speed",
+            "00",
+            "km/h",
+            Some(0.0),
+        ),
+        (
+            "Peugeot-2008",
+            "22D472",
+            "Low pressure fuel pump actuator duty cycle, raw",
+            "526C",
+            "",
+            Some(21100.0),
+        ),
+        (
+            "Peugeot-508",
+            "22D472",
+            "Low pressure fuel pump actuator duty cycle",
+            "0578",
+            "%",
+            Some(14.0),
+        ),
     ] {
         let (shown, value) = unit_and_value(repo, request, name, data);
         assert_eq!(shown, unit, "{repo} {request} {name}");
@@ -843,6 +891,23 @@ fn units_that_were_missing_or_wrong_are_corrected() {
     };
     assert!(!engine_data("Toyota-Hiace", 2015) && !engine_data("Toyota-RAV4-Hybrid", 2017));
     assert!(!engine_data("Lexus-GX", 2015) && engine_data("Lexus-GX", 2021));
+}
+
+#[test]
+fn values_without_a_free_source_stay_out() {
+    // data/obdb/left-out.csv: whole models, and the values of one change.
+    for repo in ["smart-1", "smart-forfour", "VauxhallOpel-Astra"] {
+        assert!(obdb_packs().iter().all(|p| p.repo != repo), "{repo}");
+    }
+    let count = |repo: &str| {
+        obdb_packs()
+            .iter()
+            .filter(|p| p.repo == repo)
+            .map(|p| obdb_pack_pids(&p.id).len())
+            .max()
+    };
+    assert_eq!(count("Mercedes-Benz-Sprinter"), None);
+    assert!(count("Mercedes-Benz-E-Class").is_some());
 }
 
 #[test]

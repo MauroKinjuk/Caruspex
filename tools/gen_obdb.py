@@ -181,6 +181,7 @@ CACHE = os.path.join(os.environ.get("CARUSPEX_CACHE") or os.path.join(ROOT, ".ca
 DATA = os.path.join(ROOT, "data", "obdb")
 TARGET = os.path.join(DATA, "obdb-packs.z")
 ALIASES = os.path.join(ROOT, "data", "obdb_aliases.csv")
+LEFT_OUT = os.path.join(DATA, "left-out.csv")
 ATTRIBUTION = os.path.join(DATA, "ATTRIBUTION.md")
 VEHICLES = os.path.join(ROOT, "data", "vehicles")
 
@@ -872,6 +873,7 @@ REPO_FIXES += [(_repo, _request, {"len": 16, "max": 100, "min": -100, "div": 2, 
                for _repo, _request in (("Porsche-Panamera", "221151"), ("Porsche-Panamera", "221152"),
                                        ("Porsche-718", "221151"))]
 
+_PUMP = {"len": 16, "max": 327, "min": -327, "div": 100.0000022352, "sign": True, "unit": "percent"}
 # Peugeot and its sisters. 6A9, 22 D653 is a speed as it stands, as OBDb reads
 # it for the 208: 0DFF is 3583 rpm next to the same 3583 in 22 D652 (508 of
 # 2023), 0B01 is 2817 (2008 of 2021); with OBDb's factor 221184 and 172160.
@@ -886,6 +888,25 @@ REPO_FIXES += [
     # Accelerator pedal: right for the 308, 287 and 326 % for the 508.
     *(("Peugeot-508", _request, {"len": 16, "max": 399, "min": -399, "div": 81.92000625, "sign": True,
                                  "unit": "percent"}, None, {}) for _request in ("22D491", "22D492")),
+    # Set speed of cruise control and limiter: FF, the answer of the 208, 2008
+    # and 308 with none set, is no value and not 255 km/h.
+    *(("*", _request, {"len": 8, "max": 255, "unit": "kilometersPerHour"},
+       {"len": 8, "max": 255, "nullmax": 255, "unit": "kilometersPerHour"}, {}) for _request in ("22D475", "22D476")),
+    # Low pressure pump: 14 to 34 % on the 508, but 211 to 284 % on the 2008.
+    # The raw number for the others, as OBDb has it for the 208, 308 and 3008.
+    ("Peugeot-508", "22D472", _PUMP, _PUMP, {}),
+    ("*", "22D472", _PUMP, {"len": 16, "max": 65535, "unit": "scalar"},
+     {"name": "Low pressure fuel pump actuator duty cycle, raw"}),
+]
+
+# Toyota and Lexus, 21 29. The fuel of nine models was read as A litres: up to
+# 123 on the Avalon Hybrid, whose tank holds 64. All other models with
+# a unit have A / 2. The set temperature is none in C: 9 to 17 or 32 to 59
+# were recorded on most of 17 models, and nothing shows what a step means.
+REPO_FIXES += [
+    ("*", "2129", {"len": 8, "max": 255, "unit": "liters"}, {"len": 8, "max": 127.5, "div": 2, "unit": "liters"}, {}),
+    ("*", "2129", {"len": 8, "max": 255, "unit": "celsius"}, {"len": 8, "max": 255, "unit": "scalar"},
+     {"name": "Set temperature, driver side, raw"}),
 ]
 
 # Odometer of Renault. Cars from about 2019 on answer with four bytes, 00 01
@@ -2020,6 +2041,36 @@ def match_catalog(repo: str, make: str, model: str, catalog: dict,
 FROM_YEAR_29_BIT = {"Nissan-Qashqai": 2021, "Nissan-Rogue": 2021}
 
 
+def load_left_out() -> dict[str, dict[str, str]]:
+    """repository -> signal id or * -> why data/obdb/left-out.csv leaves it out."""
+    left: dict[str, dict[str, str]] = {}
+    with open(LEFT_OUT, encoding="utf-8") as f:
+        for row in csv.DictReader(line for line in f if not line.startswith("#")):
+            left.setdefault(row["repo"], {}).update(dict.fromkeys(row["signals"].split(), row["reason"]))
+    return left
+
+
+def drop_left_out(name: str, sets: dict, left: dict[str, str]) -> int:
+    """Takes the signals of left-out.csv out of the signal sets of a
+    repository and says how many there were."""
+    found: set[str] = set()
+    dropped = 0
+    for data in sets.values():
+        kept = []
+        for command in data.get("commands") or []:
+            signals = [s for s in command.get("signals", []) if "*" not in left and s["id"] not in left]
+            gone = len(command.get("signals", [])) - len(signals)
+            dropped += gone
+            found.update(s["id"] for s in command.get("signals", []))
+            if signals or not gone:
+                kept.append({**command, "signals": signals} if gone else command)
+        data["commands"] = kept
+    stale = sorted(set(left) - {"*"} - found)
+    if stale or not dropped:
+        raise SystemExit(f"error: {name} no longer has {stale[:5]}, check its lines in {LEFT_OUT}")
+    return dropped
+
+
 def load_repo(name: str) -> dict | None:
     folder = os.path.join(CACHE, name)
     meta_path = os.path.join(folder, "meta.json")
@@ -2380,6 +2431,7 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
     seen_fixes: set[tuple[str, str, str]] = set()
     seen_repo_fixes: set[int] = set()
     seen_impossible: set[tuple] = set()
+    left_out = load_left_out()
     lines: list[str] = []
     for entry in repos:
         name = entry["name"]
@@ -2392,6 +2444,10 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
         if not model:
             continue
         stats["repos"] += 1
+        if name in left_out:
+            dropped = drop_left_out(name, repo["sets"], left_out.pop(name))
+            stats["signals"] += dropped
+            stats["skip: no free source or another make"] += dropped
         fallback = None
         if not any(d.get("commands") for d in repo["sets"].values()) and repo["tests"] and name in FALLBACK:
             make_repo = load_repo(makes[FALLBACK[name].lower()]) if FALLBACK[name].lower() in makes else None
@@ -2553,8 +2609,9 @@ def convert(stats: collections.Counter, unmatched: list, check: bool = True,
     stale = sorted(set(FIELD_FIXES) - seen_fixes)
     stale += [REPO_FIXES[i][:2] for i in range(len(REPO_FIXES)) if i not in seen_repo_fixes]
     stale += sorted(set(IMPOSSIBLE) - seen_impossible)
+    stale += sorted(left_out)
     if stale:
-        raise SystemExit(f"error: {len(stale)} entries of FIELD_FIXES, REPO_FIXES or IMPOSSIBLE match nothing in OBDb any more: {stale[:3]}")
+        raise SystemExit(f"error: {len(stale)} entries of FIELD_FIXES, REPO_FIXES, IMPOSSIBLE or left-out.csv match nothing in OBDb any more: {stale[:3]}")
     return lines
 
 
@@ -2768,7 +2825,10 @@ reasons. CORRECTIONS: {corrections_text()}. FIELD_FIXES: at the units 6A2, 6A6, 
 and 6B4 of the cars on the technology of Peugeot and Citroen, the scaling of {FIXED_FIELDS} was
 corrected and that of {DROPPED_FIELDS} left out. REPO_FIXES: {repo_fixes_text()}.
 IMPOSSIBLE: values that OBDb's recorded answers refute, {impossible_text()}.
-The scaling of 22 1802 (battery current) of the Porsche Taycan is from Rosenberger and
+`left-out.csv` in this folder lists the {stats['skip: no free source or another make']} signals that were left out because OBDb
+took them from a source without a free licence or from a car of another make.
+The scaling of 22 1802 (battery current) of the Porsche Taycan and eight of its values
+(at 713, 742 and 7E0, for 2022) are from Rosenberger and
 others, World Electr. Veh. J. 2025, 16, 296, table A2, licensed under the
 [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/) licence.
 The values of the MG that mean "no value" and their battery current were

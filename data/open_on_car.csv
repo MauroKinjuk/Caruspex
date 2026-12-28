@@ -21,8 +21,7 @@ PSA;e-208: possible charge and discharge power 6B4 22 D871 and D873;OBDb compute
 PSA;e-208: battery current 6B4 22 D816;OBDb raw/64 minus 1200 A, evDash (76800 minus raw) times 0.018, so the opposite sign. Test: while charging with known current.
 PSA;e-208: 6A2 22 D8EF;OBDb calls it battery temperature, evDash outside temperature.
 PSA;207, 2008, 3008, 5008: speed 6A2 22 D402 divided by 10;on the 208 and e-208 by 128, only these two are recorded.
-PSA;508: all values;in the recorded answers of two model years the 508 answers no request of the pack.
-Renault;Clio, Captur, Symbioz: rest voltage 22 9005;divided by 10 as on the R5, whose answers show that; of these three there is no answer.
+Renault;Captur, Symbioz: rest voltage 22 9005;divided by 10 as on the R5 and the Clio, whose answers show that; of these two there is no answer.
 Suzuki;Vitara, Baleno, XL7, Jimny: requests 21 01, 21 03 to 21 06, 21 24, 21 51, 21 82, 21 85, 21 DA;no recorded answer.
 Tesla;Model 3 and Y: energy full and remaining 0x352;older software version uses 10 bits per value, the pack 11 bits; above 110 kWh it shows "no value", remaining energy cannot be checked this way.
 Tesla;Model 3 and Y: display state of charge 0x292;two sources name the fields in reverse order.
