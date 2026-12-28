@@ -67,3 +67,13 @@ pub fn unit_at(seed: u64, counter: u64) -> f64 {
     splitmix64(&mut state);
     (splitmix64(&mut state) >> 11) as f64 / (1u64 << 53) as f64
 }
+
+/// A new 64-bit seed from the operating system, for "random" runs.
+///
+/// RandomState is keyed by random bytes that the standard library gets
+/// from the operating system once per process, on Windows, macOS, Linux,
+/// Android and iOS alike, and every new RandomState gives another hash.
+pub fn os_seed() -> u64 {
+    use std::hash::{BuildHasher, Hasher, RandomState};
+    RandomState::new().build_hasher().finish()
+}

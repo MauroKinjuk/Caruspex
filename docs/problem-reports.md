@@ -41,6 +41,9 @@ Rules that must stay true:
   "no internet".
 - A mail shows the address of the sender, and the window says so next to the button. Windows takes about 2000
   characters for a new mail; a longer report is copied and pasted by the user.
+- The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
+  (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay. The log file and the reply
+  to a command typed by hand hold everything.
 - On a phone the GitHub app catches the address of a new issue. It knows no issue forms and takes over only `title` and
   `body`, so a test report goes there under the headings of the form (issue 485, `app/src/lib/issue.ts`). The label of
   the form does not come along. The text is copied as well, and the window says so.

@@ -190,7 +190,7 @@ export const appHandlers: PartialHandlers = {
     if (!values.watchFaults) link.watchStarted = false;
   },
   // The browser preview has no log file.
-  write_log: () => undefined,
+  write_log: ({ line }) => line,
   save_text_file: ({ suggestedName, content }) => {
     download(suggestedName, content);
     return suggestedName;

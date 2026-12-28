@@ -1597,11 +1597,23 @@ impl Elm327 {
                     "No response from the adapter to '"
                 ),
                 command,
-                l(
-                    "'. Falsche Baudrate, oder Kabel/Bluetooth weg?",
-                    "'. Wrong baud rate, or cable/Bluetooth disconnected?"
-                )
+                if t.has_baud_rate() {
+                    l(
+                        "'. Falsche Baudrate, oder Kabel/Bluetooth weg?",
+                        "'. Wrong baud rate, or cable/Bluetooth disconnected?",
+                    )
+                } else {
+                    l(
+                        "'. Steckt er noch fest, oder benutzt ihn gerade eine andere App?",
+                        "'. Is it still plugged in, or is another app using it?",
+                    )
+                }
             );
+            // The silence belongs into the log too: a problem report has its
+            // exchanges from there.
+            if self.verbose {
+                self.log(&format!("  > {command}   ->   "));
+            }
             return result;
         }
 
@@ -2714,6 +2726,45 @@ mod tests {
         assert_eq!(msgs_trunc.len(), 1);
         assert!(!msgs_trunc[0].complete);
         assert_eq!(msgs_trunc[0].bytes, vec![0x41, 0x0C]);
+    }
+
+    #[test]
+    fn silence_is_logged_and_blames_the_baud_rate_only_on_a_serial_port() {
+        struct Silent {
+            serial: bool,
+        }
+        impl Transport for Silent {
+            fn write(&mut self, _data: &[u8]) -> bool {
+                true
+            }
+            fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+                std::thread::sleep(std::time::Duration::from_millis(5));
+                Vec::new()
+            }
+            fn flush_input(&mut self) {}
+            fn name(&self) -> String {
+                "silent".into()
+            }
+            fn has_baud_rate(&self) -> bool {
+                self.serial
+            }
+        }
+        for serial in [true, false] {
+            let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+            let log = lines.clone();
+            let mut elm = Elm327::new();
+            elm.set_log(Box::new(move |line| {
+                log.lock().unwrap().push(line.to_string());
+            }));
+            // Boxed twice, as with a recording: the answer has to get through.
+            let transport: Box<dyn Transport> = Box::new(Silent { serial });
+            elm.transport = Some(Box::new(transport));
+            let message = elm.send("ATZ", 20).message;
+            assert!(message.contains("'ATZ'"), "{message}");
+            let blames_the_rate = message.contains("baud") || message.contains("Baud");
+            assert_eq!(blames_the_rate, serial, "{message}");
+            assert_eq!(*lines.lock().unwrap(), ["  > ATZ   ->   "]);
+        }
     }
 
     #[test]

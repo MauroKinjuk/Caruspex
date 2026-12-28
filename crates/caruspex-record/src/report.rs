@@ -12,7 +12,7 @@ mod text;
 mod trace;
 
 pub use text::{Known, clean_text, holds_known};
-pub use trace::Trace;
+pub use trace::{LogView, Trace};
 
 use crate::json_writer::JsonWriter;
 

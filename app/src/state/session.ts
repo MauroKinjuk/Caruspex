@@ -250,12 +250,11 @@ export const logStore = createStore<{ lines: string[]; total: number; clears: nu
 // A line the interface logs itself: shown and, like everything in
 // MainWindow::appendLog, written to the log file when one is open.
 export function appendLog(line: string): void {
-  showLog(line);
-  void call("write_log", { line }).catch(() => undefined);
+  void call("write_log", { line }).then(showLog, () => undefined);
 }
 
-// Only shows the line. The worker's own lines (log_line) are already in the
-// log file when they arrive. A scan sends hundreds of lines a second: they
+// Only shows the line, which the backend has cleaned (LogView). The worker's
+// own lines (log_line) are already in the log file when they arrive. A scan sends hundreds of lines a second: they
 // reach the log panel together every 150 ms, so the page (and the X-ray
 // view) is not drawn again for every single line.
 let pendingLines: string[] = [];
