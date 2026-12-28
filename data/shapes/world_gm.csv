@@ -503,6 +503,13 @@ Chevrolet,Silverado 4500HD to 6500HD,I,,Chevrolet|Kodiak|III,size=6.60/2.13/2.12
 GMC,Sierra EV,I,,Chevrolet|Silverado EV|I,size=5.92/2.13/1.98/3.70,The Silverado EV with the upright GMC face.
 Chevrolet,Sonic (Brazil),I,,Chevrolet|Tracker|2019,size=4.228/1.773/1.532/2.551 rearWindow=36 roofDrop=0.09,Small coupé-like crossover beside the Onix.
 Chevrolet,Express Max,I,,Maxus|V70|I,,The Maxus V70 under the Chevrolet badge in Mexico.
+Chevrolet,Swift,I,,Suzuki|Cultus Sedan|SF413,size=4.10/1.59/1.38/2.37,"The second Suzuki Swift with a boot, built in Colombia."
+Chevrolet,Jimny,I,,Suzuki|Jimny|JB43,size=3.68/1.60/1.71/2.25,"The third Suzuki Jimny, built in Colombia."
+Chevrolet,N-Series,I,,Isuzu|Elf|V,wheel=0.755,The Isuzu Elf with the Chevrolet badge.
+Chevrolet,N-Series,II,,Isuzu|Elf|VI,wheel=0.755,The sixth Isuzu Elf with the Chevrolet badge.
+Chevrolet,F-Series,I,,Isuzu|Forward|V,wheel=0.88,The Isuzu Forward with the Chevrolet badge.
+Chevrolet,Silverado,V,,Chevrolet|Silverado|T1XX,headlight.height=0.2,New front and grille on the known body.
+GMC,Sierra,VI,,GMC|Sierra|T1XX,headlight.height=0.22,New upright front on the known body.
 Buick,Electra E4,I,,Chevrolet|Equinox EV|I,size=4.818/1.912/1.58/2.954 rearWindow=30 roofDrop=0.1,The E5 with a sloping coupé roof.
 Buick,Electra E5,I,,Chevrolet|Equinox EV|I,size=4.892/1.905/1.68/2.954,Electric crossover on the platform of the Equinox EV.
 Buick,Electra E7,I,,Buick|Envision|II,size=4.85/1.91/1.676/2.85,Smooth plug-in crossover with a closed nose.

@@ -19,7 +19,7 @@ Renault,Espace,IV,2002,2015,mpv,PD,,,,,,,,
 Renault,Espace,V,2015,2023,mpv,PD,,,,,,,,
 Renault,Espace,VI,2023,0,suv,H,,,,,,,,
 Renault,Clio,I,1990,1998,hatch,PD,,,,,,,,
-Renault,Clio,II,1998,2012,hatch,PD,,obd2,,Clio Campus|Thalia|Symbol,,,,
+Renault,Clio,II,1998,2012,hatch,PD,,obd2,,Clio Campus,,,,
 Renault,Clio,III,2005,2014,hatch,PD,,,,,,,,
 Renault,Clio,IV,2012,2019,hatch,PDG,,,,,,,,
 Renault,Clio,V,2019,2025,hatch,PDHG,,,,E-Tech,,,,
@@ -210,5 +210,5 @@ Citroën,C3 Pluriel,I,2003,2010,cabrio,PD,,,,,,,,,RDW 2003 to 2011
 Citroën,C3 Picasso,I,2009,2017,mpv,PD,,,,,,,,,RDW 2009 to 2017
 Citroën,C4 Aircross,I,2012,2017,suv,PD,,,,,Technik vom Mitsubishi ASX.,Mitsubishi ASX technology.,,,RDW 2012 to 2016
 Citroën,C-Elysée,I,2012,2022,sedan,PD,,,,,,,,,RDW 2013 to 2018
-Renault,Duster,I,2010,2017,suv,PD,,,,,,,,,OBDb Renault-Duster
-Renault,Duster,II,2018,2024,suv,PD,,,,,,,,,OBDb Renault-Duster
+Renault,Duster,I,2010,2022,suv,PD,,,,,,,,,"OBDb Renault-Duster; years outside Europe: Wikipedia en: Dacia Duster, rev 1393353666"
+Renault,Duster,II,2018,0,suv,PD,,,,,,,,,"OBDb Renault-Duster; still built in Brazil and Colombia: Wikipedia en: Dacia Duster, rev 1393353666"

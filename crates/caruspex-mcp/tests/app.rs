@@ -68,7 +68,7 @@ impl App {
         let work = move |ask: Ask| {
             let stop = ask.stop();
             let loan = loan.get_or_insert_with(|| {
-                Loan::new(&mut elm, Leads::ToTheDemo, "", false, &stop).unwrap()
+                Loan::new(&mut elm, Leads::ToTheDemo, "", None, false, &stop).unwrap()
             });
             ask.answer(loan.answer(&mut elm, &ask, None));
         };

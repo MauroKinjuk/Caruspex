@@ -5,12 +5,13 @@ use std::time::Instant;
 
 use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_mcp::local::{Channel, Heard, visit};
+use caruspex_record::{CustomPid, USER_KEY_BASE};
 use serde_json::{Value, json};
 
 use super::*;
 use crate::settings::AppSettings;
-use crate::worker::tests::{Collect, wait_for};
-use crate::worker::{Job, spawn};
+use crate::worker::tests::{BlankVin, Collect, wait_for};
+use crate::worker::{Job, spawn_with_user_pids};
 
 const SOON: Duration = Duration::from_secs(30);
 
@@ -27,7 +28,22 @@ impl Window {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let sink = Arc::new(Collect::default());
-        let worker = spawn(sink.clone(), AppSettings::default(), None);
+        let own = CustomPid {
+            key: USER_KEY_BASE,
+            name: "Oil level".into(),
+            header: "7E0".into(),
+            request: "221001".into(),
+            equation: "A*100/255".into(),
+            unit: "%".into(),
+            ..CustomPid::default()
+        };
+        let worker = spawn_with_user_pids(
+            sink.clone(),
+            AppSettings::default(),
+            None,
+            Arc::new(Mutex::new(vec![own])),
+            None,
+        );
         let share = Share::new(worker.clone(), Box::new(|_| ()));
         Self {
             dir,
@@ -207,6 +223,25 @@ fn a_click_of_the_person_ends_the_reading() {
     assert_eq!(window.states()[0].1, "stopped");
 }
 
+/// The window tells the worker things by itself as well, such as every time
+/// it is minimized. The AI reads on.
+#[test]
+fn what_needs_no_adapter_lets_the_ai_read_on() {
+    let window = Window::with_car("minimized", 1.0);
+    let id = window.id();
+    let mut scan = window.start(
+        "scan_control_units",
+        json!({"connection": id, "alarm_confirmed": true}),
+    );
+    assert!(line(&mut scan).unwrap()["progress"].is_array());
+    window.worker.send(Job::SetForeground(false));
+    window.worker.send(Job::GarageSnapshot { cars: Vec::new() });
+    window.worker.send(Job::SetForeground(true));
+    let found = end(&mut scan).unwrap().unwrap();
+    assert!(found["answered"].as_u64().unwrap() > 0, "{found}");
+    assert_eq!(window.states()[0].1, "answered");
+}
+
 #[test]
 fn during_a_measurement_only_its_own_values_go_out() {
     let window = Window::with_car("live", 0.0);
@@ -232,6 +267,67 @@ fn during_a_measurement_only_its_own_values_go_out() {
     window.worker.send(Job::StopLive);
     let codes = window.ask("read_fault_codes", json!({"connection": id}));
     assert!(codes.is_ok(), "{codes:?}");
+}
+
+/// What the page shows beyond the standard values, too.
+#[test]
+fn during_a_measurement_the_values_of_the_maker_are_there_as_well() {
+    let window = Window::with_car("own", 0.0);
+    let id = window.id();
+    window.worker.send(Job::StartLive(vec![0x0C]));
+    window
+        .worker
+        .send(Job::StartCustomPoll(vec![USER_KEY_BASE]));
+    let from = Instant::now();
+    let values = loop {
+        let live = window.ask("read_live_values", json!({"connection": id}));
+        let values = live.unwrap_or_default()["values"].take();
+        if values.as_array().is_some_and(|v| v.len() == 2) {
+            break values;
+        }
+        assert!(from.elapsed() < SOON, "{values}");
+    };
+    let own = values.as_array().unwrap().iter();
+    let own = own.clone().find(|v| v["name"] == "Oil level").unwrap();
+    assert_eq!((&own["unit"], own.get("pid")), (&json!("%"), None));
+    assert!(own["value"].is_number(), "{own}");
+}
+
+/// No VIN, 29 bit, and the person said in the app which car it is.
+#[test]
+fn a_car_without_a_vin_is_the_one_the_person_picked() {
+    let window = Window::open("picked");
+    window.share.switch_on(Some(window.place())).unwrap();
+    window.worker.send(Job::OpenTransport {
+        transport: Box::new(BlankVin::default()),
+        protocol_order: "7".into(),
+    });
+    assert!(wait_for(&window.sink, "status", 1, SOON));
+    while window.ask("connect", json!({"adapter": "app"})).is_err() {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let id = window.id();
+    let car = window.ask("identify_car", json!({"connection": id}));
+    assert_eq!(car.unwrap()["known"], false);
+    let found = window.ask("scan_control_units", json!({"connection": id}));
+    let found = found.unwrap();
+    // It answers OBD and is in the sweep too, and is asked once.
+    let engine = |u: &&Value| u["unit"] == "18DA10F1";
+    let units = found["units"].as_array().unwrap();
+    assert_eq!(units.iter().filter(engine).count(), 1, "{found}");
+
+    window.worker.send(Job::PickedModel {
+        vin: String::new(),
+        model: "Fiat|Doblò|II".into(),
+    });
+    let old = window.ask("identify_car", json!({"connection": id}));
+    assert!(old.unwrap_err().contains("another connection"));
+    let id = window.id();
+    let car = window
+        .ask("identify_car", json!({"connection": id}))
+        .unwrap();
+    assert_eq!(car["brand"], "Fiat", "{car}");
+    assert!(car["note"].as_str().unwrap().contains("person chose"));
 }
 
 #[test]
