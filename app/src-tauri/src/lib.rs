@@ -137,7 +137,7 @@ impl Sink for TauriSink {
         {
             write_log_line(&self.log_file, line);
             self.problems.on_event(event, &payload);
-            self.show_lines(self.lines.add(line));
+            self.show_lines(self.lines.add(&self.problems.for_window(line)));
             return;
         }
         self.problems.on_event(event, &payload);

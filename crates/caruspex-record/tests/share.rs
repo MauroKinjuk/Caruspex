@@ -242,3 +242,57 @@ fn a_vin_with_another_unit_answering_in_between_is_hidden() {
     assert!(text.contains("7E9 03 7F 09 11"), "{text}");
     assert_eq!(shared.preview.vin_places, 1);
 }
+
+#[test]
+fn a_vin_with_a_line_missing_loses_its_digits() {
+    use RecordedDirection::{Rx, Tx};
+    let answers = [
+        // K-line, the third line is lost.
+        (
+            "0902\r",
+            "49 02 01 00 00 00 57\r49 02 02 56 57 5A 5A\r49 02 04 36 57 31 32\r49 02 05 33 34 35 36\r\r>",
+        ),
+        (
+            "0902\r",
+            "486B1049020236575A5AE2\r486B1049020533343536E5\r\r>",
+        ),
+        // CAN, a frame is lost.
+        (
+            "0902\r",
+            "7E8 10 14 49 02 01 57 56 57\r7E8 22 57 31 32 33 34 35 36\r\r>",
+        ),
+        ("0902\r", "014\r0:490201575657\r2:57313233343536\r\r>"),
+        ("22F190\r", "18DAF110225731323334 3536\r\r>"),
+    ];
+    for (request, answer) in answers {
+        let recording = Recording {
+            version: 1,
+            events: vec![
+                event(0.1, Tx, request),
+                event(0.2, Rx, answer),
+                event(0.3, Tx, "010C\r"),
+                event(0.4, Rx, "410C3132\r\r>"),
+            ],
+            ..Recording::default()
+        };
+        let shared = share_recording(&recording, &[]);
+        let again = parse_recording(&shared.file).expect("still a recording");
+        let after = String::from_utf8_lossy(&again.events[1].data).replace(' ', "");
+        assert!(
+            !after.contains("3334") && !after.contains("3536"),
+            "{after}"
+        );
+        assert_eq!(after.len(), answer.replace(' ', "").len());
+        assert_eq!(shared.preview.vin_places, 1);
+        // Values are no VIN.
+        assert_eq!(again.events[3].data, recording.events[3].data);
+    }
+    // "No data" stays as it was.
+    let recording = Recording {
+        version: 1,
+        events: vec![event(0.1, Tx, "0902\r"), event(0.2, Rx, "NO DATA\r\r>")],
+        ..Recording::default()
+    };
+    let shared = share_recording(&recording, &[]);
+    assert_eq!(shared.preview.vin_places, 0);
+}
