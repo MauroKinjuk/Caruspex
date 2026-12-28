@@ -1116,6 +1116,27 @@ Renault,Niagara,I,,Dacia|Bigster|I,style=pickup size=4.93/1.83/1.72/2.96 grille.
 Renault,Triber,I,,Nissan|Gravite|T15,size=3.99/1.74/1.64/2.64 grille.height=0.13,Seven seats in under four metres; Nissan sells it as the Gravite.
 Renault,Kiger,I,,Nissan|Magnite|DD0,size=3.99/1.75/1.60/2.50 headlight.width=0.3 headlight.height=0.06,Sister of the Nissan Magnite with split lamps and a sloping roof.
 Renault,Filante,I,,Renault|Rafale|I,size=4.92/1.89/1.64/2.82,Large coupe-like crossover from Busan on a Geely platform.
+Renault,Sandero,I,,Dacia|Sandero|I,size=4.02/1.75/1.53/2.59,"The Sandero with the Renault badge, as built in Brazil, Colombia and Russia."
+Renault,Sandero,II,,Dacia|Sandero|II,size=4.07/1.73/1.52/2.59,The second Sandero with the Renault badge; the raised one is called Stepway.
+Renault,Logan,I,,Dacia|Logan|I,size=4.29/1.74/1.53/2.63,"The first Logan with the Renault badge, as built in Russia, Colombia and Brazil."
+Renault,Logan,II,,Dacia|Logan|II,size=4.35/1.73/1.52/2.63,The second Logan with the Renault badge.
+Renault,Tondar 90,I,,Dacia|Logan|I,size=4.29/1.74/1.53/2.63,The first Logan as built in Iran.
+Renault,Symbol,I,,Renault|Clio|II,style=notchback size=4.15/1.64/1.44/2.47 rearWindow=34 lastPillar=0.24 deck=0.4 roofDrop=0,"The second Clio with a boot, sold as Symbol or Thalia."
+Renault,Symbol,II,,Renault|Symbol|I,size=4.26/1.64/1.44/2.47,The second Symbol: longer and rounder on the same wheelbase.
+Renault,Symbol,III,,Dacia|Logan|II,size=4.35/1.73/1.52/2.63,"The second Logan as sold in Turkey, North Africa and Chile."
+Renault,Taliant,I,,Dacia|Logan|III,size=4.40/1.85/1.50/2.65,"The third Logan with a Renault front, for Turkey."
+Renault,Dokker,I,,Dacia|Dokker|I,size=4.36/1.75/1.81/2.81,The Dokker with the Renault badge.
+Renault,Kangoo (Argentina),I,,Renault|Kangoo|I,size=4.04/1.67/1.83/2.61,"The first Kangoo, built on in Argentina until 2018."
+Renault,Kangoo (Argentina),II,,Dacia|Dokker|I,size=4.36/1.75/1.81/2.81,"The Dokker as built in Argentina, where it is called Kangoo."
+Renault,Lodgy,I,,Dacia|Lodgy|I,size=4.50/1.75/1.68/2.81,The Lodgy with the Renault badge.
+Renault,Clio Mio,I,,Renault|Clio|II,doors=4,"The second Clio, built on in Argentina with a new front."
+Renault,Twingo (Colombia),I,,Renault|Twingo|I,doors=2,"The first Twingo, built on in Colombia until 2012."
+Renault,Mégane (South America),I,,Renault|Mégane|I|sedan,size=4.42/1.70/1.42/2.58,"The first Mégane as a saloon, built on in Argentina and Colombia."
+Renault,Kaptur,I,,Renault|Captur|I,size=4.33/1.81/1.61/2.67,"Looks like the first Captur but is larger, on the platform of the Duster."
+Renault,Alaskan,I,,Nissan|Navara|D23,size=5.26/1.85/1.81/3.15,The Nissan Navara with a Renault front.
+Renault,Scala,I,,Nissan|Almera|N16,style=notchback deck=0.42 rearWindow=32,"The Samsung SM3 with the Renault badge, for Mexico and Colombia."
+Renault,Scala (India),I,,Nissan|Almera|N17,size=4.43/1.70/1.50/2.60,"The Nissan Sunny with a Renault front, for India."
+Renault,Pulse,I,,Nissan|Micra|K13,size=3.78/1.67/1.50/2.45,"The Nissan Micra with a Renault front, for India."
 Yutong,U12,I,,,size=12.17/2.55/3.60/6.00 motor=rwd wheel=0.97,Electric low-floor city bus.
 Yutong,U13,I,,,size=12.97/2.55/3.39/6.80 motor=rwd wheel=0.97,"Electric city bus of 13 metres, the L a little longer."
 Yutong,U15,I,,,motor=rwd wheel=0.97,Electric city bus of 15 metres with three axles.

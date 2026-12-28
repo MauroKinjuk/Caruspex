@@ -316,7 +316,7 @@ export function VehicleIdPromptHost() {
       if (!name.trim()) return;
       targetId = createManualCar(name, description, prompt.fingerprint);
     } else {
-      updateCarFingerprint(targetId, prompt.fingerprint);
+      updateCarFingerprint(targetId, prompt.fingerprint, true);
     }
     if (dedicated && prompt.adapter) {
       setDedicatedAdapter(targetId, prompt.adapter);

@@ -594,6 +594,12 @@ fn common_cars_are_found_under_their_usual_names() {
         ("fiat ducato 1992", "Fiat Ducato I (1982 to 1994)"),
         ("audi a6 allroad 2015", "Audi A6 C7 (2011 to 2018)"),
         ("kia ceed 2010", "Kia Cee'd ED (2006 to 2012)"),
+        (
+            "renault sandero stepway 2010",
+            "Renault Sandero I (2007 to 2019)",
+        ),
+        ("renault logan 2008", "Renault Logan I (2005 to 2015)"),
+        ("chevrolet npr 2012", "Chevrolet N-Series II (since 2007)"),
         ("toyota aygo 2018", "Toyota Aygo AB40 (2014 to 2022)"),
         ("toyota aygo x", "Toyota Aygo X AB70 (since 2022)"),
         ("citroen c5 2010", "Citroën C5 II (2008 to 2017)"),
