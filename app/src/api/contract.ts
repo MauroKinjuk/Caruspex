@@ -132,7 +132,8 @@ export interface Commands {
   open_config_location: Cmd<None, void>;
   // A log line of the interface into the log file (if logging to a file).
   // The worker's log_line events are written by the backend itself.
-  write_log: Cmd<{ line: string }, void>;
+  // Returns the line as the window may show it, without what names the car.
+  write_log: Cmd<{ line: string }, string>;
 
   // --- Files -----------------------------------------------------------------
   // Shows a save dialog and writes the text. Returns the path, null if cancelled.

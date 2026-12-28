@@ -40,13 +40,40 @@ fn oxygen_sensor_test_and_k_line_monitoring_are_decoded() {
     assert!(approx(o2[0].value, 0.700));
     assert_eq!(o2[0].unit, "V");
 
-    // Mode 06 without CAN: ID, component, value, lower and upper limit.
+    // Mode 06 without CAN: test, limit type with component, value, limit.
     let monitor = obd.read_monitor_results().expect("results");
     assert_eq!(monitor.len(), 1);
-    assert!(approx(monitor[0].value, 0.750));
-    assert!(approx(monitor[0].minimum, 0.400));
-    assert!(approx(monitor[0].maximum, 1.000));
+    assert!(approx(monitor[0].value, 150.0));
+    assert!(approx(monitor[0].minimum, 80.0));
+    assert!(monitor[0].has_minimum && !monitor[0].has_maximum);
     assert!(monitor[0].passed);
+}
+
+/// Without CAN the car sends one limit, and bit 7 of the component byte says
+/// which: 0 is the largest value allowed, 1 the smallest. Test numbers and
+/// scaling belong to the maker, so neither a name nor a unit may be made up.
+#[test]
+fn a_test_without_can_is_judged_by_the_kind_of_its_limit() {
+    let _lang = language(Language::English);
+    for (answer, least, most, passed, component) in [
+        // 0x0050 of at most 0x0096, and the other way round.
+        ("46 01 01 00 50 00 96", false, true, true, 1),
+        ("46 01 01 00 96 00 50", false, true, false, 1),
+        // The same numbers with a smallest value.
+        ("46 01 81 00 50 00 96", true, false, false, 1),
+        ("46 01 A1 00 96 00 50", true, false, true, 0x21),
+    ] {
+        let mut elm = scripted_on("3", &[ALIVE, ("0601", answer)]);
+        let results = Obd2::new(&mut elm).read_monitor_results().expect("read");
+        assert_eq!(results.len(), 1, "{answer}");
+        let r = &results[0];
+        assert_eq!((r.has_minimum, r.has_maximum), (least, most), "{answer}");
+        assert_eq!(r.passed, passed, "{answer}");
+        assert_eq!(r.component_id, component, "{answer}");
+        assert_eq!(r.unit, "", "{answer}");
+        assert!(r.name.contains("manufacturer-specific"), "{}", r.name);
+        assert!(!r.component.contains("atalyst"), "{}", r.component);
+    }
 }
 
 #[test]
@@ -442,11 +469,16 @@ fn a_car_without_codes_that_still_answers_has_no_faults() {
         Obd2::new(&mut elm).read_pending_faults(),
         Ok((Vec::new(), true))
     );
-    // On CAN it has to answer one of them.
+    // On CAN it has to answer the first.
     let mut elm = scripted(&[ALIVE]);
     assert!(Obd2::new(&mut elm).read_faults().is_err());
     let mut elm = scripted(&[ALIVE, ("07", "47 00")]);
-    assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
+    assert!(Obd2::new(&mut elm).read_faults().is_err());
+    // Or at least count its stored codes in PID 01.
+    for (status, none) in [("41 01 00 07 E5 00", true), ("41 01 82 07 E5 00", false)] {
+        let mut elm = scripted(&[ALIVE, ("0101", status), ("07", "47 00")]);
+        assert_eq!(Obd2::new(&mut elm).read_faults().is_ok(), none, "{status}");
+    }
     let mut elm = scripted(&[("03", "43 00")]);
     // An answer with no codes needs no second look (0100 would be NO DATA).
     assert_eq!(Obd2::new(&mut elm).read_faults(), Ok(Vec::new()));
@@ -473,6 +505,53 @@ fn a_refused_fault_list_is_not_an_empty_one() {
             let read = Obd2::new(&mut elm).read_faults();
             assert!(read.is_err(), "{protocol} {pending}: {read:?}");
         }
+    }
+}
+
+/// The pending codes say nothing about the stored ones.
+#[test]
+fn an_unread_list_of_stored_codes_is_not_covered_up_by_the_other_lists() {
+    let _lang = language(Language::English);
+    for stored in ["NO DATA", "7F 03 22"] {
+        for (pending, code) in [("47 00", ""), ("47 01 01 21", "P0121")] {
+            let mut elm = scripted(&[ALIVE, ("03", stored), ("07", pending)]);
+            let read = Obd2::new(&mut elm).read_faults();
+            let error = read.expect_err("the stored codes were never read");
+            assert!(error.contains(code), "{stored} {pending}: {error}");
+        }
+    }
+}
+
+/// On the K-line a control unit without stored codes may stay silent.
+#[test]
+fn silence_about_stored_codes_is_fine_on_the_k_line() {
+    let answers = [ALIVE, ("07", "47 01 21 00 00 00 00")];
+    let mut elm = scripted_on("3", &answers);
+    let faults = Obd2::new(&mut elm).read_faults().expect("read");
+    assert_eq!(faults.len(), 1);
+    // Not when 0101 counts two of them that nobody named.
+    let counted = [answers[0], answers[1], ("0101", "41 01 82 07 65 00")];
+    let mut elm = scripted_on("3", &counted);
+    let error = Obd2::new(&mut elm).read_faults().expect_err("not read");
+    assert!(error.contains("P0121"), "{error}");
+}
+
+/// Engine and gearbox on one bus: one clears, the other says "conditions not
+/// correct" (7F 04 22) and keeps its codes.
+#[test]
+fn clearing_that_one_control_unit_refuses_is_read_back() {
+    for lines in [["44", "7F 04 22"], ["7F 04 22", "44"]] {
+        let (mut elm, script) = script_rig_with("6", |s| {
+            s.set("04", reply(&lines, &lines));
+            s.set("03", reply(&["43 01 07 00"], &["7E9 04 43 01 07 00"]));
+        });
+        assert!(Obd2::new(&mut elm).clear_faults().is_err(), "{lines:?}");
+        // Asking for more time (7F 04 78) is no refusal.
+        let busy = ["7F 04 78", "44"];
+        script.lock().unwrap().set("04", reply(&busy, &busy));
+        script.lock().unwrap().sent.clear();
+        assert_eq!(Obd2::new(&mut elm).clear_faults(), Ok(()));
+        assert_eq!(script.lock().unwrap().count("03"), 0);
     }
 }
 

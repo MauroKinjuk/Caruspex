@@ -204,10 +204,11 @@ private class Inbox {
 
   /** Whatever is there, or the first bytes within the timeout. */
   fun take(timeoutMs: Long): ByteArray {
-    val deadline = System.currentTimeMillis() + timeoutMs.coerceAtLeast(1)
+    // Not the time of day: the phone may set its clock back while this waits.
+    val deadline = SystemClock.elapsedRealtime() + timeoutMs.coerceAtLeast(1)
     synchronized(lock) {
       while (buffer.size() == 0 && !closed) {
-        val left = deadline - System.currentTimeMillis()
+        val left = deadline - SystemClock.elapsedRealtime()
         if (left <= 0) break
         lock.wait(left)
       }
@@ -437,9 +438,9 @@ private class BleLink : Link() {
     if (!start()) return
     var answered = latch.await(3000, TimeUnit.MILLISECONDS)
     var asked = false
-    val until = System.currentTimeMillis() + pairingMs
+    val until = SystemClock.elapsedRealtime() + pairingMs
     while (!answered && !gone && g.device.bondState == BluetoothDevice.BOND_BONDING &&
-      System.currentTimeMillis() < until
+      SystemClock.elapsedRealtime() < until
     ) {
       asked = true
       answered = latch.await(500, TimeUnit.MILLISECONDS)
@@ -1083,7 +1084,7 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
       var last: Exception? = null
       repeat(2) {
         val link = BleLink()
-        val started = System.currentTimeMillis()
+        val started = SystemClock.elapsedRealtime()
         try {
           link.connect(activity, device, args.timeout)
           val name = try { device.name ?: "" } catch (_: SecurityException) { "" }
@@ -1096,7 +1097,7 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
         } catch (e: Exception) {
           last = e
           link.close()
-          if (System.currentTimeMillis() - started >= args.timeout) throw e
+          if (SystemClock.elapsedRealtime() - started >= args.timeout) throw e
           Thread.sleep(500)
         }
       }

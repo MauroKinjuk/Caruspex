@@ -1,4 +1,4 @@
-<!-- en: 1523edb7 -->
+<!-- en: 2f2fc4c8 -->
 # Valores en vivo
 
 ## La página
@@ -11,6 +11,7 @@ ves lo que tu coche ofrece.
 - Marca valores para dibujarlos en un gráfico; busca o filtra los demás.
 - Cada valor tiene su mínimo, media y máximo.
 - **Tus propios límites de aviso**: cuando un valor cruza uno, aparece un mensaje en todas las páginas, con sonido si quieres.
+- **Guardar los últimos minutos** conserva a posteriori hasta diez minutos, aunque no hubiera ninguna grabación en marcha.
 - **Guardar grabación** guarda los valores, **Guardar lista de valores** guarda qué valores ofrece el coche.
 - Cuantos menos valores a la vez, más rápidos llegan. Los coches con línea K son lentos por diseño.
 
@@ -26,7 +27,8 @@ También puedes cargar una lista en el formato CSV de la app Torque. Caruspex so
 las direcciones de diagnosis habituales. Las demás las deja fuera y dice por qué.
 
 Una lista así puede traer fórmulas con condiciones, textos, sumas y medias, consulta [Equations](../equations.md) (en
-inglés). En un valor que suma o suaviza con el tiempo eliges si continúa desde ahí en la próxima medición de este coche.
+inglés). Una tabla de puntos endereza un sensor que mide de forma irregular, por ejemplo el del depósito de combustible. En un
+valor que suma o suaviza con el tiempo eliges si continúa desde ahí en la próxima medición de este coche.
 
 El botón junto a un valor así lo ajusta para este coche: desactivarlo del todo, leerlo en cada medición o usarlo como
 valor estándar. Si tu coche no da el nivel de combustible por la vía habitual, tu propio valor llena entonces el
@@ -50,7 +52,7 @@ aparato. La vista para parabrisas refleja la imagen, para un móvil colocado sob
 |---|---|
 | Ordenador de a bordo | distancia, consumo, coste y estilo de conducción; el trayecto se guarda en el garaje |
 | Potencia | tiempos de 0 a 100 km/h, de 80 a 120 km/h, de 0 a 60 mph, el cuarto de milla y la frenada, solo en vías cerradas |
-| Comparar trayectos | superpone dos trayectos grabados, por ejemplo antes y después de una reparación |
+| Comparar trayectos | muestra un trayecto guardado con sus valores mínimos y máximos, o superpone dos, por ejemplo antes y después de una reparación |
 | Estadísticas | mínimo, media y máximo de la medición en curso |
 
 El consumo que el coche no comunica por sí mismo se calcula a partir de la masa de aire y es solo una estimación.

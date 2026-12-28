@@ -1,4 +1,4 @@
-<!-- en: 03184d66 -->
+<!-- en: 9c1c769c -->
 # Koneksi pertama
 
 Kamu memerlukan mobil, sebuah [adaptor](Choosing-an-adapter.md), dan sekitar lima menit. Tidak ada mobil? Pakai
@@ -23,17 +23,19 @@ dibuka lagi dari pengaturan dan dari halaman Hubungkan.
 | Adaptor | Yang perlu dilakukan |
 |---|---|
 | USB | Colokkan ke komputer; biarkan port pada otomatis. |
-| Bluetooth LE | Cari dan pilih. Tanpa pairing, kecuali OBDLink CX: ia hanya menerima perangkat baru dalam lima menit pertama setelah dicolokkan. |
+| Bluetooth LE | Cari dan pilih. Tanpa pairing, dengan dua pengecualian: OBDLink CX hanya menerima perangkat baru dalam lima menit pertama setelah dicolokkan, dan [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) meminta enam angka. |
 | Bluetooth klasik | Di komputer, pasangkan dulu di pengaturan sistem, PIN biasanya `1234` atau `0000`. |
-| Wi-Fi | Sambungkan dulu ke jaringan adaptor. Kebanyakan memakai alamat `192.168.0.10` dan port `35000`, yang sudah terisi. |
+| Wi-Fi | Sambungkan dulu ke jaringan adaptor. Kebanyakan memakai alamat `192.168.0.10` dan port `35000`, yang sudah terisi. Biarkan seperti itu, maka Caruspex juga mencoba alamat lain yang dikenal di jaringan ini. |
 | ENET atau DoIP | Pasang kabelnya, tunggu sampai satu menit untuk alamat otomatis, pilih **Kabel jaringan** dan biarkan kolomnya kosong. |
-| Antarmuka CAN | Pilih **Antarmuka CAN**, pilih perangkatnya dan 500 kbit/s. |
+| ENET dengan Wi-Fi sendiri | Sambungkan ke jaringannya. Di ponsel pilih **ENET lewat Wi-Fi**, di komputer **Kabel jaringan**. Di iPhone ketik alamat mobilnya. |
+| Antarmuka CAN | Pilih **Antarmuka CAN**, pilih perangkatnya dan 500 kbit/s. [Beberapa stik](Adapters-and-systems.md#can-sticks-listen-first) mendengarkan dulu dan memakai bit rate mobil. |
+| Antarmuka CAN dengan Wi-Fi | Sambungkan ke jaringannya, pilih **Antarmuka CAN lewat Wi-Fi**, dan periksa alamatnya. Kebanyakan memakai `192.168.4.1:23`. |
 | Kabel KKL | Punya halaman sendiri dalam mode profesional, lihat [Mobil VW dan BMW lama](Older-VW-and-BMW-cars.md). |
 
 ## Apa yang terjadi setelah tersambung
 
 Caruspex membaca VIN dan memberi tahu mobil apa itu. Kalau beberapa model cocok, ia bertanya. Mobilnya mendapat entri di
-[garasi](Garage-and-backup.md), dan Caruspex mengingat adaptor, port, dan protokolnya, sehingga lain kali lebih cepat.
+[garasi](Garage-and-backup.md), juga [tanpa VIN](Garage-and-backup.md#cars-without-a-vin), dan Caruspex mengingat adaptor, port, dan protokolnya, sehingga lain kali lebih cepat.
 
 Lalu tekan **Baca semua** di halaman awal. Ia membaca mobil, kesalahannya, dan setiap unit kontrol secara berurutan. Ia hanya
 membaca dan tidak mengubah apa pun. Di akhir kamu bisa membuat laporan uji, yang tidak menyertakan VIN dan nomor polisi.

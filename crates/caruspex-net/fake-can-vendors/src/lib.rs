@@ -81,6 +81,7 @@ pub struct TPCANTimestamp {
 const USB1: u16 = 0x51;
 const USB2: u16 = 0x52;
 const PCAN_ERROR_QRCVEMPTY: u32 = 0x0020;
+const PCAN_ERROR_BUSHEAVY: u32 = 0x0008;
 const PCAN_ERROR_ILLHW: u32 = 0x1400;
 const PCAN_ERROR_ILLPARAMVAL: u32 = 0x8000;
 const PCAN_ERROR_INITIALIZE: u32 = 0x4000000;
@@ -182,7 +183,8 @@ pub unsafe extern "system" fn CAN_Read(
             unsafe { *message = m };
             0
         }
-        None => PCAN_ERROR_QRCVEMPTY,
+        // Together with the state of the bus, as the real one.
+        None => PCAN_ERROR_QRCVEMPTY | PCAN_ERROR_BUSHEAVY,
     }
 }
 

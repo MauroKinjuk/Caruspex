@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Configurações
 
 Tudo vale na hora, menos o idioma e a aparência, que mudam na próxima vez que o programa iniciar.
@@ -34,6 +34,13 @@ Estas são para adaptadores complicados. Os padrões servem para quase todo mund
 - **Idioma**: 19 idiomas, ou o do seu sistema. **Aparência**: escura, clara ou igual à do sistema.
 - Procurar nova versão e **Instalar atualizações automaticamente**, veja
   [Atualizações e verificação de downloads](Updates-and-verifying-downloads.md).
+
+- **Unidades** e **Moeda**: pela região ou escolhidas à mão, por exemplo milhas, °F, galões e mpg.
+
+## A IA acompanha
+
+Um programa de IA neste computador pode usar a conexão do Caruspex, só para leitura e só até você fechar o Caruspex. Fica
+desligado até você ligar. O que isso significa está em [Programas de IA](AI-programs.md).
 
 ## Seus dados
 

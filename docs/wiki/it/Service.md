@@ -1,4 +1,4 @@
-<!-- en: 91b0c4f9 -->
+<!-- en: a3fdaeb9 -->
 # Tagliando
 
 La pagina **Tagliando** spiega come azzerare l'avviso di manutenzione **con i comandi dell'auto stessa** dopo un cambio
@@ -10,5 +10,10 @@ dell'olio o un tagliando. Per questo Caruspex non scrive nulla nell'auto.
 - Se la tua auto non è coperta, guarda nel libretto di uso e manutenzione.
 
 > Prima il lavoro, poi l'azzeramento. Un avviso azzerato senza aver cambiato l'olio ti avviserà troppo tardi.
+
+## L'anteprima sull'auto demo
+
+Sull'auto demo la pagina mostra anche come in futuro Caruspex potrebbe azzerare l'avviso da solo: un controllo, un'anteprima, un
+backup del vecchio valore e un modo per tornare indietro. **Su un'auto vera Caruspex si rifiuta di farlo.**
 
 La prossima scadenza, per chilometri o per tempo, si può conservare nel [garage](Garage-and-backup.md#what-a-car-has).

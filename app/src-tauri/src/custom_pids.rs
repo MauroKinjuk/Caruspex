@@ -135,6 +135,7 @@ pub(crate) fn to_rows(pids: &[CustomPid], car_family: Option<&str>) -> Vec<Custo
     let alarm = alarm_units(car_family.unwrap_or_default());
     pids.iter()
         .map(|p| CustomRow {
+            twin: false,
             key: p.key,
             name: p.name.clone(),
             short_name: p.short_name.clone(),

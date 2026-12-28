@@ -1137,6 +1137,9 @@ COMMAND_YEARS: dict[tuple[str, str, str], dict | None] = {
     ("Lexus-GX", "7E0", "2101"): _GX_YEARS, ("Lexus-GX-460", "7E0", "2101"): _GX_YEARS,
     # Tried on one Vitara of 2021, not on the one of the years to 1998.
     ("Suzuki-Vitara", "7E0", "2100"): {"from": 2015},
+    # The Swift of 2019 and 2020 answered, those of 1999, 2009, 2023 and 2024
+    # refused.
+    ("Suzuki-Swift", "7E0", "2128"): {"from": 2019, "to": 2020},
 }
 
 # Commands that OBDb asks the wrong unit for, or whose answer it expects at the
@@ -2881,7 +2884,7 @@ def impossible_text() -> str:
         return ", ".join(sorted({f"{header} {request[:2]} {request[2:]}" for (header, request, _, _), bounds
                                  in IMPOSSIBLE.items() if (bounds is not None) == kept}))
     years = ", ".join(sorted({repo for repo, _, _ in COMMAND_YEARS}))
-    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 00 or 21 01 of {years} only for some years or not at all. COMMAND_FIXES: {', '.join(sorted({repo for repo, _, _ in COMMAND_FIXES}))}, some requests to another unit or with another answer address, or left out. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
+    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 00, 21 01 or 21 28 of {years} only for some years or not at all. COMMAND_FIXES: {', '.join(sorted({repo for repo, _, _ in COMMAND_FIXES}))}, some requests to another unit or with another answer address, or left out. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
 
 
 def corrections_text() -> str:

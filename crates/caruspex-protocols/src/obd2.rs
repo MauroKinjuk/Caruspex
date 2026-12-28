@@ -12,7 +12,7 @@ use caruspex_data::dtc::{decode_dtc, is_throttle_dtc, lookup_dtc};
 use caruspex_data::failure_types::failure_type_text;
 use caruspex_data::monitor_tests::{
     monitor_component_name, monitor_scale, monitor_test_name, monitor_test_name_can, oxygen_scale,
-    oxygen_test_name,
+    oxygen_test_name, unnamed_component,
 };
 use caruspex_data::pids::{
     PidCategory, PidReading, PidSpec, decode_pid, find_pid, monitors_b, monitors_c,
@@ -121,8 +121,8 @@ pub struct CycleMonitor {
 ///
 /// On CAN, `component_id` is the monitor ID (OBDMID, e.g. 0xA2 = misfire
 /// cylinder 1) and `test_id` the test ID (TID, e.g. 0x0C = misfires in the
-/// current driving cycle). On the K-line, `test_id` is the test number and
-/// `component_id` the component or limit ID.
+/// current driving cycle). On the K-line both numbers belong to the maker, the
+/// value has no known unit and there is only one of the two limits.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MonitorResult {
     pub test_id: i32,
@@ -325,6 +325,21 @@ fn no_fault_memory() -> String {
         "The car answers, but not the question about its fault memory.",
     )
     .to_string()
+}
+
+/// [`no_fault_memory`] with the pending and permanent codes that did come.
+fn stored_codes_unread(others: &[Fault]) -> String {
+    let mut text = no_fault_memory();
+    if !others.is_empty() {
+        let codes: Vec<&str> = others.iter().map(|f| f.code.as_str()).collect();
+        text.push(' ');
+        text.push_str(l(
+            "Gelesen wurden nur diese Codes: ",
+            "Only these codes were read: ",
+        ));
+        text.push_str(&codes.join(", "));
+    }
+    text
 }
 
 /// The data bytes as the PID table reads them.
@@ -1071,13 +1086,16 @@ impl<'a> Obd2<'a> {
     /// faults": the adapter is gone, the bus reports an error, or nothing in
     /// the car answers any more, or a part of a long answer got lost twice.
     /// On the K-line a unit without stored codes
-    /// may stay silent (SAE J1979), so silence alone only counts as "no
-    /// faults" when the car says in 0101 that it has none stored, and only
-    /// on the K-line and J1850: on CAN a unit without codes says so.
+    /// may stay silent (SAE J1979), and on CAN an answer gets lost, so silence
+    /// only counts as "none stored" when the car says so in 0101.
     pub fn read_faults(&mut self) -> Result<Vec<Fault>, String> {
         let mut cut = false;
-        let stored = self.read_codes("03", 0x03, l("gespeichert", "stored"), &mut cut);
-        let mut answered = stored.is_ok();
+        let kind = l("gespeichert", "stored");
+        let mut stored = self.read_codes("03", 0x03, kind, &mut cut);
+        if self.elm.is_can() && matches!(stored, Err((ElmStatus::NoData, _))) {
+            stored = self.read_codes("03", 0x03, kind, &mut cut);
+        }
+        let silent = stored.is_err();
         let refused = matches!(stored, Err((ElmStatus::Negative, _)));
         let mut all = match stored {
             Ok(codes) => codes,
@@ -1090,11 +1108,7 @@ impl<'a> Obd2<'a> {
         ];
         for (service, sid, kind) in extra {
             let codes = match self.read_codes(service, sid, kind, &mut cut) {
-                Ok(codes) => {
-                    // On the K-line only 03 speaks for the stored codes.
-                    answered |= self.elm.is_can();
-                    codes
-                }
+                Ok(codes) => codes,
                 Err((ElmStatus::AdapterError, message)) => return Err(message),
                 Err(_) => Vec::new(),
             };
@@ -1112,12 +1126,21 @@ impl<'a> Obd2<'a> {
         if cut {
             return Err(cut_list_error(all.iter().map(|f| f.code.as_str())));
         }
-        if (refused || !answered) && all.is_empty() {
-            // On CAN a unit without codes says so. Only on the K-line and
-            // J1850 it may stay silent, and a refusal (7F 03) is not silence.
-            if refused || self.elm.is_can() || self.stored_count() != Some(0) {
-                self.still_answers()?;
-                return Err(no_fault_memory());
+        if silent {
+            // A refusal (7F 03) is not silence, and the other two lists say
+            // nothing about the stored codes. The number of them in 0101
+            // does. Without it only a K-line or J1850 unit that did answer
+            // for its other codes may leave this list out.
+            let count = if refused { None } else { self.stored_count() };
+            let none_stored = match count {
+                Some(stored) => stored == 0,
+                None => !refused && !self.elm.is_can() && !all.is_empty(),
+            };
+            if !none_stored {
+                if all.is_empty() {
+                    self.still_answers()?;
+                }
+                return Err(stored_codes_unread(&all));
             }
         }
         if all.iter().any(|f| f.emission_class.is_some()) && self.speaks_j1979_2() {
@@ -1185,13 +1208,14 @@ impl<'a> Obd2<'a> {
         if result.ok() && self.elm.obd_on_uds() {
             return self.uds_codes_are_gone();
         }
-        if result.ok() {
+        if result.ok() && !result.one_refused {
             return Ok(());
         }
         if result.status == ElmStatus::AdapterError || result.status == ElmStatus::BusError {
             return Err(result.message);
         }
-        // Some control units acknowledge silently: check whether it worked.
+        // Some control units acknowledge silently, and one may refuse (engine
+        // running) while another clears: check whether it worked.
         // A memory that cannot be read back is not a cleared one.
         if self.read_faults()?.is_empty() {
             Ok(())
@@ -2007,31 +2031,31 @@ impl<'a> Obd2<'a> {
                 continue;
             }
             for (m, msg) in result.messages.iter().enumerate() {
-                // Layout without the service byte: ID, component, value (2),
-                // lower limit (2), upper limit (2). That is eight bytes, not
-                // nine. Shorter responses occur as well.
-                if msg.len() < 5 {
+                // Layout without the service byte: test, limit type and
+                // component, value (2), limit (2). There is one limit, and
+                // the top bit of the second byte says which: 0 the largest
+                // value allowed, 1 the smallest. Tests, components and the
+                // scaling belong to the maker, so the numbers stay raw.
+                if msg.len() < 6 || i32::from(msg[0]) != test_id {
                     continue;
                 }
                 let word = |at: usize| (i32::from(msg[at]) << 8) | i32::from(msg[at + 1]);
                 let mut r = MonitorResult {
-                    test_id: i32::from(msg[0]),
-                    component_id: i32::from(msg[1]),
+                    test_id,
+                    component_id: i32::from(msg[1] & 0x7F),
+                    value: f64::from(word(2)),
+                    name: monitor_test_name(test_id),
                     ..MonitorResult::default()
                 };
-                let (value, unit) = oxygen_scale(r.test_id, word(2));
-                r.value = value;
-                r.unit = unit.to_string();
-                if msg.len() >= 6 {
-                    r.minimum = oxygen_scale(r.test_id, word(4)).0;
+                let limit = f64::from(word(4));
+                if msg[1] & 0x80 == 0 {
+                    r.maximum = limit;
+                    r.has_maximum = true;
+                } else {
+                    r.minimum = limit;
                     r.has_minimum = true;
                 }
-                if msg.len() >= 8 {
-                    r.maximum = oxygen_scale(r.test_id, word(6)).0;
-                    r.has_maximum = true;
-                }
-                r.name = monitor_test_name(r.test_id);
-                r.component = monitor_component_name(r.component_id);
+                r.component = unnamed_component(r.component_id);
                 r.passed = (!r.has_minimum || r.value >= r.minimum)
                     && (!r.has_maximum || r.value <= r.maximum);
                 r.ecu_source = source_at(&result, m);

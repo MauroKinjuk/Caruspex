@@ -1,4 +1,4 @@
-<!-- en: 03184d66 -->
+<!-- en: 9c1c769c -->
 # İlk bağlantı
 
 Araca, bir [adaptöre](Choosing-an-adapter.md) ve yaklaşık beş dakikaya ihtiyacınız var. Yakında araç yok mu?
@@ -24,18 +24,20 @@ yeniden açılabilir.
 | Adaptör | Ne yapmalı |
 |---|---|
 | USB | Bilgisayara takın; portu otomatikte bırakın. |
-| Bluetooth LE | Arayın ve seçin. Eşleştirme yoktur, OBDLink CX hariç: o, yeni bir cihazı yalnızca takıldıktan sonraki ilk beş dakikada kabul eder. |
+| Bluetooth LE | Arayın ve seçin. Eşleştirme yoktur, iki istisna dışında: OBDLink CX yeni bir cihazı yalnızca takıldıktan sonraki ilk beş dakikada kabul eder, [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) ise altı hane sorar. |
 | Klasik Bluetooth | Bilgisayarda önce sistem ayarlarından eşleştirin, PIN genellikle `1234` veya `0000` olur. |
-| Wi-Fi | Önce adaptörün ağına bağlanın. Çoğu, önceden ayarlı olan `192.168.0.10` adresini ve `35000` portunu kullanır. |
+| Wi-Fi | Önce adaptörün ağına bağlanın. Çoğu, önceden ayarlı olan `192.168.0.10` adresini ve `35000` portunu kullanır. Olduğu gibi bırakırsanız Caruspex bu ağdaki bilinen diğer adresleri de dener. |
 | ENET veya DoIP | Kabloyu takın, otomatik bir adres için bir dakikaya kadar bekleyin, **Ağ kablosu** seçin ve alanı boş bırakın. |
-| CAN arayüzü | **CAN arayüzü** seçin, cihazı ve 500 kbit/s hızını belirleyin. |
+| Kendi Wi-Fi'si olan ENET | Ağına bağlanın. Telefonda **Wi-Fi üzerinden ENET**, bilgisayarda **Ağ kablosu** seçin. iPhone'da aracın adresini yazın. |
+| CAN arayüzü | **CAN arayüzü** seçin, cihazı ve 500 kbit/s hızını belirleyin. [Bazı çubuklar](Adapters-and-systems.md#can-sticks-listen-first) önce dinler ve aracın bit hızını alır. |
+| Wi-Fi'li CAN arayüzü | Ağına bağlanın, **Wi-Fi üzerinden CAN arayüzü** seçin ve adresi kontrol edin. Çoğu `192.168.4.1:23` kullanır. |
 | KKL kablosu | Profesyonel modda kendi sayfaları vardır, bkz. [Eski VW ve BMW araçlar](Older-VW-and-BMW-cars.md). |
 
 ## Bağlandıktan sonra ne olur
 
 Caruspex VIN'i okur ve bunun hangi araç olduğunu söyler. Birden fazla model uyuyorsa sorar. Araç
-[garajda](Garage-and-backup.md) kendi kaydını alır; Caruspex adaptörü, portu ve protokolü hatırlar, böylece bir dahaki
-sefer daha hızlı olur.
+[garajda](Garage-and-backup.md) kendi kaydını alır, [VIN olmadan](Garage-and-backup.md#cars-without-a-vin) da; Caruspex
+adaptörü, portu ve protokolü hatırlar, böylece bir dahaki sefer daha hızlı olur.
 
 Sonra ana sayfada **Her şeyi oku** düğmesine basın. Aracı, arızalarını ve tüm kontrol ünitelerini sırayla okur. Yalnızca
 okur, hiçbir şeyi değiştirmez. Sonunda bir test raporu oluşturabilirsiniz; raporda VIN ve plaka yer almaz.

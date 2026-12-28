@@ -189,7 +189,7 @@ impl DtcCounts {
     }
 }
 
-fn id_text(d: &EcuDefinition, response: bool) -> String {
+pub(super) fn id_text(d: &EcuDefinition, response: bool) -> String {
     let id = if response { d.response } else { d.request };
     if d.extended29 {
         format!("{id:08X}")

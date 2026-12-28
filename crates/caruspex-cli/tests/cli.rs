@@ -165,6 +165,54 @@ fn demo_live_prints_the_usual_values() {
     assert!(rpm.contains('.'));
 }
 
+/// The recording of a car that answers nothing, changed line by line, played
+/// back with the arguments.
+fn run_changed(name: &str, changes: &[(&str, &str)], args: &[&str]) -> Run {
+    let mut recording = std::fs::read_to_string("tests/data/no-answers.jsonl").unwrap();
+    for (command, answer) in changes {
+        let asked = format!("{command}\\r\"}}");
+        let from = recording.find(&asked).expect(command) + asked.len();
+        let gap = recording[from..].find("NO DATA\\r").expect(command);
+        recording.replace_range(from + gap..from + gap + 9, answer);
+    }
+    let file = format!("caruspex-cli-{}-{name}.jsonl", std::process::id());
+    let path = std::env::temp_dir().join(file);
+    std::fs::write(&path, recording).unwrap();
+    let r = run(&[args, &["--replay", path.to_str().unwrap()]].concat());
+    std::fs::remove_file(&path).unwrap();
+    r
+}
+
+#[test]
+fn a_car_without_live_values_says_so() {
+    let r = run(&["live", "--replay", "tests/data/no-answers.jsonl"]);
+    assert!(r.out.contains("gave no live values"), "{}", r.out);
+    assert_eq!(r.code, 4);
+    let r = run(&["live", "--json", "--replay", "tests/data/no-answers.jsonl"]);
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    assert_eq!(v["values"], serde_json::json!([]));
+    assert!(v["error"].is_string(), "{}", r.out);
+    assert_eq!(r.code, 4);
+}
+
+#[test]
+fn a_freeze_frame_code_has_the_text_of_the_brand_family() {
+    // VF1 is Renault, Dacia or Alpine: no single brand, but one list of codes.
+    let answers = [
+        (
+            "0902",
+            r"014\r0:490201564631\r1:5A5A5A5A5A5A5A\r2:5A313233343536\r",
+        ),
+        ("020200", r"4202001999\r"),
+    ];
+    let r = run_changed("freeze", &answers, &["freeze", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    assert_eq!(v["brand"], "", "{}", r.out);
+    assert_eq!(v["frames"][0]["dtc"], "P1999", "{}", r.out);
+    let text = v["frames"][0]["text"].as_str().unwrap();
+    assert!(text.contains("Renault/Dacia"), "{text}");
+}
+
 #[test]
 fn demo_ecus_lists_every_unit() {
     let r = run(&["ecus", "--demo"]);

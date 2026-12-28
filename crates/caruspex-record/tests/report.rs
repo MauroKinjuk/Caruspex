@@ -3,7 +3,9 @@
 // numbers, the immobiliser id, folders, addresses, names. And they look
 // that what helps to find the problem is still there.
 
-use caruspex_record::{Known, ProblemReport, REPORT_BYTES, Trace, clean_text, holds_known};
+use caruspex_record::{
+    Known, LogView, ProblemReport, REPORT_BYTES, Trace, clean_text, holds_known,
+};
 use proptest::prelude::*;
 
 const VIN: &str = "WVWZZZ1KZ6W123456";
@@ -297,6 +299,8 @@ fn values_codes_and_refusals_stay() {
         ),
         ("  > 0100   ->   ", "> 01 00 -> "),
         ("  > ATZ   ->   ELM327 v1.5 | ", "> ATZ -> ELM327 v1.5"),
+        // The adapter said nothing.
+        ("  > ATZ   ->   ", "> ATZ -> "),
         ("  > ATSP6   ->   OK | ", "> ATSP6 -> OK"),
         ("   ELM <- STN2120 v5.6.5", "ELM <- STN2120 v5.6.5"),
     ] {
@@ -372,6 +376,67 @@ fn only_exchanges_are_kept_and_not_many() {
     assert!(out.last().unwrap().contains("hidden"));
     trace.clear();
     assert!(trace.is_empty());
+}
+
+// --- The log window ---------------------------------------------------------
+
+#[test]
+fn the_log_window_never_shows_a_vin() {
+    let mut log = LogView::default();
+    for (request, lines) in forms(VIN) {
+        let shown = log.line(&exchange(request, &lines));
+        assert!(!leaks(&shown, VIN), "{request}: {shown}");
+        // Late, behind another request.
+        for request in HARMLESS {
+            let shown = log.line(&exchange(request, &lines));
+            assert!(!leaks(&shown, VIN), "{request}: {shown}");
+        }
+    }
+    let kwp: Vec<String> = answer(&[0x5A, 0x90], VIN)
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect();
+    for line in [
+        "   -> 82 10 F1 1A 90 2D".to_string(),
+        format!("   <- {}", kwp.join(" ")),
+        format!("   TP2 <- 300 {}", kwp[2..10].join(" ")),
+        format!("VIN: {VIN}"),
+        "Immobiliser AUZ7Z0A0000417".to_string(),
+    ] {
+        let shown = log.line(&line);
+        assert!(!leaks(&shown, VIN), "{shown}");
+        assert!(!shown.contains("0000417"), "{shown}");
+    }
+}
+
+#[test]
+fn the_log_window_stays_readable() {
+    let mut log = LogView::new(r"C:\Users\someone".to_string());
+    for (line, shown) in [
+        ("  > 010C   ->   410C1AF8 | ", "  > 01 0C -> 410C1AF8"),
+        ("  > 0902   ->   NO DATA | ", "  > 09 02 -> NO DATA"),
+        ("  > ATZ   ->   ELM327 v1.5 | ", "  > ATZ -> ELM327 v1.5"),
+        ("   -> 18 02 FF 00 ", "  -> 18 02 FF 00"),
+        ("   <- 58 01 45 31 60 ", "  <- 58 01 45 31 60"),
+        (
+            "Verbinde mit OBDII über Bluetooth ...",
+            "Verbinde mit OBDII über Bluetooth ...",
+        ),
+        (
+            "  Versuche Protokoll 6 (ISO 15765-4 CAN (11 bit, 500 kbaud)) ...",
+            "  Versuche Protokoll 6 (ISO 15765-4 CAN (11 bit, 500 kbaud)) ...",
+        ),
+        (
+            "Kein Kontakt.\n  - Zündung an?",
+            "Kein Kontakt.\n  - Zündung an?",
+        ),
+        (
+            r"Log goes to C:\Users\someone\car.log",
+            r"Log goes to ~\car.log",
+        ),
+    ] {
+        assert_eq!(log.line(line), shown);
+    }
 }
 
 // --- Text -------------------------------------------------------------------

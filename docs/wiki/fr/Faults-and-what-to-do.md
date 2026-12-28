@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Défauts et que faire
 
 ## La mémoire de défauts
@@ -10,7 +10,7 @@ La page **Mémoire de défauts** lit ce que les calculateurs ont mémorisé et l
 Pour chaque code, vous voyez :
 
 - s'il est **enregistré**, **en attente** ou **permanent**, et quel calculateur l'a signalé,
-- un feu tricolore et la réponse à la première question : *est-ce que je peux continuer à rouler ?*
+- son degré d'urgence, le même sur toutes les pages. Le défaut le plus urgent est tout en haut et déjà ouvert,
 - les causes courantes, ce que vous pouvez vérifier vous-même et une fourchette de coût approximative,
 - où se trouve la pièce dans la voiture.
 
@@ -19,6 +19,8 @@ Pour chaque code, vous voyez :
 | En attente | Vu une fois, pas encore confirmé. Le voyant est encore éteint. |
 | Enregistré | Confirmé. Le voyant moteur est en général allumé. |
 | Permanent | Ne peut pas être effacé à la main. La voiture le retire après avoir constaté elle-même que le défaut a disparu. |
+
+Pour les freins, la direction, l'airbag et l'ABS, Caruspex ne promet pas que vous pouvez continuer à rouler. Un code défaut ne peut pas le savoir.
 
 Les codes constructeur comme P1xxx ont un sens différent selon la marque. Caruspex utilise le sens de la marque qu'il a détectée. Quand une seule source donne un sens, il le dit.
 
@@ -49,7 +51,13 @@ Caruspex demande avant d'effacer et relit la mémoire ensuite.
 
 Un calculateur seul ne peut être effacé que si la dernière recherche l'a trouvé, voir [Calculateurs](Control-units.md).
 
-Plus tard, la page des défauts montre si la réparation tient et demande **Qu'est-ce que c'était finalement ?** Vous choisissez la pièce, et la réponse reste avec la voiture. Si le code revient, vous voyez ce que c'était la dernière fois. Si vous le souhaitez, vous partagez la réponse : seuls le code, le type de voiture, la pièce et votre phrase sont envoyés. Quand assez de personnes auront répondu, Caruspex montrera ce qu'un code était le plus souvent.
+### La réparation tient-elle ?
+
+Après l'effacement, le garage se souvient des codes. Après chaque lecture, la page des défauts dit ce qu'ils sont devenus :
+revenus, pas encore testés ou pas revenus jusqu'ici. Elle demande aussi **Qu'est-ce que c'était finalement ?** Vous choisissez la
+pièce, et la réponse reste avec la voiture. Si le code revient, vous voyez ce que c'était la dernière fois. Si vous le souhaitez,
+vous partagez la réponse : seuls le code, le type de voiture, la pièce et votre phrase sont envoyés. Quand assez de personnes
+auront répondu, Caruspex montrera ce qu'un code était le plus souvent.
 
 ## Camions
 

@@ -442,7 +442,7 @@ const LEVEL_COLOURS = ["#12875a", "#3b6fd8", "#b97a06", "#c93636"];
 // So many recalls fit on the page before the list gets longer than the rest.
 const RECALLS_PRINTED = 15;
 
-// The recalls of the generation in its own market, newest first, with what
+// The recalls of the generation in its own market, urgent ones first, with what
 // they cannot say.
 function recallsHtml(data: VehicleRecalls): string {
   const recalls = byMarket(data).own;

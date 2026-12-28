@@ -1,0 +1,8 @@
+{
+ "c-silent-adapter-1": "'. Apakah masih terpasang kencang, atau sedang dipakai aplikasi lain?",
+ "c-silent-adapter-2": "Aplikasi OBD lain, seperti Torque atau Car Scanner, mungkin masih membuka adaptor, bahkan di latar belakang. Kebanyakan adaptor hanya menjawab satu aplikasi. Tutup aplikasi lain sepenuhnya lalu hubungkan lagi.",
+ "c-silent-adapter-3": "Bluetooth klasik",
+ "c-silent-adapter-4": "Beberapa adaptor muncul lewat Bluetooth LE, tetapi hanya menjawab lewat Bluetooth klasik. Jika adaptor Anda ada sekali lagi dalam daftar dengan tanda \"klasik\", pilih entri itu. Jika tidak, pasangkan adaptor di pengaturan Bluetooth perangkat (PIN biasanya 1234 atau 0000) lalu cari lagi.",
+ "c-silent-adapter-5": "Pasangkan lagi",
+ "c-silent-adapter-6": "Di pengaturan Bluetooth Android, hapus pemasangan dengan adaptor jika ada. Cabut adaptor, colokkan lagi setelah beberapa detik, pasangkan lagi (PIN biasanya 1234 atau 0000) lalu hubungkan sekali lagi. Cara ini membantu pada adaptor yang terhubung tetapi tidak menjawab."
+}

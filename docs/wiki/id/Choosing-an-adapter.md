@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # Memilih adaptor
 
 Adaptor adalah colokan di antara soket diagnosis mobil dan komputer atau ponselmu. Mana yang cocok tergantung pada
@@ -18,8 +18,8 @@ Adaptor adalah colokan di antara soket diagnosis mobil dan komputer atau ponselm
 |---|---|
 | Windows | semua yang ada di halaman ini |
 | Linux, macOS | semua kecuali J2534; di macOS utamakan USB, Wi-Fi, atau Bluetooth LE |
-| Android | Wi-Fi, Bluetooth klasik, Bluetooth LE, dan adaptor USB lewat kabel OTG; kabel KKL lewat adaptor OTG hanya untuk membaca (baru di 0.36, belum dicoba di mobil), antarmuka CAN hanya lewat Wi-Fi |
-| iPhone, iPad | **hanya adaptor Bluetooth LE dan Wi-Fi** |
+| Android | Wi-Fi, Bluetooth klasik, Bluetooth LE, dan adaptor USB lewat kabel OTG; kabel KKL lewat adaptor OTG hanya untuk membaca (baru di 0.36, belum dicoba di mobil), antarmuka CAN dan ENET hanya lewat Wi-Fi |
+| iPhone, iPad | **hanya adaptor Bluetooth LE dan Wi-Fi**, juga antarmuka CAN dan ENET lewat Wi-Fi |
 
 Tabel lengkapnya ada di [Adaptor dan sistem](Adapters-and-systems.md).
 

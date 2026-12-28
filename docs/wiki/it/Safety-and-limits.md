@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Sicurezza d'uso e limiti
 
 Caruspex è un progetto libero fatto per passione, senza alcuna garanzia, come dice la [licenza MIT](../../LICENSE). Lo usi a
@@ -22,14 +22,18 @@ Tutto il resto legge soltanto.
 | Test delle uscite | Cavo KKL | chiede prima; solo motore, climatizzatore ed elettronica centrale; muove componenti veri |
 | Impostazione di base della farfalla | Cavo KKL | chiede prima; solo il motore via KWP1281, solo i blocchi 060 e 098 |
 
-Lo strumento da riga di comando può solo cancellare, e lo fa senza chiedere, perché il comando è la decisione.
+Lo strumento da riga di comando può solo cancellare, e lo fa senza chiedere, perché il comando è la decisione. Un
+[programma di IA](AI-programs.md#allowing-it-to-clear-faults) può cancellare solo se l'hai consentito all'avvio e dici di sì ogni volta.
+
+Su un telefono Android le pagine per il cavo KKL leggono soltanto.
 
 I comandi digitati a mano e gli elenchi di valori tuoi possono solo leggere. Alcuni valori richiedono la sessione diagnostica
 estesa, che Caruspex apre solo per leggerli, vedi [Valori in tempo reale](Live-values.md#values-of-the-maker).
 
 ## Cosa non fa questa versione
 
-Non codifica centraline e non scrive valori di adattamento.
+Non codifica centraline e non scrive valori di adattamento. L'azzeramento dell'avviso di tagliando è solo un'anteprima
+sull'[auto demo](Service.md#the-preview-on-the-demo-car).
 
 ## Cosa non fa mai
 

@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Risoluzione dei problemi
 
 Prova prima l'[auto demo](Demo-car.md). Se funziona, Caruspex è a posto e il problema è tra il computer e l'auto.
@@ -22,7 +22,8 @@ Prova prima l'[auto demo](Demo-car.md). Se funziona, Caruspex è a posto e il pr
 
 ### Bluetooth
 
-- Gli adattatori Bluetooth LE non si abbinano nel sistema, si cercano soltanto in Caruspex.
+- Gli adattatori Bluetooth LE non si abbinano nel sistema, si cercano soltanto in Caruspex. L'OBDLink CX e il
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) chiedono l'abbinamento quando ti colleghi.
 - Gli adattatori classici si abbinano prima nel sistema, il PIN di solito è `1234` o `0000`.
 - Un adattatore parla con un solo dispositivo. Spegni il Bluetooth sul telefono che lo usava prima.
 - iPhone: il Bluetooth classico, e quindi OBDLink MX+ e LX, non può funzionare, vedi
@@ -31,7 +32,8 @@ Prova prima l'[auto demo](Demo-car.md). Se funziona, Caruspex è a posto e il pr
 ### Wi-Fi
 
 - Collegati prima alla rete dell'adattatore. Lì è normale che risulti "Nessuna connessione a internet".
-- La maggior parte usa `192.168.0.10:35000`, alcuni `192.168.4.1:35000`.
+- La maggior parte usa `192.168.0.10:35000`. Se lo lasci così, Caruspex prova anche altri indirizzi noti, ma solo nella rete in
+  cui si trova il tuo dispositivo. Se il tuo ne ha uno diverso, digitalo.
 - iPhone: consenti l'accesso alla rete locale. Android: resta nella rete anche se non ha internet.
 
 ## L'adattatore risponde, l'auto no
@@ -43,11 +45,20 @@ Prova prima l'[auto demo](Demo-car.md). Se funziona, Caruspex è a posto e il pr
 - È saltato il fusibile della presa diagnostica o dell'accendisigari? In quel caso non si accende neanche la luce
   dell'adattatore.
 
+## Una chiavetta CAN dice che il bus è muto
+
+- Il quadro è acceso? Un'auto che dorme non invia nulla.
+- Molte auto più nuove non dicono nulla alla presa finché non vengono interrogate. Premi **Collega a 500 kbit/s**.
+- Se hai scelto una velocità in bit e l'auto usa l'altra, Caruspex non invia nulla e indica quella giusta.
+
 ## Il collegamento si interrompe
 
+- Via Bluetooth e Wi-Fi Caruspex prova a ricollegarsi da solo, ogni minuto dopo i primi quattro tentativi. Un pulsante lo
+  interrompe.
 - USB: niente hub, un altro cavo. Bluetooth e Wi-Fi: avvicina il computer.
 - Aumenta **Pazienza con l'adattatore** nelle impostazioni per un clone lento.
-- Quando si spegne il quadro, molte auto chiudono la comunicazione. È normale.
+- Quando si spegne il quadro, molte auto chiudono la comunicazione. È normale. Caruspex allora chiede sempre più di rado e
+  smette dopo 15 minuti.
 
 ## Un cavo di rete non trova niente
 

@@ -1,4 +1,4 @@
-<!-- en: 1523edb7 -->
+<!-- en: 2f2fc4c8 -->
 # Valores ao vivo
 
 ## A página
@@ -11,6 +11,7 @@ ele tem, então você só vê o que o seu carro oferece.
 - Marque valores para desenhá-los em um único gráfico; busque ou filtre os demais.
 - Cada valor tem seu mínimo, média e máximo.
 - **Seus próprios limites de alerta**: quando um valor passa de um deles, aparece uma mensagem em todas as páginas, com um som se quiser.
+- **Salvar os últimos minutos** guarda depois até dez minutos, mesmo que nenhuma gravação estivesse rodando.
 - **Salvar gravação** salva os valores, **Salvar lista de valores** salva quais valores o carro oferece.
 - Menos valores de uma vez significa valores mais rápidos. Carros na K-Line são lentos por natureza.
 
@@ -26,7 +27,8 @@ Você também pode carregar uma lista no formato CSV do app Torque. O Caruspex s
 os endereços de diagnóstico usuais. As outras linhas ele deixa de fora e diz o porquê.
 
 Uma lista assim pode trazer fórmulas com condições, textos, somas e médias, veja [Equations](../equations.md) (em inglês).
-Em um valor que soma ou suaviza ao longo do tempo, você escolhe se ele continua dali na próxima medição deste carro.
+Uma tabela de pontos corrige um sensor que mede de forma irregular, por exemplo o do tanque de combustível. Em um valor que soma
+ou suaviza ao longo do tempo, você escolhe se ele continua dali na próxima medição deste carro.
 
 O botão ao lado de um valor desses o ajusta para este carro: desativá-lo de vez, lê-lo em cada medição ou usá-lo como
 valor padrão. Se o seu carro não informa o nível de combustível pelo caminho habitual, o seu próprio valor preenche
@@ -50,7 +52,7 @@ aparelho. A tela para para-brisa espelha a imagem, para um celular deitado sobre
 |---|---|
 | Computador de bordo | distância, consumo, custo e estilo de condução; a viagem fica guardada na garagem |
 | Potência | tempos de 0 a 100 km/h, 80 a 120 km/h, 0 a 60 mph, o quarto de milha e frenagem, apenas em vias fechadas |
-| Comparar viagens | sobrepõe dois percursos gravados, por exemplo antes e depois de um conserto |
+| Comparar viagens | mostra um percurso salvo com seus valores mínimos e máximos, ou sobrepõe dois, por exemplo antes e depois de um conserto |
 | Estatísticas | mínimo, média e máximo da medição em andamento |
 
 O consumo que o próprio carro não informa é calculado a partir da massa de ar e é apenas uma estimativa.

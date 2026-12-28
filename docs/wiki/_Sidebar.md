@@ -40,6 +40,7 @@
 
 **Command line**
 - [Command line](Command-line.md)
+- [AI programs](AI-programs.md)
 
 **For developers**
 - [Architecture](Architecture.md)

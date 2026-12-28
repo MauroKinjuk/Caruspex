@@ -148,9 +148,36 @@ fn the_year_narrows_and_the_own_market_comes_first() {
     );
     for part in [own, abroad] {
         assert!(
-            part.windows(2).all(|w| w[0].date >= w[1].date),
-            "newest first"
+            part.windows(2)
+                .all(|w| (w[0].is_urgent(), &w[0].date) >= (w[1].is_urgent(), &w[1].date)),
+            "urgent ones first, then the newest"
         );
+    }
+}
+
+/// The page shows the first five: a warning not to drive must be among them,
+/// however old it is.
+#[test]
+fn urgent_recalls_come_before_newer_ones() {
+    let list = recalls_for(generation("Ford", "Bronco", "VI"), 0);
+    let urgent = list.iter().filter(|r| r.is_urgent()).count();
+    assert!(urgent > 0 && urgent < list.len());
+    assert!(list[..urgent].iter().all(Recall::is_urgent));
+    assert!(list[urgent - 1].date < list[urgent].date);
+}
+
+/// Both authorities list motorcycles under the make of the car.
+#[test]
+fn motorcycles_are_not_taken_for_cars() {
+    // The Gold Wing GL1800 is no WR-V, the CB500 no Accord.
+    let list = recalls_for(generation("Honda", "WR-V", "I"), 0);
+    let wrv = numbers(&list);
+    assert!(!wrv.contains("MGP180048") && !wrv.contains("MGP150323"));
+    for g in catalog::all()
+        .iter()
+        .filter(|g| g.brand == "Honda" && g.model == "Accord")
+    {
+        assert!(!numbers(&recalls_for(g, 0)).contains("MGP140046"));
     }
 }
 

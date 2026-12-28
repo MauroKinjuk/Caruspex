@@ -154,6 +154,8 @@ export interface CustomRow {
   // Asks a control unit that can set off the alarm of this car: never read
   // unless the user picks it.
   alarm?: boolean;
+  // An OBDb value that one of the built-in packs for this car has as well.
+  twin?: boolean;
   // The scale the file gives an imported value.
   range?: readonly [number, number];
   // Its equation goes on from reading to reading: a total, a mean.
@@ -1264,7 +1266,7 @@ export interface VehicleRecalls {
   day: string;
   // Country whose recalls speak for the car's own market.
   market: string;
-  // Those of the own market first, each newest first.
+  // Those of the own market first, in each part the urgent ones first, then the newest.
   recalls: VehicleRecall[];
 }
 

@@ -945,6 +945,11 @@ fn newer_nissan_and_the_renault_battery_ask_the_right_unit() {
         assert!(!ids(repo, 2016).iter().any(|p| p.request == "2101"));
     }
     assert!(ids("Suzuki-SX4", 2010).iter().any(|p| p.request == "2121"));
+    for (year, answers) in [(2009, false), (2019, true), (2020, true), (2023, false)] {
+        let packs = obdb_packs_for("Suzuki", "Swift", year);
+        let mut pids = packs.iter().flat_map(|p| obdb_pack_pids(&p.id));
+        assert_eq!(pids.any(|p| p.request == "2128"), answers, "Swift {year}");
+    }
     let packs = obdb_packs_for("Suzuki", "Grand Vitara", 2008);
     assert!(!packs.iter().any(|p| p.repo == "Suzuki-XL7"));
 }

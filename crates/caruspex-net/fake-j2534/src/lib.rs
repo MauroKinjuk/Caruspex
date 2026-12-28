@@ -310,7 +310,7 @@ pub unsafe extern "system" fn PassThruConnect(
         s.k_bytes.clear();
         s.k_awake = false;
         // 0x4066 (P0102) present, 0x0231 (561) intermittent.
-        s.k_faults = vec![0x40, 0x66, 0xE0, 0x02, 0x31, 0x60];
+        s.k_faults = vec![0x40, 0x66, 0xE0, 0x02, 0x31, 0x20];
         s.five_baud_mod = 0;
         s.seven_bits = false;
         unsafe { *channel = KLINE_CHANNEL };

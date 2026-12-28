@@ -1,4 +1,4 @@
-<!-- en: 7d6a7c47 -->
+<!-- en: a2473570 -->
 # İkinci el araç kontrolü
 
 Satın almadan önceki araç görüşmesi için. Yanınıza bir dizüstü veya telefon ve bir adaptör alın, satıcıya sorun, takın ve
@@ -14,6 +14,7 @@ Satın almadan önceki araç görüşmesi için. Yanınıza bir dizüstü veya t
 | Kilometre makul mü? | Kontrol ünitelerinin kilometre değerleri birbiriyle ve araç sunuyorsa sıfırdan beri gidilen mesafeyle karşılaştırılır. |
 | Bellek az önce mi silindi? | Son silmeden beri geçen mesafe ve süre ile hazır olma monitörleri. |
 | Bir sorun var mı? | Arıza kodları, kısa bir sağlık kontrolü ve 12 V beslemesi. |
+| En sık ne bozulur? | Yaşa veya kilometreye göre **Bu neslin tipik kusurları**, birçok model için, 2024 yılının İngiliz MOT muayenelerinden. |
 | Geri çağırma var mı? | Programa gömülü, Hollanda ve ABD'nin resmi listeleri. |
 | Akü ne durumda? | Elektrikli araçlarda, araç bildiriyorsa sağlık durumu. |
 

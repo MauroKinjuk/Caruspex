@@ -1,4 +1,4 @@
-<!-- en: 002ea7ad -->
+<!-- en: 732e2df4 -->
 # Telefonlar ve tabletler
 
 Telefon uygulaması, küçük ekranlara uygun bir düzenle bilgisayardakiyle aynı programdır. **Ne Android ne de iPhone
@@ -10,10 +10,11 @@ uygulaması henüz gerçek bir araçta gerçek bir adaptörle doğrulandı**, bu
 
 | Çalışan | Çalışmayan |
 |---|---|
-| Wi-Fi, klasik Bluetooth, Bluetooth LE | USB üzerinden CAN arayüzleri |
+| Wi-Fi, klasik Bluetooth, Bluetooth LE | USB girişindeki CAN arayüzleri |
 | OTG kablosuyla USB adaptörleri (FTDI, CH340, CP210x, PL2303) | ağ kabloları (ENET, DoIP) |
 | OTG adaptörüyle KKL kabloları, yalnızca okuma (0.36 ile yeni, henüz bir araçta denenmedi) | BMW için K+DCAN kabloları |
-| demo araç ve kayıtlar | arka planda ölçüm |
+| Kendi Wi-Fi'si olan CAN arayüzleri (SLCAN, GVRET) ve ENET adaptörleri | arka planda ölçüm |
+| demo araç ve kayıtlar | |
 
 - **İzin**: Android 12 ve üzeri *yakındaki cihazlar* için erişim izni ister. İzin olmadan hiçbir Bluetooth adaptörüne
   ulaşılamaz. Reddettiyseniz uygulamanın Android ayarlarından izin verin.
@@ -23,6 +24,8 @@ uygulaması henüz gerçek bir araçta gerçek bir adaptörle doğrulandı**, bu
 - **Dosyalar**: kayıtlar ve günlükler uygulamanın kendi belge klasöründedir. Raporlar HTML sayfalarıdır.
 - **Güncellemeler**: uygulama yeni bir sürüm olduğunu gösterir ve sürümler sayfasını açar.
 
+Wi-Fi üzerinden CAN arayüzleri ve ENET şimdiye kadar yalnızca simüle edilmiş cihazlarla denendi, hem Android'de hem iPhone'da.
+
 ## iPhone ve iPad
 
 Uygulama [TestFlight](https://testflight.apple.com/join/R3R5avF2) üzerinden test ediliyor ve **henüz App Store'da değil**.
@@ -30,12 +33,14 @@ Uygulama [TestFlight](https://testflight.apple.com/join/R3R5avF2) üzerinden tes
 | Çalışan | Çalışmayan |
 |---|---|
 | Bluetooth LE adaptörleri, örneğin Vgate iCar Pro BLE, LE'li vLinker, OBDLink CX, Veepeak BLE | klasik Bluetooth: PIN'li ucuz fişler, **OBDLink MX+ ve LX** |
-| Wi-Fi adaptörleri | USB, KKL ve ağ kabloları, CAN arayüzleri |
+| Wi-Fi adaptörleri | USB, KKL ve ağ kabloları, kablolu CAN arayüzleri |
+| Kendi Wi-Fi'si olan CAN arayüzleri (SLCAN, GVRET) ve ENET adaptörleri | |
 | demo araç ve kayıtlar | |
 
 - iOS bir kez **Bluetooth** ve bir kez **yerel ağ** için izin ister. Adaptöre göre ikisi de gerekir.
-- Adaptörü iOS ayarlarından eşleştirmeyin. Bluetooth LE adaptörleri uygulamanın içinden bulunur. Yalnızca OBDLink CX
-  eşleştirme ister.
+- **Wi-Fi üzerinden ENET**: aracın adresini yazın. iPhone'da bir uygulama onu bulmak için ağı tarayamaz.
+- Adaptörü iOS ayarlarından eşleştirmeyin. Bluetooth LE adaptörleri uygulamanın içinden bulunur. OBDLink CX ve
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) bağlanırken eşleştirme ister.
 - Dosyalar, Dosyalar uygulamasında "iPhone'umda", "Caruspex" altındadır.
 
 ## Teste yardım etme

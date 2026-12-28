@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Závady a co dělat
 
 ## Paměť závad
@@ -10,7 +10,7 @@ Stránka **Paměť závad** přečte, co mají řídicí jednotky uložené, a v
 U každého kódu vidíte:
 
 - jestli je **uložený**, **předběžný** nebo **trvalý** a která řídicí jednotka ho nahlásila,
-- semafor a odpověď na první otázku: *můžu jet dál?*
+- jak je to naléhavé, na každé stránce stejně. Nejnaléhavější závada je nahoře a už rozbalená,
 - běžné příčiny, co si můžete zkontrolovat sami, a přibližné rozmezí ceny,
 - kde v autě se díl nachází.
 
@@ -19,6 +19,8 @@ U každého kódu vidíte:
 | Předběžná | Zaznamenaná jednou, zatím nepotvrzená. Kontrolka ještě nesvítí. |
 | Uloženo | Potvrzená. Kontrolka motoru obvykle svítí. |
 | Trvalá | Nelze ji smazat ručně. Auto ji odstraní samo, až si ověří, že závada zmizela. |
+
+U brzd, řízení, airbagu a ABS vám Caruspex neslibuje, že můžete jet dál. To chybový kód vědět nemůže.
 
 Kódy výrobců, například P1xxx, znamenají u každé značky něco jiného. Caruspex používá význam pro značku, kterou
 rozpoznal. Pokud význam uvádí jen jeden zdroj, řekne to.
@@ -51,9 +53,12 @@ Caruspex se před mazáním zeptá a potom paměť znovu přečte.
 
 Jednu řídicí jednotku lze smazat jen tehdy, když ji našel poslední sken, viz [Řídicí jednotky](Control-units.md).
 
-Později stránka závad ukáže, zda oprava drží, a zeptá se **Co to nakonec bylo?** Vyberete díl a odpověď zůstane u auta. Když
-se kód vrátí, uvidíte, co to bylo minule. Pokud chcete, odpověď sdílíte: odejde jen kód, typ auta, díl a vaše věta. Až to poví
-dost lidí, Caruspex ukáže, co daný kód většinou byl.
+### Drží oprava?
+
+Po smazání si garáž kódy pamatuje. Po každém čtení stránka závad řekne, co se s nimi stalo: vrátily se, zatím neotestované
+nebo se zatím nevrátily. Také se zeptá **Co to nakonec bylo?** Vyberete díl a odpověď zůstane u auta. Když se kód vrátí,
+uvidíte, co to bylo minule. Pokud chcete, odpověď sdílíte: odejde jen kód, typ auta, díl a vaše věta. Až to poví dost lidí,
+Caruspex ukáže, co daný kód většinou byl.
 
 ## Nákladní vozy
 

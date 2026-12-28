@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Baris perintah
 
 `caruspex_cli` melakukan tanpa jendela apa yang dilakukan aplikasi dengan jendela: untuk skrip, server, dan orang yang suka terminal. Ia
@@ -60,7 +60,9 @@ Ini keluaran dari `caruspex_cli help`:
 ## Perlu diketahui
 
 - `clear`, dan `j1939 --clear`, menghapus memori kesalahan **tanpa bertanya**, karena perintah itu sendiri sudah merupakan keputusannya. Baca dulu
-  [apa akibat penghapusan](Faults-and-what-to-do.md#clearing-faults). Semua perintah lain hanya membaca.
+  [apa akibat penghapusan](Faults-and-what-to-do.md#clearing-faults). Semua perintah lain hanya membaca; dengan `mcp`, penghapusan harus diizinkan dulu.
+- `caruspex_cli mcp` ditujukan untuk [program AI](AI-programs.md). Di terminal ia hanya menunggu.
+- `ecus --json` memberikan `null` beserta alasannya untuk `status` dan `misfires` ketika keduanya tidak bisa dibaca.
 - `log` tidak pernah menimpa berkas yang sudah ada.
 - Dengan `--json` atau CSV di keluaran standar, baris dari `-v` dikirim ke keluaran error.
 - `--did` memerlukan `--ids`, dan `--groups` memerlukan `--address`.

@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Časté otázky
 
 ### Stojí Caruspex něco?
@@ -37,7 +37,11 @@ souhlasu.
 
 ### Posílá Caruspex moje data někam?
 
-Ne, viz [Soukromí](Privacy.md).
+Sám od sebe ne, viz [Soukromí](Privacy.md).
+
+### Může AI číst moje auto?
+
+Ano, pokud si to sami nastavíte. Co umí a kdo dostane odpovědi, najdete na stránce [Programy s AI](AI-programs.md).
 
 ### Proč adaptér hlásí verzi 2.1, a přesto selhává?
 
