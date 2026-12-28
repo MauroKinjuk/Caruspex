@@ -543,6 +543,53 @@ fn a_car_that_answers_nothing_gets_no_points_and_no_colour() {
     assert_eq!(row["light"], -1, "{row}");
 }
 
+/// Its list of values is empty, some answer all the same (#485).
+struct ListsNothing(Vec<u8>);
+
+impl Transport for ListsNothing {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let answer = match String::from_utf8_lossy(data).trim() {
+            "ATZ" | "ATI" => "ELM327 v1.5",
+            "ATDPN" => "4",
+            "ATDP" => "ISO 14230-4 (KWP 5BAUD)",
+            "0100" => "410000000000",
+            "0101" => "410100000000",
+            "03" => "43000000000000",
+            "07" => "47000000000000",
+            "0105" => "410548",
+            "010C" => "410C0C80",
+            line if line.starts_with("AT") => "OK",
+            _ => "7F0112",
+        };
+        self.0 = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.0)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "lists nothing".into()
+    }
+}
+
+#[test]
+fn a_car_that_lists_nothing_offers_the_values_that_answer() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(ListsNothing(Vec::new())),
+        protocol_order: "4".into(),
+    });
+    let events = sink.take();
+    let said = Collect::named(&events, "supported_pids");
+    assert_eq!(said.last().unwrap()["pids"], json!([5, 12]), "{said:?}");
+    worker.handle(Job::ReadDetails);
+    let rows = Collect::live_rows(&sink.take());
+    assert!(rows.iter().any(|r| r["pid"] == 5), "{rows:?}");
+}
+
 fn items(row: &Value) -> Vec<String> {
     row["items"]
         .as_array()

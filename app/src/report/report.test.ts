@@ -25,3 +25,11 @@ it("does not say that there is no recall when another country has some", () => {
   expect(html([abroad])).not.toContain("kein Rückruf verzeichnet");
   expect(html([abroad])).toContain("1 weitere zeigt Caruspex");
 });
+
+// "0 of 0 complete" would read like a passed test.
+it("leaves out the self-tests of a car that has none", () => {
+  const row = { headline: "", summary: "", vin: "", papersVin: "", vehicle: "", items: [], questions: [], notChecked: [], mileage: [], readinessComplete: 0 } as unknown as UsedCarRow;
+  const html = (readinessTotal: number) => usedCarHtml({ ...row, readinessTotal }, new Date(0));
+  expect(html(8)).toContain("0 von 8 abgeschlossen");
+  expect(html(0)).not.toContain("0 von 0");
+});

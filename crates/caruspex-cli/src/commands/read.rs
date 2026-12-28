@@ -89,6 +89,9 @@ pub(crate) fn read(elm: &mut Elm327, as_json: bool) -> i32 {
                 "this drive"
             ));
         }
+        if status.readiness.is_empty() {
+            say("   No readiness monitors reported.\n");
+        }
         for r in &status.readiness {
             let since = if r.ready { "ready" } else { "not ready" };
             match cycle.iter().find(|m| m.name == r.name) {
