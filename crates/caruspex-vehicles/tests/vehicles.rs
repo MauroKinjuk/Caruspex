@@ -1984,7 +1984,11 @@ fn gm_trucks_take_the_generation_of_their_year() {
 #[test]
 fn renaults_of_all_plants_are_named() {
     let _g = lock();
-    for vin in ["9FBZZZZZ0AM000001", "8A1ZZZZZ08L000001", "93YZZZZZ0KJ000001"] {
+    for vin in [
+        "9FBZZZZZ0AM000001",
+        "8A1ZZZZZ08L000001",
+        "93YZZZZZ0KJ000001",
+    ] {
         let m = catalog::match_vin(&decode_vin(vin, 2026));
         assert_eq!(m.brand, "Renault", "{vin}");
         assert!(m.generation.is_none(), "{vin}");
@@ -1996,7 +2000,6 @@ fn renaults_of_all_plants_are_named() {
         ("9FBLSRAH09M000001", "Renault Logan I"),
         ("93YRBB000NJ000001", "Renault Kwid I"),
         ("93Y9SR5A0KJ000001", "Renault Oroch I"),
-        ("93YLB01106J000001", "Renault Symbol I"),
         ("93YBB01106J000001", "Renault Clio II"),
         ("8A1BB8H107L000001", "Renault Clio II"),
         ("X7LLSRB1000000001", "Renault Logan I"),
@@ -2017,6 +2020,11 @@ fn renaults_of_all_plants_are_named() {
     assert_eq!(
         models_of("9FB4SR9V0NM000001"),
         ("Logan|Symbol".to_string(), true)
+    );
+    // The register calls the saloon from Brazil Clio, others call it Symbol.
+    assert_eq!(
+        models_of("93YLB01106J000001"),
+        ("Clio|Symbol".to_string(), true)
     );
 }
 
