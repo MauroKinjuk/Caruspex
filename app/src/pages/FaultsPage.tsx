@@ -372,40 +372,42 @@ export default function FaultsPage() {
       {pro ? clearProgress : null}
 
       <div className="faults-columns">
-        <Card className="faults-list-card">
-          <div className="faults-list" ref={listRef} role="listbox" aria-label={tr("Fehlerspeicher")} onKeyDown={onListKey}>
-            {entries.map((e, i) => {
-              const tone = severityColor(e.info.severity);
-              const meta: string[] = [];
-              if (pro) meta.push(e.fault.kind);
-              else if (isPending(e.fault)) meta.push(tr("noch nicht bestätigt"));
-              if (e.fault.ecu) meta.push(e.fault.ecu);
-              if (pro && e.info.systemName) meta.push(e.info.systemName);
-              return (
-                <button
-                  key={`${e.fault.code}-${i}`}
-                  type="button"
-                  role="option"
-                  aria-selected={i === selected}
-                  tabIndex={i === selected || (selected < 0 && i === 0) ? 0 : -1}
-                  className={`fault-item fade-in${i === selected ? " selected" : ""}`}
-                  style={{ "--tone": tone, animationDelay: `${Math.min(i, 12) * 40}ms` } as CSSProperties}
-                  onClick={() => select(i)}
-                >
-                  <span className="fault-bar" />
-                  <span className="fault-main">
-                    <span className="fault-top">
-                      <span className="fault-code mono ltr">{faultCode(e.fault)}</span>
-                      <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
-                      <span className="fault-pill">{tierTitle(faultUrgency(e.info.severity, e.fault))}</span>
+        {entries.length > 0 ? (
+          <Card className="faults-list-card">
+            <div className="faults-list" ref={listRef} role="listbox" aria-label={tr("Fehlerspeicher")} onKeyDown={onListKey}>
+              {entries.map((e, i) => {
+                const tone = severityColor(e.info.severity);
+                const meta: string[] = [];
+                if (pro) meta.push(e.fault.kind);
+                else if (isPending(e.fault)) meta.push(tr("noch nicht bestätigt"));
+                if (e.fault.ecu) meta.push(e.fault.ecu);
+                if (pro && e.info.systemName) meta.push(e.info.systemName);
+                return (
+                  <button
+                    key={`${e.fault.code}-${i}`}
+                    type="button"
+                    role="option"
+                    aria-selected={i === selected}
+                    tabIndex={i === selected || (selected < 0 && i === 0) ? 0 : -1}
+                    className={`fault-item fade-in${i === selected ? " selected" : ""}`}
+                    style={{ "--tone": tone, animationDelay: `${Math.min(i, 12) * 40}ms` } as CSSProperties}
+                    onClick={() => select(i)}
+                  >
+                    <span className="fault-bar" />
+                    <span className="fault-main">
+                      <span className="fault-top">
+                        <span className="fault-code mono ltr">{faultCode(e.fault)}</span>
+                        <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
+                        <span className="fault-pill">{tierTitle(faultUrgency(e.info.severity, e.fault))}</span>
+                      </span>
+                      <span className="fault-meta">{meta.join("  ·  ")}</span>
                     </span>
-                    <span className="fault-meta">{meta.join("  ·  ")}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </Card>
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+        ) : null}
 
         {current ? (
           <div className="faults-detail-place" ref={detailRef}>
@@ -537,7 +539,8 @@ function FaultDetail({
             <div className="eyebrow">{tr("Häufige Ursachen")}</div>
             {info.causes.map((c, i) => (
               <div key={i} className="faults-cause">
-                {`${i + 1}.  ${c}`}
+                <span>{`${i + 1}.`}</span>
+                <span>{c}</span>
               </div>
             ))}
           </section>

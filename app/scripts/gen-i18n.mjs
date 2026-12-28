@@ -83,6 +83,11 @@ for (const entry of newTexts) {
 }
 writeFileSync(join(out, "en.json"), JSON.stringify(english));
 
+// Arabic and Hebrew run from right to left and would turn "12 °C" into
+// "C° 12"; the isolating marks keep the degrees and their number in order.
+const RIGHT_TO_LEFT = ["ar", "he"];
+const degreesInOrder = (text) => (Array.isArray(text) ? text.map(degreesInOrder) : text.replace(/((?:%\d+|-?[\d.,]+) )?°[CF]/g, "\u2066$&\u2069"));
+
 let summary = `en ${Object.keys(english).length}`;
 let totalMissing = 0;
 for (const code of languages) {
@@ -105,6 +110,7 @@ for (const code of languages) {
     if (text && !(k in catalog)) catalog[k] = text;
     else if (!text && !(k in catalog)) missing++;
   }
+  if (RIGHT_TO_LEFT.includes(code)) for (const k in catalog) catalog[k] = degreesInOrder(catalog[k]);
   writeFileSync(join(out, `${code}.json`), JSON.stringify(catalog));
   totalMissing += missing;
   summary += `, ${code} ${Object.keys(catalog).length}${missing ? ` (${missing} missing)` : ""}`;

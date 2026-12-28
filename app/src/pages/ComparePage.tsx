@@ -94,7 +94,7 @@ function ValueCard({ value, axis, unit }: { value: DriveValue; axis: DriveAxis; 
         {value.clear ? <Pill tone="var(--warn)">{tr("Unterschied")}</Pill> : null}
       </div>
       <div className="compare-means subtle">
-        {`${number(a)} → ${number(b)} ${shownUnit(value.unit, value.name)} (${change > 0 ? "+" : ""}${number(change)})`}
+        <span className="ltr">{`${number(a)} → ${number(b)} ${shownUnit(value.unit, value.name)} (${change > 0 ? "+" : ""}${number(change)})`}</span>
       </div>
       <Lines value={value} axis={axis} unit={unit} />
     </Card>

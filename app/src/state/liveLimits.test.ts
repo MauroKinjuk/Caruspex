@@ -33,7 +33,7 @@ describe("limits of live values", () => {
     send(row(5, 120));
     send(row(5, 121), row(6, 500));
     expect(toast).toHaveBeenCalledTimes(1);
-    expect(toast.mock.calls[0]![0]).toMatch(/Coolant: 121\.0 °C.*105 °C/);
+    expect(toast.mock.calls[0]![0]).toMatch(/Coolant: 121,0 °C.*105 °C/);
     expect(warningTone).toHaveBeenCalledTimes(1);
     setLimit(5, null);
     send(row(5, 130), row(5, 130));

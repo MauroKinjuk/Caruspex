@@ -67,6 +67,12 @@ export function isRightToLeft(code: string = active): boolean {
   return LANGUAGES.find((l) => l.code === code)?.rightToLeft ?? false;
 }
 
+// A number with its unit inside Arabic or Hebrew: kept together and in its own
+// order, or "12 °C" turns into "C° 12" and "1/min" into "min/1".
+export function leftToRight(text: string): string {
+  return text && isRightToLeft() ? `\u2066${text}\u2069` : text;
+}
+
 // Locale for Intl formatting of numbers and dates.
 export function locale(): string {
   return active;
