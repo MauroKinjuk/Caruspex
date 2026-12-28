@@ -29,7 +29,10 @@ KB = 1024
 # demo backend left the app build: the entry chunk 729 KB (232 KB gzip), its
 # style sheet 89 KB, the largest lazy chunk (the X-ray scene with three.js)
 # 651 KB, the largest language catalog (hi) 174 KB (48 KB gzip), en 90 KB.
-ENTRY_JS = ("the entry chunk", 900 * KB, 300 * KB)
+# 754 KB (253 KB gzip) on 28 December 2026: it was 883 KB until the pages built
+# when they are opened (`onDemand`, pages.tsx) also loaded their code then. A
+# new page or dialog that the start does not need belongs into its own chunk.
+ENTRY_JS = ("the entry chunk", 784 * KB, 264 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the demo backend 927 KB and the

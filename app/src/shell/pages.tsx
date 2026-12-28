@@ -5,41 +5,77 @@ import type { IconName } from "../components/Icon";
 import { t } from "../i18n";
 import { leaveOut } from "./navGroups";
 import { noKLineCable, noKklCable } from "../lib/platform";
+// The styles of every page stay in the one sheet of the start, in the order of
+// the sidebar: the shared styles come after them and win where both say
+// something. A sheet loaded later would come last and change the look.
 import DashboardPage from "../pages/DashboardPage";
 import ConnectPage from "../pages/ConnectPage";
-import HealthPage from "../pages/HealthPage";
-import WhatToDoPage from "../pages/WhatToDoPage";
-import UsedCarPage from "../pages/UsedCarPage";
+import "../pages/HealthPage.css";
+import "../components/Defects.css";
+import "../components/Recalls.css";
+import "../pages/WhatToDoPage.css";
+import "../pages/UsedCarPage.css";
 import FaultsPage from "../pages/FaultsPage";
 import XrayPage from "../pages/XrayPage";
 import ToolsPage from "../pages/ToolsPage";
 import MonitorPage from "../pages/MonitorPage";
-import ServicePage from "../pages/ServicePage";
+import "../pages/ServicePage.css";
 import LivePage from "../pages/LivePage";
 import TripPage from "../pages/TripPage";
-import TunePage from "../pages/TunePage";
-import BatteryPage from "../pages/BatteryPage";
-import EvPage from "../pages/EvPage";
+import "../pages/TunePage.css";
+import "../pages/BatteryPage.css";
+import "../pages/EvPage.css";
 import StatsPage from "../pages/StatsPage";
 import EcuPage from "../pages/EcuPage";
 import ScanPage from "../pages/ScanPage";
 import ThrottlePage from "../pages/ThrottlePage";
 import KklToolsPage from "../pages/KklToolsPage";
-import KklFirstTestPage from "../pages/KklFirstTestPage";
-import BmwPage from "../pages/BmwPage";
-import VehiclesPage from "../pages/VehiclesPage";
-import GlossaryPage from "../pages/GlossaryPage";
-import DrivePage from "../pages/DrivePage";
-import GaragePage from "../pages/GaragePage";
-import AdapterPage from "../pages/AdapterPage";
-import SettingsPage from "../pages/SettingsPage";
+import "../pages/KklFirstTestPage.css";
+import "../pages/VehiclesPage.css";
+import "../pages/GlossaryPage.css";
+import "../pages/DrivePage.css";
+import "../pages/GaragePage.css";
+import "../pages/AdapterPage.css";
+import "../pages/SettingsPage.css";
 
-// Loaded when they are opened: they hear no event that could come before they
-// are there, and not everybody opens them.
-const BoardPage = lazy(() => import("../pages/BoardPage"));
-const ComparePage = lazy(() => import("../pages/ComparePage"));
-const LexiconPage = lazy(() => import("../pages/LexiconPage"));
-const PerformancePage = lazy(() => import("../pages/PerformancePage"));
+// The pages built when they are opened (`onDemand`) also load their code then:
+// they hear no event that could come before they are there. PageHost keeps the
+// page before on screen until the code has arrived. By then `lazy` gets it at
+// once and never shows its empty stand-in, which React would keep for a while.
+const loaders = new Map<ComponentType, () => Promise<unknown>>();
+const loaded = new Set<ComponentType>();
+
+function onOpening(load: () => Promise<{ default: ComponentType }>): ComponentType {
+  let page: { default: ComponentType } | undefined;
+  const Page: ComponentType = lazy(() => (page ? ({ then: (done: (m: typeof page) => void) => done(page) } as Promise<{ default: ComponentType }>) : load()));
+  loaders.set(Page, () =>
+    load().then((module) => {
+      page = module;
+      loaded.add(Page);
+    }),
+  );
+  return Page;
+}
+
+const AdapterPage = onOpening(() => import("../pages/AdapterPage"));
+const BatteryPage = onOpening(() => import("../pages/BatteryPage"));
+const BmwPage = onOpening(() => import("../pages/BmwPage"));
+const BoardPage = onOpening(() => import("../pages/BoardPage"));
+const ComparePage = onOpening(() => import("../pages/ComparePage"));
+const DrivePage = onOpening(() => import("../pages/DrivePage"));
+const EvPage = onOpening(() => import("../pages/EvPage"));
+const GaragePage = onOpening(() => import("../pages/GaragePage"));
+const GlossaryPage = onOpening(() => import("../pages/GlossaryPage"));
+const HealthPage = onOpening(() => import("../pages/HealthPage"));
+const KklFirstTestPage = onOpening(() => import("../pages/KklFirstTestPage"));
+const LexiconPage = onOpening(() => import("../pages/LexiconPage"));
+const PerformancePage = onOpening(() => import("../pages/PerformancePage"));
+const ServicePage = onOpening(() => import("../pages/ServicePage"));
+const SettingsPage = onOpening(() => import("../pages/SettingsPage"));
+const TunePage = onOpening(() => import("../pages/TunePage"));
+const UsedCarPage = onOpening(() => import("../pages/UsedCarPage"));
+const VehiclesPage = onOpening(() => import("../pages/VehiclesPage"));
+const WhatToDoPage = onOpening(() => import("../pages/WhatToDoPage"));
 
 const MW = "caruspex::MainWindow";
 const US = "caruspex::Usability";
@@ -88,7 +124,7 @@ export interface PageEntry {
   bottom?: boolean;
   // Only in Profi mode; beginners see the everyday pages.
   pro?: boolean;
-  // Built when it is opened for the first time, and kept from then on. Only
+  // Loaded and built when it is opened for the first time, and kept from then on. Only
   // for a page that misses nothing before that: what it shows comes from the
   // stores or from what it started itself. All others are built at start,
   // because they collect while nobody looks at them.
@@ -135,6 +171,21 @@ const ALL_PAGES: PageEntry[] = [
 ];
 
 export const PAGES: PageEntry[] = noKLineCable ? leaveOut(ALL_PAGES, (p) => p.cable === "kdcan" || (noKklCable && p.cable === "kkl")) : ALL_PAGES;
+
+const componentOf = (id: PageId) => ALL_PAGES.find((p) => p.id === id)!.component;
+
+export function pageLoaded(id: PageId): boolean {
+  const page = componentOf(id);
+  return loaded.has(page) || !loaders.has(page);
+}
+
+export async function loadPage(id: PageId): Promise<void> {
+  await loaders.get(componentOf(id))?.();
+}
+
+export async function loadEveryPage(): Promise<void> {
+  await Promise.all([...loaders.values()].map((load) => load()));
+}
 
 export function isPageId(name: string): name is PageId {
   return PAGES.some((p) => p.id === name);

@@ -29,6 +29,19 @@ test("pages built on demand hear only what they started themselves", () => {
   }
 });
 
+test("only pages built on demand load their code later, and those with own styles bring them at start", () => {
+  const lazy = new Set([...list.matchAll(/^const (\w+) = onOpening\(/gm)].map((m) => m[1]!));
+  const pages = [...list.matchAll(/^  \{ id: "[^"]+".*component: (\w+)(, onDemand: true)?/gm)];
+  expect(pages.length).toBeGreaterThan(30);
+  for (const [, component, onDemand] of pages) expect(lazy.has(component!), component).toBe(onDemand !== undefined);
+  // These four were written with their sheet loaded later.
+  const ownSheet = ["BoardPage", "ComparePage", "LexiconPage", "PerformancePage"];
+  for (const component of lazy) {
+    if (ownSheet.includes(component) || !sources[`../pages/${component}.tsx`]!.includes(`"./${component}.css"`)) continue;
+    expect(list, component).toContain(`import "../pages/${component}.css";`);
+  }
+});
+
 test("phones leave out the pages whose cable they cannot use, and no group loses its heading", () => {
   const lines = list.split("\n").filter((line) => /^  \{ id: "/.test(line));
   const id = (line: string) => /id: "([^"]+)"/.exec(line)![1]!;
