@@ -20,7 +20,7 @@ Všechno zůstává ve vašem počítači:
 | Vlastní živé hodnoty | jen když importujete seznam | `custom_pids.csv`, `kept_values.json`, vedle nastavení |
 | Zprávy z prvního testu KKL | jen když nějakou uložíte | složka `test-reports` ve složce nastavení; VIN a číslo imobilizéru se zkracují, pokud nezaškrtnete políčko |
 
-Kterýkoli z těchto souborů můžete kdykoli smazat.
+Kterýkoli z těchto souborů můžete kdykoli smazat. V telefonu může jejich kopii obsahovat záloha systému (Google, iCloud).
 
 ## Co se odesílá
 
@@ -34,7 +34,7 @@ Caruspex žádá o Bluetooth, aby dosáhl na adaptér Bluetooth LE, a o místní
 
 ## Android
 
-Do Androidu 11 systém dovolí aplikaci najít adaptéry Bluetooth LE jen s oprávněním k poloze. Caruspex o něj žádá jen z tohoto důvodu a vaši polohu nikdy nečte. Od Androidu 12 žádá místo toho o oprávnění Bluetooth, označené jako nikdy nepoužívané pro polohu.
+Do Androidu 11 systém dovolí aplikaci najít adaptéry Bluetooth LE jen s oprávněním k poloze. Caruspex o něj žádá jen z tohoto důvodu a vaši polohu nikdy nečte. Od Androidu 12 žádá místo toho o oprávnění Bluetooth, označené jako nikdy nepoužívané pro polohu. Pokud adaptér s klasickým Bluetooth odmítne spojení, Caruspex se podívá, zda je nainstalovaná aplikace Torque, protože může adaptér obsazovat. Slouží to jen k zobrazení rady na obrazovce.
 
 ## Hlášení problémů jen na vyžádání
 
@@ -58,7 +58,7 @@ Záznamy ze skutečných aut pomáhají Caruspex vylepšit pro víc aut. **Sdíl
 
 - **Odstraněno**: poslední číslice VIN (všude v souboru), název portu a adresa Bluetooth nebo síťová adresa adaptéru, denní čas.
 - **Nikdy v záznamu**: vaše poloha a uživatelská data.
-- **Zůstává**: dotazy a odpovědi, typ adaptéru, protokol a datum.
+- **Zůstává**: dotazy a odpovědi, typ adaptéru, protokol a datum. Odpovědi mohou obsahovat sériová čísla řídicích jednotek.
 
 Soubor zůstane ve vašem počítači, dokud ho sami neuložíte a nepřiložíte k hlášení na GitHubu. Nic se nenahrává automaticky.
 

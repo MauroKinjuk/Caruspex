@@ -20,7 +20,7 @@ Alles bleibt auf dem eigenen Rechner:
 | Eigene Live-Werte | nur, wenn du eine Liste importierst | `custom_pids.csv`, `kept_values.json`, neben den Einstellungen |
 | Testberichte des ersten KKL-Tests | nur, wenn man einen speichert | im Ordner `test-reports` im Einstellungsordner; FIN und Wegfahrsperrennummer werden gekürzt, außer man setzt das Häkchen |
 
-Jede dieser Dateien lässt sich jederzeit löschen.
+Jede dieser Dateien lässt sich jederzeit löschen. Auf dem Handy kann die Sicherung des Systems (Google, iCloud) eine Kopie enthalten.
 
 ## Was gesendet wird
 
@@ -34,7 +34,7 @@ Caruspex fragt nach Bluetooth, um einen Bluetooth-LE-Adapter zu erreichen, und n
 
 ## Android
 
-Bis Android 11 lässt das System eine App Bluetooth-LE-Adapter nur mit der Standortberechtigung finden. Caruspex fragt nur deshalb danach und liest den Standort nie. Ab Android 12 fragt es stattdessen nach der Bluetooth-Berechtigung, die als nie für den Standort genutzt gekennzeichnet ist.
+Bis Android 11 lässt das System eine App Bluetooth-LE-Adapter nur mit der Standortberechtigung finden. Caruspex fragt nur deshalb danach und liest den Standort nie. Ab Android 12 fragt es stattdessen nach der Bluetooth-Berechtigung, die als nie für den Standort genutzt gekennzeichnet ist. Lehnt ein Adapter mit klassischem Bluetooth die Verbindung ab, sieht Caruspex nach, ob die App Torque installiert ist, weil sie den Adapter belegen kann. Das dient nur einem Hinweis auf dem Bildschirm.
 
 ## Problemberichte nur auf Wunsch
 
@@ -58,7 +58,7 @@ Mitschnitte echter Autos helfen, Caruspex für mehr Autos besser zu machen. **Mi
 
 - **Entfernt**: die letzten Stellen der VIN (überall in der Datei), der Name des Anschlusses und die Bluetooth- oder Netzwerkadresse des Adapters, die Uhrzeit.
 - **Nie in einer Aufnahme**: Standort und Nutzerdaten.
-- **Bleibt**: die Anfragen und Antworten, die Art des Adapters, das Protokoll und das Datum.
+- **Bleibt**: die Anfragen und Antworten, die Art des Adapters, das Protokoll und das Datum. Die Antworten können Seriennummern von Steuergeräten enthalten.
 
 Die Datei bleibt auf dem Rechner, bis man sie selbst speichert und an ein GitHub-Issue hängt. Hochgeladen wird nichts von selbst.
 

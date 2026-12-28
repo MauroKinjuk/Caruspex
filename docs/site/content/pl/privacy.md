@@ -20,7 +20,7 @@ Wszystko zostaje na twoim komputerze:
 | Własne wartości na żywo | tylko gdy zaimportujesz listę | `custom_pids.csv`, `kept_values.json`, obok ustawień |
 | Raporty z pierwszego testu KKL | tylko gdy zapiszesz raport | folder `test-reports` w folderze ustawień; numer VIN i numer immobilizera są skracane, chyba że zaznaczysz pole |
 
-Każdy z tych plików możesz w dowolnej chwili usunąć.
+Każdy z tych plików możesz w dowolnej chwili usunąć. Na telefonie kopia zapasowa systemu (Google, iCloud) może zawierać ich kopię.
 
 ## Co jest wysyłane
 
@@ -34,7 +34,7 @@ Caruspex prosi o Bluetooth, aby połączyć się z adapterem Bluetooth LE, i o s
 
 ## Android
 
-Do Androida 11 system pozwala aplikacji znaleźć adaptery Bluetooth LE tylko z uprawnieniem do lokalizacji. Caruspex prosi o nie wyłącznie z tego powodu i nigdy nie odczytuje twojej lokalizacji. Od Androida 12 prosi zamiast tego o uprawnienie Bluetooth, oznaczone jako nigdy nieużywane do lokalizacji.
+Do Androida 11 system pozwala aplikacji znaleźć adaptery Bluetooth LE tylko z uprawnieniem do lokalizacji. Caruspex prosi o nie wyłącznie z tego powodu i nigdy nie odczytuje twojej lokalizacji. Od Androida 12 prosi zamiast tego o uprawnienie Bluetooth, oznaczone jako nigdy nieużywane do lokalizacji. Jeśli adapter z klasycznym Bluetooth odrzuca połączenie, Caruspex sprawdza, czy zainstalowana jest aplikacja Torque, bo może ona zajmować adapter. Służy to tylko do wyświetlenia wskazówki na ekranie.
 
 ## Raporty o problemach tylko na życzenie
 
@@ -58,7 +58,7 @@ Nagrania z prawdziwych aut pomagają ulepszać Caruspex dla większej liczby aut
 
 - **Usuwane**: ostatnie cyfry numeru VIN (wszędzie w pliku), nazwa portu i adres Bluetooth lub sieciowy adaptera, godzina.
 - **Nigdy w nagraniu**: twoja lokalizacja i dane użytkownika.
-- **Zostaje**: zapytania i odpowiedzi, typ adaptera, protokół i data.
+- **Zostaje**: zapytania i odpowiedzi, typ adaptera, protokół i data. Odpowiedzi mogą zawierać numery seryjne sterowników.
 
 Plik zostaje na twoim komputerze, dopóki sam go nie zapiszesz i nie dołączysz do zgłoszenia na GitHubie. Nic nie jest wysyłane automatycznie.
 

@@ -1,6 +1,6 @@
 # Essential requirements: how Caruspex meets them
 
-Status: 25 December 2026, Caruspex 0.33. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
+Status: 28 December 2026, Caruspex 0.36. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
 2024/2847) to the code and the processes of Caruspex. Caruspex is currently outside the scope of the CRA
 ([scope.md](scope.md)); the table shows what is in place and what a manufacturer would still have to add.
 Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason in
@@ -14,7 +14,7 @@ Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason 
 | 2(a) | No known exploitable vulnerabilities when made available | met | `tools/audit.py` (RustSec, npm audit, osv.dev for Python and Android) in `.github/workflows/audit.yml` on dependency changes and weekly; a version tag runs it again, and neither the release nor the upload to TestFlight starts while it fails. Accepted findings need a reason and an expiry (`tools/audit_exceptions.toml`); so do unmaintained or unsound crates that cannot be replaced yet (since 0.18). |
 | 2(b) | Secure by default configuration, reset to the original state | met | Read only by default; what makes the car do something asks first, with the exceptions named in [risk-assessment.md](risk-assessment.md), and typed commands and imported lists only read (`crates/caruspex-link/src/guard.rs`, since 0.32); no network service is opened; the update check runs only after the user said yes once (since 0.18), the signature check always. Reset: "Delete all data" in the settings (since 0.32), which removes the garage too, or delete only the settings file (the button **Open storage location** shows it). |
 | 2(c) | Security updates, automatic by default with opt-out, notification, postponing | partly | Signed updater (`app/src-tauri/src/update.rs`): the check asks once and only runs after a yes (since 0.18), then at start and every six hours, and shows the new version; installing is one click, "Install updates automatically" is **off** by default (`app/src-tauri/src/settings.rs`); both can be switched off; the user can postpone by not installing. A manufacturer would have to switch automatic installation of security updates on by default. No updater on Android and for .deb installs (they get the release page); the iPhone app is updated by Apple. |
-| 2(d) | Protection from unauthorised access | met | No users, no remote access; runs in the user's account. The one way in from another program, "AI reads along" (from 0.33 on), is off by default, never saved and ends with the app. It is a named pipe or a socket file that only the same user can open; the access rights are read back, and it stays closed when they are not as wanted (`crates/caruspex-local/`, `crates/caruspex-j2534/src/pipe_access.rs`). Other programs of the same user are not kept out, see [risk-assessment.md](risk-assessment.md). To be looked at again with a receiver for problem reports. |
+| 2(d) | Protection from unauthorised access | met | No users, no remote access; runs in the user's account. The one way in from another program, "AI reads along" (from 0.33 on), is off by default, never saved and ends with the app. It is a named pipe or a socket file that only the same user can open; the access rights are read back, and it stays closed when they are not as wanted (`crates/caruspex-local/`, `crates/caruspex-j2534/src/pipe_access.rs`). Other programs of the same user are not kept out, see [risk-assessment.md](risk-assessment.md). A second start of the app only brings the open window to the front; on Linux it rings at a socket in the runtime folder of the user, which takes no data (`app/src-tauri/src/first_window.rs`, since 0.36). To be looked at again with a receiver for problem reports. |
 | 2(e) | Confidentiality of stored and transmitted data | partly | Internet traffic (update) only over HTTPS; personal data minimised and removed from shared files (`crates/caruspex-record/src/share.rs`, `crates/caruspex-record/src/report.rs`, `app/src-tauri/src/crash.rs`). Data at rest relies on the operating system; a backup of the phone by its system can contain the garage. |
 | 2(f) | Integrity of data, commands, programs, configuration; report corruption | partly | Updates checked (signature by one of two built-in keys, HTTPS, fixed download prefix). Settings and garage are written atomically (`write_atomically` in `app/src-tauri/src/settings.rs`); a garage file that cannot be read is kept as `garage.json.damaged` before the next save could overwrite it, with up to two older copies (`keep_damaged` in `app/src-tauri/src/garage.rs`) and the garage page tells the user where it is; from 0.33 on a damaged settings file is kept the same way as `settings.json.damaged`, the defaults take its place and the window says so at the start (`replace_damaged` in `app/src-tauri/src/settings.rs`). The update manifest itself is not signed, but since 0.18 the app only accepts a package whose signed file name is the download and carries the offered version, so an old signed package cannot be offered as new (`check_signed_name` in `app/src-tauri/src/update.rs`, the same check in `tools/release_assets.py`). |
 | 2(g) | Data minimisation | met | No telemetry; the update request carries only the version in the user agent; recordings only when started by the user; the last minutes of live values are kept in memory only, until the user saves them ([privacy page](../site/content/en/privacy.md)). The iPhone app makes no request to the internet at all; its build fails when a TLS crate gets in (`.github/workflows/ios.yml`). The MCP server (from 0.33 on) hands its answers to an AI program the user chose, with the VIN shortened and serial numbers left out by default (`crates/caruspex-mcp/src/clean.rs`); the privacy page says so. |
@@ -58,6 +58,9 @@ a download is in [SECURITY.md](../../SECURITY.md#checking-a-download).
 **The iPhone app** is not on the releases page. The CI builds it without a secret, a second job signs it and
 sends it to TestFlight, and Apple signs what the user installs ([docs/ios.md](../ios.md)). Checksums and
 provenance of our own would have nothing to be compared with.
+
+**Looked at for release 0.36.0** on 28 December 2026: all 28 files in SHA256SUMS have the checksum GitHub shows, and
+GitHub has a build provenance for each of them; the Build and iOS runs of the tag are green. No file was downloaded this time.
 
 **Looked at for release 0.32.0** on 24 December 2026: for all 28 files in SHA256SUMS the checksum is the one GitHub
 shows, and each of them is named in one of the two provenance bundles; both bundles verified, with the Windows setup,
@@ -107,8 +110,8 @@ may fail unnoticed.
 
 1. **What the Android libraries pull in themselves** is neither in the SBOM nor in the audit: Gradle keeps no lock file
    here. Part II point 1 only asks for the top-level dependencies.
-2. **Data on the phone**: the system's backup can contain the garage. Either exclude it or say so on the
-   privacy page.
+2. **Data on the phone**: the system's backup can contain the garage. The privacy page and the security page say so;
+   the apps do not exclude it.
 3. **Repository settings** that only the owner can change: a protection rule for version tags, and the updater and
    Android keys in an environment limited to them, like the Apple key.
 4. If Caruspex is ever monetised: automatic security updates on by default, a non-automated contact, the
@@ -127,4 +130,5 @@ updater knows a second key that is kept offline ([incident.md](incident.md)), "D
 the garage page tells about a damaged file, and typed commands and imported lists can only read. With 0.33: the
 window tells about a damaged settings file, a single BMW unit on the K-line is cleared only when the last scan
 found it, only the same user can open the pipe of the J2534 bridge, and every window that leads to a public issue
-links to the private form for vulnerabilities.
+links to the private form for vulnerabilities. With 0.36: the Linux app no longer contains the D-Bus library with
+RUSTSEC-2026-0724.

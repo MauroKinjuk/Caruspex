@@ -20,7 +20,7 @@ Tudo fica no seu computador:
 | Valores ao vivo próprios | só se você importar uma lista | `custom_pids.csv`, `kept_values.json`, ao lado das configurações |
 | Relatórios do primeiro teste KKL | só quando guarda um | a pasta `test-reports` dentro da pasta das definições; o VIN e o número do imobilizador são encurtados, a menos que marque a caixa |
 
-Você pode apagar qualquer um desses arquivos a qualquer momento.
+Você pode apagar qualquer um desses arquivos a qualquer momento. No telemóvel, a cópia de segurança do sistema (Google, iCloud) pode conter uma cópia.
 
 ## O que é enviado
 
@@ -34,7 +34,7 @@ O Caruspex pede o Bluetooth para chegar a um adaptador Bluetooth LE e a rede loc
 
 ## Android
 
-Até ao Android 11, o sistema só deixa uma aplicação encontrar adaptadores Bluetooth LE com a permissão de localização. O Caruspex pede-a só por isso e nunca lê a sua localização. A partir do Android 12 pede em vez disso a permissão de Bluetooth, marcada como nunca usada para a localização.
+Até ao Android 11, o sistema só deixa uma aplicação encontrar adaptadores Bluetooth LE com a permissão de localização. O Caruspex pede-a só por isso e nunca lê a sua localização. A partir do Android 12 pede em vez disso a permissão de Bluetooth, marcada como nunca usada para a localização. Se um adaptador Bluetooth clássico recusar a ligação, o Caruspex verifica se a aplicação Torque está instalada, porque ela pode estar a ocupar o adaptador. Serve apenas para mostrar uma indicação no ecrã.
 
 ## Relatórios de problemas só a pedido
 
@@ -58,7 +58,7 @@ Gravações de carros reais ajudam a deixar o Caruspex melhor para mais carros. 
 
 - **Removido**: os últimos dígitos do VIN (em todo o arquivo), o nome da porta e o endereço Bluetooth ou de rede do adaptador, o horário.
 - **Nunca numa gravação**: sua localização e seus dados de usuário.
-- **Fica**: os pedidos e as respostas, o tipo de adaptador, o protocolo e a data.
+- **Fica**: os pedidos e as respostas, o tipo de adaptador, o protocolo e a data. As respostas podem conter números de série de unidades de controlo.
 
 O arquivo fica no seu computador até você mesmo salvar e anexar a uma issue no GitHub. Nada é enviado automaticamente.
 

@@ -20,7 +20,7 @@ Her şey bilgisayarınızda kalır:
 | Kendi canlı değerlerin | yalnızca bir liste içe aktarırsan | `custom_pids.csv`, `kept_values.json`, ayarların yanında |
 | İlk KKL testinin raporları | yalnızca bir rapor kaydettiğinizde | ayarlar klasöründeki `test-reports` klasörü; kutuyu işaretlemezseniz VIN ve immobilizer numarası kısaltılır |
 
-Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz.
+Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz. Telefonda sistemin yedeği (Google, iCloud) bir kopya içerebilir.
 
 ## Neler gönderilir
 
@@ -34,7 +34,7 @@ Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-
 
 ## Android
 
-Android 11'e kadar sistem, bir uygulamanın Bluetooth LE adaptörlerini yalnızca konum izniyle bulmasına izin verir. Caruspex bu izni yalnızca bu nedenle ister ve konumunuzu asla okumaz. Android 12'den itibaren bunun yerine, konum için asla kullanılmadığı belirtilen Bluetooth iznini ister.
+Android 11'e kadar sistem, bir uygulamanın Bluetooth LE adaptörlerini yalnızca konum izniyle bulmasına izin verir. Caruspex bu izni yalnızca bu nedenle ister ve konumunuzu asla okumaz. Android 12'den itibaren bunun yerine, konum için asla kullanılmadığı belirtilen Bluetooth iznini ister. Klasik Bluetooth kullanan bir adaptör bağlantıyı reddederse Caruspex, Torque uygulamasının yüklü olup olmadığına bakar, çünkü adaptörü o kullanıyor olabilir. Bu yalnızca ekrandaki bir ipucu içindir.
 
 ## Sorun raporları yalnızca istek üzerine
 
@@ -58,7 +58,7 @@ Gerçek araçlardan alınan kayıtlar Caruspex'i daha fazla araç için daha iyi
 
 - **Kaldırılanlar**: VIN'in son haneleri (dosyanın her yerinde), port adı ve adaptörün Bluetooth veya ağ adresi, günün saati.
 - **Bir kayıtta asla bulunmayanlar**: konumunuz ve kullanıcı verileriniz.
-- **Kalanlar**: istekler ve yanıtlar, adaptör türü, protokol ve tarih.
+- **Kalanlar**: istekler ve yanıtlar, adaptör türü, protokol ve tarih. Yanıtlar kontrol ünitelerinin seri numaralarını içerebilir.
 
 Dosya, siz kaydedip kendiniz bir GitHub kaydına (issue) ekleyene kadar bilgisayarınızda kalır. Hiçbir şey otomatik olarak yüklenmez.
 

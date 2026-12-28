@@ -20,7 +20,7 @@ Tutto resta sul tuo computer:
 | Valori in tempo reale propri | solo se importi un elenco | `custom_pids.csv`, `kept_values.json`, accanto alle impostazioni |
 | Rapporti del primo test KKL | solo quando ne salvi uno | la cartella `test-reports` nella cartella delle impostazioni; il VIN e il numero dell'immobilizzatore vengono accorciati, a meno che tu non spunti la casella |
 
-Puoi cancellare uno qualsiasi di questi file in qualsiasi momento.
+Puoi cancellare uno qualsiasi di questi file in qualsiasi momento. Sul telefono, il backup del sistema (Google, iCloud) può contenerne una copia.
 
 ## Cosa viene inviato
 
@@ -34,7 +34,7 @@ Caruspex chiede il Bluetooth per raggiungere un adattatore Bluetooth LE e la ret
 
 ## Android
 
-Fino ad Android 11 il sistema permette a un'app di trovare adattatori Bluetooth LE solo con il permesso di posizione. Caruspex lo chiede solo per questo e non legge mai la tua posizione. Da Android 12 chiede invece il permesso Bluetooth, dichiarato come mai usato per la posizione.
+Fino ad Android 11 il sistema permette a un'app di trovare adattatori Bluetooth LE solo con il permesso di posizione. Caruspex lo chiede solo per questo e non legge mai la tua posizione. Da Android 12 chiede invece il permesso Bluetooth, dichiarato come mai usato per la posizione. Se un adattatore Bluetooth classico rifiuta la connessione, Caruspex guarda se l'app Torque è installata, perché può tenere occupato l'adattatore. Serve solo per un suggerimento sullo schermo.
 
 ## Segnalazioni di problemi solo su richiesta
 
@@ -58,7 +58,7 @@ Le registrazioni di auto vere aiutano a rendere Caruspex migliore per più auto.
 
 - **Rimosso**: le ultime cifre del VIN (ovunque nel file), il nome della porta e l'indirizzo Bluetooth o di rete dell'adattatore, l'ora del giorno.
 - **Mai in una registrazione**: la tua posizione e i dati utente.
-- **Resta**: le richieste e le risposte, il tipo di adattatore, il protocollo e la data.
+- **Resta**: le richieste e le risposte, il tipo di adattatore, il protocollo e la data. Le risposte possono contenere numeri di serie delle centraline.
 
 Il file resta sul tuo computer finché non lo salvi e lo alleghi tu stesso a una segnalazione su GitHub. Niente viene caricato automaticamente.
 

@@ -20,7 +20,7 @@ Semuanya tetap di komputermu:
 | Nilai langsung milik sendiri | hanya kalau Anda mengimpor daftar | `custom_pids.csv`, `kept_values.json`, di sebelah pengaturan |
 | Laporan uji KKL pertama | hanya saat Anda menyimpannya | folder `test-reports` di folder pengaturan; VIN dan nomor imobilizer dipendekkan kecuali Anda mencentang kotaknya |
 
-Kamu bisa menghapus file-file ini kapan saja.
+Kamu bisa menghapus file-file ini kapan saja. Di ponsel, cadangan sistem (Google, iCloud) bisa berisi salinannya.
 
 ## Yang dikirim
 
@@ -34,7 +34,7 @@ Caruspex meminta izin Bluetooth untuk menjangkau adaptor Bluetooth LE dan izin j
 
 ## Android
 
-Hingga Android 11, sistem hanya membiarkan aplikasi menemukan adaptor Bluetooth LE dengan izin lokasi. Caruspex memintanya hanya karena alasan itu dan tidak pernah membaca lokasi Anda. Mulai Android 12, Caruspex meminta izin Bluetooth sebagai gantinya, yang dinyatakan tidak pernah dipakai untuk lokasi.
+Hingga Android 11, sistem hanya membiarkan aplikasi menemukan adaptor Bluetooth LE dengan izin lokasi. Caruspex memintanya hanya karena alasan itu dan tidak pernah membaca lokasi Anda. Mulai Android 12, Caruspex meminta izin Bluetooth sebagai gantinya, yang dinyatakan tidak pernah dipakai untuk lokasi. Jika adaptor Bluetooth klasik menolak koneksi, Caruspex melihat apakah aplikasi Torque terpasang, karena aplikasi itu mungkin sedang memakai adaptor. Ini hanya untuk petunjuk di layar.
 
 ## Laporan masalah hanya kalau kamu mau
 
@@ -58,7 +58,7 @@ Rekaman dari mobil sungguhan membantu membuat Caruspex lebih baik untuk lebih ba
 
 - **Dibuang**: digit terakhir VIN (di seluruh file), nama port dan alamat Bluetooth atau jaringan adaptor, serta jam perekaman.
 - **Tidak pernah ada di rekaman**: lokasimu dan data pengguna.
-- **Tetap**: permintaan dan jawaban, jenis adaptor, protokol, dan tanggal.
+- **Tetap**: permintaan dan jawaban, jenis adaptor, protokol, dan tanggal. Jawaban bisa berisi nomor seri unit kontrol.
 
 File tetap di komputermu sampai kamu sendiri menyimpannya dan melampirkannya ke issue GitHub. Tidak ada yang diunggah otomatis.
 

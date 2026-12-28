@@ -20,7 +20,7 @@ Tout reste sur votre ordinateur :
 | Valeurs en direct personnelles | seulement si vous importez une liste | `custom_pids.csv`, `kept_values.json`, à côté des réglages |
 | Rapports du premier test KKL | seulement quand vous en enregistrez un | le dossier `test-reports` dans le dossier des réglages ; le VIN et le numéro d'antidémarrage sont raccourcis, sauf si vous cochez la case |
 
-Vous pouvez supprimer n'importe lequel de ces fichiers à tout moment.
+Vous pouvez supprimer n'importe lequel de ces fichiers à tout moment. Sur le téléphone, la sauvegarde du système (Google, iCloud) peut en contenir une copie.
 
 ## Ce qui est envoyé
 
@@ -34,7 +34,7 @@ Caruspex demande le Bluetooth pour joindre un adaptateur Bluetooth LE et le rés
 
 ## Android
 
-Jusqu'à Android 11, le système ne laisse une application trouver des adaptateurs Bluetooth LE qu'avec l'autorisation de localisation. Caruspex la demande uniquement pour cela et ne lit jamais votre position. À partir d'Android 12, il demande à la place l'autorisation Bluetooth, déclarée comme jamais utilisée pour la localisation.
+Jusqu'à Android 11, le système ne laisse une application trouver des adaptateurs Bluetooth LE qu'avec l'autorisation de localisation. Caruspex la demande uniquement pour cela et ne lit jamais votre position. À partir d'Android 12, il demande à la place l'autorisation Bluetooth, déclarée comme jamais utilisée pour la localisation. Si un adaptateur Bluetooth classique refuse la connexion, Caruspex regarde si l'application Torque est installée, car elle peut occuper l'adaptateur. Cela sert uniquement à afficher une indication à l'écran.
 
 ## Rapports de problème seulement sur demande
 
@@ -58,7 +58,7 @@ Les enregistrements de vraies voitures aident à améliorer Caruspex pour plus d
 
 - **Retiré** : les derniers chiffres du VIN (partout dans le fichier), le nom du port et l'adresse Bluetooth ou réseau de l'adaptateur, l'heure.
 - **Jamais dans un enregistrement** : votre position et vos données d'utilisateur.
-- **Reste** : les requêtes et les réponses, le type d'adaptateur, le protocole et la date.
+- **Reste** : les requêtes et les réponses, le type d'adaptateur, le protocole et la date. Les réponses peuvent contenir des numéros de série de calculateurs.
 
 Le fichier reste sur votre ordinateur jusqu'à ce que vous l'enregistriez et le joigniez vous-même à un ticket GitHub. Rien n'est envoyé automatiquement.
 

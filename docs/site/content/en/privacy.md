@@ -20,7 +20,7 @@ Everything stays on your computer:
 | Your own live values | only when you import a list | `custom_pids.csv`, `kept_values.json`, next to the settings |
 | Test reports of the KKL first test | only when you save one | the `test-reports` folder in the settings folder; the VIN and the immobiliser number are shortened unless you tick the box |
 
-You can delete any of these files at any time.
+You can delete any of these files at any time. On a phone, the backup of the system (Google, iCloud) can contain a copy.
 
 ## What is sent
 
@@ -34,7 +34,7 @@ Caruspex asks for Bluetooth to reach a Bluetooth LE adapter, and for the local n
 
 ## Android
 
-Up to Android 11 the system lets an app find Bluetooth LE adapters only with the location permission. Caruspex asks for it for that reason alone and never reads your location. From Android 12 on it asks for the Bluetooth permission instead, marked as never used for location.
+Up to Android 11 the system lets an app find Bluetooth LE adapters only with the location permission. Caruspex asks for it for that reason alone and never reads your location. From Android 12 on it asks for the Bluetooth permission instead, marked as never used for location. If a classic Bluetooth adapter refuses the connection, Caruspex looks whether the app Torque is installed, because it may hold the adapter. This only serves a hint on the screen.
 
 ## Problem reports only on request
 
@@ -58,7 +58,7 @@ Recordings of real cars help to make Caruspex better for more cars. **Share reco
 
 - **Removed**: the last digits of the VIN (everywhere in the file), the port name and the Bluetooth or network address of the adapter, the time of day.
 - **Never in a recording**: your location and user data.
-- **Stays**: the requests and answers, the adapter type, the protocol and the date.
+- **Stays**: the requests and answers, the adapter type, the protocol and the date. The answers can contain serial numbers of control units.
 
 The file stays on your computer until you save it and attach it to a GitHub issue yourself. Nothing is uploaded automatically.
 
