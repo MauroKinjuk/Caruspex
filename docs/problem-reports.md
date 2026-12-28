@@ -8,7 +8,8 @@ switches the sending on.
 | Part | Where |
 |---|---|
 | What a report holds, and the only place that cleans it | `crates/caruspex-record/src/report.rs` |
-| The last exchanges with the car, in a small ring in memory | `Trace` there, filled in `app/src-tauri/src/problem.rs` |
+| What happened last, in a small ring in memory | `Trace` there (`report/trace.rs`), filled in `app/src-tauri/src/problem.rs` |
+| Pages, buttons and what "read everything" waits for | `app/src/state/steps.ts` |
 | Making, sending and listing reports | `app/src-tauri/src/problem.rs` |
 | What waits for the internet, and the numbers of sent reports | `app/src-tauri/src/problem/queue.rs` |
 | The request itself | `app/src-tauri/src/problem/send.rs`, on iOS `url_session.rs` |
@@ -57,6 +58,44 @@ Rules that must stay true:
   the form does not come along. The text is copied as well, and the window says so.
 - Wherever the way leads to a public issue (this window, a crash, sharing a recording) stands the link to the private
   page for security holes. An anonymous report has no such choice: nobody could ask back.
+
+## Reading a report
+
+A report is JSON with `"format": "caruspex-report"` and a `version`. Version 2 is the one described here; version 1 had
+only exchanges in `trace`, without times. New fields may come without a new number, so ignore what you do not know. A
+field that says nothing is left out.
+
+| Field | What it says |
+|---|---|
+| `running` | the job the program was at, and for how long. Empty when it was idle |
+| `waits` | what the interface waited for, for example "read all: car for 43 s" |
+| `recognised` | whether the car was recognised, and if not, how far that got |
+| `vin` | maker, model and year, the rest are asterisks |
+| `values`, `units` | how many values the car offers, how many control units answered |
+| `rawLog` | "off": the user turned the raw log off, so there are no exchanges |
+| `trace` | what happened, oldest first |
+
+Every line of `trace` begins with the seconds since the start of the program:
+
+```text
+12.40 = page: connect
+13.02 = pressed: Verbinden
+13.05 = connect (serial)
+13.31 > ATZ -> ELM327 v1.5
+14.90 > 01 00 -> SEARCHING... | UNABLE TO CONNECT
+15.00 # The car does not answer
+15.01 = connect (serial) done, 2.0 s
+```
+
+`=` is a step: a page, a button (with its German text from the code, whatever the language), a job of the worker and how
+long it took. `#` is a message of the program, `~` says that the lines before came again or that some are left out. The
+rest are exchanges. A button that shows a name of the user is only "a button with other text".
+
+Start with `running` and `waits`: when something hangs, they say where. Then look at the last `=` without a "done".
+
+The ring holds 300 lines or 32 KB. The first 60 lines of a connection stay besides, because they explain most of what goes
+wrong later. Live values ask the same again and again: up to 16 lines that come three times in a row take the room of one
+round.
 
 ## What it was in the end
 

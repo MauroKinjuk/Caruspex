@@ -19,8 +19,13 @@ use crate::json_writer::JsonWriter;
 
 /// The largest report, in bytes; the receiver takes no more.
 pub const REPORT_BYTES: usize = 64 * 1024;
-/// The format of [`ProblemReport::body`], for the receiver.
-pub const REPORT_VERSION: i32 = 1;
+/// The format of [`ProblemReport::body`], for whoever reads it. 2: `trace`
+/// has times, messages and steps ([`Trace::history`]), and `running`,
+/// `waits`, `recognised`, `vin`, `values`, `units` and `rawLog` are new.
+pub const REPORT_VERSION: i32 = 2;
+/// Lines of the trace from the start of a connection that stay when it gets
+/// too long.
+const TRACE_START: usize = 60;
 
 /// Characters of the short fields, of what the user wrote, of the error and
 /// of the details.
@@ -68,9 +73,22 @@ pub struct ProblemReport {
     pub model: String,
     /// 0 if not known.
     pub year: i32,
+    /// The VIN; only maker, model and year of it go into the report.
+    pub vin: String,
+    /// Whether the car was recognised, and why not: "no VIN", "3 models fit".
+    pub recognised: String,
+    /// What the program was doing: "read-details, 43.1 s".
+    pub running: String,
+    /// What the interface was waiting for: "read all: car, 43 s".
+    pub waits: String,
+    /// How many values the car offers and how many control units answered.
+    pub values: i32,
+    pub units: i32,
+    /// The exchanges are missing because the user turned the raw log off.
+    pub no_raw_log: bool,
     /// More lines, for example the call chain of a crash.
     pub details: String,
-    /// The last exchanges, from [`Trace::clean`].
+    /// What happened last, from [`Trace::history`].
     pub trace: Vec<String>,
     /// A mail address the user gave for an answer. The only field about a
     /// person, and only there when the user filled it in.
@@ -110,6 +128,16 @@ const TORN: usize = 400;
 fn without_torn_end(text: &str) -> &str {
     let end = text.char_indices().rev().nth(TORN - 1);
     &text[..end.map_or(0, |(at, _)| at)]
+}
+
+/// Maker, model and year of a VIN, or nothing if it is none.
+fn short_vin(vin: &str) -> String {
+    let vin = vin.trim().to_ascii_uppercase();
+    let whole = vin.len() == 17 && vin.bytes().all(|b| b.is_ascii_alphanumeric());
+    match whole {
+        true => format!("{}*******", &vin[..crate::mask::VIN_KEEP]),
+        false => String::new(),
+    }
 }
 
 /// A word the program made up itself: a page, a kind, a language.
@@ -174,6 +202,14 @@ impl ProblemReport {
             ("protocol", clean(&self.protocol, SHORT)),
             ("brand", clean(&self.brand, SHORT)),
             ("model", clean(&self.model, SHORT)),
+            ("vin", short_vin(&self.vin)),
+            ("recognised", clean(&self.recognised, SHORT)),
+            ("running", clean(&self.running, SHORT)),
+            ("waits", clean(&self.waits, 2 * SHORT)),
+            (
+                "rawLog",
+                if self.no_raw_log { "off" } else { "" }.to_string(),
+            ),
         ];
         let write = |details: &[String], trace: &[String]| {
             let mut json = JsonWriter::new();
@@ -187,6 +223,11 @@ impl ProblemReport {
             }
             if (1900..2100).contains(&self.year) {
                 json.field("year", &self.year);
+            }
+            for (key, count) in [("values", self.values), ("units", self.units)] {
+                if count > 0 {
+                    json.field(key, &count);
+                }
             }
             let contact = mail(&self.contact);
             if !contact.is_empty() {
@@ -204,16 +245,29 @@ impl ProblemReport {
             json.end_object();
             json.text()
         };
-        // The oldest exchanges go first when it is too much, then the end of
-        // the details. The other fields are far below the limit.
-        let (mut details, mut trace) = (details.as_slice(), self.trace.as_slice());
+        // When it is too much, lines behind the start of the trace go first,
+        // then the end of the details. The other fields are far below the
+        // limit.
+        let mut details = details.as_slice();
+        let mut trace = self.trace.clone();
+        let mut left_out = 0;
         loop {
-            let body = write(details, trace);
+            let body = write(details, &trace);
             if body.len() <= REPORT_BYTES {
                 return body;
             }
             if !trace.is_empty() {
-                trace = &trace[(trace.len() / 8).max(1)..];
+                let from = if trace.len() > 2 * TRACE_START {
+                    TRACE_START
+                } else {
+                    0
+                };
+                let gap = usize::from(left_out > 0 && from > 0);
+                let more = (trace.len() / 8).max(1);
+                left_out += more;
+                let to = (from + gap + more).min(trace.len());
+                let sign = (from > 0).then(|| format!("~ {left_out} lines left out"));
+                trace.splice(from..to, sign);
             } else {
                 details = &details[..details.len() * 7 / 8];
             }

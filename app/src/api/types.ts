@@ -1578,6 +1578,12 @@ export interface ProblemInput {
   model: string;
   year: number;
   vin: string;
+  // Whether the car was recognised and what a page waits for, in English.
+  recognised: string;
+  waits: string;
+  // How many values the car offers and how many control units answered.
+  values: number;
+  units: number;
 }
 
 export interface ProblemReports {

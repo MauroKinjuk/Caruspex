@@ -7,6 +7,7 @@ import { language, translator } from "../i18n";
 import { onApp, createStore } from "../lib/store";
 import { navStore } from "../shell/nav";
 import { session, settingsStore, type SessionState } from "./session";
+import { recognised, waits } from "./steps";
 
 const tr = translator("caruspex::Problem");
 
@@ -97,6 +98,10 @@ export function problemInput(problem: Problem, words: string, contact: string): 
     model: car?.known ? car.title : "",
     year: car?.known ? car.year : 0,
     vin: s.vin,
+    recognised: now.connected || s === before ? recognised(s) : "",
+    waits: waits(),
+    values: now.supportedPids.length,
+    units: now.udsEcus.length,
   };
 }
 

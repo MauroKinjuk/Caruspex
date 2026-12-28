@@ -183,9 +183,21 @@ function pick(entry: Entry | undefined, de: string, n: number | null): string {
   return entry[Math.min(i, entry.length - 1)] ?? de;
 }
 
+// The texts without anything filled in that were shown so far, with their
+// German source: a report names a pressed button by it, in every language
+// and never by a name of the user. Both strings are there already.
+const shown = new Map<string, string>();
+
+export function shownText(text: string): string | undefined {
+  return shown.get(text);
+}
+
 // A text, with %1 ... %9 filled from args.
 export function t(context: string, de: string, ...args: unknown[]): string {
-  return applyArgs(pick(lookup(context, de), de, null), args);
+  const text = pick(lookup(context, de), de, null);
+  if (args.length > 0) return applyArgs(text, args);
+  if (!shown.has(text)) shown.set(text, de);
+  return text;
 }
 
 // German has no catalog with plural forms, its source text carries both:

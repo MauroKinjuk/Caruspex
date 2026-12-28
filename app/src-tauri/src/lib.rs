@@ -148,6 +148,10 @@ impl Sink for TauriSink {
         let _ = self.app.emit(event, payload);
     }
 
+    fn work(&self, name: &'static str, begins: bool) {
+        self.problems.on_work(name, begins);
+    }
+
     fn live(&self, row: &LiveRow) {
         if let Ok(mut trip) = self.trip.lock() {
             trip.feed(row);
@@ -538,6 +542,7 @@ pub fn run() {
             commands::crash_report_done,
             problem::problem_draft,
             problem::log_to_copy,
+            problem::note_step,
             problem::problem_send,
             problem::problem_retry,
             problem::problem_reports,
