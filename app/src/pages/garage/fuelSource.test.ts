@@ -52,7 +52,7 @@ describe("garage fuelSource", () => {
 
     startFuelSearch(id);
     applyFuelSearch(id, { kind: "notConnected" });
-    expect(garageStore.get().fuelSearch[id]).toBeUndefined();
+    expect(garageStore.get().fuelSearch[id]).toEqual({ searching: false, outcome: { kind: "notConnected" } });
 
     startFuelSearch(id);
     failFuelSearch(id);
