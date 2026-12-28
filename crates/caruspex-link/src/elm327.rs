@@ -936,6 +936,8 @@ pub struct Elm327 {
     count_hint_misses: u8,
     /// Answer frames per request, learned from plain requests.
     answer_counts: Vec<AnswerCount>,
+    /// See [`Elm327::tried_pids`].
+    tried_pids: Vec<i32>,
     /// Raised by another thread to end the exchange in flight
     /// ([`Elm327::set_interrupt`]).
     interrupt: Option<Arc<AtomicBool>>,
@@ -1042,6 +1044,7 @@ impl Elm327 {
             count_hint_enabled: true,
             count_hint_misses: 0,
             answer_counts: Vec::new(),
+            tried_pids: Vec::new(),
             interrupt: None,
             hold: None,
             silent: false,
@@ -1066,6 +1069,17 @@ impl Elm327 {
     /// through, so whatever was set up for the work is put back as usual.
     pub fn set_hold(&mut self, flag: Option<Arc<AtomicBool>>) {
         self.hold = flag;
+    }
+
+    /// The PIDs that answered when they were tried, for a car whose own list
+    /// is empty. Kept for this connection, so they are tried only once; empty
+    /// when nothing was tried or nothing answered.
+    pub fn tried_pids(&self) -> &[i32] {
+        &self.tried_pids
+    }
+
+    pub fn set_tried_pids(&mut self, pids: Vec<i32>) {
+        self.tried_pids = pids;
     }
 
     /// Whether the flag of [`Elm327::set_interrupt`] is up.
@@ -2325,6 +2339,7 @@ impl Elm327 {
         self.without_obd = false;
         self.count_hint_misses = 0;
         self.answer_counts.clear();
+        self.tried_pids.clear();
         self.trace = ConnectTrace::default();
         // What the adapter was told before is not known until its reset.
         self.frames = Frames::Unclear;

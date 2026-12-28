@@ -354,7 +354,9 @@ fn readiness(on: &mut Reading) -> Result<Value, String> {
         "diesel": status.compression_ignition,
         "tests": tests,
         "incomplete": open,
-        "note": if open == 0 { "" } else {
+        "note": if tests.is_empty() {
+            "The control unit reports no readiness tests. That does not mean that the car is ready for an emissions test."
+        } else if open == 0 { "" } else {
             "Incomplete tests are no defect. The car finishes them while driving; after clearing codes or a flat battery they start again."
         },
     }))
