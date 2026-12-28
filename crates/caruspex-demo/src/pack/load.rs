@@ -337,6 +337,9 @@ fn parse_protocol_value(v: &Value, path: &str, p: &mut Problems) -> Option<Proto
 
 /// A seed written as an unsigned 64-bit number.
 fn parse_seed(v: &Value, path: &str, p: &mut Problems) -> Option<SeedChoice> {
+    if matches!(v, Value::String(s) if s == "random") {
+        return Some(SeedChoice::Random);
+    }
     if let Some(u) = v.as_u64()
         && v.is_number()
     {
@@ -345,7 +348,7 @@ fn parse_seed(v: &Value, path: &str, p: &mut Problems) -> Option<SeedChoice> {
     p.repairable(
         path,
         format!(
-            "seed must be an unsigned 64-bit integer, found {}",
+            "seed must be an unsigned 64-bit integer or \"random\", found {}",
             match v {
                 Value::Number(n) => n.to_string(),
                 other => kind(other).to_string(),
@@ -354,6 +357,22 @@ fn parse_seed(v: &Value, path: &str, p: &mut Problems) -> Option<SeedChoice> {
         "use the default seed",
     );
     None
+}
+
+fn parse_collision(v: &Value, path: &str, p: &mut Problems) -> Option<Collision> {
+    match v.as_str() {
+        Some("data_error") => Some(Collision::DataError),
+        Some("garbled") => Some(Collision::Garbled),
+        Some("duplicate") => Some(Collision::Duplicate),
+        _ => {
+            p.repairable(
+                path,
+                "collision must be \"data_error\", \"garbled\" or \"duplicate\"",
+                "ignore collision",
+            );
+            None
+        }
+    }
 }
 
 /// An optional seed field of a noise or slosh object.
@@ -367,7 +386,18 @@ fn opt_seed(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<u6
         );
         return None;
     }
-    parse_seed(v, &format!("{path}.seed"), p).map(|SeedChoice::Fixed(n)| n)
+    match parse_seed(v, &format!("{path}.seed"), p) {
+        Some(SeedChoice::Fixed(n)) => Some(n),
+        Some(SeedChoice::Random) => {
+            p.repairable(
+                &format!("{path}.seed"),
+                "signal seed must be an unsigned 64-bit integer, not \"random\"",
+                "use the default seed",
+            );
+            None
+        }
+        None => None,
+    }
 }
 
 fn parse_encode(text: &str, path: &str, p: &mut Problems) -> Encode {
@@ -1354,6 +1384,7 @@ fn parse_unit_inner(
             "mode01",
             "requests",
             "dtcs",
+            "collision",
         ],
         path,
         p,
@@ -1504,6 +1535,9 @@ fn parse_unit_inner(
         }
     }
 
+    let collision = map
+        .get("collision")
+        .and_then(|c| parse_collision(c, &format!("{path}.collision"), p));
     Some(Unit {
         name,
         request_header,
@@ -1512,6 +1546,7 @@ fn parse_unit_inner(
         mode01,
         requests,
         dtcs,
+        collision,
     })
 }
 
@@ -1523,7 +1558,7 @@ fn parse_request(
     p: &mut Problems,
 ) -> Option<RequestRule> {
     let rm = object(item, rw, p)?;
-    known_keys(rm, &["request", "header", "reply"], rw, p);
+    known_keys(rm, &["request", "header", "reply", "collision"], rw, p);
     let request_text = req_string(rm, "request", rw, p)?;
     let request = hex_bytes(&request_text, &format!("{rw}.request"), p)?;
     let header = match rm.get("header") {
@@ -1549,10 +1584,14 @@ fn parse_request(
         &format!("{rw}.reply"),
         p,
     )?;
+    let collision = rm
+        .get("collision")
+        .and_then(|c| parse_collision(c, &format!("{rw}.collision"), p));
     Some(RequestRule {
         request,
         header,
         reply,
+        collision,
     })
 }
 
@@ -1609,6 +1648,12 @@ const BUILTINS: &[&str] = &[
 const EVENT_KEYS: &[&str] = &[
     "at_s",
     "at_request",
+    "chance_per_request",
+    "rate_per_minute",
+    "cooldown_s",
+    "max_times",
+    "after_s",
+    "before_s",
     "disconnect",
     "cable_off",
     "dtc",
@@ -1702,17 +1747,135 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
             }
         }
     }
+    if let Some(v) = map.get("chance_per_request") {
+        let cpath = format!("{path}.chance_per_request");
+        match number(v, &cpath, p) {
+            Some(prob) if !(0.0..=1.0).contains(&prob) => {
+                p.repairable(
+                    &cpath,
+                    format!("chance_per_request must be between 0 and 1, found {prob}"),
+                    "clamp chance_per_request to 0..1",
+                );
+                triggers.push(Trigger::ChancePerRequest(prob.clamp(0.0, 1.0)));
+            }
+            Some(prob) => triggers.push(Trigger::ChancePerRequest(prob)),
+            None => {
+                p.soften_last("drop the event");
+                return None;
+            }
+        }
+    }
+    if let Some(v) = map.get("rate_per_minute") {
+        let rpath = format!("{path}.rate_per_minute");
+        match number(v, &rpath, p) {
+            Some(rate) if rate < 0.0 => {
+                p.repairable(
+                    &rpath,
+                    format!("rate_per_minute must not be negative, found {rate}"),
+                    "use 0",
+                );
+                triggers.push(Trigger::RatePerMinute(0.0));
+            }
+            Some(rate) => triggers.push(Trigger::RatePerMinute(rate)),
+            None => {
+                p.soften_last("drop the event");
+                return None;
+            }
+        }
+    }
     if triggers.len() != 1 {
         p.fatal(
             path,
             format!(
-                "an event needs exactly one trigger (at_s or at_request), found {}",
+                "an event needs exactly one trigger (at_s, at_request, chance_per_request or rate_per_minute), found {}",
                 triggers.len()
             ),
         );
         return None;
     }
     let trigger = triggers.remove(0);
+    let probabilistic = matches!(
+        trigger,
+        Trigger::ChancePerRequest(_) | Trigger::RatePerMinute(_)
+    );
+    let has_limits = ["cooldown_s", "max_times", "after_s", "before_s"]
+        .iter()
+        .any(|k| map.contains_key(*k));
+    let (cooldown_s, max_times, after_s, before_s) = if has_limits && !probabilistic {
+        p.repairable(
+            path,
+            "cooldown_s, max_times, after_s and before_s are only for probabilistic triggers",
+            "ignore the limits",
+        );
+        (0.0, None, f64::NEG_INFINITY, f64::INFINITY)
+    } else {
+        let cooldown_s = match map.get("cooldown_s") {
+            None => 0.0,
+            Some(v) => match number(v, &format!("{path}.cooldown_s"), p) {
+                Some(c) if c < 0.0 => {
+                    p.repairable(
+                        &format!("{path}.cooldown_s"),
+                        format!("cooldown_s must not be negative, found {c}"),
+                        "use 0",
+                    );
+                    0.0
+                }
+                Some(c) => c,
+                None => {
+                    p.soften_last("use 0");
+                    0.0
+                }
+            },
+        };
+        let max_times = match map.get("max_times") {
+            None => None,
+            Some(v) => match number(v, &format!("{path}.max_times"), p) {
+                Some(n) if n >= 1.0 && n.fract() == 0.0 && n <= u32::MAX as f64 => Some(n as u32),
+                Some(n) => {
+                    p.repairable(
+                        &format!("{path}.max_times"),
+                        format!("max_times must be a positive integer, found {n}"),
+                        "ignore max_times",
+                    );
+                    None
+                }
+                None => {
+                    p.soften_last("ignore max_times");
+                    None
+                }
+            },
+        };
+        let mut after_s = match map.get("after_s") {
+            None => f64::NEG_INFINITY,
+            Some(v) => match number(v, &format!("{path}.after_s"), p) {
+                Some(a) => a,
+                None => {
+                    p.soften_last("ignore after_s");
+                    f64::NEG_INFINITY
+                }
+            },
+        };
+        let mut before_s = match map.get("before_s") {
+            None => f64::INFINITY,
+            Some(v) => match number(v, &format!("{path}.before_s"), p) {
+                Some(b) => b,
+                None => {
+                    p.soften_last("ignore before_s");
+                    f64::INFINITY
+                }
+            },
+        };
+        if before_s <= after_s {
+            p.repairable(
+                path,
+                format!("before_s ({before_s}) must be after after_s ({after_s})"),
+                "ignore the time window",
+            );
+            after_s = f64::NEG_INFINITY;
+            before_s = f64::INFINITY;
+        }
+        (cooldown_s, max_times, after_s, before_s)
+    };
 
     let actions: Vec<&str> = EVENT_ACTIONS
         .iter()
@@ -1828,7 +1991,14 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
             Action::RawLine(line.to_string())
         }
     };
-    Some(Event { trigger, action })
+    Some(Event {
+        trigger,
+        action,
+        cooldown_s,
+        max_times,
+        after_s,
+        before_s,
+    })
 }
 
 /// A boolean that is written directly, not as a field.

@@ -79,6 +79,36 @@ impl Trace {
 
 const HIDDEN_LINE: &str = "[line hidden]";
 
+/// The log as the window shows it. What is on screen gets selected, copied
+/// and posted, so every line is cleaned on its way there: exchanges like
+/// those of a report, everything else with [`clean_text`]. The names of
+/// adapters stay, the user has to see which one is meant.
+#[derive(Debug, Default)]
+pub struct LogView {
+    asked: Option<Request>,
+    home: String,
+}
+
+impl LogView {
+    pub fn new(home: String) -> Self {
+        Self { asked: None, home }
+    }
+
+    /// The next line of the log, fit to be shown.
+    pub fn line(&mut self, line: &str) -> String {
+        match clean_line(line, &mut self.asked) {
+            Some(exchange) => format!("  {exchange}"),
+            None => clean_text(
+                line,
+                &Known {
+                    home: &self.home,
+                    ..Known::default()
+                },
+            ),
+        }
+    }
+}
+
 /// The kinds of lines the drivers write (elm327.rs, elm_can.rs, kwp1281.rs,
 /// kwp2000.rs, vag_tp20.rs, bmw_kline.rs, tp20.rs).
 enum Line<'a> {
@@ -228,6 +258,7 @@ fn spaced(bytes: &[u8]) -> String {
 /// The PID of the mileage in mode 01.
 const ODOMETER: u8 = 0xA6;
 
+#[derive(Debug)]
 struct Request {
     service: u8,
     /// What follows the service, as far as it only names what is asked for.

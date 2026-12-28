@@ -373,9 +373,11 @@ pub(crate) fn open_config_location(app: AppHandle, state: State<'_, AppState>) -
 /// A log line of the interface itself into the log file. The worker's lines
 /// (log_line) are written on their way out, so the interface only sends the
 /// ones it makes; in Qt all of them went through MainWindow::appendLog.
+/// Returns the line as the window shows it.
 #[tauri::command]
-pub(crate) fn write_log(state: State<'_, AppState>, line: String) {
+pub(crate) fn write_log(state: State<'_, AppState>, line: String) -> String {
     crate::write_log_line(&state.log_file, &line);
+    state.problems.for_window(&line)
 }
 
 /// Opens, switches or closes the log file (MainWindow::applySettings).
@@ -410,6 +412,7 @@ pub(crate) fn open_log_file(app: &AppHandle, values: &AppSettings) {
                     ),
                     &[&values.log_path],
                 );
+                let line = state.problems.for_window(&line);
                 let _ = app.emit("log_line", json!({ "line": line }));
             }
         }
