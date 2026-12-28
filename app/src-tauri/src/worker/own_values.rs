@@ -79,12 +79,12 @@ impl StandIn {
 impl Worker {
     pub(super) fn set_own_values(&mut self, mut own: OwnValues) {
         for s in &mut own.stand_ins {
-            if s.key == 0 && !s.pack.is_empty() {
-                if let Some(key) =
+            if s.key == 0
+                && !s.pack.is_empty()
+                && let Some(key) =
                     caruspex_record::resolve_fuel_key(&s.pack, &s.header, &s.request, &s.name)
-                {
-                    s.key = key;
-                }
+            {
+                s.key = key;
             }
         }
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
