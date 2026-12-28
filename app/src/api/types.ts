@@ -793,14 +793,14 @@ export type FuelSearchOutcome =
   | {
       kind: "selected";
       hit: GarageFuelSource;
-      companion?: GarageFuelSource | null;
       enabled: boolean;
       needsConfirmation: boolean;
     }
   | { kind: "choose"; choices: GarageFuelSource[] }
   | { kind: "offerFamily" }
   | { kind: "noneFound" }
-  | { kind: "needModel" };
+  | { kind: "needModel" }
+  | { kind: "notConnected" };
 
 export interface FuelSourceDetectedEvent {
   carId: string;

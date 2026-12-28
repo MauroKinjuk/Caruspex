@@ -126,3 +126,42 @@ fn unknown_brand_or_year_is_not_probed() {
     assert!(car_known("Ford", 1999, 0, 0));
     assert!(car_known("Ford", 0, 1992, 2014));
 }
+
+#[test]
+fn unitless_fuel_values_are_left_out_of_the_search() {
+    for (brand, model, year) in [
+        ("BMW", "3 Series", 2015),
+        ("BMW", "5 Series", 2015),
+        ("Volkswagen", "Golf", 2015),
+        ("Ford", "E-Series", 1999),
+    ] {
+        let exact = exact_fuel_candidates(brand, model, year, year, year, '6');
+        assert!(
+            exact.iter().all(|h| !h.unit.is_empty()),
+            "{brand} {model} exact had unitless hit: {exact:?}"
+        );
+        let family = family_fuel_candidates(brand, model, year, year, year, '6');
+        assert!(
+            family.iter().all(|h| !h.unit.is_empty()),
+            "{brand} {model} family had unitless hit: {family:?}"
+        );
+    }
+}
+
+#[test]
+fn identical_signals_across_packs_are_deduplicated() {
+    let malibu = exact_fuel_candidates("Chevrolet", "Malibu", 2010, 2010, 2010, '6');
+    let golf = exact_fuel_candidates("Volkswagen", "Golf", 2015, 2015, 2015, '6');
+    let a4 = exact_fuel_candidates("Audi", "A4", 2007, 2007, 2007, '6');
+    assert!(
+        malibu.len() <= 5,
+        "malibu had too many duplicates: {}",
+        malibu.len()
+    );
+    assert!(
+        golf.len() <= 25,
+        "golf had too many duplicates: {}",
+        golf.len()
+    );
+    assert!(a4.len() <= 25, "a4 had too many duplicates: {}", a4.len());
+}

@@ -81,7 +81,7 @@ export function fuelStandIn(
   if (unit === "l" || unit === "gal") {
     if (!tankLitres || tankLitres <= 0) return undefined;
     factor = unit === "l" ? 100 / tankLitres : 100 / (tankLitres / 3.785411784);
-  } else if (unit !== "%" && unit !== "") {
+  } else if (unit !== "%") {
     return undefined;
   }
   return { pid: 0x2f, key: fuel.key, always: true, factor, offset: 0 };

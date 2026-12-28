@@ -66,10 +66,6 @@ impl FuelHit {
         self.unit == "%"
     }
 
-    fn volume(&self) -> bool {
-        matches!(self.unit.as_str(), "l" | "L" | "gal")
-    }
-
     fn same_signal(&self, other: &Self) -> bool {
         self.header.eq_ignore_ascii_case(&other.header)
             && self.request.eq_ignore_ascii_case(&other.request)
@@ -85,7 +81,6 @@ pub enum FuelSearch {
     /// that comes from other models.
     Selected {
         hit: Box<FuelHit>,
-        companion: Option<Box<FuelHit>>,
         enabled: bool,
         needs_confirmation: bool,
     },
@@ -98,6 +93,8 @@ pub enum FuelSearch {
     NoneFound,
     /// Brand or year is unknown: ask the owner to pick the car.
     NeedModel,
+    /// No car is connected or the bus cannot be asked.
+    NotConnected,
 }
 
 /// Whether `header` can be sent on the open ELM327 protocol.
@@ -156,11 +153,7 @@ fn fuel_name(name: &str) -> bool {
 }
 
 fn usable_unit(pid: &CustomPid) -> bool {
-    match pid.unit.as_str() {
-        "%" | "l" | "L" | "gal" => true,
-        "" => pid.name.to_ascii_lowercase().contains("tank level"),
-        _ => false,
-    }
+    matches!(pid.unit.as_str(), "%" | "l" | "L" | "gal")
 }
 
 fn unconfirmed(pid: &CustomPid) -> bool {
@@ -217,13 +210,17 @@ fn same_family(brand: &str, other: &str) -> bool {
     }
 }
 
-fn push_unique(out: &mut Vec<FuelHit>, hit: FuelHit) {
-    if !out
-        .iter()
-        .any(|h| h.same_signal(&hit) && h.pack == hit.pack)
+fn push_unique(out: &mut Vec<(FuelHit, String)>, hit: FuelHit, equation: &str) {
+    if let Some(slot) = out
+        .iter_mut()
+        .find(|(h, eq)| h.same_signal(&hit) && eq == equation)
     {
-        out.push(hit);
+        if slot.0.unconfirmed && !hit.unconfirmed {
+            slot.0 = hit;
+        }
+        return;
     }
+    out.push((hit, equation.to_string()));
 }
 
 /// Fuel values of the packs of exactly this model, for the given years.
@@ -246,7 +243,7 @@ pub fn exact_fuel_candidates(
             let source = pack.source();
             for pid in obdb_pack_pids(&pack.id) {
                 if keep_pid(&pid, protocol, &alarm) {
-                    push_unique(&mut out, hit_of(&pid, source.clone(), false));
+                    push_unique(&mut out, hit_of(&pid, source.clone(), false), &pid.equation);
                 }
             }
         }
@@ -273,12 +270,12 @@ pub fn exact_fuel_candidates(
                     } else {
                         pid.source.clone()
                     };
-                    push_unique(&mut out, hit_of(&pid, source, false));
+                    push_unique(&mut out, hit_of(&pid, source, false), &pid.equation);
                 }
             }
         }
     }
-    out
+    out.into_iter().map(|(h, _)| h).collect()
 }
 
 /// Fuel values of other models of the same maker family, overlapping years.
@@ -311,7 +308,7 @@ pub fn family_fuel_candidates(
         let source = pack.source();
         for pid in obdb_pack_pids(&pack.id) {
             if keep_pid(&pid, protocol, &alarm) {
-                push_unique(&mut out, hit_of(&pid, source.clone(), true));
+                push_unique(&mut out, hit_of(&pid, source.clone(), true), &pid.equation);
             }
         }
     }
@@ -351,14 +348,11 @@ pub fn family_fuel_candidates(
                 } else {
                     pid.source.clone()
                 };
-                push_unique(&mut out, hit_of(&pid, source, true));
+                push_unique(&mut out, hit_of(&pid, source, true), &pid.equation);
             }
         }
     }
-    // Drop a family signal that is the same request as an exact-model signal
-    // only when we want other models; same command from another pack is still
-    // a suggestion if this model did not answer it. Keep them.
-    out
+    out.into_iter().map(|(h, _)| h).collect()
 }
 
 fn plausible(hit: &FuelHit) -> bool {
@@ -386,15 +380,21 @@ pub fn decide_fuel_answers(
         };
     }
     let percents: Vec<FuelHit> = usable.iter().filter(|h| h.percent()).cloned().collect();
-    let volumes: Vec<FuelHit> = usable.iter().filter(|h| h.volume()).cloned().collect();
     let chosen_pool = if !percents.is_empty() {
         percents
     } else {
-        usable.clone()
+        usable
     };
     let mut distinct: Vec<FuelHit> = Vec::new();
     for hit in &chosen_pool {
-        if !distinct.iter().any(|d| d.same_signal(hit)) {
+        let same = distinct.iter().any(|d| {
+            d.same_signal(hit)
+                && match (d.reading, hit.reading) {
+                    (Some(a), Some(b)) => (a - b).abs() < 0.05,
+                    _ => true,
+                }
+        });
+        if !same {
             distinct.push(hit.clone());
         }
     }
@@ -402,25 +402,9 @@ pub fn decide_fuel_answers(
         return FuelSearch::Choose { choices: distinct };
     }
     let hit = distinct.remove(0);
-    let companion = if hit.percent() {
-        let mut vols: Vec<FuelHit> = Vec::new();
-        for v in volumes {
-            if !vols.iter().any(|d| d.same_signal(&v)) {
-                vols.push(v);
-            }
-        }
-        if vols.len() == 1 {
-            Some(vols.remove(0))
-        } else {
-            None
-        }
-    } else {
-        None
-    };
     let needs_confirmation = other_models || hit.other_models;
     FuelSearch::Selected {
         hit: Box::new(hit),
-        companion: companion.map(Box::new),
         enabled: !needs_confirmation,
         needs_confirmation,
     }

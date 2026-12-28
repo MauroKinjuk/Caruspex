@@ -4,7 +4,7 @@ import type { GarageFuelSource } from "../../api";
 vi.mock("../../api", () => ({ call: vi.fn(() => Promise.resolve()) }));
 
 const { createManualCar, findCar, garageStore, importGarage, serialiseGarage } = await import("../../state/garage");
-const { applyFuelSearch, chooseFuelHit, confirmFuelSource, setFuelSource, setFuelSourceEnabled } = await import("../../state/fuelSourceState");
+const { applyFuelSearch, chooseFuelHit, confirmFuelSource, fuelStandIn, setFuelSource, setFuelSourceEnabled } = await import("../../state/fuelSourceState");
 
 const E350: GarageFuelSource = {
   pack: "ford-e-series-1999-pwm",
@@ -54,5 +54,12 @@ describe("garage fuelSource", () => {
     expect(importGarage(backup)).toBe(1);
     expect(findCar(id)?.fuelSource?.request).toBe("2216C1");
     expect(findCar(id)?.fuelSource?.header).toBe("C410F1");
+  });
+
+  it("rejects unitless fuel sources in fuelStandIn", () => {
+    expect(fuelStandIn({ ...E350, unit: "" }, 60)).toBeUndefined();
+    expect(fuelStandIn({ ...E350, unit: "%" }, undefined)?.factor).toBe(1);
+    expect(fuelStandIn({ ...E350, unit: "l" }, 50)?.factor).toBe(2);
+    expect(fuelStandIn({ ...E350, unit: "l" }, undefined)).toBeUndefined();
   });
 });

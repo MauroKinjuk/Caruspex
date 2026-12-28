@@ -34,13 +34,11 @@ fn search_json(search: &FuelSearch) -> serde_json::Value {
     match search {
         FuelSearch::Selected {
             hit,
-            companion,
             enabled,
             needs_confirmation,
         } => json!({
             "kind": "selected",
             "hit": hit_json(hit),
-            "companion": companion.as_deref().map(hit_json),
             "enabled": enabled,
             "needsConfirmation": needs_confirmation,
         }),
@@ -51,6 +49,7 @@ fn search_json(search: &FuelSearch) -> serde_json::Value {
         FuelSearch::OfferFamily => json!({ "kind": "offerFamily" }),
         FuelSearch::NoneFound => json!({ "kind": "noneFound" }),
         FuelSearch::NeedModel => json!({ "kind": "needModel" }),
+        FuelSearch::NotConnected => json!({ "kind": "notConnected" }),
     }
 }
 
@@ -99,7 +98,7 @@ impl Worker {
             || self.elm.without_obd()
             || self.elm.listen_only()
         {
-            return FuelSearch::NoneFound;
+            return FuelSearch::NotConnected;
         }
         if !family {
             let standard = Obd2::new(&mut self.elm)
@@ -109,7 +108,6 @@ impl Worker {
             if let Some(value) = standard {
                 return FuelSearch::Selected {
                     hit: Box::new(FuelHit::standard_012f(Some(value))),
-                    companion: None,
                     enabled: true,
                     needs_confirmation: false,
                 };
@@ -129,20 +127,21 @@ impl Worker {
         if candidates.is_empty() {
             return decide_fuel_answers(&[], family, family_available);
         }
-        let mut answered = Vec::new();
-        {
+        let pairs: Vec<(FuelHit, caruspex_record::CustomPid)> = candidates
+            .into_iter()
+            .filter_map(|candidate| pid_for(&candidate).map(|pid| (candidate, pid)))
+            .collect();
+        let pids: Vec<caruspex_record::CustomPid> =
+            pairs.iter().map(|(_, pid)| pid.clone()).collect();
+        let readings = {
             let mut reader = CustomPidReader::new(&mut self.elm);
-            for candidate in candidates {
-                let Some(pid) = pid_for(&candidate) else {
-                    continue;
-                };
-                if let Ok(value) = reader.read(&pid)
-                    && value.value.is_finite()
-                {
-                    let mut hit = candidate;
-                    hit.reading = Some(value.value);
-                    answered.push(hit);
-                }
+            reader.read_all(&pids)
+        };
+        let mut answered = Vec::new();
+        for ((mut hit, _), reading) in pairs.into_iter().zip(readings) {
+            if reading.ok && reading.value.value.is_finite() {
+                hit.reading = Some(reading.value.value);
+                answered.push(hit);
             }
         }
         decide_fuel_answers(&answered, family, family_available)
