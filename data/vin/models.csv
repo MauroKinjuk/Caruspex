@@ -17,7 +17,7 @@
 # Ajoneuvojen avoin data by Traficom (both CC BY 4.0), the vehicle register of
 # Ukraine (Ministry of Internal Affairs,
 # data.gov.ua, CC BY) and that of Spain (Origen de los datos: Dirección General
-# de Tráfico, MATRABA, CC BY 4.0); for Renaults from South America the
+# de Tráfico, MATRABA, CC BY 4.0); for cars from South America the
 # "permisos de circulación" of the municipality of Pudahuel, Chile
 # (datos.gob.cl, CC BY). Nothing was tested on a car.
 wmi;at;codes;brand;model;generation;from;to;flags
@@ -1326,8 +1326,8 @@ W06;4;VR;Cadillac;Catera;I;;;
 3GN;4;EC;Chevrolet;Avalanche;;2004;;
 3GN;4;FK;Chevrolet;Avalanche;;2008;;
 KL1;4;S?69 S???[DW];Chevrolet;Aveo;T250;;;1
-KL1;4;T6 TD TG TJ TV;Chevrolet;Aveo;T250;2006;;
-KL1;4;T6 TD TG TJ TV;Chevrolet;Kalos;T200;;2005;
+KL1;4;T6 TD TG TJ TM TV;Chevrolet;Aveo;T250;2006;;
+KL1;4;T6 TD TG TJ TM TV;Chevrolet;Kalos;T200;;2005;
 KL1;4;T;Chevrolet;Aveo;T300;2012;;
 1G1;4;LV;Chevrolet;Beretta;I;;;
 1GN;4;CE CT DT13W DT13X;Chevrolet;Blazer;;;;
@@ -1409,8 +1409,9 @@ KL1;4;FC;Chevrolet;Captiva;C100;;;1
 1G1;4;YR YV;Chevrolet;Corvette;C8;2023;;
 1G1;4;0F 9A 9E 9G P1 P7 PA PB PC PD PE PF PG PH PJ PK PL PM;Chevrolet;Cruze;J300;;;
 1G1;4;2C;Chevrolet;Cruze;J300;2014;;
-KL1;4;J;Chevrolet;Cruze;J300;;;1
+KL1;4;JA JF;Chevrolet;Cruze;J300;;;
 KL1;4;PJ;Chevrolet;Cruze;J300;;;
+KL1;4;PJ9;Chevrolet;Orlando;J309;;;1
 1G1;4;BB BC BD BE BF BG BH BJ;Chevrolet;Cruze;J400;;;
 3G1;4;B8 BB BC BD BE BF BG BH;Chevrolet;Cruze;J400;;;
 KL1;4;L???[KLR];Chevrolet;Epica;V250;;;
@@ -4996,3 +4997,94 @@ X7L;4;RJC;Renault;Arkana;I;;;1
 UU1;4;LS;Dacia;Logan;I;;;
 UU1;4;4S L52;Dacia;Logan;II;;;
 UU1;4;J9;Dacia;Lodgy;I;;;
+# Chevrolets from Korea sold in Chile: other letters than in Europe
+KL1;4;CM;Chevrolet;Spark;M300;;;1
+KL1;4;MJ MM;Chevrolet;Spark;M200 Export;;;1
+KL1;4;JM JD5CE JD6CE;Chevrolet;Sonic;T300;;;1
+KL1;4;JD7C JJ7;Chevrolet;Tracker (South America);II;;;1
+KL1;4;JJ5 JJ8 JK;Chevrolet;Optra;J200;;;1
+KL1;4;DC;Chevrolet;Captiva;C100;;;1
+KL1;4;UJ;Chevrolet;Vivant;U100;;;1
+3N1;4;CC1A[CDGS];Nissan;Tiida Latio;C11;;;1
+3N1;4;CC1C[DG];Nissan;Tiida;C11;;;1
+# Other makers in South America, counted in the register of Pudahuel, Chile
+9BW;4;A[BL]45U;Volkswagen;Gol;G5 to G8;;;1
+9BW;4;C[AB][01]5X;Volkswagen;Gol;G2 to G4;;;1
+9BW;4;DB45U;Volkswagen;Voyage;II;;;1
+9BW;4;[JKL][BL]45U;Volkswagen;Saveiro;G5 and later;;;1
+9BW;4;[AK]B[014]5Z;Volkswagen;Fox (Brazil);I;;;1
+9BW;4;[CE]?[04]1J;Volkswagen;Golf (Brazil);IV;;;1
+9BW;4;[HJ]B[04]9N;Volkswagen;Polo (Brazil);IV;;;1
+9BW;4;AL5BZ;Volkswagen;Polo;VI;;;1
+9BW;4;DL5BZ;Volkswagen;Virtus;I;;;1
+9BW;4;B[HL]6BF;Volkswagen;T-Cross;I;;;1
+9BW;4;CH6CH;Volkswagen;Taigo;I;;;1
+8AW;4;PB45Z;Volkswagen;SpaceFox;I;;;1
+9BG 8AG;4;S;Chevrolet;Corsa;B;;;1
+9BG 8AG;4;S?19;Chevrolet;Corsa;B;;2002;1
+9BG 8AG;4;S?19;Chevrolet;Classic (South America);I;2002;;1
+9BG 8AG;4;S?80;Chevrolet;Corsa Pickup;I;;;1
+9BG 8AG;4;X[FM]19;Chevrolet;Corsa;C;;;1
+9BG;4;XF80;Chevrolet;Montana;I;;;1
+9BG;4;C[AN]80;Chevrolet;Montana;II;;;1
+9BG;4;E[PY]43;Chevrolet;Montana;III;;;1
+9BG;4;E?76;Chevrolet;Tracker;2019;;;1
+9BG;4;E?48 E?69;Chevrolet;Onix;II;;;1
+9BG;4;K?48;Chevrolet;Onix;I;;;1
+9BG;4;K?69;Chevrolet;Prisma;II;;;1
+9BG;4;JC69;Chevrolet;Cobalt;II;;;1
+9BG;4;J?75;Chevrolet;Spin;I;;;1
+9BG;4;138;Chevrolet;S10 (Brazil);I;;;1
+9BG;4;148;Chevrolet;S10 (Brazil);II;;;1
+9BG;4;156;Chevrolet;Trailblazer;RG;;;1
+9BG;4;TT69;Chevrolet;Astra (Brazil);I;;;1
+8GG;4;TFR6 TFRC;Chevrolet;LUV;TF;;;1
+8GG;4;TF[RS][IJKT];Chevrolet;D-Max;I;;;1
+9BD;4;158;Fiat;Uno;Mille;;;1
+9BD;4;258;Fiat;Uno;;;;1
+9BD;4;195;Fiat;Uno;327;;;1
+9BD;4;173;Fiat;Palio;I;;;1
+9BD;4;196;Fiat;Palio;II;;;1
+9BD;4;255;Fiat;Fiorino (South America);146;;;1
+9BD;4;265;Fiat;Fiorino (South America);327;;;1
+9BD;4;265;Ram;ProMaster Rapid;I;;;1
+9BD;4;278;Fiat;Strada;I;;;1
+9BD;4;578;Fiat;Strada;I;;;1
+9BD;4;578;Ram;700;I;;;1
+9BD;4;281;Fiat;Strada;II;;;1
+9BD;4;281;Ram;700;II;;;1
+9BD;4;341;Fiat;Mobi;I;;;1
+9BD;4;358;Fiat;Argo;I;;;1
+988;4;611;Jeep;Renegade;BU;;;1
+988;4;675;Jeep;Compass;MP;;;1
+988;4;226;Fiat;Toro;I;;;1
+988;4;226;Ram;1000;I;;;1
+9BF;4;ZB5 ZB6;Ford;EcoSport;B515;;;1
+9BF;4;ZE1 ZE5;Ford;EcoSport;I;;;1
+9BF;4;ZD5;Ford;Fiesta;Mk6;;;1
+9BF;4;ZF1;Ford;Fiesta (Brazil);V;;;1
+9BF;4;YE V2U;Ford;Cargo;I;;;1
+9BF;4;BXXLB;Ford;Escort;;;;1
+8AF;4;AR2;Ford;Ranger;T6;;;1
+8AF;4;DR1 DR2;Ford;Ranger;III;;;1
+8AF;4;BR0;Ford;Ranger;P703;;;1
+94D;4;BCA;Nissan;Versa;N17;;;1
+94D;4;FCU;Nissan;Micra;K13;;;1
+9BR;4;53Z;Toyota;Corolla;E120;;;1
+9BR;4;BU3;Toyota;Corolla;E170;;;1
+9BR;4;B43;Toyota;Corolla;E210;;;1
+9BR;4;K4A KZA;Toyota;Corolla Cross;I;;;1
+8AJ;4;33G;Toyota;Hilux;N140;;;1
+8AJ;4;E[RX]32 FR22;Toyota;Hilux;AN10;;;1
+8AJ;4;?[AB][38][CD];Toyota;Hilux;AN120;;;1
+8AJ;4;?A3F;Toyota;Fortuner;AN150;;;1
+93H;4;GH8;Honda;WR-V;I;;;1
+93H;4;GE6;Honda;Jazz;GE;;;1
+93H;4;GD1;Honda;Jazz;GD;;;1
+93H;4;RV1;Honda;HR-V;II;;;1
+93H;4;RV3;Honda;HR-V;III;;;1
+8AD;4;2A;Peugeot;206 (South America);I;;;1
+8AC;4;903;Mercedes-Benz;Sprinter;W901;;;1
+8AC;4;906;Mercedes-Benz;Sprinter (Argentina);W906;;;1
+8BN 8BR 8BT;4;PE PF;Mercedes-Benz;Sprinter;W906;;;1
+9BM;4;958;Mercedes-Benz;Atego;;;;1

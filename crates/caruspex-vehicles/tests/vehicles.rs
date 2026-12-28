@@ -2028,6 +2028,51 @@ fn renaults_of_all_plants_are_named() {
     );
 }
 
+/// Cars from Brazil, Argentina and Chile, and Chevrolets from Korea with the
+/// letters of the export markets (none of them is a Cruze).
+#[test]
+fn cars_of_south_america_are_named() {
+    let _g = lock();
+    for (vin, want) in [
+        ("9BWAB45U0GT000001", "Volkswagen Gol G5 to G8"),
+        ("9BWDB45U0GT000001", "Volkswagen Voyage II"),
+        ("9BWKB45U0GP000001", "Volkswagen Saveiro G5 and later"),
+        ("9BWCH6CH0NP000001", "Volkswagen Taigo I"),
+        ("9BGKS48U0JG000001", "Chevrolet Onix I"),
+        ("9BGKT69V0JG000001", "Chevrolet Prisma II"),
+        ("9BGSE19N0YC000001", "Chevrolet Corsa B"),
+        ("8AGSE19N05R000001", "Chevrolet Classic (South America) I"),
+        ("8AGSB08N05R000001", "Chevrolet Corsa B"),
+        ("8GGTFRC10YA000001", "Chevrolet LUV TF"),
+        ("9BD195A40H0000001", "Fiat Uno 327"),
+        ("9BFZB55N0H8000001", "Ford EcoSport B515"),
+        ("8AFAR23L0HJ000001", "Ford Ranger T6"),
+        ("94DBCAN10KB000001", "Nissan Versa N17"),
+        ("988611450HK000001", "Jeep Renegade BU"),
+        ("9BR53ZEC058000001", "Toyota Corolla E120"),
+        ("8AJFB8CD0K1000001", "Toyota Hilux AN120"),
+        ("93HGH8870KZ000001", "Honda WR-V I"),
+        ("8AD2AN6A06G000001", "Peugeot 206 (South America) I"),
+        ("KL1JM5CE0EB000001", "Chevrolet Sonic T300"),
+        ("KL1JJ5260AK000001", "Chevrolet Optra J200"),
+        ("KL1JJ7C50JB000001", "Chevrolet Tracker (South America) II"),
+        ("KL1CM6CD0CC000001", "Chevrolet Spark M300"),
+        ("KL1MM6A00EC000001", "Chevrolet Spark M200 Export"),
+        ("KL1PJ9DY0EK000001", "Chevrolet Orlando J309"),
+        ("KL1PJ5C50CK000001", "Chevrolet Cruze J300"),
+        ("KL1JF69E0AK000001", "Chevrolet Cruze J300"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // One code, sold by Fiat and by Ram.
+    for (vin, want) in [
+        ("9BD578950G0000001", "Strada|700"),
+        ("988226400NK000001", "Toro|1000"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+}
+
 /// Codes that stayed over several generations, or went to another model.
 #[test]
 fn a_code_kept_for_years_does_not_name_the_wrong_car() {
