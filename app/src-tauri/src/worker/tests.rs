@@ -2573,6 +2573,23 @@ fn the_kkl_scan_does_not_call_a_unit_fine_or_missing_without_knowing() {
     assert_ne!(row(0x56)["note"], "does not answer");
 }
 
+/// Units read on one model are asked at that model, by the VIN or by what the
+/// owner picked, and in no other list.
+#[test]
+fn units_of_one_model_are_asked_only_there() {
+    let (mut worker, _sink) = bare_worker();
+    let count = |worker: &mut Worker, family: &str| worker.units_of_this_model(family).len();
+    worker.apply_car_vin("5N1AT3AB0NC000001");
+    assert_eq!(count(&mut worker, "NISSAN"), 5);
+    assert_eq!(count(&mut worker, "VAG"), 0);
+    worker.apply_car_vin("5N1AT2MT0GC000001");
+    assert_eq!(count(&mut worker, "NISSAN"), 0);
+
+    let (mut worker, _sink) = bare_worker();
+    worker.pick_model(String::new(), "Nissan|Ariya|FE0".into());
+    assert_eq!(count(&mut worker, "NISSAN"), 2);
+}
+
 /// The rest of the car was not asked then: the scan ends with the reason, and
 /// the unit it was at is not called missing.
 #[test]

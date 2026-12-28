@@ -764,3 +764,15 @@ pub(crate) static NAMED_ONLY: &[(&str, u32)] = &[
     ("MG", 0x73B),
     ("MG", 0x73C),
 ];
+
+/// The units whose `scan` column names a car, which is the only one a scan asks
+/// them at: family, response id and brand|model or brand|model|generation.
+pub(crate) static ASKED_AT: &[(&str, u32, &str)] = &[
+    ("NISSAN", 0x18DAF112, "Nissan|Rogue|T33"),
+    ("NISSAN", 0x18DAF117, "Nissan|Rogue|T33"),
+    ("NISSAN", 0x18DAF1D4, "Nissan|Rogue|T33"),
+    ("NISSAN", 0x768, "Nissan|Rogue|T33"),
+    ("NISSAN", 0x73E, "Nissan|Rogue|T33"),
+    ("NISSAN", 0x18DAF1DC, "Nissan|Ariya"),
+    ("NISSAN", 0x18DAF1E5, "Nissan|Ariya"),
+];
