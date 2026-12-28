@@ -27,7 +27,7 @@ A recording contains every command and every answer of a session. It helps to fi
 
 | Removed from the copy | Stays in it |
 |---|---|
-| the last digits of the VIN, port and address of the adapter, the time of day | requests and answers, adapter type, protocol, date |
+| the last digits of the VIN, port and address of the adapter, the time of day, serial numbers and workshop codes | requests and answers, adapter type, protocol, date |
 
 A recording can be played back on the **Connect** page or with `--replay <file>`, in the app and on the command line.
 

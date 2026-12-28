@@ -8,7 +8,7 @@ Laporannya menuangkan kendaraan, pemeriksaan kesehatan, kesalahan, kesiapan, fre
 - Di aplikasi: dari garasi selagi mobil tersambung, atau di akhir sebuah pemeriksaan. Di komputer berupa PDF, di ponsel berupa
   halaman HTML yang bisa ditampilkan dan dicetak semua peramban.
 - Dari terminal: `caruspex_cli report --port COM5 report.pdf`
-- Kode QR bisa meneruskan versi singkatnya ke ponsel lain.
+- Kode QR bisa meneruskan versi singkatnya ke ponsel lain. Dari VIN hanya terlihat pabrikan, model, dan tahun.
 
 Laporan berisi VIN, karena bengkel memerlukannya. Periksa dulu sebelum meneruskannya.
 
@@ -27,7 +27,7 @@ Sebuah rekaman memuat setiap perintah dan setiap jawaban dalam satu sesi. Ini me
 
 | Dihapus dari salinan | Tetap ada di dalamnya |
 |---|---|
-| digit terakhir VIN, port dan alamat adaptor, jam | permintaan dan jawaban, jenis adaptor, protokol, tanggal |
+| digit terakhir VIN, port dan alamat adaptor, jam, nomor seri, dan kode bengkel | permintaan dan jawaban, jenis adaptor, protokol, tanggal |
 
 Rekaman bisa diputar ulang di halaman **Hubungkan** atau dengan `--replay <file>`, di aplikasi dan di baris perintah.
 
