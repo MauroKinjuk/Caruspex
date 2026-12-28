@@ -12,7 +12,7 @@ use caruspex_link::timing::{sleep_ms, use_virtual_clock, virtual_now_us};
 use caruspex_link::{ByteStream, LineParity};
 use caruspex_protocols::kwp1281::{Ecu, KLineLog};
 use caruspex_protocols::kwp2000::KLineProtocol;
-use caruspex_protocols::vag_kline::{VagKLine, second_round_baud};
+use caruspex_protocols::vag_kline::{VagDiagnosis, VagKLine, second_round_baud};
 use common::fake_ecu::FakeEcu;
 use common::fake_ecu2000::FakeEcu2000;
 use common::german;
@@ -413,7 +413,8 @@ struct DeviceInit(BaudLine);
 
 impl ByteStream for DeviceInit {
     fn write_byte(&mut self, value: u8) -> bool {
-        self.0.write_byte(value)
+        // The device keeps the echo of the simulated wire to itself.
+        self.0.write_byte(value) && self.0.read_byte(0) == Some(value)
     }
     fn read_byte(&mut self, timeout_ms: u64) -> Option<u8> {
         self.0.read_byte(timeout_ms)
@@ -429,13 +430,63 @@ impl ByteStream for DeviceInit {
     }
 }
 
+/// Issues 133 and 136 over a J2534 device: engine, ABS, airbag and
+/// Climatronic of the Audi TT 8N are found although the device only says
+/// that the unit stayed silent.
 #[test]
-fn a_device_that_wakes_by_itself_starts_the_abs_at_the_usual_rate() {
+fn a_device_that_wakes_by_itself_gets_the_other_rate_after_silence() {
     let _lang = german();
-    let mut line = VagKLine::new(DeviceInit(BaudLine::new(&[(0x03, 10400)])), None);
+    let _clock = VirtualClock::start();
+    let wants = [(0x01, 10400), (0x03, 10400), (0x15, 10400), (0x08, 4800)];
+    for (address, switches) in [
+        (0x01, vec![9600, 10400]),
+        (0x03, vec![10400]),
+        (0x15, vec![9600, 10400]),
+        (0x08, vec![9600, 4800]),
+        (0x17, vec![9600]),
+    ] {
+        let mut line = VagKLine::new(DeviceInit(BaudLine::new(&wants)), None);
+        line.set_baud_fallback(true);
+        line.connect(Ecu::from_address(address)).expect("connects");
+        assert_eq!(line.stream().0.switches, switches, "{address:02X}");
+    }
+    // An ABS at the usual rate is still found.
+    let mut line = VagKLine::new(DeviceInit(BaudLine::new(&[])), None);
     line.set_baud_fallback(true);
-    assert!(line.connect(Ecu::Abs).is_err());
-    assert_eq!(line.stream().0.switches, vec![9600]);
+    line.connect(Ecu::Abs).expect("connects at 9600");
+    assert_eq!(line.stream().0.switches, vec![10400, 9600]);
+}
+
+/// A unit nobody hears costs a J2534 device two wake-ups, not three.
+#[test]
+fn a_device_that_wakes_by_itself_gives_up_after_two_tries() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut line = VagKLine::new(DeviceInit(BaudLine::new(&[(0x01, 1200)])), None);
+    line.set_baud_fallback(true);
+    let start = virtual_now_us().expect("virtual clock");
+    assert!(line.connect(Ecu::Engine).is_err());
+    assert_eq!(line.stream().0.switches, vec![9600, 10400]);
+    let rest = virtual_now_us().expect("virtual clock") - start;
+    assert!(rest < 3_000_000, "{rest} us of rest between the two");
+}
+
+/// A unit that answered is fitted, even if the start failed after that.
+#[test]
+fn a_failed_start_tells_a_silent_unit_from_one_that_answered() {
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut line = VagKLine::new(BusyUnit::new(1200), None);
+    line.set_baud_fallback(true);
+    assert!(VagDiagnosis::connect(&mut line, Ecu::Engine).is_err());
+    assert!(line.heard(), "a garbled answer is an answer");
+
+    let mut unit = BusyUnit::new(10400);
+    unit.busy_until_us = u64::MAX;
+    let mut line = VagKLine::new(unit, None);
+    line.set_baud_fallback(true);
+    assert!(VagDiagnosis::connect(&mut line, Ecu::Engine).is_err());
+    assert!(!line.heard());
 }
 
 /// Issue 133: the scan asks engine and ABS once more at 10400 baud when

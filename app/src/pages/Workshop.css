@@ -50,6 +50,8 @@
 
 .scan-table td:first-child { width: 36%; }
 .scan-table td.state { width: 170px; white-space: nowrap; }
+/* The reason a unit is missing or not read is a whole sentence. */
+.scan-table td.state:not(.ok, .bad) { white-space: normal; }
 .scan-table td.ident { color: var(--text-muted); overflow-wrap: anywhere; }
 .scan-table tr.absent td { color: var(--text-faint); }
 .scan-table tr.unit td:first-child { font-weight: 700; }

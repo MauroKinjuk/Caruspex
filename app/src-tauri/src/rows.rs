@@ -317,6 +317,9 @@ pub(crate) struct EcuScanRow {
     pub present: bool,
     pub identification: String,
     pub faults: Vec<FaultRow>,
+    /// False when the unit did not hand out its fault memory: no entries
+    /// then does not mean no faults.
+    pub faults_read: bool,
     pub note: String,
 }
 

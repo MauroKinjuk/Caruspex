@@ -489,10 +489,16 @@ impl Worker {
 
         if let Err(error) = probe.connect(ecu) {
             row.present = false;
-            row.note = w(
-                "meldet sich nicht, vermutlich nicht verbaut",
-                "does not respond, probably not fitted",
-            );
+            // A unit that answered is fitted, and so are engine and ABS in
+            // every car (issue 133): then the reason, not a guess.
+            row.note = if probe.heard() || matches!(ecu, Ecu::Engine | Ecu::Abs) {
+                error.lines().next().unwrap_or_default().to_string()
+            } else {
+                w(
+                    "meldet sich nicht, vermutlich nicht verbaut",
+                    "does not respond, probably not fitted",
+                )
+            };
             self.emit("scan_ecu_result", json!({ "row": row }));
             return Err(error);
         }
@@ -511,6 +517,7 @@ impl Worker {
 
         match probe.read_faults() {
             Ok(faults) => {
+                row.faults_read = true;
                 for f in &faults {
                     row.faults.push(FaultRow {
                         code: format!("{:05}", f.code),

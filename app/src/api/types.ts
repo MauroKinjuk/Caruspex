@@ -323,6 +323,9 @@ export interface EcuScanRow {
   present: boolean;
   identification: string;
   faults: FaultRow[];
+  // False: the unit did not hand out its fault memory. No entries then does
+  // not mean no faults.
+  faultsRead: boolean;
   note: string;
 }
 
