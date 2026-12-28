@@ -115,6 +115,24 @@ fn by_year(vin: &VinInfo, row: &Row, year: i32) -> Option<&'static VehicleGenera
         .max_by_key(|g| (g.us_market == vin.north_america, g.year_from))
 }
 
+/// The generations a row without one may stand for if the VIN holds no model
+/// year: all of the model that fall into the years of the row.
+fn any_year(vin: &VinInfo, row: &Row) -> Vec<&'static VehicleGeneration> {
+    let mut all: Vec<_> = catalog::all()
+        .iter()
+        .filter(|g| {
+            g.brand == row.brand
+                && g.model == row.model
+                && (g.year_to == 0 || g.year_to >= row.from)
+                && (row.to == 0 || g.year_from <= row.to)
+        })
+        .collect();
+    if all.iter().any(|g| g.us_market == vin.north_america) {
+        all.retain(|g| g.us_market == vin.north_america);
+    }
+    all
+}
+
 /// The years between a model year and the time a generation was built.
 fn years_off(g: &VehicleGeneration, year: i32) -> i32 {
     if catalog::covers(g, year) {
@@ -133,7 +151,8 @@ pub(crate) const TOLERANCE: i32 = 4;
 /// What the positions of a VIN stand for.
 #[derive(Default)]
 pub(crate) struct Found {
-    /// One entry per model, empty if the table does not know the VIN.
+    /// One entry per model, or one per generation without a model year. Empty
+    /// if the table does not know the VIN.
     pub models: Vec<&'static VehicleGeneration>,
     /// Counted in one source only.
     pub single: bool,
@@ -207,23 +226,28 @@ pub(crate) fn find(vin: &VinInfo) -> Found {
             if worse || !limits {
                 continue;
             }
-            let generation = if row.generation.is_empty() {
-                by_year(vin, &row, hit.year)
-            } else {
-                catalog::all().iter().find(|g| {
+            let generations: Vec<_> = if !row.generation.is_empty() {
+                let named = catalog::all().iter().find(|g| {
                     g.brand == row.brand && g.model == row.model && g.generation == row.generation
-                })
+                });
+                named.into_iter().collect()
+            } else if hit.year == 0 {
+                any_year(vin, &row)
+            } else {
+                by_year(vin, &row, hit.year).into_iter().collect()
             };
-            let Some(generation) = generation else {
+            if generations.is_empty() {
                 continue;
-            };
+            }
             if (row.at, fixed) != (hit.at, hit.fixed) {
                 (hit.at, hit.fixed, hit.single) = (row.at, fixed, false);
                 hit.models.clear();
             }
             hit.single |= row.single;
-            if !hit.models.iter().any(|g| std::ptr::eq(*g, generation)) {
-                hit.models.push(generation);
+            for generation in generations {
+                if !hit.models.iter().any(|g| std::ptr::eq(*g, generation)) {
+                    hit.models.push(generation);
+                }
             }
         }
     }

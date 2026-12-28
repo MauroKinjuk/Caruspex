@@ -8,6 +8,7 @@
 // (lib/clock.ts), and a step nobody would see is not drawn.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { onClock } from "../lib/clock";
+import { localeNumber } from "../i18n";
 
 const START = 210; // degrees, counter-clockwise from the x axis
 const SWEEP = -240;
@@ -88,7 +89,7 @@ export const Gauge = memo(function Gauge({
     if (show) {
       arcRef.current?.setAttribute("d", arcPath(cx, cy, radius, START, SWEEP * fraction));
     }
-    if (textRef.current) textRef.current.textContent = active ? v.toFixed(decimals) : "";
+    if (textRef.current) textRef.current.textContent = active ? localeNumber(v, decimals) : "";
   };
   const paintRef = useRef(paint);
   paintRef.current = paint;
@@ -121,7 +122,7 @@ export const Gauge = memo(function Gauge({
   const warning = active && hasWarn && (target < (warnFrom ?? -Infinity) || target > (warnTo ?? Infinity));
 
   return (
-    <div className="gauge" style={{ width: size }} role="img" aria-label={`${title}: ${active ? `${value.toFixed(decimals)} ${unit}` : "--"}`}>
+    <div className="gauge" style={{ width: size }} role="img" aria-label={`${title}: ${active ? `${localeNumber(value, decimals)} ${unit}` : "--"}`}>
       <svg width={size} height={side} viewBox={`0 0 ${side} ${side}`} aria-hidden>
         {geo.ticks.map((t, i) => (
           <line

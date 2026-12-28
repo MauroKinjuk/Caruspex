@@ -111,7 +111,7 @@
   height: 18px;
   margin: 0;
   flex: none;
-  border-radius: var(--radius-small);
+  border-radius: 5px;
   background: var(--input);
   border: 1.2px solid var(--hover-line);
   display: grid;

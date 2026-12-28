@@ -1183,9 +1183,12 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
     }
 
     // 3. Brand and year only: everything of that brand built in that year.
+    // Triumph motorcycles and Triumph cars have maker codes of their own.
+    let motorcycle = crate::vin::is_motorcycle_maker(&vin.wmi);
     for &year in &vin.model_years {
         for g in t {
-            if brand_fits(g) && covers(g, year) {
+            let kind_fits = !motorcycle || g.body == BodyType::Motorcycle;
+            if brand_fits(g) && kind_fits && covers(g, year) {
                 m.alternatives.push(g);
             }
         }
@@ -1194,7 +1197,7 @@ pub fn match_vin(vin: &VinInfo) -> CatalogMatch {
             break;
         }
     }
-    if m.alternatives.len() == 1 {
+    if m.alternatives.len() == 1 && crate::vin::only_model_counts(&vin.wmi) {
         let g = m.alternatives.remove(0);
         m.generation = Some(g);
         m.brand = g.brand.to_string();

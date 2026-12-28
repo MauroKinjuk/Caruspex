@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Celulares e tablets
 
 O app de celular é o mesmo programa do computador, com um layout para telas pequenas. **Nem o app para Android nem o para iPhone
@@ -10,8 +10,9 @@ Precisa de Android 7 ou mais novo em um aparelho ARM de 64 bits. Instale como de
 
 | Funciona | Não funciona |
 |---|---|
-| Wi-Fi, Bluetooth clássico, Bluetooth LE | cabos KKL e interfaces CAN |
+| Wi-Fi, Bluetooth clássico, Bluetooth LE | interfaces CAN por USB |
 | adaptadores USB com cabo OTG (FTDI, CH340, CP210x, PL2303) | cabos de rede (ENET, DoIP) |
+| cabos KKL com adaptador OTG, só para leitura (novo na 0.36, ainda não testado num carro) | cabos K+DCAN para BMW |
 | carro de demonstração e gravações | medição em segundo plano |
 
 - **Permissão**: o Android 12 e mais novos pedem acesso a *dispositivos por perto*. Sem isso, nenhum adaptador Bluetooth pode ser

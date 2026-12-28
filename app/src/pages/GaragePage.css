@@ -84,7 +84,11 @@
 
 /* Phones: a smaller picture leaves room for name and VIN. */
 @media (max-width: 640px) {
+  .garage-car { flex-wrap: wrap; }
   .garage-car .garage-car-picture { width: 92px; height: 42px; }
+  /* Room for all 17 characters in one line: "connected" goes below. */
+  .garage-car-texts { flex-basis: 150px; }
+  .garage-car .pill { margin-inline-start: 104px; }
 }
 
 @media (max-width: 640px) {
@@ -97,7 +101,10 @@
   .garage-line .finding-meta { flex-basis: 100%; white-space: normal; text-align: end; }
 }
 
+.garage-manual-vin { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 4px; }
 .garage-tank-size { margin-bottom: 10px; }
+.garage-tank-size .btn { margin-block-start: 6px; margin-inline-end: 6px; }
+.garage-tank-size .small > label { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .garage-tank-size-input { display: inline-flex; align-items: center; gap: 6px; }
 .garage-tank-size-input .input { width: 9em; }
 .garage-tank-size-hint { margin-top: 4px; }

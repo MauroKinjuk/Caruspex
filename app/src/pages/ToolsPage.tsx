@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { call, type LiveRow, type ReadinessDetail, type StatusRow } from "../api";
 import { Term } from "../components/Term";
 import { Button, Card, Page, PageHeader } from "../components/ui";
-import { fixed, t, translator } from "../i18n";
+import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
@@ -212,8 +212,8 @@ export default function ToolsPage() {
               {(info?.freezeRows ?? []).map((v, i) => (
                 <tr key={`${v.pid}-${i}`} className="fade-in">
                   <td>{v.name}</td>
-                  <td className="num">{v.text ? v.text : <span className="ltr">{fixed(toShown(v.value, v.unit, v.name), 2)}</span>}</td>
-                  <td>{shownUnit(v.unit, v.name)}</td>
+                  <td className="num">{v.text ? v.text : <span className="ltr">{localeNumber(toShown(v.value, v.unit, v.name), 2)}</span>}</td>
+                  <td><span className="ltr">{shownUnit(v.unit, v.name)}</span></td>
                 </tr>
               ))}
             </tbody>

@@ -15,6 +15,11 @@
 .compare-key { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--line); vertical-align: middle; margin-inline-end: 6px; }
 .drive-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
 .drive-tools .row { flex-wrap: wrap; gap: 6px; }
+.drive-markers { display: grid; gap: 8px; margin-top: 12px; padding-block: 12px; border-block: 1px solid var(--border); }
+.drive-markers .row { flex-wrap: wrap; gap: 8px; min-width: 0; }
+.drive-markers .drive-seconds { width: 8em; }
+.drive-markers .grow { flex: 1 1 12em; min-width: 0; }
+.drive-markers .btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .drive-table td { font-variant-numeric: tabular-nums; }
 .drive-moment { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 2px 4px; margin: -2px -4px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .drive-moment:hover { background: var(--track); }

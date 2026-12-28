@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Bitte die Adresse des Adapters eingeben. Falls du einen Port angibst, muss er zwischen 1 und 65535 liegen.",
+  "en": "Enter the adapter address. If you include a port, use a number from 1 to 65535.",
+  "tr": {
+   "es": "Introduce la dirección del adaptador. Si indicas un puerto, usa un número del 1 al 65535.",
+   "fr": "Saisis l’adresse de l’adaptateur. Si tu indiques un port, utilise un nombre de 1 à 65535.",
+   "pt": "Introduza o endereço do adaptador. Se indicar uma porta, use um número de 1 a 65535.",
+   "it": "Inserisci l'indirizzo dell'adattatore. Se specifichi una porta, usa un numero da 1 a 65535.",
+   "nl": "Voer het adres van de adapter in. Als je een poort opgeeft, gebruik dan een getal van 1 tot en met 65535.",
+   "pl": "Wpisz adres adaptera. Jeśli podajesz port, użyj liczby od 1 do 65535.",
+   "cs": "Zadej adresu adaptéru. Pokud zadáváš i port, použij číslo od 1 do 65535.",
+   "ru": "Введите адрес адаптера. Если указываете порт, введите число от 1 до 65535.",
+   "uk": "Введіть адресу адаптера. Якщо вказуєте порт, введіть число від 1 до 65535.",
+   "tr": "Adaptör adresini girin. Port belirtiyorsanız 1 ile 65535 arasında bir sayı kullanın.",
+   "ar": "أدخل عنوان المحوّل. إذا حدّدت منفذًا، فأدخل رقمًا من 1 إلى 65535.",
+   "he": "יש להזין את כתובת המתאם. אם מציינים יציאה, יש להזין מספר בין 1 ל־65535.",
+   "zh": "请输入适配器地址。如需指定端口，请输入 1 到 65535 之间的数字。",
+   "ja": "アダプターのアドレスを入力してください。ポートを指定する場合は、1 から 65535 までの数値を入力してください。",
+   "ko": "어댑터 주소를 입력하세요. 포트를 지정하려면 1부터 65535 사이의 숫자를 입력하세요.",
+   "hi": "अडैप्टर का पता दर्ज करें। अगर पोर्ट भी दर्ज कर रहे हैं, तो 1 से 65535 तक की कोई संख्या डालें।",
+   "id": "Masukkan alamat adaptor. Jika menyertakan port, gunakan angka dari 1 hingga 65535."
+  }
+ }
+]

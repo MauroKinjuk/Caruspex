@@ -391,6 +391,73 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub tank_size_source: Option<TankSizeSource>,
+    /// Fuel level source found from the Garage, or chosen by the owner.
+    #[serde(
+        default,
+        deserialize_with = "lenient_fuel_source",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fuel_source: Option<GarageFuelSource>,
+}
+
+/// Fuel level source stored on a Garage car. The definition itself stays in
+/// the pack; this records which value was found and where it comes from.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct GarageFuelSource {
+    /// Pack id, empty for standard 012F.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub pack: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub header: String,
+    #[serde(default)]
+    pub request: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub response: String,
+    #[serde(default)]
+    pub unit: String,
+    /// Where the definition comes from, shown next to the value.
+    #[serde(default)]
+    pub source: String,
+    #[serde(default)]
+    pub unconfirmed: bool,
+    /// Taken from other models of the same maker, not confirmed for this car
+    /// until the owner confirms it.
+    #[serde(default)]
+    pub other_models: bool,
+    /// False when the owner switched it off, or before a family suggestion
+    /// is confirmed.
+    #[serde(default = "default_true")]
+    pub enabled: bool,
+    #[serde(default)]
+    pub needs_confirmation: bool,
+    #[serde(default)]
+    pub standard: bool,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// Reads `fuelSource` leniently so a hand-edited or damaged entry does not
+/// make the whole car fail to load. Anything that does not deserialize into a
+/// valid `GarageFuelSource` with a non-empty `request` becomes `None`.
+fn lenient_fuel_source<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<GarageFuelSource>, D::Error> {
+    let raw = Option::<serde_json::Value>::deserialize(deserializer)?;
+    let Some(value) = raw else {
+        return Ok(None);
+    };
+    let Ok(source) = serde_json::from_value::<GarageFuelSource>(value) else {
+        return Ok(None);
+    };
+    if source.request.trim().is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(source))
 }
 
 /// Reads `lookupTables` leniently so a hand-edited or malformed table does not
@@ -1760,5 +1827,68 @@ mod lookup_tables_tests {
             vec![[0.0, 0.0], [100.0, 100.0]]
         );
         assert_eq!(cars[2].lookup_tables["empty"], Vec::<[f64; 2]>::new());
+    }
+}
+
+#[cfg(test)]
+mod fuel_source_garage_tests {
+    use super::*;
+
+    #[test]
+    fn fuel_source_round_trips_and_is_omitted_when_absent() {
+        let (cars, lost) = parse(r#"{ "version": 2, "cars": [ { "id": "van", "name": "Van" } ] }"#);
+        assert!(!lost);
+        assert!(cars[0].fuel_source.is_none());
+        let text = serialise(&cars);
+        assert!(!text.contains("fuelSource"), "{text}");
+
+        let mut cars = cars;
+        cars[0].fuel_source = Some(GarageFuelSource {
+            pack: "ford-e-series-1999-pwm".into(),
+            name: "Fuel level".into(),
+            header: "C410F1".into(),
+            request: "2216C1".into(),
+            response: String::new(),
+            unit: "%".into(),
+            source: "David Lang, measurement on his own 1999 Ford E-350 V10 (J1850 PWM, C410F1)"
+                .into(),
+            unconfirmed: false,
+            other_models: false,
+            enabled: true,
+            needs_confirmation: false,
+            standard: false,
+        });
+        let text = serialise(&cars);
+        assert!(text.contains("fuelSource"), "{text}");
+        assert!(
+            !text.contains(r#""key""#),
+            "must not store positional key: {text}"
+        );
+        let (again, lost) = parse(&text);
+        assert!(!lost);
+        assert_eq!(again[0].fuel_source, cars[0].fuel_source);
+    }
+
+    #[test]
+    fn damaged_fuel_source_does_not_drop_the_car() {
+        let (cars, lost) = parse(
+            r#"{ "version": 2, "cars": [
+                { "id": "str", "name": "Str", "fuelSource": "broken" },
+                { "id": "num", "name": "Num", "fuelSource": 42 },
+                { "id": "bad-field", "name": "Bad", "fuelSource": { "request": "2216C1", "enabled": "yes" } },
+                { "id": "empty-req", "name": "Empty", "fuelSource": { "request": "" } },
+                { "id": "legacy-key", "name": "Legacy", "fuelSource": { "pack": "ford-e-series-1999-pwm", "key": 999, "name": "Fuel level", "header": "C410F1", "request": "2216C1", "unit": "%", "source": "test" } }
+            ] }"#,
+        );
+        assert!(!lost);
+        assert_eq!(cars.len(), 5);
+        assert!(cars[0].fuel_source.is_none());
+        assert!(cars[1].fuel_source.is_none());
+        assert!(cars[2].fuel_source.is_none());
+        assert!(cars[3].fuel_source.is_none());
+        assert_eq!(
+            cars[4].fuel_source.as_ref().map(|f| f.request.as_str()),
+            Some("2216C1")
+        );
     }
 }

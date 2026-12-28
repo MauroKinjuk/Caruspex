@@ -8,9 +8,10 @@
 #             at commit 2214237a03719d8721851451f9f43841db5aebea (MIT, see
 #             LICENSE-GiuliaAndStelvioDPFMonitor), a display its author built
 #             for the own car
-# One source, no recorded answers. Not listed: values whose unit or meaning
-# the source leaves open (22 1947, 22 1944, 22 0101) and the date of the last
-# service. Not tested on a car by us.
+#   OBDb      github.com/OBDb/FIAT-500X, recorded answers (CC BY-SA 4.0), only to
+#             check the pressures: 80 00 is 0 mbar, the display takes off 32767
+# Not listed: values whose unit or meaning the source leaves open (22 1947,
+# 22 1944, 22 0101) and the date of the last service. Not tested on a car by us.
 #
 #@ id: alfa-giulia-stelvio-diesel
 #@ title_de: Alfa Romeo Giulia und Stelvio, Diesel
@@ -25,14 +26,14 @@ Particulate filter regeneration progress,DPF regen,22380B,INT16(A:B)*100/65535,0
 Distance since last regeneration,DPF km,223807,INT24(A:B:C)/10,0,5000,km,18DA10F1,18DAF110,Strecke seit letzter Regeneration,DPF km
 Number of regenerations,DPF count,2218A4,INT16(A:B),0,65535,,18DA10F1,18DAF110,Anzahl der Regenerationen,DPF Anzahl
 Particulate filter temperature,DPF T,2218DE,INT16(A:B)*0.02-40,-40,900,°C,18DA10F1,18DAF110,Temperatur des Partikelfilters,DPF T
-Particulate filter differential pressure,DPF dP,2218E2,INT16(A:B)-32767,-100,1000,mbar,18DA10F1,18DAF110,Differenzdruck Partikelfilter,DPF dP
+Particulate filter differential pressure,DPF dP,2218E2,INT16(A:B)-32768,-100,1000,mbar,18DA10F1,18DAF110,Differenzdruck Partikelfilter,DPF dP
 Coolant temperature,Coolant T,221003,INT16(A:B)*0.02-40,-40,150,°C,18DA10F1,18DAF110,Kühlmitteltemperatur,Kühlmittel
-Boost pressure,Boost,22195A,INT16(A:B)-32767,0,4000,mbar,18DA10F1,18DAF110,Ladedruck,Ladedruck
+Boost pressure,Boost,22195A,INT16(A:B)-32768,0,4000,mbar,18DA10F1,18DAF110,Ladedruck,Ladedruck
 Fuel temperature,Fuel T,221900,INT16(A:B)*0.02-40,-40,150,°C,18DA10F1,18DAF110,Kraftstofftemperatur,Kraftst. T
 # Source: GiuliaAndStelvioDPFMonitor src/myApplication.cpp, pidList (both engines)
 Engine oil deterioration,Oil age,223813,INT16(A:B)*100/65535,0,100,%,18DA10F1,18DAF110,Alterung des Motoröls,Ölalter
 12 V battery voltage,12V,221955,INT16(A:B)/2000,6,18,V,18DA10F1,18DAF110,Spannung der 12-V-Batterie,12 V
-Barometric pressure,Baro,221956,INT16(A:B)-32767,500,1200,mbar,18DA10F1,18DAF110,Luftdruck (barometrisch),Luftdruck
+Barometric pressure,Baro,221956,INT16(A:B)-32768,500,1200,mbar,18DA10F1,18DAF110,Luftdruck (barometrisch),Luftdruck
 Days until service,Service days,222807,INT16(A:B),0,1000,d,18DA60F1,18DAF160,Tage bis zum Service,Service Tage
 # Source: GiuliaAndStelvioDPFMonitor src/myApplication.cpp, pidList (TIRES_PIDS)
 Tire pressure front left,Tire FL,2231D0,INT16(A:B)/1000,0,5,bar,18DAC7F1,18DAF1C7,Reifendruck vorne links,Reifen VL

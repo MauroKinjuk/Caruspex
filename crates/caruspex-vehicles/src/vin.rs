@@ -1155,19 +1155,41 @@ pub fn vin_check_digit(vin: &str) -> char {
     }
 }
 
-/// The US rule for position 7 (a letter from model year 2010) covers cars and
-/// light trucks only (49 CFR 565.15). Motorcycles and heavy vehicles keep a
-/// digit or a letter there in both cycles, so these codes do not follow it.
-const NO_POSITION_7_RULE: &[&str] = &[
-    // Motorcycles.
+/// Maker codes that stand for motorcycles only.
+const MOTORCYCLE_MAKERS: &[&str] = &[
     "1HD", "5HD", "1HF", "JH2", "MLH", "RLH", "VTT", "JS1", "JYA", "LPR", "MH3", "RKR", "JKA",
     "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3", "WB4",
-    // Heavy trucks, buses and chassis.
+];
+
+/// Maker codes of heavy trucks, buses and chassis.
+const HEAVY_MAKERS: &[&str] = &[
     "1FU", "1FV", "3AK", "3AL", "4UZ", "4V4", "4V5", "1XK", "1NK", "2XK", "2NK", "1XP", "1NP",
     "2NP", "1HT", "1HS", "3HS", "1M1", "1M2", "1F6", "3FN", "3FR", "4KB", "4KL", "54D", "JAL",
     "1HA", "W1X", "W2X", "W1H", "WD6", "1MB", "2FU", "2FV", "2FW", "2FZ", "480", "49H", "3F6",
     "2WK", "2WL", "2WM", "5CJ", "5CK", "5KJ", "5KK", "3BH", "3BJ",
 ];
+
+/// Codes of makers of which the catalog knows few models: the registers of
+/// Spain and the NHTSA complaints name others under them (Silence S01, Livan
+/// X3 Pro, buses of Yutong, the MV-1). Of Buick only the Century is there for
+/// 1982 to 1990.
+const FEW_MODELS_KNOWN: &[&str] = &["UCY", "LLV", "LZY", "57W", "1G4", "2G4", "5GA"];
+
+/// Does this maker code stand for motorcycles only?
+pub(crate) fn is_motorcycle_maker(wmi: &str) -> bool {
+    MOTORCYCLE_MAKERS.contains(&wmi)
+}
+
+/// Whether the only model the catalog has for a year may be taken for the
+/// car. Not so for motorcycles and trucks: their makers built many more
+/// models than the catalog holds.
+pub(crate) fn only_model_counts(wmi: &str) -> bool {
+    !is_motorcycle_maker(wmi) && !HEAVY_MAKERS.contains(&wmi) && !FEW_MODELS_KNOWN.contains(&wmi)
+}
+
+/// Codes with a 9 at position 3 belong to many small makers, positions 12 to
+/// 14 say which (vPIC lists these as VF9795 and LA9LC0).
+const SMALL_MAKERS: &[(&str, &str)] = &[("VF9", "795"), ("LA9", "LC0")];
 
 /// Subaru's electric cars from Toyota's plant share the WMI JTM with Toyota;
 /// positions 4 to 8 tell them apart (NHTSA vPIC, 2026-12-22): Solterra,
@@ -1281,6 +1303,8 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("HES", In(2020, 2099)),
     ("WMW", In(2001, 2099)),
     ("WBY", In(2013, 2099)),
+    // The EQ models of smart have the steering at position 10.
+    ("W1A", Never),
     // Hyundai and Kia.
     ("TMA", In(2008, 2099)),
     ("U5Y U6Y", In(2006, 2099)),
@@ -1352,6 +1376,9 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("SALLJ SALLP", In(1996, 2002)),
     ("SALL", In(1996, 2017)),
     ("SALP", In(1995, 2002)),
+    // The Volvo plant in South Carolina started in 2018. Its cars for Europe
+    // have a digit at position 7.
+    ("7JR 7JD", In(2018, 2099)),
 ];
 
 /// Cars that carry a 0 at position 9 where a check digit is mandatory, because
@@ -1533,7 +1560,15 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     info.north_america = (b'1'..=b'5').contains(&first)
         || (first == b'7' && range_index(second) >= range_index(b'F'));
 
-    let wmi = if v.len() >= 2 { find_wmi(&v) } else { None };
+    let another_small_maker = v.len() == 17
+        && SMALL_MAKERS
+            .iter()
+            .any(|(wmi, code)| v.starts_with(wmi) && substr(&v, 11, 3) != *code);
+    let wmi = if v.len() >= 2 && !another_small_maker {
+        find_wmi(&v)
+    } else {
+        None
+    };
     if let Some(wmi) = wmi {
         info.manufacturer = wmi.manufacturer.to_string();
         info.brand_candidates = split_brands(wmi.brands);
@@ -1677,7 +1712,11 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         None => UNK,
     };
     let position_7 = us_rules
-        && !NO_POSITION_7_RULE.contains(&info.wmi.as_str())
+        // The US rule for position 7 (a letter from model year 2010) covers
+        // cars and light trucks only (49 CFR 565.15). Motorcycles and heavy
+        // vehicles keep a digit or a letter there in both cycles.
+        && !is_motorcycle_maker(&info.wmi)
+        && !HEAVY_MAKERS.contains(&info.wmi.as_str())
         && !matches!(year_rule, Some(In(..) | Guess(..)));
     match year_rule {
         Some(Always | In(..) | IfBuilt(..) | Letter) => rule = STD,

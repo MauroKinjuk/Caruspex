@@ -215,7 +215,7 @@ OBD-II veya EOBD'li her araç: Avrupa'da 2001'den itibaren benzinli, 2004'ten it
 | en yeni arabalar | UDS üzerinde OBD (SAE J1979-2) | ABD'de 2027 model yılından itibaren zorunlu, bazı yeni arabalarda şimdiden var; otomatik algılanır ve çevrilir |
 | F serisinden itibaren BMW ve Mini | ENET (Ethernet üzerinden HSFZ) veya 6F1 adreslemeli D-CAN | her kontrol ünitesi |
 | yaklaşık 2016'dan itibaren birçok araba | DoIP kablosuyla DoIP (ISO 13400) | Ethernet üzerinden OBD, otomatik bulunur |
-| Tesla Model 3 ve Y | OBD yok: yayın CAN kareleri | dinleyerek akü, hücreler, sıcaklıklar, hız, kilometre sayacı (teşhis soketine adaptör kablosu) |
+| Tesla Model 3 ve Y | OBD yok: yayın CAN kareleri | dinleyerek akü, hücreler, sıcaklıklar, hız, kilometre sayacı (teşhis soketine değil, orta konsolun arkasına takılan adaptör kablosu) |
 
 Saf elektrikli arabaların OBD-II emisyon verisi sunması gerekmez. Bazıları yine de kısmen yanıt verir; hiç yanıt vermeyen ama veriyolunda trafik olan arabalar için Caruspex dinlemek üzere bağlanır ve yerleşik paketlerin bildiği şeyleri okur (şimdilik Tesla Model 3 ve Y).
 
@@ -230,6 +230,7 @@ Saf elektrikli arabaların OBD-II emisyon verisi sunması gerekmez. Bazıları y
   Burada da Caruspex yalnızca okur; kodlama ve yazılım yükleme E-Sys, ISTA veya ayar araçlarında kalır.
 - Herhangi bir **KKL kablosu (VAG 409.1)**. FTDI veya CP2102 tabanlı kablolar K-Line üzerinde en ucuz
   klonlardan çok daha güvenilirdir; KWP1281 için orijinal bir FTDI FT232RL önerilir.
+  OTG adaptörüyle Android telefonda da, yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi).
 
 Delphi DS150E, Autocom veya VAS 5054A gibi özel arayüzler desteklenmez, ELM327 konuşmazlar.
 

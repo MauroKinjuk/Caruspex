@@ -109,6 +109,7 @@ Chevrolet,LUV,II,1981,1982,pickup,PD,,other,,Isuzu Faster,,,,,"Wikipedia en, Isu
 Chevrolet,Kodiak,I,1981,1990,truck,PD,,other,,TopKick,Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.,No standard socket is documented for this truck. It may not answer.,,,"Wikipedia en, Chevrolet Kodiak, rev 1391927998 (CC BY-SA, nur Fakten)"
 Chevrolet,Kodiak,II,1990,2002,truck,PD,,other,,TopKick,Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.,No standard socket is documented for this truck. It may not answer.,,,"Wikipedia en, Chevrolet Kodiak, rev 1391927998 (CC BY-SA, nur Fakten)"
 Chevrolet,Kodiak,III,2003,2010,truck,PD,,other,,TopKick|C4500|C5500,Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.,No standard socket is documented for this truck. It may not answer.,,,"Wikipedia en, Chevrolet Kodiak, rev 1391927998 (CC BY-SA, nur Fakten)"
+Chevrolet,Silverado 4500HD to 6500HD,I,2019,2026,truck,D,,other,,Silverado HD Medium Duty|Silverado 4500 HD|Silverado 5500 HD|Silverado 6500 HD,Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.,No standard socket is documented for this truck. It may not answer.,,,"Wikipedia en: Chevrolet Silverado, rev 1393356337 (CC BY-SA 4.0)"
 Pontiac,6,Series 6,1935,1940,sedan,P,,none,,Deluxe Six,,,,,"Wikipedia en, Pontiac 6, rev 1351260429 (CC BY-SA, nur Fakten)"
 Pontiac,Eight,Series 8,1933,1940,sedan,P,,none,,Economy Eight,,,,,"Wikipedia en, Pontiac Streamliner, rev 1391555868 (CC BY-SA, nur Fakten)"
 Pontiac,Torpedo,I,1940,1948,sedan,P,,none,,,,,,,"Wikipedia en, Pontiac Torpedo, rev 1383365911 (CC BY-SA, nur Fakten)"
@@ -253,6 +254,9 @@ GMC,Typhoon,I,1992,1993,suv,P,,other,,,,,,,"Wikipedia en, GMC Typhoon, rev 13893
 Beaumont,Beaumont,I,1966,1969,sedan,P,,none,,Custom,,,,,"Wikipedia en, Beaumont (automobile), rev 1389339850 (CC BY-SA, nur Fakten)"
 Buick,Roadmaster,VIII,1991,1996,sedan,P,,other>obd2@1996,,Roadmaster Estate,,,,,"Wikipedia en, Buick Roadmaster, rev 1383968587 (CC BY-SA, nur Fakten)"
 Buick,Skylark,VII,1992,1998,sedan,P,,other>obd2@1996,,,,,,,"Wikipedia en, Buick Skylark, rev 1356107554 (CC BY-SA, nur Fakten)"
+Buick,Century,V,1982,1996,sedan,PD,,other>obd2@1996,,Century Limited|Century Custom,,,,,"Wikipedia en: Buick Century, rev 1393469618 (CC BY-SA 4.0)"
+Buick,Park Avenue,I,1991,1996,sedan,P,,other>obd2@1996,,Park Avenue Ultra|Electra Park Avenue,,,,,"Wikipedia en: Buick Park Avenue, rev 1393340729 (CC BY-SA 4.0)"
+Cadillac,Seville,IV,1992,1997,sedan,P,,other>obd2@1996,,STS|SLS,,,,,"Wikipedia en: Cadillac Seville, rev 1388257238 (CC BY-SA 4.0)"
 Cadillac,Fleetwood,II,1993,1996,sedan,P,,other>obd2@1996,,Fleetwood Brougham,,,,,"Wikipedia en, Cadillac Fleetwood, rev 1392756811 (CC BY-SA, nur Fakten)"
 #@ sold=elsewhere
 #@ market=eu
@@ -327,7 +331,7 @@ Chevrolet,Nexia,I,1996,2016,sedan,P,,obd2,,Daewoo Nexia|Cielo,Bei frühen Baujah
 Chevrolet,Nexia,T250,2015,2023,sedan,P,,obd2,,Aveo|Ravon Nexia R3,,,,,"Wikipedia en, UzAuto Motors, rev 1390860709 (CC BY-SA, nur Fakten); Wikipedia en, Chevrolet Aveo, rev 1390818266 (CC BY-SA, nur Fakten); MVS Ukraine, Zulassungsvorgänge 2021 bis 2026, Baujahre 2017 bis 2021, n=223 (CC BY)"
 Chevrolet,Damas,I,2008,2019,van,P,,obd2,,Labo|Daewoo Damas|Suzuki Carry,,,,,"Wikipedia en, UzAuto Motors, rev 1390860709 (CC BY-SA, nur Fakten); Wikipedia en, Suzuki Carry, rev 1392900294 (CC BY-SA, nur Fakten)"
 Chevrolet,Lanos,T150,1997,2017,sedan,P,,obd2,,Daewoo Lanos|ZAZ Lanos,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en, Daewoo Lanos, rev 1392467930 (CC BY-SA, nur Fakten); MVS Ukraine, Zulassungsvorgänge 2021 bis 2026, Baujahre 1998 bis 2008, n=76 (CC BY)"
-Chevrolet,Niva,I,2003,2020,suv,P,,obd2,,Lada Niva Travel|VAZ-2123,,,,,"Wikipedia en, Lada Niva Travel, rev 1387883778 (CC BY-SA, nur Fakten); MVS Ukraine, Zulassungsvorgänge 2021 bis 2026, Baujahre 2003 bis 2021, n=10879 (CC BY)"
+Chevrolet,Niva,I,2003,2020,suv,P,,obd2,,VAZ-2123,,,,,"Wikipedia en, Lada Niva Travel, rev 1387883778 (CC BY-SA, nur Fakten); MVS Ukraine, Zulassungsvorgänge 2021 bis 2026, Baujahre 2003 bis 2021, n=10879 (CC BY)"
 Chevrolet,Evanda,I,2000,2006,sedan,P,,other>obd2@2001,,Epica|Daewoo Magnus,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en, List of Chevrolet vehicles, rev 1392788558 (CC BY-SA, nur Fakten); MVS Ukraine, Zulassungsvorgänge 2021 bis 2026, Baujahre 2002 bis 2006, n=3172 (CC BY)"
 Chevrolet,Alero,I,1999,2004,sedan,P,,other>obd2@2001,,Oldsmobile Alero,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en, Oldsmobile Alero, rev 1392322609 (CC BY-SA, nur Fakten); MVS Ukraine, Zulassungsvorgänge 2021 bis 2026, Baujahre 1999 bis 2001, n=5 (CC BY)"
 Chevrolet,Spark,M100,1998,2005,micro,P,,obd2,,Matiz|Daewoo Matiz,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en, Chevrolet Spark, rev 1391641275 (CC BY-SA, nur Fakten)"

@@ -43,8 +43,8 @@ let lastLink = "";
 // anybody can report that.
 let before: Pick<SessionState, "route" | "adapter" | "protocol" | "identity" | "vin"> = session.get();
 
-// The chip of each cable by its port, and the cable the last search on the
-// K-line went over. Only the chip gets into a report, never the port's name.
+// The chip of each cable by its port, and the cable the K-line was asked
+// over last. Only the chip gets into a report, never the port's name.
 let chips = new Map<string, string>();
 let cable: Problem["cable"];
 
@@ -57,6 +57,9 @@ export function noteCable(device: string): void {
   if (device === "tp20") cable = undefined;
   else cable = { link: device.startsWith("j2534:") ? "j2534" : "kkl", adapter: chips.get(device) ?? "" };
 }
+
+// For the report button at a message of the pages for the K-line (issue 356).
+export const lastCable = (): Problem["cable"] => cable;
 
 // What the last search found, and the last failure since the car was
 // connected: a report without an error of its own names both.

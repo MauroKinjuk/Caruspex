@@ -65,7 +65,7 @@
  {
   "id": "u259",
   "context": "caruspex::FaultsPage",
-  "de": "%n Einträge",
+  "de": "%n {Eintrag|Einträge}",
   "en": [
    "%n entry",
    "%n entries"
@@ -1010,7 +1010,7 @@
  {
   "id": "u391",
   "context": "caruspex::HealthPage",
-  "de": "%n Prüfungen ausgeführt.",
+  "de": "%n {Prüfung|Prüfungen} ausgeführt.",
   "en": [
    "%n check run.",
    "%n checks run."

@@ -496,3 +496,7 @@ HSV,VXR,AH,,Opel|Astra|H,doors=2 size=4.29/1.75/1.41/2.61 drive=across-fwd rearW
 HSV,W427,VE,,HSV|ClubSport|E Series and Gen-F,size=4.94/1.90/1.46/2.92 wheel=0.69 rideHeight=0.125 grille.intakeWidth=0.62 grille.intakeHeight=0.16,"The seven-litre version of the VE ClubSport, lowered, with a carbon rear wing."
 HSV,Jackaroo,I,,Holden|Jackaroo|UBS II,size=4.76/1.84/1.84/2.76 drive=long-awd grille.width=0.36,"The Isuzu-built Jackaroo of 1992 refined by HSV in a very small series. Proportions of its class, details uncertain."
 HSV,SportsCat,RG,,Holden|Colorado|RG,size=5.40/1.95/1.82/3.10 drive=long-awd wheel=0.8 rideHeight=0.25 headlight.height=0.16 grille.width=0.46 grille.height=0.22 grille.intakeWidth=0.5 grille.intakeHeight=0.12,"The Holden Colorado raised, with wide arches, a black HSV grille and a sports bar."
+Buick,Century,V,,Buick|Century|VI,size=4.80/1.76/1.36/2.66 wheel=0.63 roofCrown=0.014 noseRound=6 tailRound=8 section=6 headlight.height=0.1 headlight.round=8,Square saloon of the eighties on the front-wheel A body.
+Buick,Park Avenue,I,,Buick|Park Avenue|II,size=5.21/1.88/1.40/2.81 wheel=0.655,"Long low saloon with soft edges, narrower than its successor."
+Cadillac,Seville,IV,,Cadillac|Seville|V,size=5.19/1.89/1.38/2.82 wheel=0.665 noseRound=5.5,Wedge with a crisp shoulder and thin upright rear pillars.
+Chevrolet,Silverado 4500HD to 6500HD,I,,Chevrolet|Kodiak|III,size=6.60/2.13/2.12/4.20 wheel=0.8,Chassis cab built by Navistar with the cab of the pickup.

@@ -7,6 +7,7 @@ pub mod custom_pids;
 #[rustfmt::skip]
 mod generated;
 pub mod drive_log;
+pub mod fuel_source;
 pub mod json_writer;
 pub mod live_log;
 pub mod mask;
@@ -24,6 +25,10 @@ pub use custom_pids::{
     parse_torque_csv, read_custom, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
+pub use fuel_source::{
+    FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,
+    family_fuel_candidates, header_fits_protocol, resolve_fuel_key,
+};
 pub use json_writer::{JsonWriter, ToJson};
 pub use live_log::{LiveFrame, live_frames};
 pub use mask::mask_private;

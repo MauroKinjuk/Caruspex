@@ -215,7 +215,7 @@ Cualquier vehículo con OBD-II o EOBD: en Europa, coches de gasolina desde 2001 
 | los coches más nuevos | OBD sobre UDS (SAE J1979-2) | obligatorio en EE. UU. desde el año modelo 2027, ya presente en algunos coches recientes; detectado y traducido automáticamente |
 | BMW y Mini desde la serie F | ENET (HSFZ sobre Ethernet) o D-CAN con direccionamiento 6F1 | todas las unidades de control |
 | muchos coches desde 2016 aproximadamente | DoIP (ISO 13400) con un cable DoIP | OBD sobre Ethernet, encontrado automáticamente |
-| Tesla Model 3 e Y | sin OBD: tramas CAN de difusión | batería, celdas, temperaturas, velocidad, cuentakilómetros por escucha (cable adaptador al conector de diagnóstico) |
+| Tesla Model 3 e Y | sin OBD: tramas CAN de difusión | batería, celdas, temperaturas, velocidad, cuentakilómetros por escucha (cable adaptador en la parte trasera de la consola central, no en el conector de diagnóstico) |
 
 Los coches totalmente eléctricos no tienen por qué ofrecer datos de emisiones OBD-II. Algunos responden en parte de todos modos; para los coches que no responden pero tienen tráfico en el bus, Caruspex se conecta para escuchar y lee lo que saben los paquetes integrados (por ahora Tesla Model 3 e Y).
 
@@ -230,6 +230,7 @@ Los coches totalmente eléctricos no tienen por qué ofrecer datos de emisiones 
   Caruspex aquí también solo lee; la codificación y el flasheo quedan para E-Sys, ISTA o las herramientas de tuning.
 - Cualquier **cable KKL (VAG 409.1)**. Los cables basados en FTDI o CP2102 son mucho más fiables en la K-Line que los
   clones más baratos; para KWP1281 se recomienda un FTDI FT232RL original.
+  También en un móvil Android con un adaptador OTG, solo para leer (nuevo en 0.36, aún sin probar en un coche).
 
 Las interfaces propietarias como Delphi DS150E, Autocom o VAS 5054A no son compatibles, no hablan ELM327.
 

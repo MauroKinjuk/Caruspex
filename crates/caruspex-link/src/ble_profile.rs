@@ -265,7 +265,7 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
         return 0;
     }
     // Strong hints first: names that only OBD adapters use.
-    const STRONG: [&str; 18] = [
+    const STRONG: [&str; 19] = [
         "obd",
         "elm327",
         "elm 327",
@@ -284,6 +284,7 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
         "wic_", // WiCAN: "WiC_" and its serial number
         "unicarscan",
         "viecar",
+        "mapcar", // Tuba Weishi (图吧卫士), as its owner reported it (issue 463)
     ];
     if STRONG.iter().any(|s| n.contains(s)) || starts_a_word(&n, "icar") {
         return 3;
@@ -521,6 +522,7 @@ mod tests {
         assert_eq!(obd_adapter_name_score("WiC_a1b2c3d4e5f6"), 3);
         assert_eq!(obd_adapter_name_score("UniCarScan"), 3);
         assert_eq!(obd_adapter_name_score("Viecar"), 3);
+        assert_eq!(obd_adapter_name_score("mapcar"), 3);
         assert_eq!(obd_adapter_name_score("MiniCar 42"), 1);
         assert_eq!(obd_adapter_name_score("BLE Device"), 1);
         assert_eq!(obd_adapter_name_score("Meine Kopfhörer"), 0);

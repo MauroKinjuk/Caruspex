@@ -8,6 +8,7 @@ Un cavo KKL è un cavo USB con un chip seriale e un driver K-Line, senza un ELM3
 - KWP1281 e KWP2000 (ISO 14230), riconosciuti automaticamente dai byte chiave dopo il risveglio.
 - Memoria errori per ogni centralina, blocchi di misura e la vera impostazione di base del corpo farfallato (blocco di misura 060 o 098, solo via KWP1281; via KWP2000 e TP 2.0 per ora è bloccata, perché non è documentato un metodo sicuro).
 - I canali di adattamento sono di proposito in sola lettura. Il test delle uscite aziona componenti reali e parte solo dopo la tua conferma. Il test delle uscite è disponibile solo per il motore (01), il climatizzatore (08) e l'impianto elettrico centrale (09).
+- Anche su un telefono Android con un adattatore OTG, solo in lettura (novità della 0.36, non ancora provato su un'auto). Cancellazione, test degli attuatori e regolazioni di base richiedono un computer.
 
 Queste pagine sono nella **modalità esperto**: **Centraline via KKL**, **Corpo farfallato** e **Adattamento e test delle uscite**. Ognuna apre il cavo da sola: scegli la porta seriale, la centralina, avvia.
 

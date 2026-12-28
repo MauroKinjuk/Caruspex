@@ -81,6 +81,10 @@ function Fact({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Whether the car is a VW, Audi, Seat or Skoda of the years in which most
+ *  units answer over TP 2.0 and not over UDS (issue 137). */
+export const speaksTp20 = (family: string | null, year: number): boolean => family === "VAG" && year >= 2004 && year <= 2012;
+
 /** A unit of the list: request and answer id (the BMW units share 6F1). */
 function unitKey(r: UdsEcuRow): string {
   return `${r.request}:${r.response}`;
@@ -96,6 +100,7 @@ export default function EcuPage() {
   const connected = useSession((s) => s.connected);
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const vin = useSession((s) => s.vin);
+  const year = useSession((s) => s.identity?.year ?? 0);
   const carId = useSession((s) => s.carId || s.vin);
   const stnBuses = useSession((s) => s.stnBuses);
   const leftOut = useSession((s) => s.udsLeftOut);
@@ -312,6 +317,15 @@ export default function EcuPage() {
       {progress ? <Progress value={progress.total > 0 ? (100 * progress.value) / progress.total : 0} /> : null}
       {status && !(rows.length === 0 && status === emptyText) ? <div className="subtle ecu-status">{status}</div> : null}
 
+      {!running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
+        <div className="hint wrap fade-in">
+          {tr(
+            'VW, Audi, Seat und Skoda von etwa 2004 bis 2012: Viele Steuergeräte antworten dort nur über TP 2.0. Dafür das Auto über eine CAN-Schnittstelle verbinden und auf der Seite "%1" TP 2.0 wählen.',
+            t("caruspex::MainWindow", "Steuergeräte über KKL"),
+          )}
+        </div>
+      ) : null}
+
       {leftOut.map((unit) => (
         <Card className="ecu-left-out fade-in" key={unit.request}>
           <Icon name="alert" size={20} className="ecu-left-out-icon" />
@@ -354,9 +368,10 @@ export default function EcuPage() {
                 // A BMW keeps hundreds of old entries: only codes failing
                 // now, confirmed or pending count as faults.
                 const active = r.dtcs.filter(isActive).length;
-                const tone = active > 0 ? "var(--bad)" : count > 0 ? "var(--warn)" : "var(--good)";
-                const summary =
-                  active > 0
+                const tone = !r.dtcsRead ? "var(--text-muted)" : active > 0 ? "var(--bad)" : count > 0 ? "var(--warn)" : "var(--good)";
+                const summary = !r.dtcsRead
+                  ? t("caruspex::DashboardPage", "Fehler nicht lesbar")
+                  : active > 0
                     ? tr("%1 aktiv, %2 im Verlauf", active, count - active)
                     : count > 0
                       ? tr("nur Verlauf: %1", count)

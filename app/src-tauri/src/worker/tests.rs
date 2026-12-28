@@ -103,6 +103,16 @@ fn measuring_is_reading_values_and_nothing_else() {
     worker.handle(Job::Close);
     assert!(!worker.measuring());
     assert!(Job::HealthCheck(60).measures_long());
+    let search = Job::DetectFuelSource {
+        car_id: String::new(),
+        brand: String::new(),
+        model: String::new(),
+        year: 0,
+        year_from: 0,
+        year_to: 0,
+        family: false,
+    };
+    assert!(search.measures_long());
     assert!(!Job::ReadFaults.measures_long());
 }
 
@@ -422,7 +432,11 @@ fn safety_parts_have_their_own_advice() {
             .starts_with("Kann warten, solange")
     );
     assert!(advice("B0001", "permanent").unwrap().contains("Unfall"));
-    assert_eq!(advice("P0300", "stored"), None);
+    // With misfires a flashing lamp means: stop. Confirmed or not.
+    for kind in ["stored", "intermittent"] {
+        assert!(advice("P0300", kind).unwrap().starts_with("Blinkt die"));
+    }
+    assert_eq!(advice("P0171", "stored"), None);
 }
 
 #[test]
@@ -2309,6 +2323,10 @@ struct ScanCar {
     tries: Vec<u8>,
     /// The units asked to wake again, with the baud rate.
     retried: Vec<(u8, u32)>,
+    /// Answers the wake-up, then the start of the session fails.
+    broken: Option<u8>,
+    /// Hands out no fault memory.
+    locked: Option<u8>,
 }
 
 impl ScanCar {
@@ -2319,6 +2337,8 @@ impl ScanCar {
             kline,
             tries: Vec::new(),
             retried: Vec::new(),
+            broken: None,
+            locked: None,
         }
     }
 }
@@ -2344,10 +2364,17 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
     fn protocol_name(&self) -> &'static str {
         "KWP1281"
     }
+    fn heard(&self) -> bool {
+        let last = self.tries.last();
+        last.is_some_and(|a| self.present.contains(a) || self.broken == Some(*a))
+    }
     fn identification(&self) -> Vec<String> {
         vec!["8N0 000 000".into()]
     }
     fn read_faults(&mut self) -> Result<Vec<caruspex_protocols::Kwp1281Fault>, String> {
+        if self.locked.is_some() && self.locked == self.tries.last().copied() {
+            return Err("no fault memory".into());
+        }
         Ok(Vec::new())
     }
     fn clear_faults(&mut self) -> Result<(), String> {
@@ -2465,6 +2492,32 @@ fn the_kkl_scan_retries_nothing_when_nothing_answered() {
     assert_eq!(scanned(&mut worker, &mut cancelled), (0, 0));
     assert!(cancelled.tries.is_empty());
     assert!(cancelled.retried.is_empty());
+}
+
+/// What a row says: no entries only when the fault memory was read, and
+/// "probably not fitted" only for a unit that stayed silent and is not in
+/// every car anyway (issue 133).
+#[test]
+fn the_kkl_scan_does_not_call_a_unit_fine_or_missing_without_knowing() {
+    let (mut worker, sink) = bare_worker();
+    let mut car = ScanCar::new(&[0x15, 0x17], &[], true);
+    car.locked = Some(0x15);
+    car.broken = Some(0x46);
+    assert_eq!(scanned(&mut worker, &mut car), (2, 0));
+    let events = sink.take();
+    let rows = Collect::named(&events, "scan_ecu_result");
+    let row = |address: i64| {
+        let found = rows.iter().rev().find(|r| r["row"]["address"] == address);
+        found.expect("a row")["row"].clone()
+    };
+    assert_eq!(row(0x15)["faultsRead"], false);
+    assert_eq!(row(0x15)["note"], "no fault memory");
+    assert_eq!(row(0x17)["faultsRead"], true);
+    for there in [0x01, 0x03, 0x46] {
+        assert_eq!(row(there)["present"], false);
+        assert_eq!(row(there)["note"], "does not answer");
+    }
+    assert_ne!(row(0x56)["note"], "does not answer");
 }
 
 /// Over TP 2.0 there is no baud rate to change, so a silent engine is not

@@ -1,7 +1,7 @@
 // The garage (GaragePage.cpp): every car seen so far, each with its file:
 // checks with their score trend, service plan, trips, fuel log and a note.
 // The rules live in state/garage.ts (Garage.cpp); this page only shows them.
-import { useEffect, useMemo, useState } from "react";
+import { lazy, useEffect, useMemo, useState } from "react";
 import { call } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
@@ -18,7 +18,7 @@ import { ManualCarDialog, UNCONFIRMABLE_TEXT } from "./garage/dialogs";
 import { FuelTab } from "./garage/FuelTab";
 import { HistoryTab } from "./garage/HistoryTab";
 import { LimitsTab } from "./garage/LimitsTab";
-import { NoteTab } from "./garage/NoteTab";
+const NoteTab = lazy(() => import("./garage/NoteTab").then((m) => ({ default: m.NoteTab })));
 import { ScansTab } from "./garage/ScansTab";
 import { ServicesTab } from "./garage/ServicesTab";
 import { TripsTab } from "./garage/TripsTab";
@@ -132,8 +132,8 @@ export default function GaragePage() {
   const meta: string[] = [];
   if (car) {
     if (car.description) meta.push(car.description);
-    meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne VIN"));
-    if (cannotConfirmAutomatically(car)) meta.push(tr("nicht automatisch bestätigbar"));
+    meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
+    if (cannotConfirmAutomatically(car)) meta.push(tr("wird nicht von selbst erkannt"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
   }
   const isCurrent = !!car && selectedKey === current;
@@ -310,7 +310,7 @@ export default function GaragePage() {
               )}
             </div>
             <Button variant="primary" icon="car" onClick={() => setAdding(true)}>
-              {tr("Auto ohne VIN anlegen")}
+              {tr("Auto ohne Fahrgestellnummer anlegen")}
             </Button>
           </EmptyState>
         </Card>

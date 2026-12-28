@@ -1,0 +1,8 @@
+{
+ "c-phone-help-1": "Caruspex 没有使用蓝牙的权限。请在 iOS 设置的 Caruspex 中打开蓝牙，然后重试。",
+ "c-phone-help-2": "适配器还插着吗？Caruspex 是否获准使用它？Android 会在连接时询问。也可能有其他应用正在使用它。",
+ "c-phone-help-3": "本地网络",
+ "c-phone-help-4": "OTG 线",
+ "c-phone-help-5": "手机需要 OTG 转接头才能使用该适配器，普通充电线不行。有些手机要先在设置中打开 USB OTG。不需要驱动程序。",
+ "c-phone-help-6": "首次连接时，iOS 会询问是否允许访问本地网络中的设备。在您回答之前连接会失败：请允许后再次连接。如果已拒绝，请在 iOS 设置的 Caruspex 中打开本地网络。"
+}

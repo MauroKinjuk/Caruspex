@@ -20,7 +20,7 @@ Alles blijft op je computer:
 | Eigen livewaarden | alleen als je een lijst importeert | `custom_pids.csv`, `kept_values.json`, naast de instellingen |
 | Testrapporten van de eerste KKL-test | alleen als je er een opslaat | de map `test-reports` in de map met instellingen; het VIN en het nummer van de startonderbreker worden ingekort, tenzij je het vakje aanvinkt |
 
-Je kunt elk van deze bestanden op elk moment verwijderen.
+Je kunt elk van deze bestanden op elk moment verwijderen. Op de telefoon kan de reservekopie van het systeem (Google, iCloud) een kopie bevatten.
 
 ## Wat wordt verstuurd
 
@@ -34,7 +34,7 @@ Caruspex vraagt om Bluetooth om een Bluetooth LE-adapter te bereiken en om het l
 
 ## Android
 
-Tot en met Android 11 laat het systeem een app Bluetooth LE-adapters alleen vinden met de locatietoestemming. Caruspex vraagt daar alleen om die reden om en leest je locatie nooit. Vanaf Android 12 vraagt het in plaats daarvan de Bluetooth-toestemming, gemarkeerd als nooit gebruikt voor locatie.
+Tot en met Android 11 laat het systeem een app Bluetooth LE-adapters alleen vinden met de locatietoestemming. Caruspex vraagt daar alleen om die reden om en leest je locatie nooit. Vanaf Android 12 vraagt het in plaats daarvan de Bluetooth-toestemming, gemarkeerd als nooit gebruikt voor locatie. Weigert een adapter met klassieke Bluetooth de verbinding, dan kijkt Caruspex of de app Torque is geïnstalleerd, omdat die de adapter bezet kan houden. Dat dient alleen voor een aanwijzing op het scherm.
 
 ## Probleemrapporten alleen op verzoek
 
@@ -58,7 +58,7 @@ Opnames van echte auto's helpen om Caruspex beter te maken voor meer auto's. **O
 
 - **Verwijderd**: de laatste cijfers van het VIN (overal in het bestand), de poortnaam en het Bluetooth- of netwerkadres van de adapter, het tijdstip.
 - **Nooit in een opname**: je locatie en gebruikersgegevens.
-- **Blijft**: de aanvragen en antwoorden, het adaptertype, het protocol en de datum.
+- **Blijft**: de aanvragen en antwoorden, het adaptertype, het protocol en de datum. De antwoorden kunnen serienummers van regeleenheden bevatten.
 
 Het bestand blijft op je computer tot je het opslaat en zelf aan een GitHub-issue toevoegt. Er wordt niets automatisch geüpload.
 

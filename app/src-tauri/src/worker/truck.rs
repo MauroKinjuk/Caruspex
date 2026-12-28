@@ -21,6 +21,9 @@ use caruspex_protocols::j1939::{
 use serde::Serialize;
 use serde_json::json;
 
+#[cfg(target_os = "android")]
+use super::connect::WifiBindGuard;
+use super::connect::{open_can_with, over_wifi};
 use super::link::open_serial_transport;
 use super::{Worker, app_seconds};
 use crate::rows::{ConnectRoute, FaultRow, LiveRow, StatusRow};
@@ -181,6 +184,10 @@ impl Worker {
         self.set_elm_log();
         self.begin_connect(LinkKind::Can);
         self.facts.j1939 = true;
+        self.facts.over_wifi = over_wifi(spec);
+        // As for a car: over Wi-Fi, not over mobile data.
+        #[cfg(target_os = "android")]
+        let wifi_guard = WifiBindGuard::for_can(spec);
         let base = spec.rsplit_once('@').map_or(spec, |(b, _)| b).to_string();
         let mut last_error = String::new();
         let stick = listens_first(&base);
@@ -195,9 +202,16 @@ impl Worker {
             if self.stop_connecting() {
                 return;
             }
-            let front = match open_truck_interface(&spec, chosen, &open_serial_transport) {
-                Ok(front) => front,
-                Err(no) if no.listened => {
+            let opened = open_can_with(&self.interrupt, &spec, move |spec| {
+                open_truck_interface(spec, chosen, &open_serial_transport)
+            });
+            if self.stop_connecting() {
+                return;
+            }
+            let front = match opened {
+                None => return,
+                Some(Ok(front)) => front,
+                Some(Err(no)) if no.listened => {
                     self.facts.port_opened = Some(true);
                     self.facts.adapter_answered = Some(true);
                     // It listened at both rates.
@@ -206,7 +220,7 @@ impl Worker {
                     last_error = no.text;
                     break;
                 }
-                Err(no) => {
+                Some(Err(no)) => {
                     self.port_failed(&no.text);
                     last_error = no.text;
                     break;
@@ -254,6 +268,10 @@ impl Worker {
             self.obd_ready = false;
             let protocol = format!("SAE J1939 (29 {}, {rate} kbit/s)", l("Bit", "bit"));
             self.truck_connected_event("CAN", &name, &protocol);
+            #[cfg(target_os = "android")]
+            if let Some(guard) = wifi_guard {
+                guard.keep();
+            }
             self.busy(false);
             self.refresh_truck_faults();
             return;

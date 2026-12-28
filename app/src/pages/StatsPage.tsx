@@ -10,7 +10,7 @@ import { toast } from "../components/Toast";
 import type { IconName } from "../components/Icon";
 import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui";
-import { t, translator } from "../i18n";
+import { leftToRight, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { ReadingTime } from "../lib/readingTime";
 import { consumptionText, distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
@@ -163,7 +163,7 @@ export default function StatsPage() {
   const cards: [IconName, string, string][] = [
     ["clock", tr("Messdauer"), empty ? "--" : formatDuration(elapsed)],
     ["activity", tr("Messpunkte"), empty ? "--" : String(samples)],
-    ["gauge", tr("Höchste Drehzahl"), rpm ? rpm.maximum.toFixed(0) : "--"],
+    ["gauge", tr("Höchste Drehzahl"), rpm ? localeNumber(rpm.maximum) : "--"],
     ["zap", tr("Höchste Geschwindigkeit"), speed ? quantity(speed.maximum, "km/h") : "--"],
     ["fuel", tr("Verbrauch geschätzt"), consumption],
     ["route", tr("Strecke seit Start"), tt.distanceKm > 0 ? distance(tt.distanceKm, 2) : "--"],
@@ -190,7 +190,7 @@ export default function StatsPage() {
   };
 
   const chosen = selected !== null ? series.current.get(selected) : undefined;
-  const fmt = (v: number) => (chosen ? toShown(v, chosen.unit, chosen.name) : v).toFixed(2);
+  const fmt = (v: number) => localeNumber(chosen ? toShown(v, chosen.unit, chosen.name) : v, 2);
 
   return (
     <Page className="stats-page">
@@ -234,7 +234,7 @@ export default function StatsPage() {
             <tbody>
               {list.map((s, i) => {
                 const mean = s.sum / s.count;
-                const fmt = (v: number) => toShown(v, s.unit, s.name).toFixed(2);
+                const fmt = (v: number) => localeNumber(toShown(v, s.unit, s.name), 2);
                 const low = s.displayMax > s.displayMin ? Math.min(s.displayMin, s.minimum) : s.minimum;
                 const high = s.displayMax > s.displayMin ? Math.max(s.displayMax, s.maximum) : s.maximum;
                 return (
@@ -252,7 +252,7 @@ export default function StatsPage() {
                     <td className="num">{fmt(mean)}</td>
                     <td className="num">{fmt(s.maximum)}</td>
                     <td className="num strong">{fmt(s.last)}</td>
-                    <td className="muted">{shownUnit(s.unit, s.name)}</td>
+                    <td className="muted"><span className="ltr">{shownUnit(s.unit, s.name)}</span></td>
                   </tr>
                 );
               })}
@@ -264,7 +264,7 @@ export default function StatsPage() {
       {chosen ? (
         <Card
           className="fade-in"
-          title={`${chosen.name}${chosen.unit ? ` (${shownUnit(chosen.unit, chosen.name)})` : ""}`}
+          title={`${chosen.name}${chosen.unit ? ` (${leftToRight(shownUnit(chosen.unit, chosen.name))})` : ""}`}
           icon="chart"
           actions={<Button variant="ghost" small icon="x" title={t("caruspex::TitleBar", "Schließen")} onClick={() => setSelected(null)} />}
         >

@@ -104,6 +104,8 @@ export const RENAMED: Record<string, string> = {
   "Škoda|Rapid (Russia and China)|NH": "Škoda|Rapid (China)|NH",
   // DW is the code of the Demio, this one is a Ford Fiesta.
   "Mazda|121|DW": "Mazda|121|Fiesta",
+  // Listed twice until 0.36.0.
+  "BYD|Seal 6 DM-i|I": "BYD|Seal 6|I",
 };
 
 // The name a noted model has today.

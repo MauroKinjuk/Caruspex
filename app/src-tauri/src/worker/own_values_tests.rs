@@ -56,6 +56,7 @@ fn stand_in(pid: i32, key: i32, always: bool) -> StandIn {
         always,
         factor: 1.0,
         offset: 0.0,
+        ..StandIn::default()
     }
 }
 
@@ -434,5 +435,36 @@ fn own_values_delivers_and_updates_lookup_tables_without_reading_garage() {
     assert_eq!(
         worker.lookup_tables.points("fuel_level"),
         Some(&[[0.0, 0.0], [100.0, 50.0]][..])
+    );
+}
+
+#[test]
+fn stand_in_resolves_pack_reference_to_current_key() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "van".into(),
+        stand_ins: vec![StandIn {
+            pid: 0x2F,
+            key: 0,
+            pack: "ford-e-series-1999-pwm".into(),
+            header: "C410F1".into(),
+            request: "2216C1".into(),
+            name: "Fuel level".into(),
+            always: true,
+            factor: 1.0,
+            offset: 0.0,
+        }],
+        ..OwnValues::default()
+    }));
+    assert_eq!(worker.own.stand_ins.len(), 1);
+    assert_eq!(
+        Some(worker.own.stand_ins[0].key),
+        caruspex_record::resolve_fuel_key(
+            "ford-e-series-1999-pwm",
+            "C410F1",
+            "2216C1",
+            "Fuel level"
+        )
     );
 }

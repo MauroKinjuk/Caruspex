@@ -60,6 +60,11 @@ a { color: var(--accent); }
 
 /* Latin words inside right-to-left text keep their own direction. */
 .ltr { direction: ltr; unicode-bidi: isolate; }
+/* The cells keep the side of their column in a page from right to left. */
+:root[dir="rtl"] .table td.ltr { text-align: right; }
+:root[dir="rtl"] .table :is(.num, .value).ltr { text-align: left; }
+/* Drawings run from left to right in every language, their labels with them. */
+svg { direction: ltr; }
 
 /* --- Layout helpers ---------------------------------------------------------- */
 
@@ -92,6 +97,10 @@ a { color: var(--accent); }
 .card.tight { padding: 14px 16px; }
 .card-head { display: flex; align-items: center; gap: 12px; }
 .card-head .section-title { flex: 1 1 auto; }
+@media (max-width: 640px) {
+  .card-head { flex-wrap: wrap; }
+  .card-head .icon + .section-title { max-width: calc(100% - 30px); }
+}
 
 /* --- Buttons ---------------------------------------------------------------------- */
 
@@ -113,6 +122,8 @@ a { color: var(--accent); }
 .btn:active:not(:disabled) { background: var(--pressed); }
 .btn:disabled { color: var(--text-faint); background: var(--disabled); border-color: var(--border); cursor: default; }
 .btn svg { flex: none; }
+/* With large type a long button takes a second line instead of leaving the screen. */
+@media (max-width: 640px) { .btn { max-width: 100%; white-space: normal; } }
 
 .btn.primary {
   background: var(--accent);
@@ -123,9 +134,7 @@ a { color: var(--accent); }
 .btn.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: transparent; }
 .btn.primary:disabled { background: var(--surface-high); color: var(--text-faint); border: 1px solid var(--border); }
 
-.btn.danger {
-  color: var(--bad);
-}
+.btn.danger:not(:disabled) { color: var(--bad); }
 .btn.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--bad) 10%, transparent); border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
 
 .btn.ghost {
@@ -169,7 +178,7 @@ a { color: var(--accent); }
   font-weight: 600;
   white-space: nowrap;
   background: color-mix(in srgb, var(--tone, var(--accent)) 10%, transparent);
-  color: var(--tone, var(--accent));
+  color: color-mix(in srgb, var(--tone, var(--accent)) 85%, var(--text));
   border: 1px solid color-mix(in srgb, var(--tone, var(--accent)) 28%, transparent);
 }
 
@@ -191,6 +200,7 @@ a { color: var(--accent); }
 .select {
   appearance: none;
   padding-inline-end: 34px;
+  text-overflow: ellipsis;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23a4abb9' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
@@ -300,7 +310,7 @@ table.table { width: 100%; border-collapse: collapse; }
     background: linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent)) var(--surface);
   }
   /* Names of values: Japanese and Arabic would wrap after every word. */
-  :is(.live-table, .ev-table, .stats-table) td:first-child:not([colspan]) { min-width: 34vw; }
+  :is(.live-table, .ev-table, .stats-table, .tools-table) td:first-child:not([colspan]) { min-width: 34vw; }
   .table-wrap td:first-child:not([colspan]) { z-index: 1; }
   .table-wrap th:first-child { z-index: 2; }
   /* The far edge fades as long as there is more to the side. The browser ties

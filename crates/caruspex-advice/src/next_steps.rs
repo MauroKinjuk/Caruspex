@@ -21,8 +21,8 @@ use std::cmp::Reverse;
 use caruspex_analysis::common::Level;
 use caruspex_analysis::health_check::limits;
 use caruspex_data::dtc::{
-    CostClass, DtcSystem, brake_stop_signs, cost_class_hint, is_brakes_or_steering, lookup_dtc,
-    safety_advice,
+    CostClass, DtcSystem, brake_stop_signs, cost_class_hint, is_brakes_or_steering, is_misfire,
+    lookup_dtc, safety_advice,
 };
 use caruspex_data::dtc_location::{CarZone, locate_dtc};
 use caruspex_data::severity::Severity;
@@ -503,16 +503,22 @@ fn absorb(into: &mut AdviceItem, other: AdviceItem) {
 }
 
 /// The sentence below the headline when a fault of the brakes, the steering
-/// or an airbag is in the list: the general one says that driving on is fine.
-/// The brakes come first, then what is to be looked at soon.
+/// or an airbag, or a misfire is in the list: the general one says that
+/// driving on is fine. The brakes come first, then the misfire, whose own
+/// advice says when to stop, then the airbag.
 fn driving_summary(report: &AdviceReport) -> Option<String> {
     if report.count(Urgency::StopNow) > 0 {
         return None;
     }
     let soon = report.count(Urgency::Soon) > 0;
     let faults = || report.items.iter().filter(|i| i.source == Source::Fault);
-    faults()
-        .find(|i| is_brakes_or_steering(i.system) && i.severity != Severity::Info)
+    let brakes = faults().find(|i| is_brakes_or_steering(i.system) && i.severity != Severity::Info);
+    if brakes.is_none()
+        && let Some(misfire) = faults().find(|i| is_misfire(&i.code))
+    {
+        return Some(lookup_dtc(&misfire.code, "").advice);
+    }
+    brakes
         .or_else(|| faults().find(|i| i.system == DtcSystem::Airbag && i.urgency == Urgency::Soon))
         .and_then(|i| safety_advice(i.system, i.severity, soon))
 }

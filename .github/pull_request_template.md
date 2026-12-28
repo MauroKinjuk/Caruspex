@@ -23,7 +23,7 @@ Otherwise tick what you ran yourself (see CONTRIBUTING.md, "What a pull request 
 
 ## House rules
 
-- [ ] New texts are in German and English in the code, with translations for the other 16 languages (or I say below which are missing)
+- [ ] New texts are in German and English in the code, with translations for all other supported languages (or I say below which are missing)
 - [ ] No long dashes (U+2014, U+2013) in code, comments, texts or docs
 - [ ] No code copied from GPL projects or code with an unclear licence; new data is freely licensed and names its source
 - [ ] Nothing new writes to a car without a confirmation, and nothing codes, writes adaptation values, flashes or touches the immobiliser, keys or the mileage

@@ -2,7 +2,7 @@ import { session, selectGarageCar } from "./session";
 // The way a connection went, kept per car and tried first next time.
 import { describe, expect, it } from "vitest";
 import type { GarageCar } from "../api";
-import { addCheck, addFuel, assignIds, addTrip, createManualCar, findCar, findDedicatedCar, garageStore, importGarage, latestOdometer, rememberConnection, rememberedRoute, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, cannotConfirmAutomatically, canSaveConnectedAsNewCar, serialiseGarage, setDedicatedAdapter, setManualVin, setNote, updateCarFingerprint, legacyCarId } from "./garage";
+import { addCheck, addFuel, assignIds, addTrip, createManualCar, findCar, findDedicatedCar, fuelLogConsumption, garageStore, importGarage, latestOdometer, rememberConnection, rememberedRoute, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, cannotConfirmAutomatically, canSaveConnectedAsNewCar, serialiseGarage, setDedicatedAdapter, setManualVin, setNote, updateCarFingerprint, legacyCarId } from "./garage";
 
 function car(vin: string, lastSeen: string, connection?: GarageCar["connection"]): GarageCar {
   return {
@@ -66,6 +66,19 @@ describe("a backup of the garage", () => {
     garageStore.set({ cars: [car(VIN, "2026-12-20T10:00:00")], loaded: true });
     importGarage(backup);
     expect(garageStore.get().cars).toEqual([{ ...migrated, firstSeen: "2026-12-20T10:00:00", lastSeen: "2026-12-20T10:00:00" }]);
+  });
+
+  it("counts a partial fill from a backup between two full tanks, even on the same day", () => {
+    const first = { date: "2026-12-01", odometerKm: 1000, litres: 40, pricePerLitre: 1, full: true };
+    const last = { ...first, date: "2026-12-05", odometerKm: 1500, litres: 30 };
+    const partial = { ...last, odometerKm: 1300, litres: 10, full: false };
+    garageStore.set({ cars: [{ ...full, fuel: [first, last] }], loaded: true });
+    const backup = serialiseGarage([{ ...full, fuel: [first, partial] }]);
+    importGarage(backup);
+    importGarage(backup);
+    const restored = findCar(VIN)!;
+    expect(fuelLogConsumption(restored)).toBeCloseTo(8);
+    expect(restored.fuel).toEqual([first, partial, last]);
   });
 
   it("changes nothing the owner has said since", () => {

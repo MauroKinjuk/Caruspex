@@ -1298,7 +1298,7 @@ async function scanAllEcus(device: string, clearAttempts: number): Promise<void>
     if (link.cancel) break;
     ++index;
     const name = kklEcuName(address);
-    const row: EcuScanRow = { address, name, present: false, identification: "", faults: [], note: "" };
+    const row: EcuScanRow = { address, name, present: false, identification: "", faults: [], faultsRead: false, note: "" };
     // The simulated car answers at the first wake-up, so no second round.
     emit("scan_progress", { ecuName: name, index, total, address, again: false });
     const unit = klineCar.get(address);
@@ -1323,6 +1323,7 @@ async function scanAllEcus(device: string, clearAttempts: number): Promise<void>
       ecu: "",
     });
     row.faults = unit.faults.map(toFault);
+    row.faultsRead = true;
     if (row.faults.length > 0) ++withFaults;
     row.note = row.faults.length === 0 ? t(W, "kein Eintrag") : t(W, "%1 Einträge", row.faults.length);
 

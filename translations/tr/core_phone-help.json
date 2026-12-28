@@ -1,0 +1,8 @@
+{
+ "c-phone-help-1": "Caruspex'in Bluetooth kullanmasına izin verilmiyor. Lütfen iOS ayarlarında Caruspex altından açın ve yeniden deneyin.",
+ "c-phone-help-2": "Adaptör hâlâ takılı mı ve Caruspex'in onu kullanmasına izin var mı? Android bağlanırken bunu sorar. Başka bir uygulama da onu kullanıyor olabilir.",
+ "c-phone-help-3": "Yerel ağ",
+ "c-phone-help-4": "OTG kablosu",
+ "c-phone-help-5": "Adaptör için telefonda bir OTG dönüştürücü gerekir, sıradan bir şarj kablosu yetmez. Bazı telefonlarda önce ayarlardan USB OTG açılmalıdır. Sürücü gerekmez.",
+ "c-phone-help-6": "İlk bağlantıda iOS yerel ağdaki cihazları sorar. Siz yanıtlayana kadar deneme başarısız olur: izin verin ve yeniden bağlanın. Reddettiniz mi? iOS ayarlarında Caruspex altından yerel ağı açın."
+}

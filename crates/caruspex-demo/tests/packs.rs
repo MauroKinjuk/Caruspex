@@ -1884,3 +1884,887 @@ fn chains_through_hold_noise_and_slosh_keep_their_value_or_are_refused() {
         assert!(err.contains("cannot be repaired"), "{signals}: {err}");
     }
 }
+
+#[test]
+fn distiller_writes_a_loadable_pack() {
+    use caruspex_demo::pack::{DistillDir, DistillEvent, DistillOptions, distill};
+    let events = vec![
+        DistillEvent {
+            t: 0.0,
+            dir: DistillDir::Tx,
+            data: b"ATSP1\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.1,
+            dir: DistillDir::Rx,
+            data: b"OK\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.2,
+            dir: DistillDir::Tx,
+            data: b"0100\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.3,
+            dir: DistillDir::Rx,
+            data: b"41 00 BE 1F A8 13\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.4,
+            dir: DistillDir::Tx,
+            data: b"0902\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.5,
+            dir: DistillDir::Rx,
+            data: b"NO DATA\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.6,
+            dir: DistillDir::Tx,
+            data: b"010C\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.7,
+            dir: DistillDir::Rx,
+            data: b"41 0C 0F A0\r".to_vec(),
+        },
+    ];
+    let (json, summary) = distill("1", &events, DistillOptions::default()).expect("distill");
+    let pack = VehiclePack::from_json(&json).expect("load distilled");
+    assert_eq!(pack.protocol().number(), 1);
+    assert!(pack.vin.is_none());
+    assert!(summary.contains("protocol 1"), "{summary}");
+}
+
+/// Parity with the cars of tools/mock_elm327.py: the mock and the pack get
+/// the same commands, and the answers are compared as printed.
+
+#[test]
+fn distiller_reads_multiframe_vin_and_anonymizes_it_by_default() {
+    use caruspex_demo::pack::{DistillDir, DistillEvent, DistillOptions, distill};
+    let tx = |t: f64, s: &str| DistillEvent {
+        t,
+        dir: DistillDir::Tx,
+        data: format!("{s}\r").into_bytes(),
+    };
+    let rx = |t: f64, s: &str| DistillEvent {
+        t,
+        dir: DistillDir::Rx,
+        data: s.as_bytes().to_vec(),
+    };
+    let events = vec![
+        tx(0.0, "ATE0"),
+        rx(0.1, "ATE0\rOK\r\r>"),
+        tx(0.2, "ATSP6"),
+        rx(0.3, "OK\r\r>"),
+        tx(0.4, "0902"),
+        rx(
+            0.5,
+            "014\r0:490201594358\r1:4445313543374D\r2:43303438323137\r\r>",
+        ),
+        tx(0.6, "0103040506070C"),
+        rx(0.7, "00F\r0:410302000454\r1:057F068A07960C\r2:2374\r\r>"),
+    ];
+    let (json, _) = distill("", &events, DistillOptions::default()).expect("distill");
+    let pack = VehiclePack::from_json(&json).expect("load");
+    // YCXDE15C7MC048217 becomes YCXDE15C?MC000000 with a new check digit.
+    assert_eq!(pack.vin.as_deref(), Some("YCXDE15C6MC000000"), "{json}");
+    assert_eq!(pack.protocol().number(), 6);
+    for pid in ["\"03\"", "\"04\"", "\"05\"", "\"06\"", "\"07\"", "\"0C\""] {
+        assert!(json.contains(pid), "{pid} missing in {json}");
+    }
+    let (json, _) = distill(
+        "",
+        &events,
+        DistillOptions {
+            include_vin: true,
+            ..Default::default()
+        },
+    )
+    .expect("distill");
+    let pack = VehiclePack::from_json(&json).expect("load");
+    assert_eq!(pack.vin.as_deref(), Some("YCXDE15C7MC048217"), "{json}");
+}
+
+#[test]
+fn anonymized_vin_gets_a_valid_check_digit() {
+    use caruspex_demo::pack::{DistillDir, DistillEvent, DistillOptions, distill};
+    // 1HGCM82633A004352 has check digit 3.
+    let vin_hex: String = "1HGCM82633A004352"
+        .bytes()
+        .map(|b| format!("{b:02X}"))
+        .collect();
+    let events = vec![
+        DistillEvent {
+            t: 0.0,
+            dir: DistillDir::Tx,
+            data: b"ATSP6\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.1,
+            dir: DistillDir::Rx,
+            data: b"OK\r\r>".to_vec(),
+        },
+        DistillEvent {
+            t: 0.2,
+            dir: DistillDir::Tx,
+            data: b"0902\r".to_vec(),
+        },
+        DistillEvent {
+            t: 0.3,
+            dir: DistillDir::Rx,
+            data: format!("490201{vin_hex}\r\r>").into_bytes(),
+        },
+    ];
+    let (json, summary) = distill("", &events, DistillOptions::default()).expect("distill");
+    let pack = VehiclePack::from_json(&json).expect("load");
+    assert_eq!(pack.vin.as_deref(), Some("1HGCM82673A000000"), "{json}");
+    assert!(summary.contains("anonymized"), "{summary}");
+}
+
+// ---------------------------------------------------------------------------
+// Review fixes for pack-from-recording.
+
+fn distill_events(pairs: &[(&str, &str)]) -> Vec<caruspex_demo::pack::DistillEvent> {
+    use caruspex_demo::pack::{DistillDir, DistillEvent};
+    pairs
+        .iter()
+        .enumerate()
+        .map(|(i, (dir, data))| DistillEvent {
+            t: i as f64 / 10.0,
+            dir: if *dir == "tx" {
+                DistillDir::Tx
+            } else {
+                DistillDir::Rx
+            },
+            data: data.as_bytes().to_vec(),
+        })
+        .collect()
+}
+
+fn ascii_hex(text: &str) -> String {
+    text.bytes().map(|b| format!("{b:02X}")).collect()
+}
+
+#[test]
+fn distiller_replaces_the_vin_and_serials_everywhere_and_reports_them() {
+    use caruspex_demo::pack::{DistillOptions, distill};
+    let vin = "1HGCM82633A004352";
+    let v = ascii_hex(vin);
+    let serial = ascii_hex("EM21A0048217");
+    let events = distill_events(&[
+        ("tx", "ATE0\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "ATH1\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "ATSP6\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "0902\r"),
+        (
+            "rx",
+            &format!(
+                "7E8 10 14 49 02 01 {}\r7E8 21 {}\r7E8 22 {}\r\r>",
+                &v[..6],
+                &v[6..20],
+                &v[20..]
+            ),
+        ),
+        ("tx", "22F190\r"),
+        (
+            "rx",
+            &format!(
+                "7E8 10 14 62 F1 90 {}\r7E9 10 14 62 F1 90 {}\r7E8 21 {}\r7E9 21 {}\r7E8 22 {}\r7E9 22 {}\r\r>",
+                &v[..6],
+                &v[..6],
+                &v[6..20],
+                &v[6..20],
+                &v[20..],
+                &v[20..]
+            ),
+        ),
+        ("tx", "1A90\r"),
+        (
+            "rx",
+            &format!(
+                "7E8 10 13 5A 90 {}\r7E8 21 {}\r7E8 22 {}\r\r>",
+                &v[..8],
+                &v[8..22],
+                &v[22..]
+            ),
+        ),
+        ("tx", "22F18C\r"),
+        (
+            "rx",
+            &format!(
+                "7E8 10 0F 62 F1 8C {}\r7E8 21 {}\r\r>",
+                &serial[..8],
+                &serial[8..]
+            ),
+        ),
+    ]);
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill");
+    assert!(!json.contains(vin), "VIN text left in {json}");
+    assert!(!json.contains(&v), "VIN bytes left in {json}");
+    assert!(
+        !json.contains("EM21A0048217") && !json.contains(&serial),
+        "{json}"
+    );
+    assert!(json.contains("\"vin\": \"1HGCM82673A000000\""), "{json}");
+    assert!(
+        summary.contains("VIN: 1HGCM82633A004352 -> 1HGCM82673A000000, 5"),
+        "{summary}"
+    );
+    assert!(
+        summary.contains("ECU serial number (22 F18C): EM21A0048217 -> "),
+        "{summary}"
+    );
+    // The owner sees the originals; the pack does not.
+    let (json, _) = distill(
+        "6",
+        &events,
+        DistillOptions {
+            include_vin: true,
+            ..Default::default()
+        },
+    )
+    .expect("distill");
+    assert!(json.contains(vin), "{json}");
+    assert!(
+        !json.contains(&serial),
+        "serial stays out with --include-vin: {json}"
+    );
+}
+
+#[test]
+fn distiller_takes_the_vin_from_f190_when_0902_was_not_asked() {
+    use caruspex_demo::pack::{DistillOptions, distill};
+    let vin = "1HGCM82633A004352";
+    let v = ascii_hex(vin);
+    let events = distill_events(&[
+        ("tx", "ATSP6\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "22F190\r"),
+        (
+            "rx",
+            &format!(
+                "014\r0:62F190{}\r1:{}\r2:{}\r\r>",
+                &v[..6],
+                &v[6..20],
+                &v[20..]
+            ),
+        ),
+    ]);
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill");
+    assert!(
+        json.contains("\"vin\": \"1HGCM82673A000000\""),
+        "{json}\n{summary}"
+    );
+    assert!(!json.contains(&v), "{json}");
+}
+
+#[test]
+fn distiller_chooses_a_replacement_that_is_not_in_the_recording() {
+    use caruspex_demo::pack::{DistillOptions, distill};
+    let vin = "1HGCM82633A004352";
+    let v = ascii_hex(vin);
+    let events = distill_events(&[
+        ("tx", "ATSP6\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "0902\r"),
+        (
+            "rx",
+            &format!(
+                "014\r0:490201{}\r1:{}\r2:{}\r\r>",
+                &v[..6],
+                &v[6..20],
+                &v[20..]
+            ),
+        ),
+        // The usual replacement is already a text in the recording.
+        ("tx", "22F1A0\r"),
+        (
+            "rx",
+            &format!("62F1A0{}\r\r>", ascii_hex("1HGCM82673A000000")),
+        ),
+    ]);
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill");
+    assert!(!summary.contains("-> 1HGCM82673A000000"), "{summary}");
+    assert!(
+        summary.contains("VIN: 1HGCM82633A004352 -> 1HGCM826"),
+        "{summary}"
+    );
+    assert!(!json.contains("1HGCM82633A004352"), "{json}");
+}
+
+#[test]
+fn changing_mode01_values_are_a_reply_sequence_with_all_bytes() {
+    use caruspex_demo::pack::{DistillOptions, distill};
+    let mut pairs: Vec<(String, String)> = vec![
+        ("tx".into(), "ATSP6\r".into()),
+        ("rx".into(), "OK\r\r>".into()),
+    ];
+    for i in 0..4 {
+        for (pid, value) in [
+            ("0C", format!("{:04X}", 0x0FA0 + i)),
+            ("0D", format!("{:02X}", 0x20 + i)),
+            ("24", format!("7FFF{:04X}{:04X}", 0x1000 + i, 0x2000 + i)),
+        ] {
+            pairs.push(("tx".into(), format!("01{pid}\r")));
+            pairs.push(("rx".into(), format!("41{pid}{value}\r\r>")));
+        }
+    }
+    let borrowed: Vec<(&str, &str)> = pairs
+        .iter()
+        .map(|(a, b)| (a.as_str(), b.as_str()))
+        .collect();
+    let events = distill_events(&borrowed);
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill");
+    assert!(!json.contains("\"signals\""), "{json}\n{summary}");
+    assert!(
+        json.contains("\"0C\": { \"sequence\": [{ \"bytes\": \"0FA0\" }, { \"bytes\": \"0FA1\" }, { \"bytes\": \"0FA2\" }, { \"bytes\": \"0FA3\" }], \"repeat\": false }"),
+        "{json}"
+    );
+    assert!(json.contains("{ \"bytes\": \"7FFF1003\" }"), "{json}");
+    assert!(json.contains("{ \"bytes\": \"23\" }"), "{json}");
+}
+
+#[test]
+fn mode01_lengths_follow_sae_j1979() {
+    use caruspex_demo::pack::{DistillOptions, distill};
+    let events = distill_events(&[
+        ("tx", "ATSP6\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "011C1351\r"),
+        ("rx", "009\r0:411C064113\r1:03415101\r\r>"),
+        ("tx", "0150\r"),
+        ("rx", "4150000003E8\r\r>"),
+        ("tx", "0141\r"),
+        ("rx", "41410007E100\r\r>"),
+    ]);
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill");
+    for value in [
+        "\"1C\": { \"bytes\": \"06\" }",
+        "\"13\": { \"bytes\": \"03\" }",
+        "\"51\": { \"bytes\": \"01\" }",
+        "\"50\": { \"bytes\": \"000003E8\" }",
+        "\"41\": { \"bytes\": \"0007E100\" }",
+    ] {
+        assert!(json.contains(value), "{value} missing in {json}\n{summary}");
+    }
+}
+
+#[test]
+fn headerless_legacy_vin_messages_are_one_unit_and_kept_as_lines() {
+    use caruspex_demo::pack::{DistillOptions, distill};
+    let events = distill_events(&[
+        ("tx", "ATSP2\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "0902\r"),
+        (
+            "rx",
+            "49020100000031\r49020247315959\r49020332324732\r49020432303030\r49020530303030\r\r>",
+        ),
+        ("tx", "03\r"),
+        ("rx", "430101020304\r430506070809\r\r>"),
+    ]);
+    let (json, summary) = distill("2", &events, DistillOptions::default()).expect("distill");
+    assert_eq!(
+        json.matches("\"name\": \"ECU").count(),
+        1,
+        "{json}\n{summary}"
+    );
+    assert!(summary.contains("vin anonymized"), "{summary}");
+    assert!(
+        json.contains("\"lines\": [\"49020100000031\", \"49020247315959\""),
+        "{json}"
+    );
+    assert!(
+        json.contains("\"lines\": [\"430101020304\", \"430506070809\"]"),
+        "{json}"
+    );
+    // The VIN 1G1YY22G220000000 is split over the lines; no part of it stays.
+}
+
+#[test]
+fn long_iso_tp_answers_lose_their_padding_and_survive_the_counter_wrap() {
+    use caruspex_demo::pack::{DistillOptions, distill};
+    // 130 bytes: 62 F1 A0 and 127 data bytes, in 19 frames.
+    let mut payload: Vec<u8> = vec![0x62, 0xF1, 0xA0];
+    payload.extend((0..127u8).map(|i| 0x40 + (i % 16)));
+    let hex = |b: &[u8]| b.iter().map(|x| format!("{x:02X}")).collect::<String>();
+    let mut frames = vec![format!("10{:02X}{}", payload.len(), hex(&payload[..6]))];
+    let mut rest = &payload[6..];
+    let mut seq = 1u8;
+    while !rest.is_empty() {
+        let n = rest.len().min(7);
+        let mut frame = vec![0x20 | (seq & 0x0F)];
+        frame.extend_from_slice(&rest[..n]);
+        while frame.len() < 8 {
+            frame.push(0xAA);
+        }
+        frames.push(hex(&frame));
+        rest = &rest[n..];
+        seq = seq.wrapping_add(1);
+    }
+    assert!(frames.len() > 17, "{}", frames.len());
+    let answer = format!(
+        "{}\r\r>",
+        frames
+            .iter()
+            .map(|f| format!("7E8{f}"))
+            .collect::<Vec<_>>()
+            .join("\r")
+    );
+    let events = distill_events(&[
+        ("tx", "ATH1\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "ATSP6\r"),
+        ("rx", "OK\r\r>"),
+        ("tx", "22F1A0\r"),
+        ("rx", &answer),
+    ]);
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill");
+    assert_eq!(
+        json.matches("\"name\": \"ECU").count(),
+        1,
+        "{json}\n{summary}"
+    );
+    assert!(
+        json.contains(&format!("\"bytes\": \"{}\"", hex(&payload))),
+        "{json}\n{summary}"
+    );
+}
+
+#[test]
+fn distiller_anonymizes_bcd_and_binary_dates_without_failing() {
+    use caruspex_demo::pack::{DistillDir, DistillEvent, DistillOptions, distill};
+    let events = vec![
+        DistillEvent {
+            t: 0.0,
+            dir: DistillDir::Tx,
+            data: b"ATSP6
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.05,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.1,
+            dir: DistillDir::Tx,
+            data: b"ATH1
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.15,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.2,
+            dir: DistillDir::Tx,
+            data: b"0100
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.3,
+            dir: DistillDir::Rx,
+            data: b"7E8 06 41 00 80 00 00 00
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.4,
+            dir: DistillDir::Tx,
+            data: b"22F199
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.5,
+            dir: DistillDir::Rx,
+            data: b"7E8 07 62 F1 99 20 19 05 12
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.6,
+            dir: DistillDir::Tx,
+            data: b"22F18B
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.7,
+            dir: DistillDir::Rx,
+            data: b"7E8 06 62 F1 8B 19 05 20
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.8,
+            dir: DistillDir::Tx,
+            data: b"22F183
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.9,
+            dir: DistillDir::Rx,
+            data: b"7E8 07 62 F1 83 A1 B2 C3 D4
+"
+            .to_vec(),
+        },
+    ];
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill bcd");
+    let _pack = VehiclePack::from_json(&json).expect("load bcd pack");
+    assert!(
+        !json.contains("20190512"),
+        "BCD programming date leaked:
+{json}"
+    );
+    assert!(
+        !json.contains("190520"),
+        "BCD manufacturing date leaked:
+{json}"
+    );
+    assert!(
+        !json.contains("A1B2C3D4"),
+        "binary fingerprint leaked:
+{json}"
+    );
+    assert!(summary.contains("22 F199"), "{summary}");
+    assert!(summary.contains("22 F18B"), "{summary}");
+    assert!(summary.contains("22 F183"), "{summary}");
+    assert!(summary.contains("20190512"), "{summary}");
+}
+
+#[test]
+fn distiller_short_values_do_not_rewrite_real_readings() {
+    use caruspex_demo::pack::{DistillDir, DistillEvent, DistillOptions, distill};
+    let events = vec![
+        DistillEvent {
+            t: 0.0,
+            dir: DistillDir::Tx,
+            data: b"ATSP6
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.05,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.1,
+            dir: DistillDir::Tx,
+            data: b"ATH1
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.15,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.2,
+            dir: DistillDir::Tx,
+            data: b"0100
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.3,
+            dir: DistillDir::Rx,
+            data: b"7E8 06 41 00 00 10 00 00
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.4,
+            dir: DistillDir::Tx,
+            data: b"010C
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.5,
+            dir: DistillDir::Rx,
+            data: b"7E8 04 41 0C 00 00
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.6,
+            dir: DistillDir::Tx,
+            data: b"22F198
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.7,
+            dir: DistillDir::Rx,
+            data: b"7E8 07 62 F1 98 30 30 30 30
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.8,
+            dir: DistillDir::Tx,
+            data: b"221234
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.9,
+            dir: DistillDir::Rx,
+            data: b"7E8 05 62 12 34 00 00
+"
+            .to_vec(),
+        },
+    ];
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill short");
+    let _pack = VehiclePack::from_json(&json).expect("load short pack");
+    assert!(
+        json.contains(r#""0C": { "bytes": "0000" }"#),
+        "010C RPM reading was rewritten:
+{json}"
+    );
+    assert!(
+        json.contains("6212340000"),
+        "unrelated 221234 reading was rewritten:
+{json}"
+    );
+    assert!(
+        !json.contains("62F19830303030"),
+        "F198 workshop code was not anonymized:
+{json}"
+    );
+    assert!(summary.contains("22 F198"), "{summary}");
+}
+
+#[test]
+fn distiller_anonymizes_kwp_1a_serial_and_dates() {
+    use caruspex_demo::pack::{DistillDir, DistillEvent, DistillOptions, distill};
+    let events = vec![
+        DistillEvent {
+            t: 0.0,
+            dir: DistillDir::Tx,
+            data: b"ATSP5
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.05,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.1,
+            dir: DistillDir::Tx,
+            data: b"ATH1
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.15,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.2,
+            dir: DistillDir::Tx,
+            data: b"0100
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.3,
+            dir: DistillDir::Rx,
+            data: b"86 F1 10 41 00 80 00 00 00 00
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.4,
+            dir: DistillDir::Tx,
+            data: b"1A8C
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.5,
+            dir: DistillDir::Rx,
+            data: b"87 F1 10 5A 8C 53 4E 31 32 33 00
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.6,
+            dir: DistillDir::Tx,
+            data: b"1A99
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.7,
+            dir: DistillDir::Rx,
+            data: b"86 F1 10 5A 99 20 21 08 15 00
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.8,
+            dir: DistillDir::Tx,
+            data: b"1A91
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.9,
+            dir: DistillDir::Rx,
+            data: b"86 F1 10 5A 91 48 57 30 31 00
+"
+            .to_vec(),
+        },
+    ];
+    let (json, summary) = distill("5", &events, DistillOptions::default()).expect("distill kwp");
+    let _pack = VehiclePack::from_json(&json).expect("load kwp pack");
+    assert!(
+        !json.contains("534E313233"),
+        "KWP 1A8C serial hex leaked:
+{json}"
+    );
+    assert!(
+        !json.contains("20210815"),
+        "KWP 1A99 BCD date leaked:
+{json}"
+    );
+    assert!(
+        json.contains("48573031"),
+        "KWP 1A91 kept hardware number should stay:
+{json}"
+    );
+    assert!(summary.contains("1A 8C"), "{summary}");
+    assert!(summary.contains("1A 99"), "{summary}");
+    assert!(summary.contains("1A 80 to 9E"), "{summary}");
+}
+
+#[test]
+fn distiller_anonymizes_european_vin_in_maker_answer() {
+    use caruspex_demo::pack::{DistillDir, DistillEvent, DistillOptions, distill};
+    let vin = "WVWZZZ1KZ9W123456";
+    let vin_hex: String = vin.bytes().map(|b| format!("{b:02X}")).collect();
+    let frame1: String = vin.as_bytes()[0..3]
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let frame2: String = vin.as_bytes()[3..10]
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let frame3: String = vin.as_bytes()[10..17]
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(" ");
+    let events = vec![
+        DistillEvent {
+            t: 0.0,
+            dir: DistillDir::Tx,
+            data: b"ATSP6
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.05,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.1,
+            dir: DistillDir::Tx,
+            data: b"ATH1
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.15,
+            dir: DistillDir::Rx,
+            data: b"OK
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.2,
+            dir: DistillDir::Tx,
+            data: b"0100
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.3,
+            dir: DistillDir::Rx,
+            data: b"7E8 06 41 00 80 00 00 00
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.4,
+            dir: DistillDir::Tx,
+            data: b"221234
+"
+            .to_vec(),
+        },
+        DistillEvent {
+            t: 0.5,
+            dir: DistillDir::Rx,
+            data: format!(
+                "7E8 10 14 62 12 34 {frame1}
+7E8 21 {frame2}
+7E8 22 {frame3}
+"
+            )
+            .into_bytes(),
+        },
+    ];
+    let (json, summary) = distill("6", &events, DistillOptions::default()).expect("distill eu vin");
+    let pack = VehiclePack::from_json(&json).expect("load eu vin pack");
+    assert!(
+        !json.contains(vin),
+        "European VIN text leaked:
+{json}"
+    );
+    assert!(
+        !json.contains(&vin_hex),
+        "European VIN hex leaked:
+{json}"
+    );
+    assert_eq!(pack.vin.as_deref(), Some("WVWZZZ1KZ9W000000"));
+    assert!(
+        summary.contains("VIN: WVWZZZ1KZ9W123456 -> WVWZZZ1KZ9W000000"),
+        "{summary}"
+    );
+}

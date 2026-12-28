@@ -1,6 +1,7 @@
 # Mostly after Wikipedia, CC BY-SA 4.0: the source is in every row, see ATTRIBUTION.md in this folder.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 #@ sold=here
+Fiat,Grizzly,I,2026,0,suv,PH,,,,Grizzly Fastback,,,,,"Wikipedia en: Fiat Grizzly, rev 1393348318 (CC BY-SA 4.0)"
 Iveco,eJolly,I,2026,0,van,E,,,,e-Jolly|Jolly,,,,,"RDW e2*2018/858*00121, 2026-09"
 Iveco,eSuperJolly,I,2026,0,van,E,,,,e-SuperJolly|SuperJolly,,,,,"RDW e3*2018/858*00197, 2026-03"
 Iveco,eMoovy,I,2026,0,truck,E,,other,,e-Moovy|Moovy,,,,,"RDW IVECO EMOOVY Typ A01, 2026-08"

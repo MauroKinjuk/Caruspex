@@ -225,7 +225,7 @@ Any vehicle with OBD-II or EOBD: in Europe petrol cars from 2001 and diesels fro
 | newest cars | OBD on UDS (SAE J1979-2) | required in the US from model year 2027, already in some newer cars; detected and translated automatically |
 | BMW and Mini from the F series | ENET (HSFZ over Ethernet) or D-CAN with 6F1 addressing | every control unit |
 | many cars from about 2016 | DoIP (ISO 13400) with a DoIP cable | OBD over Ethernet, found automatically |
-| Tesla Model 3 and Y | no OBD: broadcast CAN frames | battery, cells, temperatures, speed, odometer by listening (adapter cable to the diagnostic connector) |
+| Tesla Model 3 and Y | no OBD: broadcast CAN frames | battery, cells, temperatures, speed, odometer by listening (adapter cable at the rear of the centre console, not on the diagnostic connector) |
 
 Pure electric cars do not have to offer OBD-II emissions data. Some answer partly anyway; for cars without any answer but with traffic on the bus, Caruspex connects for listening and reads what the built-in packs know (Tesla Model 3 and Y so far).
 
@@ -240,6 +240,7 @@ Pure electric cars do not have to offer OBD-II emissions data. Some answer partl
   Caruspex only reads here as well; coding and flashing stay with E-Sys, ISTA or the tuning tools.
 - Any **KKL cable (VAG 409.1)**. FTDI or CP2102 based cables are far more reliable on the K-Line than the
   cheapest clones; for KWP1281 a genuine FTDI FT232RL is recommended.
+  On an Android phone with an OTG adapter too, for reading only (new in 0.36, not tried on a car yet).
 
 Proprietary interfaces such as Delphi DS150E, Autocom or VAS 5054A are not supported, they do not speak ELM327.
 

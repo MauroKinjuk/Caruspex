@@ -642,7 +642,7 @@ export default function SettingsPage() {
           )}
         </Hint>
         <Full>
-          <div className="row">
+          <div className="row wrap-row">
             <Button icon="heart" onClick={() => void call("open_url", { url: SPONSORS_URL })}>
               {tr("Auf GitHub unterstützen")}
             </Button>

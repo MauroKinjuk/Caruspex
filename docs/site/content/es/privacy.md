@@ -20,7 +20,7 @@ Todo se queda en tu ordenador:
 | Valores en vivo propios | solo si importas una lista | `custom_pids.csv`, `kept_values.json`, junto a los ajustes |
 | Informes de prueba de la primera prueba KKL | solo cuando guardas uno | la carpeta `test-reports` dentro de la carpeta de ajustes; el VIN y el número del inmovilizador se acortan salvo que marques la casilla |
 
-Puedes borrar cualquiera de estos archivos cuando quieras.
+Puedes borrar cualquiera de estos archivos cuando quieras. En el teléfono, la copia de seguridad del sistema (Google, iCloud) puede contener una copia.
 
 ## Qué se envía
 
@@ -34,7 +34,7 @@ Caruspex pide Bluetooth para llegar a un adaptador Bluetooth LE y la red local p
 
 ## Android
 
-Hasta Android 11 el sistema solo deja que una aplicación encuentre adaptadores Bluetooth LE con el permiso de ubicación. Caruspex lo pide solo por eso y nunca lee tu ubicación. Desde Android 12 pide en su lugar el permiso de Bluetooth, marcado como no usado nunca para la ubicación.
+Hasta Android 11 el sistema solo deja que una aplicación encuentre adaptadores Bluetooth LE con el permiso de ubicación. Caruspex lo pide solo por eso y nunca lee tu ubicación. Desde Android 12 pide en su lugar el permiso de Bluetooth, marcado como no usado nunca para la ubicación. Si un adaptador Bluetooth clásico rechaza la conexión, Caruspex mira si la aplicación Torque está instalada, porque puede tener ocupado el adaptador. Solo sirve para mostrar una indicación en la pantalla.
 
 ## Informes de problemas solo si tú quieres
 
@@ -58,7 +58,7 @@ Las grabaciones de coches reales ayudan a que Caruspex funcione mejor en más co
 
 - **Se quita**: los últimos dígitos del VIN (en todo el archivo), el nombre del puerto y la dirección Bluetooth o de red del adaptador, la hora del día.
 - **Nunca en una grabación**: tu ubicación y tus datos de usuario.
-- **Se queda**: las peticiones y respuestas, el tipo de adaptador, el protocolo y la fecha.
+- **Se queda**: las peticiones y respuestas, el tipo de adaptador, el protocolo y la fecha. Las respuestas pueden contener números de serie de unidades de control.
 
 El archivo se queda en tu ordenador hasta que lo guardes y lo adjuntes tú mismo a una incidencia de GitHub. No se sube nada automáticamente.
 

@@ -46,7 +46,7 @@ Toyota,Celica,T200,1993,1999,coupe,P,,,,,,,,
 Toyota,Celica,T230,1999,2006,coupe,P,,obd2,dashleft,,,,,
 Toyota,Supra,A70,1986,1993,coupe,P,,,,,,,,
 Toyota,Supra,A80,1993,2002,coupe,P,,,,,,,,
-Toyota,Supra,A90,2019,0,coupe,P,,,dashleft,GR Supra,Technik vom BMW Z4 G29.,BMW Z4 G29 technology.,,
+Toyota,Supra,A90,2019,2026,coupe,P,,,dashleft,GR Supra,Technik vom BMW Z4 G29.,BMW Z4 G29 technology.,,
 Toyota,MR2,W10,1984,1989,coupe,P,,none,,,,,,
 Toyota,MR2,W20,1989,1999,coupe,P,,,,,,,,
 Toyota,MR2,W30,1999,2007,roadster,P,,obd2,dashleft,MR-S,,,kline,
@@ -84,7 +84,8 @@ Toyota,Hilux,AN10,2004,2015,pickup,PD,,,dashleft,,,,,
 Toyota,Hilux,AN120,2015,2026,pickup,PD,,,dashleft,,,,,
 Toyota,Hilux,IX,2026,0,pickup,DHE,,,,,,,,,RDW e6*2018/858*00387 2026-06
 Toyota,Proace,I,2013,2016,van,D,,,,,,,,
-Toyota,Proace,II,2016,0,van,DE,,,,Proace City|Proace Verso,Technik von Peugeot und Citroën.,Peugeot and Citroën technology.,,
+Toyota,Proace,II,2016,0,van,DE,,,,Proace Verso,Technik von Peugeot und Citroën.,Peugeot and Citroën technology.,,
+Toyota,Proace City,I,2019,0,van,PDE,,,,Proace City Verso|Proace City Electric,Technik von Peugeot und Citroën.,Peugeot and Citroën technology.,,,RDW from 2020-02
 Toyota,Mirai,JPD10,2014,2020,sedan,E,,,dashleft,,"Brennstoffzellenauto, auf OBD antwortet es nur teilweise.","Fuel cell car, it answers OBD only in part.",,
 Toyota,Mirai,JPD20,2020,0,sedan,E,,,dashleft,,"Brennstoffzellenauto, auf OBD antwortet es nur teilweise.","Fuel cell car, it answers OBD only in part.",,
 Toyota,bZ4X,EA10,2022,0,suv,E,,,dashleft,bZ,,,,,EPA 2026 (as bZ)
@@ -121,7 +122,7 @@ Toyota,Avalon,XX20,1999,2004,sedan,P,,,dashleft,,,,,
 Toyota,Avalon,XX30,2004,2012,sedan,P,,,dashleft,,,,,
 Toyota,Avalon,XX50,2018,2022,sedan,PH,,,dashleft,,,,,
 Toyota,Venza,II,2021,2024,suv,H,,,,,,,,,EPA 2021 to 2024
-Toyota,Corolla Cross,I,2022,0,suv,PH,,,,,,,,,EPA 2022
+Toyota,Corolla Cross,I,2020,0,suv,PH,,,,Frontlander,,,,,EPA 2022 (first model year in the USA)
 Toyota,Crown,XVI,2023,0,sedan,H,,,,,,,,,EPA 2023
 Toyota,Crown Signia,I,2025,0,estate,H,,,,,,,,,EPA 2025
 Toyota,Grand Highlander,I,2024,0,suv,PH,,,,,,,,,EPA 2024
@@ -154,7 +155,7 @@ Lexus,NX,AZ10,2014,2021,suv,PH,,,dashleft,,,,,
 Lexus,NX,AZ20,2021,0,suv,PHX,,,dashleft,,,,,
 Lexus,UX,ZA10,2018,0,suv,HE,,,dashleft,UX 300e,,,,
 Lexus,CT,A10,2011,2022,hatch,H,,,dashleft,CT 200h,,,,
-Lexus,LC,Z100,2017,0,coupe,PH,,,dashleft,,,,,
+Lexus,LC,Z100,2017,2026,coupe,PH,,,dashleft,,,,,
 Lexus,SC,Z30,1991,2000,coupe,P,,,,,,,,
 Lexus,SC,Z40,2001,2010,cabrio,P,,obd2,dashleft,SC 430,,,,
 Lexus,GX,J120,2002,2009,suv,P,,,dashleft,,,,,
@@ -407,7 +408,7 @@ Infiniti,Q30,H15,2015,2019,hatch,PD,,,dashleft,QX30,Technik von der Mercedes-Ben
 Infiniti,QX55,I,2022,2025,suv,P,,,,,,,,,EPA 2022 to 2025
 Infiniti,QX65,I,2027,0,suv,P,,,,,,,,,EPA 2027
 Lexus,TX,I,2024,0,suv,PHX,,,,,,,,,EPA 2024
-Lexus,TZ,I,2027,0,suv,E,,,,,,,,,EPA 2027
+Lexus,TZ,I,2026,0,suv,E,,,,,,,,,EPA 2027 (first model year in the USA)
 Nissan,NV,F80,2012,2021,van,P,,,,NV1500|NV2500|NV3500|NV Cargo|NV Passenger,,,,,NHTSA complaints 2012 to 2021
 Infiniti,I30,A33,2000,2001,sedan,P,,,,,,,,,NHTSA complaints 2000 to 2001
 Infiniti,I35,A33,2002,2004,sedan,P,,,,,,,,,NHTSA complaints 2002 to 2004

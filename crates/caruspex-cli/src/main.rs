@@ -241,7 +241,9 @@ fn run(argv: &[String]) -> i32 {
     }
     // Only `report` and `log` take a file name and `enet` an address;
     // elsewhere it stays an unknown option.
-    if !["report", "log", "enet"].contains(&command.as_str()) && !opt.output.is_empty() {
+    if !["report", "log", "enet", "pack-from-recording"].contains(&command.as_str())
+        && !opt.output.is_empty()
+    {
         say(&format!("Unknown option: {}\n\n{USAGE}", opt.output));
         return 1;
     }
@@ -268,6 +270,7 @@ fn run(argv: &[String]) -> i32 {
         "kkl" => return commands::kkl(&opt),
         "tp20" => return commands::tp20(&opt),
         "j1939" => return j1939::command(&opt),
+        "pack-from-recording" => return pack_from_recording(&opt),
         _ => {}
     }
     const KNOWN: [&str; 15] = [
@@ -591,4 +594,127 @@ fn main() {
     let code = run(&argv);
     out::flush();
     std::process::exit(code);
+}
+
+/// The path a file name stands for: the canonical path, or for a file that
+/// does not exist yet, the canonical folder plus the file name.
+fn resolved_path(path: &str) -> std::path::PathBuf {
+    let p = std::path::Path::new(path);
+    if let Ok(c) = std::fs::canonicalize(p) {
+        return c;
+    }
+    let parent = match p.parent() {
+        Some(d) if !d.as_os_str().is_empty() => d.to_path_buf(),
+        _ => std::path::PathBuf::from("."),
+    };
+    match (std::fs::canonicalize(&parent), p.file_name()) {
+        (Ok(dir), Some(name)) => dir.join(name),
+        _ => p.to_path_buf(),
+    }
+}
+
+/// Writes the pack beside its place and renames it, so a failed write does
+/// not leave a half-written pack.
+fn write_pack_file(out: &str, json: &str) -> std::io::Result<()> {
+    let target = std::path::Path::new(out);
+    let name = target
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "pack".to_string());
+    let tmp = target.with_file_name(format!(".{name}.tmp-{}", std::process::id()));
+    std::fs::write(&tmp, json)?;
+    if let Err(error) = std::fs::rename(&tmp, target) {
+        // Windows does not rename over an existing file.
+        if target.exists() && std::fs::remove_file(target).is_ok() {
+            if let Err(error) = std::fs::rename(&tmp, target) {
+                let _ = std::fs::remove_file(&tmp);
+                return Err(error);
+            }
+            return Ok(());
+        }
+        let _ = std::fs::remove_file(&tmp);
+        return Err(error);
+    }
+    Ok(())
+}
+
+fn pack_from_recording(opt: &args::Options) -> i32 {
+    if opt.output.is_empty() {
+        say("pack-from-recording needs a recording file\n");
+        return 1;
+    }
+    let recording = match caruspex_record::load_recording(&opt.output) {
+        Ok(recording) => recording,
+        Err(error) => {
+            say(&format!("{error}\n"));
+            return 2;
+        }
+    };
+    let source_text = match std::fs::read(&opt.output) {
+        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
+        Err(error) => {
+            say(&format!("{}: {error}\n", opt.output));
+            return 2;
+        }
+    };
+    let out = if opt.pack_out.is_empty() {
+        format!("{}.pack.json", opt.output)
+    } else {
+        opt.pack_out.clone()
+    };
+    if resolved_path(&out) == resolved_path(&opt.output) {
+        say(&format!(
+            "{out} is the recording itself; the pack is not written over it\n"
+        ));
+        return 2;
+    }
+    if std::path::Path::new(&out).exists() && !opt.force {
+        say(&format!(
+            "{out} exists already; --force replaces it, or -o names another file\n"
+        ));
+        return 2;
+    }
+    let events: Vec<caruspex_demo::pack::DistillEvent> = recording
+        .events
+        .iter()
+        .map(|event| caruspex_demo::pack::DistillEvent {
+            t: event.t,
+            dir: match event.direction {
+                caruspex_record::recording::RecordedDirection::Tx => {
+                    caruspex_demo::pack::DistillDir::Tx
+                }
+                caruspex_record::recording::RecordedDirection::Rx => {
+                    caruspex_demo::pack::DistillDir::Rx
+                }
+                caruspex_record::recording::RecordedDirection::Note => {
+                    caruspex_demo::pack::DistillDir::Note
+                }
+            },
+            data: event.data.clone(),
+        })
+        .collect();
+    match caruspex_demo::pack::distill(
+        &recording.protocol_id,
+        &events,
+        caruspex_demo::pack::DistillOptions {
+            include_vin: opt.include_vin,
+            source_text,
+            transport: recording.transport.clone(),
+            skipped_lines: recording.skipped_lines,
+            truncated: recording.truncated,
+        },
+    ) {
+        Ok((json, summary)) => {
+            if let Err(error) = write_pack_file(&out, &json) {
+                say(&format!("{out}: {error}\n"));
+                return 2;
+            }
+            say(&format!("{summary}\nwrote {out}\n"));
+            0
+        }
+        Err(error) => {
+            say(&format!("{error}\n"));
+            2
+        }
+    }
 }

@@ -1,4 +1,4 @@
-<!-- en: 7073a050 -->
+<!-- en: 002ea7ad -->
 # Handys und Tablets
 
 Die Handy-App ist dasselbe Programm wie am Computer, mit einem Aufbau für kleine Bildschirme. **Weder die Android- noch die
@@ -11,8 +11,9 @@ Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wi
 
 | Geht | Geht nicht |
 |---|---|
-| WLAN, klassisches Bluetooth, Bluetooth LE | KKL-Kabel und CAN-Interfaces |
+| WLAN, klassisches Bluetooth, Bluetooth LE | CAN-Interfaces am USB |
 | USB-Adapter an einem OTG-Kabel (FTDI, CH340, CP210x, PL2303) | Netzwerkkabel (ENET, DoIP) |
+| KKL-Kabel an einem OTG-Adapter, nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt) | K+DCAN-Kabel für BMW |
 | Demo-Auto und Mitschnitte | Messen im Hintergrund |
 
 - **Berechtigung**: Android 12 und neuer fragen nach Zugriff auf *Geräte in der Nähe*. Ohne ihn ist kein Bluetooth-Adapter

@@ -1018,5 +1018,10 @@
   "id": "c-more-car-values-219",
   "de": "Geschwindigkeit, Motorsteuergerät",
   "en": "Vehicle speed, engine control unit"
+ },
+ {
+  "id": "c-more-car-values-220",
+  "de": "Ford E-Serie (1999), Kraftstoffstand",
+  "en": "Ford E-Series (1999), fuel level"
  }
 ]

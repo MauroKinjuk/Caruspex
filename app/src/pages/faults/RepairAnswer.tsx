@@ -80,7 +80,7 @@ export function RepairAnswer({ carId, code, text, sure }: { carId: string; code:
 
 // Clearing alone tells nobody anything, a code that came back tells that it
 // was something else, and without the kind of car it helps nobody. The demo
-// car has none (save below).
+// car has none (save below), in the browser it has no brand.
 const worthSharing = (r: Pick<GarageRepair, "part" | "back" | "model">) => r.part !== NOTHING && !r.back && !!r.model;
 
 export function ShareButton({ repair, onClick }: { repair: GarageRepair; onClick: () => void }) {
@@ -118,7 +118,7 @@ function AnswerDialog({
   const others = parts.parts.filter((p) => !parts.likely.includes(p.id));
   const save = () => {
     const { identity: car, route } = session.get();
-    const real = car?.known && route?.kind !== "demo" && route?.kind !== "replay";
+    const real = car?.known && car.brand && route?.kind !== "demo" && route?.kind !== "replay";
     const repair = {
       code,
       part,

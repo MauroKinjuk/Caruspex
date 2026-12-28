@@ -326,14 +326,18 @@ interface Hover {
   y: number;
 }
 
+const defaultValue = (v: number) => v.toFixed(2);
+
 export function TimeSeriesChart({
   store,
   xTitle,
   yTitle,
   emptyText,
   height = 300,
-  formatValue = (v: number) => v.toFixed(2),
+  formatValue = defaultValue,
   formatTime,
+  marker,
+  onPickTime,
 }: {
   store: SeriesStore;
   xTitle: string;
@@ -344,6 +348,8 @@ export function TimeSeriesChart({
   formatValue?: (v: number) => string;
   // Plain seconds without it.
   formatTime?: (seconds: number) => string;
+  marker?: number;
+  onPickTime?: (seconds: number) => void;
 }) {
   const active = usePageActive();
   const theme = useThemeVersion();
@@ -494,6 +500,19 @@ export function TimeSeriesChart({
     }
     ctx.restore();
 
+    if (marker !== undefined && marker >= from && marker <= to) {
+      const x = xOf(marker);
+      ctx.strokeStyle = palette.text;
+      ctx.fillStyle = palette.text;
+      ctx.beginPath();
+      ctx.moveTo(x, L.top);
+      ctx.lineTo(x, L.top + L.height);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, L.top, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // Hover: a line at the pointer and the nearest reading of each curve
     const hover = hoverRef.current;
     if (hover && hover.x >= L.left && hover.x <= L.left + L.width && store.tracks.size > 0) {
@@ -525,7 +544,7 @@ export function TimeSeriesChart({
       // Pointer over the axis labels: no reading to show.
       setTip(null);
     }
-  }, [layout, store, xTitle, yTitle, formatValue, formatTime]);
+  }, [layout, store, xTitle, yTitle, formatValue, formatTime, marker]);
 
   // Redraw while on screen and only when something changed.
   useEffect(() => (active ? store.paintWith(draw) : undefined), [active, draw, store]);
@@ -548,7 +567,21 @@ export function TimeSeriesChart({
   return (
     <div className="ts-chart">
       <div className="ts-chart-plot" ref={plotRef} style={{ height }} onPointerMove={onMove} onPointerLeave={onLeave}>
-        <canvas ref={canvasRef} aria-label={yTitle} role="img" />
+        <canvas
+          ref={canvasRef}
+          aria-label={yTitle}
+          role="img"
+          onClick={onPickTime && ((e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const { left, top, width, height } = layout();
+            const x = e.clientX - rect.left - left;
+            const y = e.clientY - rect.top - top;
+            if (x < 0 || x > width || y < 0 || y > height) return;
+            const { from, to } = store.range();
+            onLeave();
+            onPickTime(from + (x / width) * (to - from));
+          })}
+        />
         {legend.length === 0 && emptyText ? <div className="ts-chart-empty">{emptyText}</div> : null}
         {tip && tip.rows.length > 0 ? (
           <div className="ts-chart-tip" style={{ left: tipLeft, top: Math.max(4, Math.min(tip.y - 10, height - 40 - tip.rows.length * 18)) }}>

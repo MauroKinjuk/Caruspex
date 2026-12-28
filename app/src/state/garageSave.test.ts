@@ -9,7 +9,8 @@ vi.mock("../api", () => ({
   on: () => () => undefined,
 }));
 
-const { garageStore, loadGarage, removeCar, setNote, touchCar } = await import("./garage");
+const { garageStore, loadGarage, removeCar, setNote, touchCar, updateCarFingerprint } = await import("./garage");
+const { noteRepair } = await import("./repairs");
 const { addScan } = await import("./scans");
 
 const car = (vin: string, more: Partial<GarageCar> = {}): GarageCar => ({
@@ -75,6 +76,26 @@ describe("a garage file that cannot be opened", () => {
     expect(garageStore.get().cars.map((c) => c.vin)).toEqual(["B", "A"]);
     const saved = (calls.save.mock.lastCall![0] as { cars: GarageCar[] }).cars;
     expect(saved.find((c) => c.vin === "A")?.note).toBe("new tyres");
+  });
+
+  it("keeps stored repairs and identification details when the file opens again", async () => {
+    await loadGarage();
+    touchCar("A", "Golf", "", 0);
+    updateCarFingerprint("A", { protocol: "6" });
+    const earlier = { when: "2025-01-02T10:00:00", code: "P0300", part: "plugs", holds: true };
+    const recent = { when: "2025-03-03T10:00:00", code: "P0171", part: "hose" };
+    noteRepair("A", recent, recent.when);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(calls.save).not.toHaveBeenCalled();
+
+    calls.load.mockResolvedValue([car("A", { repairs: [earlier], fingerprint: { ecuName: "Engine" } })]);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(calls.save).toHaveBeenCalledTimes(1);
+    const saved = (calls.save.mock.calls[0]![0] as { cars: GarageCar[] }).cars;
+    expect(saved).toMatchObject([{
+      repairs: [earlier, recent],
+      fingerprint: { ecuName: "Engine", protocol: "6" },
+    }]);
   });
 
   it("gets what the session noted once it opens", async () => {

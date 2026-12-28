@@ -1614,8 +1614,8 @@
  {
   "id": "u229",
   "context": "caruspex::EvPage",
-  "de": "Für Hyundai Kona und Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf und Tesla Model 3 und Y (per Mithören, mit Adapterkabel an der Diagnosebuchse). Andere E-Autos lassen sich über eigene Werte auf der Seite Live-Werte ergänzen.",
-  "en": "For Hyundai Kona and Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf and Tesla Model 3 and Y (by listening, with an adapter cable on the diagnostic connector). Other electric cars can be added through custom values on the Live values page.",
+  "de": "Für Hyundai Kona und Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf und Tesla Model 3 und Y (per Mithören, mit Adapterkabel hinten an der Mittelkonsole, nicht an der Diagnosebuchse). Andere E-Autos lassen sich über eigene Werte auf der Seite Live-Werte ergänzen.",
+  "en": "For Hyundai Kona and Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf and Tesla Model 3 and Y (by listening, with an adapter cable at the rear of the centre console, not on the diagnostic connector). Other electric cars can be added through custom values on the Live values page.",
   "plural": false
  },
  {
@@ -1684,8 +1684,8 @@
  {
   "id": "u239",
   "context": "caruspex::FaultsPage",
-  "de": "Die Fehlerlampe geht aus und die Bereitschaftstests werden zurückgesetzt. Eine Abgasuntersuchung fällt direkt danach durch, bis das Auto wieder ein paar Fahrzyklen gelaufen ist.\n\nLöschen ersetzt keine Reparatur.",
-  "en": "The check engine light goes off and the readiness monitors are reset. An emissions test will fail right afterwards until the car has completed a few drive cycles again.\n\nClearing is no substitute for a repair.",
+  "de": "Die Motorkontrollleuchte geht aus, und das Auto muss seine Selbsttests neu machen. Direkt danach fällt es durch die Abgasuntersuchung, bis es damit nach ein paar normalen Fahrten fertig ist.\n\nLöschen ersetzt keine Reparatur.",
+  "en": "The check engine light goes off and the car has to run its self-tests again. Right afterwards it will fail an emissions test, until it has finished them after a few normal drives.\n\nClearing is no substitute for a repair.",
   "plural": false
  },
  {

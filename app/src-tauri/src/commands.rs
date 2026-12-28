@@ -616,6 +616,27 @@ fn finish_save(path: &Path) -> Result<String> {
         .unwrap_or(uri))
 }
 
+// An export from an open recording must never replace the recording,
+// even if the chosen name is another link to the same file.
+fn write_text(path: &Path, content: &str, create_new: bool) -> Result<()> {
+    if !create_new {
+        return std::fs::write(path, content.as_bytes()).map_err(|e| e.to_string());
+    }
+    let mut file = std::fs::File::create_new(path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::AlreadyExists {
+            caruspex_i18n::l(
+                "Diese Datei ist bereits vorhanden. Bitte wähle einen anderen Namen.",
+                "This file already exists. Please choose another name.",
+            )
+            .to_string()
+        } else {
+            e.to_string()
+        }
+    })?;
+    file.write_all(content.as_bytes())
+        .map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 pub(crate) async fn save_text_file(
     app: AppHandle,
@@ -623,11 +644,12 @@ pub(crate) async fn save_text_file(
     suggested_name: String,
     filters: Vec<FileFilter>,
     content: String,
+    create_new: Option<bool>,
 ) -> Result<Option<String>> {
     let Some(path) = ask_save_path(&app, &title, &suggested_name, &filters) else {
         return Ok(None);
     };
-    std::fs::write(&path, content.as_bytes()).map_err(|e| e.to_string())?;
+    write_text(&path, &content, create_new.unwrap_or(false))?;
     finish_save(&path).map(Some)
 }
 
@@ -1481,6 +1503,33 @@ pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::
     job(&state, Job::SetOwnValues(values));
 }
 
+/// Searches pack fuel level values for the connected Garage car.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn detect_fuel_source(
+    state: State<'_, AppState>,
+    car_id: String,
+    brand: String,
+    model: String,
+    year: i32,
+    year_from: i32,
+    year_to: i32,
+    family: bool,
+) {
+    job(
+        &state,
+        Job::DetectFuelSource {
+            car_id,
+            brand,
+            model,
+            year,
+            year_from,
+            year_to,
+            family,
+        },
+    );
+}
+
 /// The imported values. With the car (catalog id of its generation) the ones
 /// that ask a unit of its alarm are marked.
 #[tauri::command]
@@ -2291,7 +2340,25 @@ mod order_tests {
 
 #[cfg(test)]
 mod free_name_tests {
-    use super::{free_name, new_file_in};
+    use super::{free_name, new_file_in, write_text};
+
+    #[test]
+    fn a_drive_export_cannot_replace_the_input() {
+        let path = std::env::temp_dir().join(format!("caruspex-clip-{}.csv", std::process::id()));
+        write_text(&path, "original", false).unwrap();
+        let error = caruspex_i18n::with_language(caruspex_i18n::Language::English, || {
+            write_text(&path, "clip", true).unwrap_err()
+        });
+        assert_eq!(
+            error,
+            "This file already exists. Please choose another name."
+        );
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "original");
+        std::fs::remove_file(&path).unwrap();
+        write_text(&path, "clip", true).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "clip");
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn a_taken_name_gets_a_number() {

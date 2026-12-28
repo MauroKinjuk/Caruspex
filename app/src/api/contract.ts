@@ -67,6 +67,7 @@ import type {
   VendorCanRow,
   VehicleDiagnosisInfo,
   VehicleDefects,
+  FuelSourceDetectedEvent,
   VehicleIdentifiedEvent,
   VehicleRecalls,
   VehicleAnatomy,
@@ -135,7 +136,7 @@ export interface Commands {
 
   // --- Files -----------------------------------------------------------------
   // Shows a save dialog and writes the text. Returns the path, null if cancelled.
-  save_text_file: Cmd<{ title: string; suggestedName: string; filters: FileFilter[]; content: string }, string | null>;
+  save_text_file: Cmd<{ title: string; suggestedName: string; filters: FileFilter[]; content: string; createNew?: boolean }, string | null>;
   // Shows a save dialog and renders the HTML into a PDF. Returns the path;
   // null if cancelled, or where only the print dialog could be offered.
   save_pdf: Cmd<{ title: string; suggestedName: string; html: string }, string | null>;
@@ -256,9 +257,10 @@ export interface Commands {
   // hold over time goes on at the next measurement of this car (its id in the
   // garage, empty for one that is not in it).
   set_own_values: Cmd<
-    { values: { off: number[]; standIns: { pid: number; key: number; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][]> } },
+    { values: { off: number[]; standIns: { pid: number; key: number; pack?: string; header?: string; request?: string; name?: string; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][]> } },
     void
   >;
+  detect_fuel_source: Cmd<{ carId: string; brand: string; model: string; year: number; yearFrom: number; yearTo: number; family: boolean }, void>;
   remove_custom_pid: Cmd<{ key: number }, boolean>;
   clear_custom_pids: Cmd<None, void>;
 
@@ -455,6 +457,7 @@ export interface Events {
   live_state: { running: boolean; run: number };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   vehicle_identified: VehicleIdentifiedEvent;
+  fuel_source_detected: FuelSourceDetectedEvent;
   supported_pids: { pids: number[] };
   // Standard PIDs the car lacks and an own value stands in for.
   stand_ins: { pids: number[] };

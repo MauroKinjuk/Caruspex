@@ -9,6 +9,7 @@ import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { kklOnlyReads } from "../lib/platform";
 import { onlyReadsNote } from "../state/kLine";
+import { noteCable } from "../state/problem";
 import { KklMessage, KklState, PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::KklToolsPage");
@@ -104,6 +105,7 @@ export default function KklToolsPage() {
       showMessage(tr("Kein Anschluss"), noWay());
       return;
     }
+    noteCable(ports.port);
     void call("open_kkl", { device: ports.port, ecuAddress: ecu });
   };
 

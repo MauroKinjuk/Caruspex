@@ -123,3 +123,9 @@ and the average battery temperature of the battery controller (21 04, byte
 BV). The Hyundai packs no longer rest on EVNotify (CC BY-NC 4.0) or the
 JejuSoul PID lists (no licence); every value there is now backed by OBDb and
 most by OVMS as well.
+
+## Measurements on one car
+
+- David Lang, measured on his own 1999 Ford E-350 V10 (J1850 PWM): the van does
+  not answer the standard fuel level 01 2F; 22 16 C1 at C410F1 answers with two
+  bytes (ford-e-series-1999-pwm.csv).

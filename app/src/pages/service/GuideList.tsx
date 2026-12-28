@@ -3,7 +3,7 @@ import { useDeferredValue, useMemo, useState } from "react";
 import { call } from "../../api";
 import { Icon } from "../../components/Icon";
 import { Button, Card, Chip, EmptyState, Note, Pill, TextInput } from "../../components/ui";
-import { translator } from "../../i18n";
+import { leftToRight, translator } from "../../i18n";
 import { navigate } from "../../shell/nav";
 import { useSession } from "../../state/session";
 import { GUIDES, WORKSHOP_ONLY, type CarOfSource, type MenuGuide, type WorkshopOnly } from "./guides";
@@ -16,9 +16,6 @@ const BRANDS = [...new Set([...GUIDES, ...WORKSHOP_ONLY].map((g) => g.brand))].s
 
 // More than this is not an answer but a list to scroll through.
 const MOST = 24;
-
-// Kept left to right inside Arabic text, which would turn "2008-2009" around.
-const leftToRight = (text: string) => `\u2066${text}\u2069`;
 
 const carName = (e: CarOfSource) => `${e.brand} ${e.model} (${e.generation})`;
 

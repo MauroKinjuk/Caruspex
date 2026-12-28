@@ -37,6 +37,7 @@ mod car_values;
 mod connect;
 mod convert;
 mod faults;
+mod fuel_detect;
 mod health;
 pub(crate) mod identify;
 mod kept;
@@ -188,6 +189,16 @@ pub enum Job {
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
     SetOwnValues(OwnValues),
+    /// Search pack fuel level values for the connected Garage car.
+    DetectFuelSource {
+        car_id: String,
+        brand: String,
+        model: String,
+        year: i32,
+        year_from: i32,
+        year_to: i32,
+        family: bool,
+    },
     ScanUds(String),
     /// Asks one unit the last scan left out, by its request id.
     AskLeftOutUnit(u32),
@@ -582,6 +593,7 @@ impl Job {
                 | Job::ReadCarValues(_)
                 | Job::ScanAllEcus { .. }
                 | Job::KklFirstTest(_)
+                | Job::DetectFuelSource { .. }
         )
     }
 }
@@ -709,6 +721,8 @@ impl Worker {
         self.silent_stick = None;
         self.facts = ConnectFacts {
             kind,
+            phone: cfg!(mobile),
+            iphone: cfg!(target_os = "ios"),
             ..ConnectFacts::default()
         };
     }
@@ -1109,6 +1123,15 @@ impl Worker {
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
             Job::SetOwnValues(own) => self.set_own_values(own),
+            Job::DetectFuelSource {
+                car_id,
+                brand,
+                model,
+                year,
+                year_from,
+                year_to,
+                family,
+            } => self.detect_fuel_source(car_id, brand, model, year, year_from, year_to, family),
             Job::ScanUds(family) => self.scan_uds(&family),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
             Job::ClearUdsEcu {

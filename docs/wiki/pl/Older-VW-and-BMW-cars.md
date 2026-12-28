@@ -1,8 +1,8 @@
-<!-- en: 9d8f9f58 -->
+<!-- en: dcf28bc8 -->
 # Starsze auta VW i BMW
 
 Te strony są dla aut starszych niż diagnostyka przez CAN. Są w trybie profesjonalnym pod **Starsze auta (K-Line)** i używają
-kabla z układem szeregowym zamiast ELM327. Działają na komputerze, nie na telefonie.
+kabla z układem szeregowym zamiast ELM327. Działają na komputerze. Telefon z Androidem może odczytywać przez kabel KKL z adapterem OTG (nowość w 0.36, jeszcze niesprawdzone w aucie).
 
 ## VW, Audi, Seat i Skoda z kablem KKL
 
