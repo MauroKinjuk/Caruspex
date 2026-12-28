@@ -5,7 +5,7 @@ import { call } from "../api";
 import type { FaultRow, UdsEcuRow } from "../api";
 import { readAllStore } from "./readAll";
 import { session, type SessionState } from "./session";
-import { adapterKind, fitting, mailUrl, makeTestReport, reportText, testRun, type Answers } from "./testReport";
+import { adapterKind, mailUrl, makeTestReport, reportText, testRun, type Answers } from "./testReport";
 import form from "../../../.github/ISSUE_TEMPLATE/test-report.yml?raw";
 
 const VIN = "WVWZZZ1KZ6W123456";
@@ -101,18 +101,13 @@ describe("the way it is handed over", () => {
     expect(text).toContain("(759)");
   });
 
-  it("cuts at a line and says so", () => {
-    expect(fitting("one\ntwo", 100)).toBe("one\ntwo");
-    expect(fitting(`one\n${"x".repeat(100)}`, 50)).toBe("one\n...");
-  });
-
-  it("puts a short report into the mail and leaves a long one out", () => {
+  it("puts a short report into the mail and asks to paste a long one", () => {
     const report = { app: "1", system: "windows", model: "VW Golf" };
     const short = mailUrl(reportText(report));
     expect(short.whole).toBe(true);
     expect(decodeURIComponent(short.url)).toContain("subject=Test report: VW Golf");
     const long = mailUrl(reportText({ ...report, details: Array<string>(200).fill("a control unit") }));
     expect(long.whole).toBe(false);
-    expect(long.url).not.toContain("body=");
+    expect(decodeURIComponent(long.url)).toContain("Please paste the report here");
   });
 });
