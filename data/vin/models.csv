@@ -5006,6 +5006,7 @@ KL1;4;JJ5 JJ8 JK;Chevrolet;Optra;J200;;;1
 KL1;4;DC;Chevrolet;Captiva;C100;;;1
 KL1;4;UJ;Chevrolet;Vivant;U100;;;1
 3N1;4;CC1A[CDGS];Nissan;Tiida Latio;C11;;;1
+3N1;4;CC1AD;Nissan;Versa;C11;;;1
 3N1;4;CC1C[DG];Nissan;Tiida;C11;;;1
 # Other makers in South America, counted in the register of Pudahuel, Chile
 9BW;4;A[BL]45U;Volkswagen;Gol;G5 to G8;;;1
@@ -5064,7 +5065,8 @@ KL1;4;UJ;Chevrolet;Vivant;U100;;;1
 9BF;4;ZD5;Ford;Fiesta;Mk6;;;1
 9BF;4;ZF1;Ford;Fiesta (Brazil);V;;;1
 9BF;4;YE V2U;Ford;Cargo;I;;;1
-9BF;4;BXXLB;Ford;Escort;;;;1
+9BF;4;BXXLB;Ford;Escort;Mk3;;;1
+9BF;4;BXXLB;Ford;Escort;Mk4;;;1
 8AF;4;AR2;Ford;Ranger;T6;;;1
 8AF;4;DR1 DR2;Ford;Ranger;III;;;1
 8AF;4;BR0;Ford;Ranger;P703;;;1

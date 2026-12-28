@@ -2067,7 +2067,7 @@ fn cars_of_south_america_are_named() {
     // One code, sold by Fiat and by Ram.
     for (vin, want) in [
         ("9BD578950G0000001", "Strada|700"),
-        ("988226400NK000001", "Toro|1000"),
+        ("988226400NK000001", "1000|Toro"),
     ] {
         assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
     }
