@@ -13,6 +13,7 @@ The check takes about half a minute and only reads.
 | Is the mileage plausible? | The odometer readings of the control units are compared with each other and with the distance since the car was new, where the car gives it. |
 | Was the memory cleared just now? | Distance and time since the last clearing, and the readiness monitors. |
 | Is something wrong? | Fault codes, a short health check and the 12 V supply. |
+| What breaks often? | **Typical defects of this generation** by age or mileage, for many models, from the British MOT tests of 2024. |
 | Is there a recall? | The official lists of the Netherlands and the United States, built into the program. |
 | How good is the battery? | On electric cars the state of health, where the car reports it. |
 

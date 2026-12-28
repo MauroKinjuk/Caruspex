@@ -1,4 +1,4 @@
-<!-- en: 1523edb7 -->
+<!-- en: 2f2fc4c8 -->
 # Valori in tempo reale
 
 ## La pagina
@@ -11,6 +11,7 @@ valori ha, così vedi solo quello che la tua auto offre.
 - Spunta i valori per disegnarli in un unico grafico, cerca o filtra gli altri.
 - Ogni valore ha minimo, media e massimo.
 - **Le tue soglie di avviso**: quando un valore ne supera una, compare un messaggio su ogni pagina, con un segnale acustico se vuoi.
+- **Salva gli ultimi minuti** conserva a posteriori fino a dieci minuti, anche se non era in corso nessuna registrazione.
 - **Salva registrazione** salva i valori, **Salva elenco valori** salva quali valori offre l'auto.
 - Meno valori alla volta significa valori più veloci. Le auto sulla linea K sono lente per come sono fatte.
 
@@ -27,7 +28,8 @@ Puoi anche caricare un elenco nel formato CSV dell'app Torque. Caruspex ne invia
 indirizzi di diagnosi usuali. Lascia fuori le altre righe e dice perché.
 
 Un elenco così può contenere formule con condizioni, testi, somme e medie, vedi [Equations](../equations.md) (in inglese).
-Per un valore che somma o smussa nel tempo scegli se riprende da lì alla prossima misurazione di questa auto.
+Una tabella di punti raddrizza un sensore che misura in modo irregolare, per esempio quello nel serbatoio del carburante. Per un
+valore che somma o smussa nel tempo scegli se riprende da lì alla prossima misurazione di questa auto.
 
 Il pulsante accanto a un valore di questo tipo lo imposta per questa auto: disattivarlo del tutto, leggerlo a ogni
 misurazione o usarlo come valore standard. Se la tua auto non fornisce il livello del carburante nel modo consueto, il
@@ -53,7 +55,7 @@ cruscotto di notte.
 |---|---|
 | Computer di viaggio | distanza, consumo, costo e stile di guida; il viaggio viene conservato nel garage |
 | Potenza | tempi da 0 a 100 km/h, da 80 a 120 km/h, da 0 a 60 mph, il quarto di miglio e la frenata, solo su strade chiuse al traffico |
-| Confronta i viaggi | sovrappone due viaggi registrati, per esempio prima e dopo una riparazione |
+| Confronta i viaggi | mostra un viaggio salvato con i suoi valori minimi e massimi, o ne sovrappone due, per esempio prima e dopo una riparazione |
 | Statistiche | minimo, media e massimo della misura in corso |
 
 Il consumo che l'auto non comunica da sé viene calcolato dalla massa d'aria ed è solo una stima.

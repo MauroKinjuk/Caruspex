@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Komut satırı
 
 `caruspex_cli`, uygulamanın pencereyle yaptığını pencere olmadan yapar: betikler, sunucular ve terminali sevenler için.
@@ -60,7 +60,10 @@ Bu, `caruspex_cli help` komutunun çıktısıdır:
 ## Bilmekte fayda var
 
 - `clear` ve `j1939 --clear`, arıza belleğini **sormadan** siler, çünkü komutun kendisi karardır. Önce
-  [silmenin ne yaptığını](Faults-and-what-to-do.md#clearing-faults) okuyun. Diğer tüm komutlar yalnızca okur.
+  [silmenin ne yaptığını](Faults-and-what-to-do.md#clearing-faults) okuyun. Diğer tüm komutlar yalnızca okur;
+  `mcp` ile silmeye önce izin verilmesi gerekir.
+- `caruspex_cli mcp`, [yapay zekâ programları](AI-programs.md) içindir. Terminalde yalnızca bekler.
+- `ecus --json`, `status` ve `misfires` okunamadığında bunlar için bir gerekçeyle birlikte `null` verir.
 - `log` var olan bir dosyanın üzerine asla yazmaz.
 - Standart çıktıya `--json` veya CSV yazılırken `-v` satırları hata çıktısına gider.
 - `--did` için `--ids`, `--groups` için `--address` gerekir.

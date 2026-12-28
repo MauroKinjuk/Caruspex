@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Falhas e o que fazer
 
 ## A memória de falhas
@@ -10,7 +10,7 @@ A página **Memória de falhas** lê o que as centrais guardaram e explica em pa
 Para cada código você vê:
 
 - se ele está **armazenado**, **pendente** ou é **permanente**, e qual central o relatou,
-- um semáforo e a resposta à primeira pergunta: *posso continuar dirigindo?*
+- quão urgente é, igual em todas as páginas. A falha mais urgente fica no topo e já aberta,
 - causas comuns, o que você mesmo pode verificar e uma faixa de custo aproximada,
 - onde a peça fica no carro.
 
@@ -19,6 +19,8 @@ Para cada código você vê:
 | Pendente | Visto uma vez, ainda não confirmado. A luz de advertência continua apagada. |
 | Armazenado | Confirmado. A luz do motor geralmente está acesa. |
 | Permanente | Não pode ser apagado manualmente. O carro o remove depois de ver por conta própria que a falha sumiu. |
+
+Em freios, direção, airbag e ABS, o Caruspex não promete que você pode continuar dirigindo. Um código de falha não tem como saber isso.
 
 Códigos do fabricante, como P1xxx, significam coisas diferentes em cada marca. O Caruspex usa o significado da marca que ele
 detectou. Quando só uma fonte dá o significado, ele avisa.
@@ -51,7 +53,10 @@ O Caruspex pergunta antes de apagar e lê a memória de novo depois.
 
 Uma central individual só pode ser apagada quando a última busca a encontrou, veja [Centrais](Control-units.md).
 
-Mais tarde, a página de falhas mostra se o conserto aguenta e pergunta **O que era no final?** Você escolhe a peça, e a
+### O reparo está segurando?
+
+Depois de apagar, a garagem lembra os códigos. Após cada leitura, a página de falhas diz o que aconteceu com eles: voltaram,
+ainda não foram testados ou até agora não voltaram. Ela também pergunta **O que era no final?** Você escolhe a peça, e a
 resposta fica com o carro. Se o código voltar, você vê o que foi da última vez. Se quiser, compartilhe a resposta: só saem o
 código, o tipo de carro, a peça e a sua frase. Quando bastante gente tiver contado, o Caruspex mostra o que um código
 costumava ser.

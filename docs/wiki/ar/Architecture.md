@@ -1,18 +1,18 @@
-<!-- en: 07b6c315 -->
+<!-- en: 0492ee84 -->
 # البنية المعمارية
 
 Caruspex مساحة عمل Cargo واحدة بلغة Rust وفوقها تطبيق Tauri. الواجهة React وTypeScript في عارض الويب التابع للنظام.
 الخريطة الكاملة في [docs/ARCHITECTURE.md](../ARCHITECTURE.md)، وهذه هي النظرة العامة.
 
 ```mermaid
-flowchart LR
-  page["Page<br/>app/src"] -- command --> tauri["Tauri command"]
-  tauri -- job --> worker["Worker thread"]
-  worker --> protocol["Protocol"]
-  protocol --> transport["Transport"]
-  transport --> adapter["Adapter"]
-  adapter --> car["Car"]
-  worker -- events --> page
+flowchart TD
+  page["الصفحة<br/>app/src"] -- أمر --> tauri["أمر Tauri"]
+  tauri -- مهمة --> worker["خيط العمل"]
+  worker --> protocol["البروتوكول"]
+  protocol --> transport["النقل"]
+  transport --> adapter["المحوّل"]
+  adapter --> car["السيارة"]
+  worker -- أحداث --> page
 ```
 
 ## الفكرة
@@ -38,6 +38,7 @@ flowchart LR
 | `caruspex-tune` | محاكي التعديل، دون أي طريق إلى سيارة |
 | `caruspex-pdf` | كاتب PDF صغير |
 | `caruspex-i18n` | اللغات الـ 19 |
+| `caruspex-mcp`, `caruspex-local` | الخادم الخاص ببرامج الذكاء الاصطناعي، والاتصال بينه وبين التطبيق المفتوح |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | أداة سطر الأوامر، والبحث عن الرموز، ونسخة المتصفح |
 | `app/src-tauri` | التطبيق: النافذة والعامل والإعدادات والكراج والمحدِّث |
 

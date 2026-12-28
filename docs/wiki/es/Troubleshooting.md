@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Solución de problemas
 
 Prueba primero el [coche de demostración](Demo-car.md). Si funciona, Caruspex está bien y el problema está entre el ordenador y el coche.
@@ -22,7 +22,8 @@ Prueba primero el [coche de demostración](Demo-car.md). Si funciona, Caruspex e
 
 ### Bluetooth
 
-- Los adaptadores Bluetooth LE no se emparejan en el sistema, solo se buscan en Caruspex.
+- Los adaptadores Bluetooth LE no se emparejan en el sistema, solo se buscan en Caruspex. El OBDLink CX y el
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) piden emparejamiento al conectar.
 - Los adaptadores clásicos se emparejan antes en el sistema; el PIN suele ser `1234` o `0000`.
 - Un adaptador solo habla con un aparato. Apaga el Bluetooth del móvil que lo usó antes.
 - iPhone: el Bluetooth clásico, y con él el OBDLink MX+ y el LX, no puede funcionar, consulta
@@ -31,7 +32,8 @@ Prueba primero el [coche de demostración](Demo-car.md). Si funciona, Caruspex e
 ### Wi-Fi
 
 - Conéctate antes a la red del adaptador. Allí es normal que ponga "sin internet".
-- La mayoría usa `192.168.0.10:35000`, algunos `192.168.4.1:35000`.
+- La mayoría usa `192.168.0.10:35000`. Si lo dejas como está, Caruspex prueba también otras direcciones conocidas, pero solo en
+  la red en la que está tu aparato. Si el tuyo tiene otra, escríbela.
 - iPhone: permite el acceso a la red local. Android: quédate en la red aunque no tenga internet.
 
 ## El adaptador responde, el coche no
@@ -42,11 +44,20 @@ Prueba primero el [coche de demostración](Demo-car.md). Si funciona, Caruspex e
 - Los VW, Audi, Seat y Skoda anteriores a 2004 aproximadamente suelen necesitar un [cable KKL](Older-VW-and-BMW-cars.md).
 - ¿Está fundido el fusible de la toma de diagnosis o del mechero? Entonces el adaptador tampoco se enciende.
 
+## Un adaptador CAN dice que el bus está en silencio
+
+- ¿Está puesto el contacto? Un coche dormido no envía nada.
+- Muchos coches más nuevos no dicen nada en la toma hasta que se les pregunta. Pulsa **Conectar a 500 kbit/s**.
+- Si elegiste una velocidad de bits y el coche funciona con la otra, Caruspex no envía nada y dice cuál es la correcta.
+
 ## La conexión se corta
 
+- Por Bluetooth y Wi-Fi, Caruspex intenta volver a conectar por sí solo, cada minuto tras los cuatro primeros intentos. Un botón
+  lo detiene.
 - USB: sin concentrador, otro cable. Bluetooth y Wi-Fi: acerca el ordenador.
 - Sube **Paciencia con el adaptador** en los ajustes si el clon es lento.
-- Cuando se quita el contacto, muchos coches terminan la conversación. Es normal.
+- Cuando se quita el contacto, muchos coches terminan la conversación. Es normal. Entonces Caruspex pregunta cada vez con menos
+  frecuencia y para al cabo de 15 minutos.
 
 ## Un cable de red no encuentra nada
 

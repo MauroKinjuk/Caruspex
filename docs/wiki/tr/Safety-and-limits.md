@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Güvenlik ve sınırlar
 
 Caruspex, [MIT lisansının](../../LICENSE) da söylediği gibi hiçbir garantisi olmayan ücretsiz bir hobi projesidir. Riski
@@ -22,14 +22,19 @@ Geri kalan her şey yalnızca okur.
 | Çıkış testi | KKL kablosu | önce sorar; yalnızca motor, klima ve merkezi elektrik; gerçek parçaları hareket ettirir |
 | Gaz kelebeğinin temel ayarı | KKL kablosu | önce sorar; yalnızca KWP1281 üzerinden motor, yalnızca 060 ve 098 blokları |
 
-Komut satırı aracı yalnızca silebilir ve bunu sormadan yapar, çünkü komutun kendisi karardır.
+Komut satırı aracı yalnızca silebilir ve bunu sormadan yapar, çünkü komutun kendisi karardır. Bir
+[yapay zekâ programı](AI-programs.md#allowing-it-to-clear-faults) ancak başlangıçta izin verdiyseniz ve her seferinde evet
+derseniz silebilir.
+
+Android telefonda KKL kablosuna ait sayfalar yalnızca okur.
 
 Elle yazılan komutlar ve kendi değer listeleriniz yalnızca okuyabilir. Bazı değerler, Caruspex'in yalnızca onları okumak
 için açtığı genişletilmiş teşhis oturumunu gerektirir, bkz. [Canlı değerler](Live-values.md#values-of-the-maker).
 
 ## Bu sürümün yapmadıkları
 
-Kontrol ünitelerini kodlamaz ve uyarlama değeri yazmaz.
+Kontrol ünitelerini kodlamaz ve uyarlama değeri yazmaz. Servis hatırlatıcısını sıfırlamak yalnızca
+[demo araçta](Service.md#the-preview-on-the-demo-car) bir önizlemedir.
 
 ## Asla yapmadıkları
 

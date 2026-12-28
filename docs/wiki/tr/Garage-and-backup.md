@@ -1,26 +1,35 @@
-<!-- en: ad612b92 -->
+<!-- en: edead83e -->
 # Garaj ve yedekleme
 
-Caruspex'in gördüğü her araç, VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.
+Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.
 
 ## Bir araçta neler bulunur
 
 | Sekme | İçinde ne var |
 |---|---|
 | Geçmiş | puan, arızalar ve kilometre ile her kontrol; kilometre geriye gitmişse uyarı |
-| Servis | mesafeye veya zamana göre neyin ne zaman yapılacağı |
+| Servis | mesafeye veya zamana göre neyin ne zaman yapılacağı; **Takvim için** tarihleri telefonunuz veya bilgisayarınız için bir dosya olarak kaydeder |
 | Yolculuklar | yolculuk bilgisayarının yolculukları |
 | Yakıt kaydı | yakıt alımları; iki tam depo gerçek tüketimi verir |
 | Taramalar | tüm kontrol ünitelerinin son taramaları ve aralarında neyin değiştiği |
 | Parça testleri | aracın kendi testlerinin zaman içinde sınırlarına ne kadar yaklaştığı |
-| Not | hatırlamak istediğiniz her şey |
+| Not | hatırlamak istediğiniz her şey ve yakıt deposunun kapasitesi |
 
-Kontrol ünitesinde VIN bulunmayan eski araçlar yeniden tanınamaz.
+## VIN'i olmayan araçlar
+
+Birçok eski araç VIN bildirmez. Caruspex onları başka şeylerden tanır, örneğin motor kontrol ünitesinin seri numarasından.
+Emin değilse sorar.
+
+- **VIN olmadan araç ekle** böyle bir aracı elle oluşturur.
+- **Bu adaptör sabit olarak bu araçta kalır** bir adaptörü tek bir araca bağlar. Araç hiçbir şey bildirmediğinde bu işe yarar.
+- Yanlış araç çıktıysa **Bu araç değil: yeni araç olarak kaydet** bunu düzeltir.
+- Modeli başlangıç sayfasında seçin. Arıza metinleri ve ek değerler bundan sonra ona göre belirlenir, bir dahaki sefer de.
 
 ## Yedekleme
 
 1. **Garajı yedekle** her şeyi tek bir JSON dosyasına kaydeder.
-2. **Yedeği yükle** böyle bir dosyadaki araçları ekler. Hiçbir şeyi silmez.
+2. **Yedeği yükle** böyle bir dosyadaki araçları ekler. Hiçbir şeyi silmez ve ikisinde de bulunan bir araç
+   birleştirilir.
 
 Garajınızı başka bir bilgisayara taşımanın yolu da budur. Dosyada tam VIN'ler ve notlarınız vardır, bu yüzden herkese açık
 bir yerde paylaşmayın.
@@ -30,4 +39,4 @@ bir yerde paylaşmayın.
 ## Dosyalar nerede
 
 Ayarlardaki **Depolama konumunu aç** klasörü açar. Garaj tek bir dosyadır: `garage.json`. Örneğin bir yedekleme programı
-tuttuğu için açılamıyorsa Caruspex bunu söyler ve yeniden dener. Dosya bozulmuşsa eskisi saklanır.
+tuttuğu için açılamıyorsa Caruspex bunu söyler ve yeniden dener. Dosya bozulmuşsa üzerine yazılmaz ve son üç kopya saklanır.

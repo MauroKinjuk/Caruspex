@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # 选择适配器
 
 适配器是插在汽车诊断接口和你的电脑或手机之间的那个插头。哪一款合适，取决于你的**车**和你想用的**设备**。
@@ -17,8 +17,8 @@
 |---|---|
 | Windows | 本页提到的全部 |
 | Linux、macOS | 除 J2534 外的全部；在 macOS 上优先选 USB、WLAN 或低功耗蓝牙 |
-| Android | WLAN、经典蓝牙、低功耗蓝牙，以及通过 OTG 线连接的 USB 适配器；KKL 线可通过 OTG 转接头连接，仅限读取（0.36 新增，尚未在实车上试过）；CAN 接口仅支持通过 WLAN |
-| iPhone、iPad | **只有低功耗蓝牙和 WLAN** 适配器 |
+| Android | WLAN、经典蓝牙、低功耗蓝牙，以及通过 OTG 线连接的 USB 适配器；KKL 线可通过 OTG 转接头连接，仅限读取（0.36 新增，尚未在实车上试过）；CAN 接口和 ENET 仅支持通过 WLAN |
+| iPhone、iPad | **只有低功耗蓝牙和 WLAN** 适配器，也包括通过 WLAN 的 CAN 接口和 ENET |
 
 完整表格见[适配器与系统](Adapters-and-systems.md)。
 

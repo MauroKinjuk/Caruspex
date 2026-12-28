@@ -1,4 +1,4 @@
-<!-- en: 03184d66 -->
+<!-- en: 9c1c769c -->
 # Eerste verbinding
 
 Je hebt de auto, een [adapter](Choosing-an-adapter.md) en ongeveer vijf minuten nodig. Geen auto bij de hand? Neem de
@@ -24,18 +24,20 @@ opnieuw openen via de instellingen en via de pagina Verbinden.
 | Adapter | Wat te doen |
 |---|---|
 | USB | Steek hem in de computer; laat de poort op automatisch staan. |
-| Bluetooth LE | Zoeken en kiezen. Niet koppelen, behalve bij de OBDLink CX: die accepteert een nieuw apparaat alleen in de eerste vijf minuten nadat hij is ingestoken. |
+| Bluetooth LE | Zoeken en kiezen. Niet koppelen, met twee uitzonderingen: de OBDLink CX accepteert een nieuw apparaat alleen in de eerste vijf minuten nadat hij is ingestoken, en de [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) vraagt om zes cijfers. |
 | Klassieke Bluetooth | Op een computer eerst in de systeeminstellingen koppelen, de pincode is meestal `1234` of `0000`. |
-| Wifi | Verbind eerst met het netwerk van de adapter. De meeste gebruiken het adres `192.168.0.10` en poort `35000`, wat vooraf is ingevuld. |
+| Wifi | Verbind eerst met het netwerk van de adapter. De meeste gebruiken het adres `192.168.0.10` en poort `35000`, wat vooraf is ingevuld. Laat het zo staan, dan probeert Caruspex ook andere bekende adressen in dit netwerk. |
 | ENET of DoIP | Sluit de kabel aan, wacht maximaal een minuut op een automatisch adres, kies **Netwerkkabel** en laat het veld leeg. |
-| CAN-interface | Kies **CAN-interface**, selecteer het apparaat en 500 kbit/s. |
+| ENET met eigen wifi | Verbind met zijn netwerk. Kies op een telefoon **ENET via wifi**, op een computer **Netwerkkabel**. Typ op de iPhone het adres van de auto in. |
+| CAN-interface | Kies **CAN-interface**, selecteer het apparaat en 500 kbit/s. [Sommige sticks](Adapters-and-systems.md#can-sticks-listen-first) luisteren eerst en nemen de bitsnelheid van de auto over. |
+| CAN-interface met wifi | Verbind met zijn netwerk, kies **CAN-interface via wifi** en controleer het adres. De meeste gebruiken `192.168.4.1:23`. |
 | KKL-kabel | Heeft eigen pagina's in de expertmodus, zie [Oudere VW's en BMW's](Older-VW-and-BMW-cars.md). |
 
 ## Wat er na het verbinden gebeurt
 
 Caruspex leest het VIN en vertelt je welke auto het is. Passen er meerdere modellen, dan vraagt het welke. De auto krijgt een
-eigen plek in de [garage](Garage-and-backup.md), en Caruspex onthoudt adapter, poort en protocol, zodat het de volgende keer
-sneller gaat.
+eigen plek in de [garage](Garage-and-backup.md), ook [zonder VIN](Garage-and-backup.md#cars-without-a-vin), en Caruspex onthoudt
+adapter, poort en protocol, zodat het de volgende keer sneller gaat.
 
 Druk daarna op de startpagina op **Alles uitlezen**. Dat leest de auto, zijn fouten en elke regeleenheid achter elkaar uit.
 Het leest alleen en verandert niets. Aan het eind kun je een testverslag maken, waarin het VIN en het kenteken ontbreken.

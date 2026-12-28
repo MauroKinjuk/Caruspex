@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Usterki i co robić
 
 ## Pamięć usterek
@@ -10,7 +10,7 @@ Strona **Pamięć usterek** odczytuje to, co zapisały sterowniki, i wyjaśnia t
 Przy każdym kodzie widzisz:
 
 - czy jest **zapisany**, **oczekujący** czy **trwały** i który sterownik go zgłosił,
-- sygnalizację świetlną i odpowiedź na pierwsze pytanie: *czy mogę jechać dalej?*
+- jak pilna jest sprawa, tak samo na każdej stronie. Najpilniejsza usterka jest na górze i od razu otwarta,
 - częste przyczyny, co możesz sprawdzić samodzielnie i orientacyjny przedział kosztów,
 - gdzie w aucie znajduje się ta część.
 
@@ -19,6 +19,9 @@ Przy każdym kodzie widzisz:
 | Oczekujące | Zauważone raz, jeszcze niepotwierdzone. Kontrolka jeszcze się nie świeci. |
 | Zapisany | Potwierdzony. Kontrolka silnika zwykle się świeci. |
 | Usterka trwała | Nie da się jej skasować ręcznie. Auto usunie ją, gdy samo stwierdzi, że usterka zniknęła. |
+
+Przy hamulcach, układzie kierowniczym, poduszce powietrznej i ABS Caruspex nie obiecuje, że możesz jechać dalej. Kod usterki
+nie może tego wiedzieć.
 
 Kody producenta, takie jak P1xxx, oznaczają co innego u każdej marki. Caruspex używa znaczenia dla wykrytej
 marki. Gdy znaczenie podaje tylko jedno źródło, informuje o tym.
@@ -51,9 +54,12 @@ Caruspex pyta przed kasowaniem, a potem ponownie odczytuje pamięć.
 
 Pojedynczy sterownik można skasować tylko wtedy, gdy znalazło go ostatnie skanowanie, zobacz [Sterowniki](Control-units.md).
 
-Później strona usterek pokazuje, czy naprawa się trzyma, i pyta **Co to było w końcu?** Wybierasz część, a odpowiedź zostaje
-przy aucie. Jeśli kod wróci, widzisz, co to było ostatnim razem. Jeśli chcesz, udostępniasz odpowiedź: wychodzą tylko kod,
-rodzaj auta, część i twoje zdanie. Gdy opowie o tym dość osób, Caruspex pokaże, czym dany kod zwykle był.
+### Czy naprawa się trzyma?
+
+Po skasowaniu garaż zapamiętuje kody. Po każdym odczycie strona usterek mówi, co się z nimi stało: wróciły, jeszcze
+nieprzetestowane albo na razie nie wróciły. Pyta też **Co to było w końcu?** Wybierasz część, a odpowiedź zostaje przy aucie.
+Jeśli kod wróci, widzisz, co to było ostatnim razem. Jeśli chcesz, udostępniasz odpowiedź: wychodzą tylko kod, rodzaj auta,
+część i twoje zdanie. Gdy opowie o tym dość osób, Caruspex pokaże, czym dany kod zwykle był.
 
 ## Ciężarówki
 

@@ -1,4 +1,4 @@
-<!-- en: 46830762 -->
+<!-- en: db6a1439 -->
 # المحوّلات والأنظمة
 
 ## ما يعمل وأين
@@ -9,9 +9,13 @@
 | Bluetooth LE | نعم | نعم | نعم | نعم | نعم |
 | البلوتوث الكلاسيكي | نعم | نعم | فقط إذا وفّر macOS منفذاً تسلسلياً | نعم | لا |
 | واي فاي | نعم | نعم | نعم | نعم | نعم |
-| كابل KKL وK+DCAN ‏(خط K) | نعم | نعم | نعم | لا | لا |
+| كابل KKL ‏(خط K) | نعم | نعم | نعم | للقراءة فقط، مع كابل OTG | لا |
+| كابل K+DCAN ‏(خط K) | نعم | نعم | نعم | لا | لا |
 | كابل ENET ‏(BMW وMini)، وDoIP | نعم | نعم | نعم | لا | لا |
-| وصلات SLCAN | نعم | نعم | نعم | لا | لا |
+| محوّل ENET بشبكة واي فاي خاصة به | نعم | نعم | نعم | نعم | نعم |
+| SLCAN وGVRET عبر USB | نعم | نعم | نعم | لا | لا |
+| SLCAN وGVRET عبر واي فاي | نعم | نعم | نعم | نعم | نعم |
+| وصلات candleLight ‏(CANable وCANtact) | نعم، دون تعريف | كـ SocketCAN | نعم، دون تعريف | لا | لا |
 | SocketCAN | لا | نعم | لا | لا | لا |
 | J2534 PassThru | نعم | لا | لا | لا | لا |
 | PEAK PCAN وKvaser بتعريف الشركة المصنّعة | نعم | كـ SocketCAN | لا | لا | لا |
@@ -36,13 +40,40 @@
 - [OBDLink وشرائح STN](https://senseiissei.github.io/Caruspex/en/obdlink-stn.html)
 - [كابل KKL](https://senseiissei.github.io/Caruspex/en/kkl.html)، [كابل K+DCAN](https://senseiissei.github.io/Caruspex/en/kdcan.html)
 - [ENET](https://senseiissei.github.io/Caruspex/en/enet.html)، [DoIP](https://senseiissei.github.io/Caruspex/en/doip.html)
-- [J2534](https://senseiissei.github.io/Caruspex/en/j2534.html)، [SLCAN](https://senseiissei.github.io/Caruspex/en/slcan.html)، [SocketCAN](https://senseiissei.github.io/Caruspex/en/socketcan.html)، [PCAN](https://senseiissei.github.io/Caruspex/en/pcan.html)، [Kvaser](https://senseiissei.github.io/Caruspex/en/kvaser.html)
+- [J2534](https://senseiissei.github.io/Caruspex/en/j2534.html)، [SLCAN وGVRET وcandleLight](https://senseiissei.github.io/Caruspex/en/slcan.html)، [SocketCAN](https://senseiissei.github.io/Caruspex/en/socketcan.html)، [PCAN](https://senseiissei.github.io/Caruspex/en/pcan.html)، [Kvaser](https://senseiissei.github.io/Caruspex/en/kvaser.html)
+
+## وصلات CAN تستمع أولاً
+
+وصلات SLCAN وGVRET وcandleLight تكتفي بالاستماع في البداية. يأخذ Caruspex سرعة النقل التي يسمعها على الناقل، ولا يرسل
+شيئاً قبل أن يعرفها. وينطبق ذلك على الشاحنات أيضاً.
+
+- عندما يكون الناقل صامتاً لا يرسل البحث التلقائي شيئاً ويخبرك بذلك. عندها يسأل الزر **اتصل بسرعة 500 kbit/s** السيارة
+  بالسرعة التي تعمل بها معظم السيارات تقريباً.
+- لا تستطيع J2534 وPCAN وKvaser وSocketCAN فعل ذلك هنا. فهي تفتح بسرعة النقل التي اخترتها.
+
+## WiCAN وWiCAN PRO
+
+عبر واي فاي يعمل WiCAN PRO كما هو من العلبة: انضم إلى شبكته واترك العنوان في Caruspex كما هو. أما في WiCAN فيجب أن يكون
+البروتوكول في إعداداته الخاصة `elm327`.
+
+يكون Bluetooth LE مطفأً في كليهما وهما جديدان، ويحتاج إلى خطوات أكثر:
+
+1. شغّل البلوتوث في إعدادات المحوّل. يطلب WiCAN PRO رمز مرور خاصاً بك من ستة أرقام.
+2. في WiCAN PRO أضف هناك أيضاً اتصالاً بين شريحة OBD والبلوتوث.
+3. عند الاتصال يطلب جهازك الأرقام الستة. من دونها لا يردّ المحوّل. ولا يقبل WiCAN PRO جهازاً جديداً
+   إلا لمدة خمس دقائق بعد تشغيل البلوتوث أو الضغط على زره.
+
+على iPhone وعلى الحاسوب لا ينتظر هذا الإصدار من Caruspex هذه الأرقام إلا بضع ثوانٍ. إذا بقي المحوّل صامتاً
+هناك، فاستخدم واي فاي. الخطوات مأخوذة من [دليل الشركة المصنّعة](https://docs.meatpi.com/). ولم أجرّبها مع
+WiCAN حقيقي.
 
 ## حدود معروفة
 
 - **OBDLink MX+ وLX على iPhone**: غير ممكن. يستخدمان البلوتوث الكلاسيكي الذي لا تفتحه Apple إلا للشركات المعتمدة.
 - **K+DCAN**: وضع K-Line فقط، لا D-CAN.
-- **CAN FD**: عبر SocketCAN وJ2534 فقط.
+- **CAN FD**: عبر SocketCAN وJ2534 وcandleLight فقط.
+- **candleLight وGVRET وENET عبر واي فاي**: لم تُجرَّب إلا مع أجهزة محاكاة، لا مع أجهزة حقيقية.
+- **كابل KKL على هاتف Android**: لم يُجرَّب على هاتف ولا على سيارة بعد، لذلك يقرأ فقط.
 - **J2534**: اختُبر على تعريف محاكى، وليس بعد على جهاز حقيقي.
 - **OBDLink**: اجتاز واحد منها اختبار المحوّل. الطلبات المجمّعة والشبكات الإضافية لم تتأكد على سيارة بعد.
 - **عدة برامج في وقت واحد**: المحوّل يخدم برنامجاً واحداً فقط. أغلق برامج التشخيص وتطبيقات الهاتف الأخرى.

@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # 어댑터 고르기
 
 어댑터는 차의 진단 단자와 컴퓨터나 휴대폰 사이를 잇는 플러그예요. 어떤 것이 맞는지는 **차**와 사용할 **기기**에 따라 달라요.
@@ -17,8 +17,8 @@
 |---|---|
 | Windows | 이 페이지의 모든 것 |
 | Linux, macOS | J2534를 뺀 모든 것. macOS에서는 USB, Wi-Fi, Bluetooth LE를 권해요 |
-| Android | Wi-Fi, 클래식 블루투스, Bluetooth LE, OTG 케이블을 쓰는 USB 어댑터. KKL 케이블은 OTG 어댑터로 읽기만 돼요(0.36에서 추가, 아직 실제 차에서 확인 안 됨). CAN 인터페이스는 Wi-Fi로만 돼요 |
-| iPhone, iPad | **Bluetooth LE와 Wi-Fi** 어댑터만 |
+| Android | Wi-Fi, 클래식 블루투스, Bluetooth LE, OTG 케이블을 쓰는 USB 어댑터. KKL 케이블은 OTG 어댑터로 읽기만 돼요(0.36에서 추가, 아직 실제 차에서 확인 안 됨). CAN 인터페이스와 ENET은 Wi-Fi로만 돼요 |
+| iPhone, iPad | **Bluetooth LE와 Wi-Fi** 어댑터만. Wi-Fi CAN 인터페이스와 ENET도 포함돼요 |
 
 전체 표는 [어댑터와 시스템](Adapters-and-systems.md)에 있어요.
 

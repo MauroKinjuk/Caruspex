@@ -22,17 +22,19 @@ opened again from the settings and from the Connect page.
 | Adapter | What to do |
 |---|---|
 | USB | Plug it into the computer; leave the port on automatic. |
-| Bluetooth LE | Search and pick it. No pairing, except for the OBDLink CX: it only accepts a new device in the first five minutes after it was plugged in. |
+| Bluetooth LE | Search and pick it. No pairing, with two exceptions: the OBDLink CX only accepts a new device in the first five minutes after it was plugged in, and the [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) asks for six digits. |
 | Classic Bluetooth | On a computer pair it in the system settings first, the PIN is usually `1234` or `0000`. |
-| Wi-Fi | Join the network of the adapter first. Most use the address `192.168.0.10` and port `35000`, which is preset. |
+| Wi-Fi | Join the network of the adapter first. Most use the address `192.168.0.10` and port `35000`, which is preset. Leave it as it is, then Caruspex also tries other known addresses in this network. |
 | ENET or DoIP | Connect the cable, wait up to a minute for an automatic address, choose **Network cable** and leave the field empty. |
-| CAN interface | Choose **CAN interface**, pick the device and 500 kbit/s. |
+| ENET with its own Wi-Fi | Join its network. On a phone choose **ENET over Wi-Fi**, on a computer **Network cable**. On the iPhone type in the address of the car. |
+| CAN interface | Choose **CAN interface**, pick the device and 500 kbit/s. [Some sticks](Adapters-and-systems.md#can-sticks-listen-first) listen first and take the bit rate of the car. |
+| CAN interface with Wi-Fi | Join its network, choose **CAN interface over Wi-Fi** and check the address. Most use `192.168.4.1:23`. |
 | KKL cable | Has its own pages in Pro mode, see [Older VW and BMW cars](Older-VW-and-BMW-cars.md). |
 
 ## What happens after connecting
 
 Caruspex reads the VIN and tells you which car it is. When several models fit, it asks. The car gets its entry in the
-[garage](Garage-and-backup.md), and Caruspex remembers adapter, port and protocol, so the next time is faster.
+[garage](Garage-and-backup.md), also [without a VIN](Garage-and-backup.md#cars-without-a-vin), and Caruspex remembers adapter, port and protocol, so the next time is faster.
 
 Then press **Read everything** on the start page. It reads the car, its faults and every control unit in turn. It only
 reads and changes nothing. At the end you can make a test report, which leaves out the VIN and the number plate.

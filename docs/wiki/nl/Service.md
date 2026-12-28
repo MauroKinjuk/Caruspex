@@ -1,4 +1,4 @@
-<!-- en: 91b0c4f9 -->
+<!-- en: a3fdaeb9 -->
 # Onderhoud
 
 De pagina **Onderhoud** legt uit hoe je na een olieverversing of inspectie de onderhoudsmelding terugzet **met de knoppen van de
@@ -11,6 +11,11 @@ auto zelf**. Caruspex schrijft hiervoor niets naar de auto.
 - Staat jouw auto er niet bij, kijk dan in het instructieboekje.
 
 > Eerst het werk, dan terugzetten. Een melding die zonder olieverversing is teruggezet, waarschuwt je te laat.
+
+## Het voorbeeld op de demo-auto
+
+Op de demo-auto toont de pagina ook hoe Caruspex de melding later zelf zou kunnen terugzetten: een controle, een voorbeeld, een
+back-up van de oude waarde en een weg terug. **Op een echte auto weigert Caruspex dit.**
 
 Wanneer er weer iets aan de beurt is, op afstand of op tijd, kun je bijhouden in de
 [garage](Garage-and-backup.md#what-a-car-has).

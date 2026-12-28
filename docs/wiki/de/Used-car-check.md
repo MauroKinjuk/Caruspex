@@ -1,4 +1,4 @@
-<!-- en: 7d6a7c47 -->
+<!-- en: a2473570 -->
 # Gebrauchtwagen-Check
 
 Für die Besichtigung vor dem Kauf. Nimm einen Laptop oder ein Handy und einen Adapter mit, frag den Verkäufer, steck ein und
@@ -14,6 +14,7 @@ Für die Besichtigung vor dem Kauf. Nimm einen Laptop oder ein Handy und einen A
 | Ist der Kilometerstand plausibel? | Die Kilometerstände der Steuergeräte werden untereinander verglichen und mit der Strecke seit der Auslieferung, wo das Auto sie nennt. |
 | Wurde der Speicher gerade erst gelöscht? | Strecke und Zeit seit dem letzten Löschen und die Bereitschaftstests. |
 | Stimmt etwas nicht? | Fehlercodes, ein kurzer Gesundheitscheck und die 12-V-Versorgung. |
+| Was geht oft kaputt? | **Typische Mängel dieser Baureihe** nach Alter oder Laufleistung, für viele Modelle, aus den britischen MOT-Prüfungen von 2024. |
 | Gibt es einen Rückruf? | Die amtlichen Listen der Niederlande und der USA, im Programm eingebaut. |
 | Wie gut ist der Akku? | Bei Elektroautos der Gesundheitszustand, wo das Auto ihn meldet. |
 

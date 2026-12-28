@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Kommandozeile
 
 `caruspex_cli` erledigt ohne Fenster, was die App mit Fenster tut: für Skripte, Server und Leute, die gern im Terminal
@@ -60,7 +60,10 @@ Das ist die Ausgabe von `caruspex_cli help`:
 ## Gut zu wissen
 
 - `clear` und `j1939 --clear` löschen den Fehlerspeicher **ohne Nachfrage**, weil der Befehl selbst die Entscheidung ist.
-  Lies vorher, [was das Löschen bewirkt](Faults-and-what-to-do.md#clearing-faults). Alle anderen Befehle lesen nur.
+  Lies vorher, [was das Löschen bewirkt](Faults-and-what-to-do.md#clearing-faults). Alle anderen Befehle lesen nur; bei
+  `mcp` muss das Löschen erst erlaubt werden.
+- `caruspex_cli mcp` ist für [KI-Programme](AI-programs.md) gedacht. Im Terminal wartet es nur.
+- `ecus --json` gibt bei `status` und `misfires` `null` mit einem Grund aus, wenn sie sich nicht lesen ließen.
 - `log` überschreibt nie eine vorhandene Datei.
 - Mit `--json` oder CSV auf der Standardausgabe gehen die Zeilen von `-v` in die Fehlerausgabe.
 - `--did` braucht `--ids`, und `--groups` braucht `--address`.

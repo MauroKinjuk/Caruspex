@@ -1,4 +1,4 @@
-<!-- en: 46830762 -->
+<!-- en: db6a1439 -->
 # アダプターと対応システム
 
 ## どこで何が使えるか
@@ -9,9 +9,13 @@
 | Bluetooth LE | 可 | 可 | 可 | 可 | 可 |
 | クラシック Bluetooth | 可 | 可 | macOS がシリアルポートを出す場合のみ | 可 | 不可 |
 | Wi-Fi | 可 | 可 | 可 | 可 | 可 |
-| KKL と K+DCAN ケーブル (K-line) | 可 | 可 | 可 | 不可 | 不可 |
+| KKL ケーブル (K-line) | 可 | 可 | 可 | 読み取りのみ、OTG ケーブル使用 | 不可 |
+| K+DCAN ケーブル (K-line) | 可 | 可 | 可 | 不可 | 不可 |
 | ENET ケーブル (BMW、Mini)、DoIP | 可 | 可 | 可 | 不可 | 不可 |
-| SLCAN スティック | 可 | 可 | 可 | 不可 | 不可 |
+| 自前の Wi-Fi を持つ ENET アダプター | 可 | 可 | 可 | 可 | 可 |
+| USB 経由の SLCAN と GVRET | 可 | 可 | 可 | 不可 | 不可 |
+| Wi-Fi 経由の SLCAN と GVRET | 可 | 可 | 可 | 可 | 可 |
+| candleLight スティック (CANable、CANtact) | 可、ドライバー不要 | SocketCAN として | 可、ドライバー不要 | 不可 | 不可 |
 | SocketCAN | 不可 | 可 | 不可 | 不可 | 不可 |
 | J2534 PassThru | 可 | 不可 | 不可 | 不可 | 不可 |
 | PEAK PCAN、Kvaser（メーカーのドライバー使用） | 可 | SocketCAN として | 不可 | 不可 | 不可 |
@@ -36,13 +40,34 @@
 - [OBDLink と STN チップ](https://senseiissei.github.io/Caruspex/en/obdlink-stn.html)
 - [KKL ケーブル](https://senseiissei.github.io/Caruspex/en/kkl.html)、[K+DCAN ケーブル](https://senseiissei.github.io/Caruspex/en/kdcan.html)
 - [ENET](https://senseiissei.github.io/Caruspex/en/enet.html)、[DoIP](https://senseiissei.github.io/Caruspex/en/doip.html)
-- [J2534](https://senseiissei.github.io/Caruspex/en/j2534.html)、[SLCAN](https://senseiissei.github.io/Caruspex/en/slcan.html)、[SocketCAN](https://senseiissei.github.io/Caruspex/en/socketcan.html)、[PCAN](https://senseiissei.github.io/Caruspex/en/pcan.html)、[Kvaser](https://senseiissei.github.io/Caruspex/en/kvaser.html)
+- [J2534](https://senseiissei.github.io/Caruspex/en/j2534.html)、[SLCAN、GVRET、candleLight](https://senseiissei.github.io/Caruspex/en/slcan.html)、[SocketCAN](https://senseiissei.github.io/Caruspex/en/socketcan.html)、[PCAN](https://senseiissei.github.io/Caruspex/en/pcan.html)、[Kvaser](https://senseiissei.github.io/Caruspex/en/kvaser.html)
+
+## CAN スティックはまず聞くだけ
+
+SLCAN、GVRET、candleLight のスティックは、最初は聞くだけです。Caruspex はバス上で聞こえたビットレートを使い、それが分かるまで何も送りません。トラックでも同じです。
+
+- バスに何も流れていない場合、自動検索は何も送らず、そのことを知らせます。そのあと **500 kbit/s で接続** ボタンを押すと、ほとんどすべての車が使うビットレートで車に問い合わせます。
+- J2534、PCAN、Kvaser、SocketCAN は、ここではこれができません。あなたが選んだビットレートで開きます。
+
+## WiCAN と WiCAN PRO
+
+Wi-Fi では、WiCAN PRO は買ったままの状態で使えます。そのネットワークに接続し、Caruspex のアドレスはそのままにしてください。WiCAN では、本体の設定でプロトコルを `elm327` にする必要があります。
+
+Bluetooth LE はどちらも新品の状態ではオフになっていて、いくつか手順が多くなります。
+
+1. アダプターの設定で Bluetooth をオンにします。WiCAN PRO では、自分で決めた 6 桁のパスキーが必要です。
+2. WiCAN PRO では、そこで OBD チップと Bluetooth の間の接続も追加します。
+3. 接続するときに、端末が 6 桁の数字を尋ねます。入力しないとアダプターは応答しません。WiCAN PRO が新しい端末を受け付けるのは、Bluetooth をオンにするかボタンを押してから 5 分間だけです。
+
+iPhone とパソコンでは、このバージョンの Caruspex はこの数字の入力を数秒しか待ちません。そこでアダプターが応答しないときは、Wi-Fi を使ってください。手順は[メーカーの説明書](https://docs.meatpi.com/)によるものです。実物の WiCAN では試していません。
 
 ## 分かっている制限
 
 - **iPhone の OBDLink MX+ と LX**：使えません。クラシック Bluetooth を使いますが、Apple はこれを認定メーカーにしか開放していません。
 - **K+DCAN**：K-line モードのみで、D-CAN は非対応です。
-- **CAN FD**：SocketCAN と J2534 経由のみです。
+- **CAN FD**：SocketCAN、J2534、candleLight 経由のみです。
+- **candleLight、GVRET、Wi-Fi 経由の ENET**：模擬デバイスでしか試しておらず、実物では試していません。
+- **Android スマートフォンでの KKL ケーブル**：スマートフォンでも車でもまだ試していないため、読み取りのみです。
 - **J2534**：シミュレーションしたドライバーでテストしたもので、実機ではまだです。
 - **OBDLink**：1 台がアダプターテストに合格しました。まとめての要求と追加ネットワークは、実車ではまだ確認していません。
 - **複数のプログラムの同時使用**：アダプターが対応できるのは 1 つだけです。ほかの診断プログラムやスマートフォンアプリは閉じてください。
