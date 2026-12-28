@@ -5,6 +5,13 @@ import { translator } from "../../i18n";
 
 const tr = translator("caruspex::ConnectPage");
 
+export function wifiAddress(address: string): { host: string; port: number } | null {
+  const match = /^([^\s:]+)(?::(\d+))?$/.exec(address.trim());
+  if (!match) return null;
+  const port = Number(match[2] ?? 35000);
+  return port >= 1 && port <= 65535 ? { host: match[1], port } : null;
+}
+
 // CAN FD goes through SocketCAN, J2534 devices and candleLight sticks only.
 export const canFdPossible = (spec: string) => /^(socketcan|j2534|gsusb):/.test(spec);
 

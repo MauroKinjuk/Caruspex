@@ -8,7 +8,7 @@ import { useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore, useSession } from "../../state/session";
-import { autoBle, CAN_WIFI, canFdPossible, protocolOrderFor, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
+import { autoBle, CAN_WIFI, canFdPossible, protocolOrderFor, rememberMode, wifiAddress, type ConnectLatest, type ConnectOverride } from "./shared";
 import type { Bluetooth } from "./useBluetooth";
 
 const tr = translator("caruspex::ConnectPage");
@@ -94,15 +94,15 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         break;
       }
       case "wifi": {
-        const text = s.address.trim();
-        const colon = text.indexOf(":");
-        const host = colon < 0 ? text : text.slice(0, colon);
-        // QString::toInt gives 0 for anything that is not a number.
-        const parsed = colon < 0 ? 35000 : Number.parseInt(text.slice(colon + 1), 10);
-        const portNumber = Number.isFinite(parsed) ? parsed : 0;
-        markConnecting(t(MW, "Verbinde mit %1:%2 ...", host, portNumber));
-        const route = remembered("tcp", (r) => r.device === `${host}:${portNumber}`);
-        void call("open_tcp", { host, port: portNumber, protocolOrder: order, remembered: route, truck: truckRateArg });
+        const address = wifiAddress(s.address);
+        if (!address) {
+          showError(tr("Bitte die Adresse des Adapters eingeben. Falls du einen Port angibst, muss er zwischen 1 und 65535 liegen."));
+          return;
+        }
+        const { host, port } = address;
+        markConnecting(t(MW, "Verbinde mit %1:%2 ...", host, port));
+        const route = remembered("tcp", (r) => r.device === `${host}:${port}`);
+        void call("open_tcp", { host, port, protocolOrder: order, remembered: route, truck: truckRateArg });
         break;
       }
       case "demo":
