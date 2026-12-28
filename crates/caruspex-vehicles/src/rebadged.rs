@@ -50,6 +50,7 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
             ("Captiva", "CN202S"),
             ("Captiva EV", ""),
             ("Enjoy", ""),
+            ("Express Max", ""),
             ("Groove", ""),
             ("N200", ""),
             ("N300", ""),
