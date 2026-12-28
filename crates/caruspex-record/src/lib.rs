@@ -48,7 +48,7 @@ pub use recording::{
     stop_recording, write_recording,
 };
 pub use report::{
-    Known, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_text, holds_known,
+    Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_text, holds_known,
 };
 pub use session::ExtendedSessions;
 pub use share::{SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording};

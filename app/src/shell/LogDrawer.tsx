@@ -72,6 +72,17 @@ function syncLog(pre: HTMLElement, view: LogView, state: LogState): void {
   view.clears = state.clears;
 }
 
+// The lines come without VIN, serial numbers and folders (LogView in
+// caruspex-record), so what is copied can be posted.
+export async function copyLog(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(logStore.get().lines.join("\n"));
+    toast(t("caruspex::Problem", "Kopiert."), "success");
+  } catch (e) {
+    toast(String(e), "warning");
+  }
+}
+
 export function LogDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   // A closed drawer keeps the text it showed and catches up when it opens,
   // so new lines cost nothing while it is shut.
@@ -147,6 +158,9 @@ export function LogDrawer({ open, onClose }: { open: boolean; onClose: () => voi
             onClick={() => void openShare()}
           >
             {t("caruspex::Share", "Mitschnitt teilen")}
+          </Button>
+          <Button variant="ghost" small disabled={log.lines.length === 0} onClick={() => void copyLog()}>
+            {t("caruspex::WhatToDoPage", "Kopieren")}
           </Button>
           <Button variant="ghost" small onClick={clearLog}>
             {t(MW, "Leeren")}

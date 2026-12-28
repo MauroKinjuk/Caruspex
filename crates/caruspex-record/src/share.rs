@@ -279,6 +279,42 @@ fn mask_text(data: &mut [u8], vin: &[u8]) -> usize {
     places
 }
 
+/// The digits of a VIN that did not come through whole, where no rule above
+/// can find it: a line of the answer is missing, as clones on a K-line do.
+/// Every byte that is an ASCII digit becomes "30".
+fn mask_digits(answer: &mut [u8]) -> bool {
+    let before = answer.to_vec();
+    for line in answer.split_mut(|b| matches!(b, b'\r' | b'\n' | b'>')) {
+        // "1:5A5A5A" has the number of the frame in front.
+        let from = line.iter().position(|&b| b == b':').map_or(0, |at| at + 1);
+        let digits: Vec<usize> = (from..line.len())
+            .filter(|&i| !line[i].is_ascii_whitespace())
+            .collect();
+        if !digits.iter().all(|&i| line[i].is_ascii_hexdigit()) {
+            continue;
+        }
+        // The CAN identifier: 7E8 or 18DAF110.
+        let long = digits.len() > 8 && digits[..4].iter().map(|&i| line[i]).eq(*b"18DA");
+        let header = match digits.len() % 2 {
+            1 => 3,
+            _ if long => 8,
+            _ => 0,
+        };
+        for pair in digits.get(header..).unwrap_or_default().chunks_exact(2) {
+            if line[pair[0]] == b'3' && line[pair[1]].is_ascii_digit() {
+                line[pair[1]] = b'0';
+            }
+        }
+    }
+    *answer != *before
+}
+
+fn asks_for_the_vin(command: &[u8]) -> bool {
+    [&b"0902"[..], b"22F190", b"1A90"]
+        .iter()
+        .any(|request| command.starts_with(request))
+}
+
 fn masked(vin: &str) -> String {
     let keep: String = vin.chars().take(17 - VIN_HIDDEN).collect();
     format!("{keep}{}", (MASK as char).to_string().repeat(VIN_HIDDEN))
@@ -350,17 +386,37 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
     // All rx bytes in one buffer, so a VIN split over two reads is found;
     // masking keeps every length, so the pieces go back where they were.
     let mut rx: Vec<u8> = Vec::new();
-    for e in out
-        .events
-        .iter()
-        .filter(|e| e.direction == RecordedDirection::Rx)
-    {
-        rx.extend_from_slice(&e.data);
+    // Where in it the answers with a VIN are.
+    let mut answers: Vec<std::ops::Range<usize>> = Vec::new();
+    let mut asked = false;
+    for e in &out.events {
+        match e.direction {
+            RecordedDirection::Tx => {
+                asked = asks_for_the_vin(&normalize_command(&e.data));
+                if asked {
+                    answers.push(rx.len()..rx.len());
+                }
+            }
+            RecordedDirection::Rx => {
+                rx.extend_from_slice(&e.data);
+                if asked && let Some(answer) = answers.last_mut() {
+                    answer.end = rx.len();
+                }
+            }
+            RecordedDirection::Note => {}
+        }
     }
+    let original: Vec<Vec<u8>> = answers.iter().map(|a| rx[a.clone()].to_vec()).collect();
     let mut places = 0;
     for vin in &vins {
         places += mask_hex(&mut rx, vin.as_bytes());
         places += mask_text(&mut rx, vin.as_bytes());
+    }
+    for (answer, original) in answers.into_iter().zip(original) {
+        let answer = &mut rx[answer];
+        if *answer == *original {
+            places += usize::from(mask_digits(answer));
+        }
     }
     let mut from = 0;
     for e in out.events.iter_mut() {
