@@ -56,7 +56,7 @@ export function needsWords(text: string): boolean {
 
 export function problemIssueUrl(text: string): string {
   const make = (words: string, report: string) => {
-    const body = ["What I was doing:", words, "", "Report (without vehicle data):", "", "```json", report, "```"].join("\n");
+    const body = ["What I was doing:", words, "", "Report, cleaned by Caruspex:", "", "```json", report, "```"].join("\n");
     return `${ISSUE_PAGE}?title=${encodeURIComponent(reportTitle(text))}&body=${encodeURIComponent(body)}`;
   };
   const words = shortened(reportWords(text), ISSUE_LIMIT / 3);
@@ -67,7 +67,7 @@ export function problemIssueUrl(text: string): string {
 // to paste it.
 export function problemMail(text: string, limit = MAIL_LIMIT): { url: string; whole: boolean } {
   const make = (words: string, report: string) => {
-    const body = `What I was doing:\n${words}\n\nReport (without vehicle data):\n\n${report}\n`.replace(/\n/g, "\r\n");
+    const body = `What I was doing:\n${words}\n\nReport, cleaned by Caruspex:\n\n${report}\n`.replace(/\n/g, "\r\n");
     return `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${reportTitle(text)}`)}&body=${encodeURIComponent(body)}`;
   };
   const url = make(reportWords(text), text);
@@ -258,7 +258,7 @@ function ProblemDialog({ problem }: { problem: Problem }) {
         </div>
         <p className="muted small">
           {tr(
-            "Im Bericht steht nichts über dich: kein Name, kein Kennzeichen, keine Fahrgestellnummer. Drin sind der Fehler, das System und ob Bluetooth erlaubt ist, die Art von Adapter und Auto und die letzten Anfragen ans Auto.",
+            "Im Bericht steht nicht, wer du bist: kein Name, kein Kennzeichen, von der Fahrgestellnummer nur Hersteller, Modell und Baujahr. Drin sind der Fehler, das System und ob Bluetooth erlaubt ist, die Art von Adapter und Auto, die letzten Anfragen ans Auto und die letzten Seiten und Knöpfe.",
           )}
         </p>
         {receiver ? (
