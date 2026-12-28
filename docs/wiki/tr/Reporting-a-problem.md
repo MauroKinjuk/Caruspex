@@ -9,10 +9,11 @@ açabilirsiniz. Bunun için bir sunucu olmadığından raporu henüz kendisi gö
 
 | Raporda olan | Raporda asla olmayan |
 |---|---|
-| sürüm, sistem, dil, açık sayfa | VIN'in son altı hanesi |
+| sürüm, sistem, dil, açık sayfa | VIN'in son yedi hanesi |
 | hata mesajı | seri numaraları ve immobilizer numarası |
 | adaptör türü ve protokol | adresler ve adaptörün adı |
 | aracın markası, modeli ve yılı | garajdaki notlarınız |
+| son sayfalar ve düğmeler ile programın o sırada ne yaptığı | başka bir yere yazdıklarınız |
 | araca gönderilen son istekler ve yanıtları | ana klasörünüz |
 
 ## Hangi yol

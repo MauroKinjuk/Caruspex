@@ -9,10 +9,11 @@ nie wyśle, bo nie ma do tego serwera.
 
 | W raporcie | Nigdy w raporcie |
 |---|---|
-| wersja, system, język, otwarta strona | sześć ostatnich cyfr VIN |
+| wersja, system, język, otwarta strona | siedem ostatnich znaków VIN |
 | komunikat błędu | numery seryjne i numer immobilizera |
 | rodzaj adaptera i protokół | adresy i nazwa adaptera |
 | marka, model i rocznik auta | twoje notatki w garażu |
+| ostatnie strony i przyciski oraz to, co robił program | to, co wpisano gdziekolwiek indziej |
 | ostatnie zapytania do auta z odpowiedziami | twój folder domowy |
 
 ## Którą drogą

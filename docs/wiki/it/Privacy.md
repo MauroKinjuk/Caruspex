@@ -32,7 +32,7 @@ Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nes
 | File | Contiene |
 |---|---|
 | Rapporto di prova | né VIN né targa |
-| Segnalazione di un problema | il VIN senza le ultime sei cifre, nessun numero di serie, nessun indirizzo |
+| Segnalazione di un problema | il VIN senza le ultimi sette caratteri, nessun numero di serie, nessun indirizzo, più le pagine e i pulsanti usati |
 | Registrazione condivisa | il VIN senza le ultime cifre, nessun orario |
 | Rapporto diagnostico, backup del garage, file di registro | **il VIN completo** |
 

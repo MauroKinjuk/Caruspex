@@ -7,10 +7,11 @@ Appuyez sur **Signaler un problème** dans la barre de titre ou dans les réglag
 
 | Dans le rapport | Jamais dans le rapport |
 |---|---|
-| version, système, langue, page ouverte | les six derniers chiffres du VIN |
+| version, système, langue, page ouverte | les sept derniers caractères du VIN |
 | le message d'erreur | numéros de série et numéro d'antidémarrage |
 | type d'adaptateur et protocole | les adresses et le nom de l'adaptateur |
 | marque, modèle et année de la voiture | vos notes dans le garage |
+| les dernières pages et boutons, et ce que faisait le programme | ce que vous avez saisi ailleurs |
 | les dernières requêtes à la voiture avec leurs réponses | votre dossier personnel |
 
 ## Quelle voie

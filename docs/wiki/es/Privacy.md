@@ -32,7 +32,7 @@ Caruspex funciona en tu aparato. No hay cuenta, ni nube, ni rastreo.
 | Archivo | Contiene |
 |---|---|
 | Informe de prueba | ni VIN ni matrícula |
-| Informe de problema | el VIN sin sus seis últimas cifras, sin números de serie ni direcciones |
+| Informe de problema | el VIN sin sus siete últimos caracteres, sin números de serie ni direcciones, además de las páginas y botones que usaste |
 | Grabación compartida | el VIN sin sus últimas cifras, sin hora del día |
 | Informe de diagnóstico, copia de seguridad del garaje, archivo de registro | **el VIN completo** |
 

@@ -32,7 +32,7 @@ Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádn
 | Soubor | Obsahuje |
 |---|---|
 | Zpráva o testu | žádný VIN a žádnou registrační značku |
-| Hlášení problému | VIN bez posledních šesti číslic, žádná sériová čísla, žádné adresy |
+| Hlášení problému | VIN bez posledních sedmi znaků, žádná sériová čísla, žádné adresy, navíc použité stránky a tlačítka |
 | Sdílený záznam | VIN bez posledních číslic, bez denního času |
 | Diagnostická zpráva, záloha garáže, soubor protokolu | **celý VIN** |
 

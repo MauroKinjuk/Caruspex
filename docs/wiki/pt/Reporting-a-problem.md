@@ -9,10 +9,11 @@ consegue enviar o relatório sozinho, porque não há um servidor para isso.
 
 | No relatório | Nunca no relatório |
 |---|---|
-| versão, sistema, idioma, página aberta | os últimos seis dígitos do VIN |
+| versão, sistema, idioma, página aberta | os últimos sete caracteres do VIN |
 | a mensagem de erro | números de série e o número do imobilizador |
 | tipo de adaptador e o protocolo | endereços e o nome do adaptador |
 | marca, modelo e ano do carro | suas notas na garagem |
+| as últimas páginas e botões, e o que o programa estava fazendo | o que você digitou em qualquer outro lugar |
 | os últimos pedidos ao carro com as respostas | sua pasta pessoal |
 
 ## Qual caminho

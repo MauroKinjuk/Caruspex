@@ -9,10 +9,11 @@ und zeigt dir den **genauen Text**, bevor irgendetwas damit passiert. Dann kanns
 
 | Steht im Bericht | Steht nie im Bericht |
 |---|---|
-| Version, System, Sprache, geöffnete Seite | die letzten sechs Stellen der Fahrgestellnummer |
+| Version, System, Sprache, geöffnete Seite | die letzten sieben Stellen der Fahrgestellnummer |
 | die Fehlermeldung | Seriennummern und die Wegfahrsperrennummer |
 | Art des Adapters und das Protokoll | Adressen und der Name des Adapters |
 | Marke, Modell und Baujahr des Autos | deine Notizen in der Garage |
+| die letzten Seiten und Knöpfe und was das Programm gerade tat | was du sonst irgendwo eingetippt hast |
 | die letzten Anfragen an das Auto mit ihren Antworten | dein Benutzerordner |
 
 ## Welcher Weg

@@ -9,10 +9,11 @@ por sí solo, porque no hay un servidor para ello.
 
 | En el informe | Nunca en el informe |
 |---|---|
-| versión, sistema, idioma, página abierta | las seis últimas cifras del VIN |
+| versión, sistema, idioma, página abierta | las siete últimos caracteres del VIN |
 | el mensaje de error | números de serie y el número del inmovilizador |
 | tipo de adaptador y protocolo | direcciones y el nombre del adaptador |
 | marca, modelo y año del coche | tus notas del garaje |
+| las últimas páginas y botones, y lo que hacía el programa | lo que escribiste en cualquier otro sitio |
 | las últimas peticiones al coche con sus respuestas | tu carpeta personal |
 
 ## Qué camino
