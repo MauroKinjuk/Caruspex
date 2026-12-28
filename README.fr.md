@@ -68,7 +68,7 @@ forcée à chaque lancement avec `--language fr` et ainsi de suite. La façon do
 
 ### Connaît la voiture
 - Après la connexion, Caruspex lit le VIN et vous dit de quelle voiture il s'agit : marque, modèle, génération, année modèle.
-- Un catalogue de plus de 8 700 générations de modèles de 572 marques, de 1980 à aujourd'hui, y compris des marques qui n'existent plus.
+- Un catalogue de plus de 8 800 générations de modèles de 573 marques, de 1980 à aujourd'hui, y compris des marques qui n'existent plus.
 - Pour chaque génération : quelle prise de diagnostic, où elle se trouve, quel protocole, et si l'OBD-II, un câble KKL ou seulement les outils du constructeur fonctionneront.
 - Un vérificateur de VIN pour n'importe quel VIN : constructeur, pays, année modèle, chiffre de contrôle, code du modèle.
 - Un garage qui reconnaît chaque voiture à son VIN et conserve l'historique de ses contrôles et de ses relevés de compteur kilométrique.
@@ -277,7 +277,7 @@ Les VW, Audi, Seat et Skoda d'environ 2004 à 2012 utilisent VW TP 2.0 sur CAN. 
 - **Un seul jeu de traductions** : le cœur et l'interface partagent les mêmes fichiers de traduction dans
   `translations/<code>/`, en 19 langues. Le cœur retrouve ses textes grâce au texte anglais, l'interface construit
   ses catalogues à partir des mêmes fichiers.
-- **Reconnaît toutes les voitures** : un décodeur de VIN avec 1 280 codes constructeur et un catalogue de plus de 8 700
+- **Reconnaît toutes les voitures** : un décodeur de VIN avec 1 280 codes constructeur et un catalogue de plus de 8 800
   générations de modèles depuis 1980 indiquent quelle voiture est connectée et ce qui fonctionne avec elle.
 - **Voiture de démo intégrée** : un ELM327 dans le même processus avec un moteur et une boîte de vitesses sur CAN, pour tout essayer
   sans matériel.

@@ -1,6 +1,7 @@
 # Mostly after Wikipedia, CC BY-SA 4.0: the source is in every row, see ATTRIBUTION.md in this folder.
 brand,model,generation,from,to,body,power,vin,connector,location,aliases,note_de,note_en,bus,protocols,source
 #@ sold=here
+BMW,3er,G50,2026,0,sedan,PH,,obd2?,,3 Series|G58|318|320|330 xDrive|M350 xDrive,,,,,"Wikipedia en: BMW 3 Series (G50), rev 1393549919 (CC BY-SA 4.0)"
 BMW,3/15,DA 2 to DA 4,1930,1932,sedan,P,,none,,Dixi|Wartburg|DA-2|DA-3|DA-4,,,,,"Wikipedia en: BMW 3/15, rev 1304578074 (CC BY-SA 4.0) ; Bau ab 1929, der Katalog beginnt 1930"
 BMW,3/20,AM,1932,1934,sedan,P,,none,,AM-1|AM-4,,,,,"Wikipedia en: BMW 3/20, rev 1389351018 (CC BY-SA 4.0)"
 BMW,303,I,1933,1934,sedan,P,,none,,,,,,,"Wikipedia en: BMW 303, rev 1375297276 (CC BY-SA 4.0)"

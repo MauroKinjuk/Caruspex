@@ -19,10 +19,10 @@ Porsche,968,I,1991,1995,coupe,P,,other,,,,,,
 Porsche,Boxster,986,1996,2004,roadster,P,98,obd2,,,,,kline,
 Porsche,Boxster,987,2004,2012,roadster,P,98 A8,,dashleft,,,,,
 Porsche,Boxster,981,2012,2016,roadster,P,98 A8,,dashleft,,,,,
-Porsche,718 Boxster,982,2016,0,roadster,PE,98 A8,,dashleft,Boxster,,,,
+Porsche,718 Boxster,982,2016,2025,roadster,PE,98 A8,,dashleft,Boxster,,,,
 Porsche,Cayman,987c,2005,2012,coupe,P,98 A8,,dashleft,,,,,
 Porsche,Cayman,981c,2013,2016,coupe,P,98 A8,,dashleft,,,,,
-Porsche,718 Cayman,982c,2016,0,coupe,PE,98 A8,,dashleft,Cayman,,,,
+Porsche,718 Cayman,982c,2016,2025,coupe,PE,98 A8,,dashleft,Cayman,,,,
 Porsche,Cayenne,9PA,2002,2010,suv,PDH,9P,,,,,,,
 Porsche,Cayenne,92A,2010,2018,suv,PDHX,92 A2,,dashleft,,,,,,
 Porsche,Cayenne,9Y0,2017,0,suv,PHX,9Y AY,,dashleft,,,,,
@@ -109,7 +109,7 @@ BMW,i3,I01,2013,2022,hatch,EX,,,dashleft,i3 REx,"Reines E-Auto, auf OBD antworte
 BMW,i3,II,2026,0,sedan,E,,,,Neue Klasse|NA0,,,,,RDW e1*2018/858*00664 2026-08; EPA 2027
 BMW,i8,I12,2014,2020,coupe,X,,,dashleft,,,,,
 BMW,iX5,I,2027,0,suv,E,,,,G65,,,,,EPA 2027
-BMW,iX4,I,2027,0,suv,E,,,,,,,,,EPA 2027
+BMW,iX4,I,2026,0,suv,E,,,,NA7|Neue Klasse,,,,,EPA 2027 (first model year in the USA)
 Mini,Mini,Classic,1959,2000,hatch,P,,none,,Austin Mini|Rover Mini|Cooper,"Einspritzer ab 1991 haben ein Motorsteuergerät, aber keinen Stecker für ELM327-Adapter.","Fuel injected cars from 1991 have an engine control unit, but no socket for ELM327 adapters.",,
 Mini,Mini,R50,2001,2006,hatch,PD,,obd2,,R52|R53|Cooper|Cabrio,,,,,
 Mini,Mini,R56,2006,2014,hatch,PD,,,dashleft,R55|R57|R58|R59|Cooper|Clubman|Coupé|Roadster|Clubvan|Cabrio,,,,,
