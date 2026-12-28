@@ -1028,6 +1028,52 @@ REPO_FIXES += [
      {"bix": 208, "len": 16, "max": 65.535, "div": 1000, "unit": "volts"}, {}),
 ]
 
+# High-voltage batteries of the Volkswagen group at 7E5, against the recorded
+# answers of December 2026. The current limits have two bytes and OBDb read the
+# first: 0 A for 00 5B, 91 A. OVMS reads both on the e-Golf (MIT).
+_LIMIT_8 = {"len": 8, "max": 255, "unit": "amps"}
+REPO_FIXES += [("Volkswagen-*", _request, _LIMIT_8, {"len": 16, "max": 65535, "unit": "amps"}, {})
+               for _request in ("221E1B", "221E1C", "221E1D", "221E1E")]
+# Cells: 1/4096 V is right for the e-Golf of 2015 (3.85 to 3.95 V). The e-tron,
+# Q7 and S4 answered 0E 89 and the like: 3.721 V in mV, as OBDb has it for the
+# Q8 and RS 6, not 0.908 V. No cell in use is below 1.5 V, so a model without a
+# recorded answer shows no value where the factor does not fit.
+_CELL = {"div": 4096, "len": 16, "max": 15.999, "unit": "volts"}
+_CELL_MV = {"div": 1000, "len": 16, "max": 65.535, "unit": "volts"}
+_CELLS = [f"221E{_n:02X}" for _n in range(0x40, 0xA6)]
+REPO_FIXES += [(_repo, _request, _CELL, _CELL_MV, {})
+               for _repo, _count in (("Audi-Q7", 13), ("Audi-S4", 13), ("Audi-e-tron", 102))
+               for _request in _CELLS[:_count]]
+REPO_FIXES += [("*", _request, _CELL, {**_CELL, "nullmin": 1.5}, {}) for _request in _CELLS]
+# Their sum: 06 22 0E is 401.9 V on the e-tron, 00 BD 4C 48.5 V on the S4 (the
+# 48 V battery). The e-Golf answers with four bytes, 00 15 43 92: 340.2 V.
+_SUM = {"div": 4096, "len": 24, "max": 4095.999, "unit": "volts"}
+REPO_FIXES += [(_repo, "221E3C", _SUM, {"div": 1000, "len": 24, "max": 16777.215, "unit": "volts"}, {})
+               for _repo in ("Audi-Q7", "Audi-S4", "Audi-e-tron")]
+REPO_FIXES.append(("Volkswagen-e-Golf", "221E3C", _SUM,
+                   {"div": 4096, "len": 32, "max": 1000, "unit": "volts"}, {}))
+_nulls(("Audi-S6",), "221E3C", _SUM, nullmin=15)
+_nulls(("*",), "221E3C", _SUM, nullmin=150)
+REPO_FIXES += [
+    # Current of the e-Golf, cut off at 200 A: 02 B0 is 340 A.
+    ("Volkswagen-e-Golf", "221E3D",
+     {"add": 512, "div": 4, "len": 16, "max": 200, "min": -200, "mul": -1, "unit": "amps"},
+     {"add": 512, "div": 4, "len": 16, "max": 512, "min": -512, "mul": -1, "unit": "amps"}, {}),
+    # An odometer that ends at 255 km. The A6 of 2016 answered 02 CB 95, 183189 km.
+    ("*", "222203", {"len": 24, "max": 255, "unit": "kilometers"},
+     {"len": 24, "max": 16777215, "unit": "kilometers"}, {}),
+]
+
+# Commands that need another formula from a model year on: (repository, header,
+# requests, first year, was, now). The cells of the e-Golf with the larger
+# battery (from 2017): 0A 0D is 3.573 V, not 0.628 V. OBDb recorded one of 2019,
+# whose highest and lowest cell (22 1E33 and 22 1E34) and sum fit only this way,
+# and OVMS reads it so on a car of 2017 to 2020 (vehicle_vwegolf, MIT).
+FROM_YEAR_FMT = [
+    ("Volkswagen-e-Golf", "7E5", frozenset(_CELLS[:88]), 2017, _CELL,
+     {"div": 1000, "len": 16, "max": 66.535, "min": 1, "add": 1, "unit": "volts", "nullmin": 1.5}),
+]
+
 # Commands whose recorded answers have another length than their signal set
 # expects, so that every value sits at the wrong place: 21 01 of the Hiace of
 # 2015 and the RAV4 Hybrid of 2017 (25 bytes instead of 28) and of the Lexus
@@ -1043,6 +1089,8 @@ COMMAND_YEARS: dict[tuple[str, str, str], dict | None] = {
 # it can be trusted, and the value is left out. Otherwise the results up to
 # the first and from the second number on are no value.
 IMPOSSIBLE: dict[tuple[str, str, int, str], tuple | None] = {
+    # Highest engine speed of the Giulia and Stelvio, which would end at 255.
+    ("18DA10F1", "222005", 0, "rpm"): None,
     # Requests of the stability control for torque: -109000 Nm and always 50000.
     ("7E0", "221340", 0, "newtonMeters"): None, ("7E0", "22133F", 0, "newtonMeters"): None,
     # Current of the 12 V battery of Toyota: always about -12500 A.
@@ -1984,6 +2032,22 @@ def load_repo(name: str) -> dict | None:
         for command in sets[path].get("commands") or []:
             if name in FROM_YEAR_29_BIT and command["hdr"].startswith("D") and not command.get("filter"):
                 command["filter"] = {"from": FROM_YEAR_29_BIT[name]}
+        for repo, header, requests, year, was, now in FROM_YEAR_FMT:
+            if repo != name:
+                continue
+            later, seen = [], set()
+            for command in sets[path]["commands"]:
+                request = "".join(f"{k}{v}" for k, v in command["cmd"].items())
+                if command["hdr"] != header or request not in requests or command.get("filter") \
+                        or [s["fmt"] for s in command["signals"]] != [was]:
+                    continue
+                seen.add(request)
+                later.append({**command, "filter": {"from": year},
+                              "signals": [{**command["signals"][0], "fmt": now}]})
+                command["filter"] = {"to": year - 1}
+            if seen != requests:
+                raise SystemExit(f"error: FROM_YEAR_FMT of {name} misses {sorted(requests - seen)[:3]}")
+            sets[path]["commands"] += later
         if any(key[0] == name for key in COMMAND_YEARS):
             kept = []
             for command in sets[path]["commands"]:
@@ -2668,7 +2732,7 @@ def impossible_text() -> str:
         return ", ".join(sorted({f"{header} {request[:2]} {request[2:]}" for (header, request, _, _), bounds
                                  in IMPOSSIBLE.items() if (bounds is not None) == kept}))
     years = ", ".join(sorted({repo for repo, _, _ in COMMAND_YEARS}))
-    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 01 of {years} only for some years or not at all"
+    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 01 of {years} only for some years or not at all. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
 
 
 def corrections_text() -> str:

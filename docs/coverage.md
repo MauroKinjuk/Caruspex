@@ -10,7 +10,7 @@ Written by `tools/coverage.py` from the files in the repo, do not edit by hand. 
 | Generations built in 2024 or later | 2,069 |
 | Model years (generation times build year, up to 2027) | 64,149 |
 | OBDb: cars with values | 653 |
-| OBDb: values | 202,653 |
+| OBDb: values | 202,739 |
 
 ## Overview
 

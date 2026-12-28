@@ -10,6 +10,8 @@
 #             1.6 Multijet of 2013 read the same identifiers with a script of
 #             their own, before and after a regeneration, and the values fit
 #             the car (20.8 km since the last one, then 0; 44, then 45 of them)
+#   OBDb      github.com/OBDb/FIAT-500X, recorded answers (CC BY-SA 4.0), only to
+#             check the pressure: 80 00 is 0 mbar, the display takes off 32767
 # Tried on that one car. Not listed: the filter temperature 22 18DE, which
 # answered with 15 to 29 °C behind a hot engine, so the sensor or the equation
 # is wrong there.
@@ -24,5 +26,5 @@ Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Nam
 Particulate filter soot load,DPF soot,2218E4,INT16(A:B)*1000/65535,0,1000,%,18DA10F1,18DAF110,Rußbeladung Partikelfilter,Rußbeladung
 Distance since last regeneration,DPF km,223807,INT24(A:B:C)/10,0,5000,km,18DA10F1,18DAF110,Strecke seit letzter Regeneration,DPF km
 Number of regenerations,DPF count,2218A4,INT16(A:B),0,65535,,18DA10F1,18DAF110,Anzahl der Regenerationen,DPF Anzahl
-Particulate filter differential pressure,DPF dP,2218E2,INT16(A:B)-32767,-100,1000,mbar,18DA10F1,18DAF110,Differenzdruck Partikelfilter,DPF dP
+Particulate filter differential pressure,DPF dP,2218E2,INT16(A:B)-32768,-100,1000,mbar,18DA10F1,18DAF110,Differenzdruck Partikelfilter,DPF dP
 Engine oil deterioration,Oil age,223813,INT16(A:B)*100/65535,0,100,%,18DA10F1,18DAF110,Alterung des Motoröls,Ölalter

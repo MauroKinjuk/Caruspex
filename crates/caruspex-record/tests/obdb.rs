@@ -887,6 +887,42 @@ fn a_value_far_beyond_its_limits_is_no_value() {
 }
 
 #[test]
+fn cells_of_volkswagen_and_audi_fit_their_recorded_answers() {
+    let read = |repo: &str, request: &str, name: &str, data: &str| {
+        unit_and_value(repo, request, name, data).1
+    };
+    // Cells of 48 V and 400 V batteries in mV, and their sum.
+    let (cell, sum) = ("HV battery cell 1 voltage", "HV battery cell voltage sum");
+    let close = |value: Option<f64>, expected: f64| {
+        assert!(
+            value.is_some_and(|v| (v - expected).abs() < 0.01),
+            "{value:?}, not {expected}"
+        );
+    };
+    close(read("Audi-e-tron", "221E40", cell, "0E89"), 3.721);
+    close(read("Audi-S4", "221E40", cell, "0E8D"), 3.725);
+    close(read("Audi-e-tron", "221E3C", sum, "06220E"), 401.934);
+    close(read("Volkswagen-e-Golf", "221E3C", sum, "00154392"), 340.22);
+    assert_eq!(read("Audi-Q8-e-tron", "221E40", cell, "0E89"), None);
+    // The e-Golf counts otherwise from 2017 on; recorded in 2015 and 2019.
+    let golf = |year: i32, data: &str| {
+        let _lang = language(Language::English);
+        let pids: Vec<CustomPid> = obdb_packs()
+            .iter()
+            .filter(|p| p.repo == "Volkswagen-e-Golf" && p.covers(year))
+            .flat_map(|p| obdb_pack_pids(&p.id))
+            .filter(|p| p.request == "221E40")
+            .collect();
+        assert_eq!(pids.len(), 1, "{year}");
+        TorqueEquation::new(&pids[0].equation)
+            .evaluate(&hex(data))
+            .ok()
+    };
+    close(golf(2015, "3E03"), 3.876);
+    close(golf(2019, "0A0D"), 3.573);
+}
+
+#[test]
 fn packs_have_titles_categories_and_a_search() {
     let pack = obdb_packs()
         .iter()
