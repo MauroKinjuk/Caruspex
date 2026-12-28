@@ -1231,7 +1231,7 @@ fn bad_event_and_signal_values_are_problems_and_never_panic() {
         ),
         (r#""seed":-1"#, "unsigned 64-bit"),
         (
-            r#""signals":{"h":{"hold":{"signal":"h","seconds":0}}}"#,
+            r#""signals":{"h":{"hold":{"signal":"g","seconds":0}},"g":{"const":1}}"#,
             "greater than 0",
         ),
         (
@@ -1257,6 +1257,23 @@ fn bad_event_and_signal_values_are_problems_and_never_panic() {
         rig.ask("010C");
         let _ = rig.demo.lost();
     }
+    // A hold that holds itself is a cycle, which is refused even when the
+    // problems are accepted.
+    let full = pack_text(
+        "6",
+        "",
+        r#""signals":{"h":{"hold":{"signal":"h","seconds":0}}}"#,
+    );
+    let problems = problems_of(&full);
+    assert!(
+        problems.iter().any(|p| p.contains("greater than 0")),
+        "{problems:?}"
+    );
+    assert!(
+        problems.iter().any(|p| p.contains("cycle: h -> h")),
+        "{problems:?}"
+    );
+    assert!(VehiclePack::from_json_with(&full, true).is_err());
 }
 
 fn lines_pack(protocol: &str, rule_reply: &str) -> String {

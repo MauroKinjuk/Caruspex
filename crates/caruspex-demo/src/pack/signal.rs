@@ -86,8 +86,15 @@ fn stream_seed(ctx: &SignalCtx, name: &str, position: usize, explicit: Option<u6
     explicit.unwrap_or_else(|| derive(ctx.seed, "signal", name, position))
 }
 
+/// Longest chain of named signals the loader accepts, counted in named
+/// signals. Only a named signal adds to the depth, so a chain of this many
+/// named signals is evaluated completely.
+pub(super) const MAX_SIGNAL_DEPTH: usize = 16;
+
 pub(super) fn eval_named(name: &str, ctx: &SignalCtx, depth: usize) -> f64 {
-    if depth > 16 {
+    // The loader refuses cycles and chains deeper than MAX_SIGNAL_DEPTH, so
+    // this guard only stops a pack that was never loaded through it.
+    if depth >= MAX_SIGNAL_DEPTH {
         return 0.0;
     }
     if let Some(v) = ctx.overrides.get(name) {
@@ -99,9 +106,11 @@ pub(super) fn eval_named(name: &str, ctx: &SignalCtx, depth: usize) -> f64 {
     }
 }
 
+/// `depth` is the number of named signals entered so far. Inline parts of a
+/// signal (the base of a chain) do not add to it.
 fn eval_input(input: &Option<String>, ctx: &SignalCtx, depth: usize, current: f64) -> f64 {
     match input {
-        Some(other) => eval_named(other, ctx, depth + 1),
+        Some(other) => eval_named(other, ctx, depth),
         None => current,
     }
 }
@@ -113,9 +122,6 @@ pub(super) fn eval_signal(
     ctx: &SignalCtx,
     depth: usize,
 ) -> f64 {
-    if depth > 16 {
-        return 0.0;
-    }
     match signal {
         Signal::Const(v) => *v,
         Signal::Builtin(b) => builtin(b, ctx.t, ctx.engine_start),
@@ -141,7 +147,7 @@ pub(super) fn eval_signal(
             points,
             step,
         } => {
-            let x = eval_named(input, ctx, depth + 1);
+            let x = eval_named(input, ctx, depth);
             interp(points, x, *step)
         }
         Signal::Noise {
@@ -175,8 +181,8 @@ pub(super) fn eval_signal(
         Signal::Steps { base, steps } => {
             let mut value = match base {
                 Some(b) => match b.as_ref() {
-                    SignalOrName::Name(n) => eval_named(n, ctx, depth + 1),
-                    SignalOrName::Signal(s) => eval_signal(s, name, position, ctx, depth + 1),
+                    SignalOrName::Name(n) => eval_named(n, ctx, depth),
+                    SignalOrName::Signal(s) => eval_signal(s, name, position, ctx, depth),
                 },
                 None => 0.0,
             };
@@ -209,7 +215,7 @@ pub(super) fn eval_signal(
                 overrides: ctx.overrides,
                 signals: ctx.signals,
             };
-            eval_named(signal, &held, depth + 1)
+            eval_named(signal, &held, depth)
         }
         Signal::Chain {
             base,
@@ -217,7 +223,7 @@ pub(super) fn eval_signal(
             clamp,
             quantize,
         } => {
-            let mut value = eval_signal(base, name, position, ctx, depth + 1);
+            let mut value = eval_signal(base, name, position, ctx, depth);
             for (i, modifier) in then.iter().enumerate() {
                 value = apply_modifier(modifier, value, name, i + 1, ctx);
             }
@@ -314,5 +320,50 @@ pub(super) fn encode_value(value: f64, encode: Encode) -> Vec<u8> {
             vec![(v >> 24) as u8, (v >> 16) as u8, (v >> 8) as u8, v as u8]
         }
         Encode::Ascii => round(value).to_string().into_bytes(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pack::VehiclePack;
+
+    #[test]
+    fn chains_of_up_to_16_named_signals_keep_their_value() {
+        for n in [8usize, 12, 16] {
+            let mut signals = Vec::new();
+            for i in 0..n {
+                if i + 1 < n {
+                    // Every other step goes through a chain, whose inline base
+                    // must not count as a named signal.
+                    let then = if i % 2 == 0 {
+                        r#","then":[{"clamp":[0,1000]}]"#
+                    } else {
+                        ""
+                    };
+                    signals.push(format!(
+                        r#""s{i}":{{"curve":{{"input":"s{}","points":[[0,0],[1000,1000]]}}{then}}}"#,
+                        i + 1
+                    ));
+                } else {
+                    signals.push(format!(r#""s{i}":{{"const":42}}"#));
+                }
+            }
+            let text = format!(
+                r#"{{"format":1,"id":"x","protocol":"6","units":[],"signals":{{{}}}}}"#,
+                signals.join(",")
+            );
+            let pack = VehiclePack::from_json(&text).unwrap_or_else(|e| panic!("{n}: {e}"));
+            let overrides = BTreeMap::new();
+            let ctx = SignalCtx {
+                t: 0.0,
+                request_count: 0,
+                seed: 0,
+                engine_start: 0.0,
+                overrides: &overrides,
+                signals: &pack.signals,
+            };
+            assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
+        }
     }
 }
