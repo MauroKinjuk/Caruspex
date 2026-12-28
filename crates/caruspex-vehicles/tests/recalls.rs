@@ -148,8 +148,8 @@ fn the_year_narrows_and_the_own_market_comes_first() {
     );
     for part in [own, abroad] {
         assert!(
-            part.windows(2).all(|w| w[0].is_urgent() > w[1].is_urgent()
-                || (w[0].is_urgent() == w[1].is_urgent() && w[0].date >= w[1].date)),
+            part.windows(2)
+                .all(|w| (w[0].is_urgent(), &w[0].date) >= (w[1].is_urgent(), &w[1].date)),
             "urgent ones first, then the newest"
         );
     }
