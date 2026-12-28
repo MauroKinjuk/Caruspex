@@ -134,12 +134,18 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
       onClose={closeProblem}
       footer={
         <div className="problem-foot">
-          <Button variant="ghost" disabled={!ready} onClick={() => void copy()}>
-            {tr("Text kopieren")}
+          <Button variant={receiver ? "ghost" : undefined} disabled={!ready} onClick={whenItSays(() => void carry("mail"))}>
+            {tr("Per E-Mail schicken")}
           </Button>
-          <Button variant="ghost" icon="download" disabled={!ready} onClick={() => void save()}>
-            {ts("Datei speichern")}
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => void carry("github"))}>
+            {tc("Auf GitHub melden")}
           </Button>
+          {receiver ? (
+            <Button variant="primary" disabled={!ready} onClick={whenItSays(() => void send())}>
+              {sending ? <Spinner size={14} /> : null}
+              {mail ? tr("Senden") : tr("Anonym senden")}
+            </Button>
+          ) : null}
         </div>
       }
     >
@@ -182,11 +188,32 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
             "Im Bericht steht nicht, wer du bist: kein Name, kein Kennzeichen, von der Fahrgestellnummer nur Hersteller, Modell und Baujahr. Drin sind der Fehler, das System und ob Bluetooth erlaubt ist, die Art von Adapter und Auto, die letzten Anfragen ans Auto und die letzten Seiten und Knöpfe.",
           )}
         </p>
+        <ul className="problem-ways muted small">
+          {receiver ? (
+            <li>
+              <strong>{tr("Anonym senden")}:</strong> {tr("Beim Senden sieht der Server deine IP-Adresse, wie jede Website. In die Meldung kommt sie nicht.")}
+            </li>
+          ) : null}
+          <li>
+            <strong>GitHub:</strong> {tr("Öffentlich, und dein GitHub-Name steht dabei. Du brauchst ein Konto.")}
+          </li>
+          <li>
+            <strong>{tr("E-Mail")}:</strong> {tr("Nicht öffentlich, geht an %1. Deine Mailadresse steht dabei.", MAIL)}
+          </li>
+        </ul>
         <details className="problem-more" open>
           <summary>{tr("Was wird gesendet?")}</summary>
           <pre className="share-sample mono selectable ltr" aria-busy={text === null}>
             {shown}
           </pre>
+          <div className="row">
+            <Button small variant="ghost" disabled={!ready} onClick={() => void copy()}>
+              {tr("Text kopieren")}
+            </Button>
+            <Button small variant="ghost" icon="download" disabled={!ready} onClick={() => void save()}>
+              {ts("Datei speichern")}
+            </Button>
+          </div>
         </details>
         {receiver ? (
           <details className="problem-more" onToggle={(e) => setAnswer(e.currentTarget.open)}>
@@ -198,25 +225,6 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
             <p className="muted small">{tr("Die Adresse steht dann im Bericht. Er ist damit nicht mehr anonym.")}</p>
           </details>
         ) : null}
-        <div className="problem-ways">
-          {receiver ? (
-            <>
-              <Button variant="primary" disabled={!ready} onClick={whenItSays(() => void send())}>
-                {sending ? <Spinner size={14} /> : null}
-                {mail ? tr("Senden") : tr("Anonym senden")}
-              </Button>
-              <p className="muted small">{tr("Beim Senden sieht der Server deine IP-Adresse, wie jede Website. In die Meldung kommt sie nicht.")}</p>
-            </>
-          ) : null}
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => void carry("github"))}>
-            {tc("Auf GitHub melden")}
-          </Button>
-          <p className="muted small">{tr("Öffentlich, und dein GitHub-Name steht dabei. Du brauchst ein Konto.")}</p>
-          <Button variant={receiver ? "ghost" : undefined} disabled={!ready} onClick={whenItSays(() => void carry("mail"))}>
-            {tr("Per E-Mail schicken")}
-          </Button>
-          <p className="muted small">{tr("Nicht öffentlich, geht an %1. Deine Mailadresse steht dabei.", MAIL)}</p>
-        </div>
         <PasteNote />
         <SecurityLink />
       </div>

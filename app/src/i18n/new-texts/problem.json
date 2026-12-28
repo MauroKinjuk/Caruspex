@@ -1102,5 +1102,29 @@
    "id": "Seluruh laporan sudah disalin. Tempelkan di GitHub.",
    "he": "כל הדוח הועתק. נא להדביק אותו ב-GitHub."
   }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "E-Mail",
+  "en": "E-mail",
+  "tr": {
+   "es": "Correo",
+   "fr": "E-mail",
+   "pt": "E-mail",
+   "it": "E-mail",
+   "nl": "E-mail",
+   "pl": "E-mail",
+   "cs": "E-mail",
+   "ru": "Почта",
+   "uk": "Пошта",
+   "tr": "E-posta",
+   "ar": "البريد الإلكتروني",
+   "zh": "电子邮件",
+   "ja": "メール",
+   "ko": "이메일",
+   "hi": "ईमेल",
+   "id": "Email",
+   "he": "דוא\"ל"
+  }
  }
 ]

@@ -3,8 +3,15 @@
 ## The easy way
 
 Press **Report a problem** in the title bar or in the settings. Caruspex makes a report on your device and shows you the
-**exact text** before anything happens with it. You can then copy it, save it or open it on GitHub. It cannot send the report
-by itself yet, because there is no server for it.
+**exact text** before anything happens with it. Add a sentence if you like, then choose:
+
+| Way | Who sees what |
+|---|---|
+| **Report on GitHub** | the report is public, with the name of your account |
+| **Send by mail** | only I get it, with your mail address |
+
+You can also copy or save it. Caruspex cannot send a report anonymously yet, because there is no server for it. A long report
+goes along packed, as one long word at the end. If it is too long even for that, Caruspex copies it and says where to paste it.
 
 | In the report | Never in the report |
 |---|---|
