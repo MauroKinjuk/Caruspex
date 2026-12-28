@@ -25,7 +25,7 @@ import threading
 
 # Engine control unit. Mode 01 values as hex strings without the PID byte.
 ENGINE_PIDS = {
-    "01": "8107E100",          # MIL on, 1 fault, spark ignition
+    "01": "8207E100",          # MIL on, 2 stored faults, spark ignition
     "03": "0200",              # closed loop
     "04": "45",
     "05": "5A",                # 50 C
@@ -68,7 +68,7 @@ ENGINE_PIDS = {
 
 # Transmission control unit, only on CAN.
 TRANSMISSION_PIDS = {
-    "01": "00040000",
+    "01": "81040000",          # MIL on, 1 stored fault
     "0D": "00",
     "A4": "03300BB8",          # third gear, ratio 3.000
 }
@@ -205,6 +205,7 @@ def handle_obd(c: str) -> list:
         STATE["engine_pending"].clear()
         STATE["transmission_stored"].clear()
         ENGINE_PIDS["01"] = "0007E100"
+        TRANSMISSION_PIDS["01"] = "00040000"
         return [(name, [0x44]) for name, _ in units]
     if c.startswith("02") and len(c) >= 4:
         pid = c[2:4]

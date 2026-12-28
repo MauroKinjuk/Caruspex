@@ -240,6 +240,8 @@ pub(crate) struct Impl {
     pack_header_set: bool,
     resolved_seed: Option<u64>,
     seed_error: Option<String>,
+    /// The pack session that keeps the run between connections.
+    session: Option<crate::session::PackSession>,
 }
 
 /// The seed of a pack when CARUSPEX_DEMO_SEED is not consulted: the pack's
@@ -258,6 +260,7 @@ impl Impl {
         let pack_choice = options.pack.clone();
         let seed_override = options.seed;
         let engine_start = options.engine_start_seconds;
+        let session = options.session.clone();
         let mut built = Impl {
             options,
             profile,
@@ -313,12 +316,13 @@ impl Impl {
             pack_header_set: false,
             resolved_seed: None,
             seed_error: None,
+            session,
         };
         if let Some(pack) = pack_choice {
             match crate::pack::resolve_seed(&pack, seed_override, None) {
                 Ok(seed) => {
                     built.resolved_seed = Some(seed);
-                    built.pack = Some(pack::new_runtime(pack, seed, engine_start));
+                    built.pack = Some(built.resume_or_new(pack, seed, engine_start));
                 }
                 Err(message) => {
                     // Only an invalid CARUSPEX_DEMO_SEED gets here. The pack
@@ -327,11 +331,29 @@ impl Impl {
                     built.seed_error = Some(message);
                     let seed = pack_seed_without_environment(&pack);
                     built.resolved_seed = Some(seed);
-                    built.pack = Some(pack::new_runtime(pack, seed, engine_start));
+                    built.pack = Some(built.resume_or_new(pack, seed, engine_start));
                 }
             }
         }
         built
+    }
+
+    /// The saved run of the pack session when the previous connection ended
+    /// because of a pack disconnect with the same pack and seed, otherwise a
+    /// new run.
+    fn resume_or_new(
+        &mut self,
+        pack: std::sync::Arc<crate::pack::VehiclePack>,
+        seed: u64,
+        engine_start: f64,
+    ) -> crate::pack::PackRuntime {
+        if let Some(session) = &self.session
+            && let Some((runtime, origin)) = session.take_resumable(&pack, seed)
+        {
+            self.origin = origin;
+            return runtime;
+        }
+        pack::new_runtime(pack, seed, engine_start)
     }
 
     pub(crate) fn resolved_seed(&self) -> Option<u64> {
@@ -688,5 +710,27 @@ impl Impl {
         text += end;
         text += ">";
         self.emit(text.into_bytes(), r.delay_ms);
+    }
+}
+
+impl Drop for Impl {
+    /// Saves the pack run for the next connection. It can be continued only
+    /// when this connection ended because of a pack disconnect; a manual
+    /// disconnect or a pulled cable ends the run.
+    fn drop(&mut self) {
+        let Some(session) = self.session.clone() else {
+            return;
+        };
+        let Some(runtime) = self.pack.take() else {
+            return;
+        };
+        let Some(seed) = self.resolved_seed else {
+            return;
+        };
+        let resumable = runtime.ended_by_pack_disconnect
+            && !runtime.cable_off
+            && !self.options.service.cable_off();
+        let pack = runtime.pack.clone();
+        session.save(pack, seed, runtime, self.origin, resumable);
     }
 }

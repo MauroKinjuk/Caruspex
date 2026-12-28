@@ -22,6 +22,22 @@ pub struct BusReply {
     pub raw_lines: Option<Vec<String>>,
 }
 
+/// What a reply produces: payload bytes, or raw lines printed as written.
+#[derive(Clone, Debug)]
+enum Rendered {
+    Payload(Vec<u8>),
+    Lines(Vec<String>),
+}
+
+/// True when a reply is fixed bytes, also when a sequence picks fixed bytes.
+fn fixed_bytes(reply: &Reply) -> bool {
+    match reply {
+        Reply::Bytes(_) => true,
+        Reply::Sequence { replies, .. } => replies.iter().any(fixed_bytes),
+        _ => false,
+    }
+}
+
 #[derive(Clone, Debug)]
 struct UnitState {
     stored: Vec<String>,
@@ -29,9 +45,6 @@ struct UnitState {
     permanent: Vec<String>,
     silent_until: f64,
     delay_ms: f64,
-    /// Mode 04 was received: a fixed PID 01 value then shows MIL off and
-    /// no stored codes, as the fault memory is empty.
-    cleared: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -51,6 +64,9 @@ pub struct PackRuntime {
     processed_second: i64,
     pub disconnected_until: f64,
     pub cable_off: bool,
+    /// The connection saw the pack disconnect, so the run may continue after
+    /// the reconnect.
+    pub ended_by_pack_disconnect: bool,
     pub pending_raw: Vec<String>,
     pub opened_protocol: Option<Protocol>,
     pub bus_init_sent: bool,
@@ -68,7 +84,6 @@ impl PackRuntime {
                 permanent: u.dtcs.permanent.clone(),
                 silent_until: f64::NEG_INFINITY,
                 delay_ms: 0.0,
-                cleared: false,
             })
             .collect();
         let events = pack
@@ -87,6 +102,7 @@ impl PackRuntime {
             processed_second: 0,
             disconnected_until: f64::NEG_INFINITY,
             cable_off: false,
+            ended_by_pack_disconnect: false,
             pending_raw: Vec::new(),
             opened_protocol: None,
             bus_init_sent: false,
@@ -96,6 +112,9 @@ impl PackRuntime {
 
     pub fn lost(&mut self, t: f64) -> bool {
         self.advance_time(t);
+        if !self.cable_off && t < self.disconnected_until {
+            self.ended_by_pack_disconnect = true;
+        }
         self.cable_off || t < self.disconnected_until
     }
 
@@ -226,11 +245,20 @@ impl PackRuntime {
         Some(index)
     }
 
-    fn render_reply(&mut self, reply: &Reply, key: &str, t: f64) -> Option<Vec<u8>> {
+    /// Renders a reply in the one form it produces: payload bytes, or raw
+    /// lines. Raw lines come out of a sequence the same way as from a
+    /// top-level rule. None means no answer (NO DATA).
+    fn render_reply(&mut self, reply: &Reply, key: &str, t: f64) -> Option<Rendered> {
         match reply {
-            Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
+            Reply::Bytes(b) | Reply::Negative(b) => Some(Rendered::Payload(b.clone())),
             Reply::NoData | Reply::None => None,
-            Reply::Lines(_) => Some(Vec::new()),
+            Reply::Lines(lines) => {
+                if lines.is_empty() {
+                    None
+                } else {
+                    Some(Rendered::Lines(lines.clone()))
+                }
+            }
             Reply::Signal {
                 prefix,
                 signal,
@@ -239,7 +267,7 @@ impl PackRuntime {
                 let value = self.signal(signal, t);
                 let mut out = prefix.clone();
                 out.extend(encode_value(value, *encode));
-                Some(out)
+                Some(Rendered::Payload(out))
             }
             Reply::Sequence { replies, repeat } => {
                 let index = self.next_sequence(key, replies.len(), *repeat)?;
@@ -376,21 +404,16 @@ impl PackRuntime {
             if matches!(rule.reply, Reply::None) {
                 return None;
             }
-            if let Reply::Lines(lines) = &rule.reply {
-                return Some(BusReply {
-                    source,
-                    payload: Vec::new(),
-                    delay_ms: delay,
-                    raw_lines: Some(lines.clone()),
-                });
-            }
             let key = format!("{}:{ri}", unit.name);
-            let payload = self.render_reply(&rule.reply, &key, t)?;
+            let (payload, raw_lines) = match self.render_reply(&rule.reply, &key, t)? {
+                Rendered::Payload(payload) => (payload, None),
+                Rendered::Lines(lines) => (Vec::new(), Some(lines)),
+            };
             return Some(BusReply {
                 source,
                 payload,
                 delay_ms: delay,
-                raw_lines: None,
+                raw_lines,
             });
         }
 
@@ -431,7 +454,6 @@ impl PackRuntime {
             0x04 => {
                 self.units[index].stored.clear();
                 self.units[index].pending.clear();
-                self.units[index].cleared = true;
                 Some(vec![0x44])
             }
             0x09 => self.mode09(data),
@@ -526,14 +548,21 @@ impl PackRuntime {
         }
         let reply = unit.mode01.values.get(&pid)?.clone();
         let key = format!("{}:01:{pid:02X}", unit.name);
-        let mut body = self.render_reply(&reply, &key, t)?;
+        // lines as a mode 01 value is refused by the loader.
+        let mut body = match self.render_reply(&reply, &key, t)? {
+            Rendered::Payload(body) => body,
+            Rendered::Lines(_) => return None,
+        };
         if pid == 0x01
-            && self.units[index].cleared
-            && matches!(reply, Reply::Bytes(_))
+            && fixed_bytes(&reply)
             && let Some(first) = body.first_mut()
         {
-            // MIL off, stored DTC count 0.
-            *first = 0;
+            // The MIL bit and the stored code count follow the stored codes
+            // as they are now: after mode 04, after every event, and from the
+            // start. The other bits (readiness) stay as the pack wrote them.
+            let stored = self.units[index].stored.len().min(0x7F) as u8;
+            let mil = if stored == 0 { 0 } else { 0x80 };
+            *first = mil | stored;
         }
         let mut out = vec![pid];
         out.extend(body);

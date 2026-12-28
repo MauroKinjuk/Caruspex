@@ -979,6 +979,7 @@ impl Worker {
             service: self.demo_service.clone(),
             pack,
             seed,
+            session: Some(self.demo_session.clone()),
             ..caruspex_demo::DemoOptions::default()
         });
         if let Some(error) = demo.seed_error() {

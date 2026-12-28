@@ -62,6 +62,7 @@ mod codec;
 pub mod pack;
 mod serial_sim;
 pub mod service;
+mod session;
 mod sim;
 pub mod truck;
 mod unplugged;
@@ -81,6 +82,7 @@ pub use pack::{
 };
 pub use serial_sim::{LineCounts, LineStats, LineTiming, SimulatedSerial};
 pub use service::DemoService;
+pub use session::PackSession;
 pub use unplugged::Unplugged;
 
 /// Which adapter the demo pretends to be. The default is the most common one
@@ -194,6 +196,10 @@ pub struct DemoOptions {
 
     /// Overrides the pack seed. `None`: the pack setting or its default.
     pub seed: Option<DemoSeed>,
+
+    /// Keeps the pack run between connections, so a connection after a pack
+    /// disconnect continues the run. `None`: every connection starts at 0.
+    pub session: Option<PackSession>,
 }
 
 impl Default for DemoOptions {
@@ -211,6 +217,7 @@ impl Default for DemoOptions {
             service: DemoService::default(),
             pack: None,
             seed: None,
+            session: None,
         }
     }
 }

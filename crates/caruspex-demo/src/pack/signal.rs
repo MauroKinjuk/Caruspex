@@ -64,9 +64,11 @@ fn interp(points: &[(f64, f64)], x: f64, step: bool) -> f64 {
     points[points.len() - 1].1
 }
 
-fn noise_value(amplitude: f64, seed: u64, t: f64, request_count: u64) -> f64 {
-    let counter = request_count.wrapping_mul(1_000_003) ^ ((t * 1000.0).floor() as i64 as u64);
-    (unit_at(seed, counter) * 2.0 - 1.0) * amplitude
+/// Noise for one request. The counter is the request count, so the same
+/// seed and the same requests give the same noise, whatever the wall clock
+/// reads. (The demo clock follows real time unless a test sets it.)
+fn noise_value(amplitude: f64, seed: u64, request_count: u64) -> f64 {
+    (unit_at(seed, request_count) * 2.0 - 1.0) * amplitude
 }
 
 fn slosh_value(amplitude: f64, period_s: f64, damping: f64, seed: u64, t: f64) -> f64 {
@@ -151,7 +153,6 @@ pub(super) fn eval_signal(
             base + noise_value(
                 *amplitude,
                 stream_seed(ctx, name, position, *seed),
-                ctx.t,
                 ctx.request_count,
             )
         }
@@ -247,7 +248,6 @@ fn apply_modifier(
                 + noise_value(
                     *amplitude,
                     stream_seed(ctx, name, position, *seed),
-                    ctx.t,
                     ctx.request_count,
                 )
         }

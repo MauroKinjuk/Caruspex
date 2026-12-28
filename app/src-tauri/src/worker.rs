@@ -457,6 +457,9 @@ pub struct Worker {
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
+    /// The pack run of the demo car, kept so a connection after a pack
+    /// disconnect continues the run instead of starting at time 0.
+    demo_session: caruspex_demo::PackSession,
     /// Request, response and 29-bit flag of the units the last scan found; only these
     /// are cleared one by one.
     found_units: Vec<(u32, u32, bool)>,
@@ -619,6 +622,7 @@ impl Worker {
             left_out: Vec::new(),
             writes: writes::Writes::default(),
             demo_service: caruspex_demo::DemoService::default(),
+            demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
             bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),

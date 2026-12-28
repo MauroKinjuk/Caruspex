@@ -1117,3 +1117,438 @@ fn random_seed_and_probabilistic_fields_are_rejected() {
     .expect_err("collision");
     assert!(err.contains("unknown field \"collision\""), "{err}");
 }
+
+// ---------------------------------------------------------------------------
+// Review fixes for events, noise, reply forms, PID 01 and resumed runs.
+
+fn problems_of(text: &str) -> Vec<String> {
+    match VehiclePack::from_json_with(text, false) {
+        Ok(_) => Vec::new(),
+        Err(e) => e.problems.iter().map(|p| p.to_string()).collect(),
+    }
+}
+
+fn pack_text(protocol: &str, unit_extra: &str, rest: &str) -> String {
+    format!(
+        r#"{{"format":1,"id":"t","protocol":"{protocol}","units":[{{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true{unit_extra}}}],{rest}}}"#
+    )
+}
+
+#[test]
+fn typos_in_nested_objects_of_events_and_signals_are_problems() {
+    let cases: &[(&str, &str)] = &[
+        (
+            r#""signals":{"n":{"noise":{"amplitude":5,"sed":3}}}"#,
+            "signals.n.noise.sed",
+        ),
+        (
+            r#""signals":{"n":{"slosh":{"amplitude":5,"perod_s":2}}}"#,
+            "signals.n.slosh.perod_s",
+        ),
+        (
+            r#""signals":{"n":{"hold":{"signal":"n","seconds":2,"secods":1}}}"#,
+            "signals.n.hold.secods",
+        ),
+        (
+            r#""signals":{"n":{"steps":[{"at_s":1,"value":2,"vaule":3}]}}"#,
+            "signals.n.steps[0].vaule",
+        ),
+        (
+            r#""signals":{"n":{"const":1,"then":[{"noise":{"amplitude":5,"sed":3}}]}}"#,
+            "signals.n.then[0].noise.sed",
+        ),
+        (
+            r#""signals":{"n":{"const":1,"then":[{"slosh":{"amplitude":5,"dampng":1}}]}}"#,
+            "signals.n.then[0].slosh.dampng",
+        ),
+        (
+            r#""signals":{"n":{"const":1,"then":[{"steps":[{"at_s":1,"valeu":2}]}]}}"#,
+            "signals.n.then[0].steps[0].valeu",
+        ),
+        (
+            r#""events":[{"at_s":1,"disconnect":{"seconds":5,"sec":1}}]"#,
+            "events[0].disconnect.sec",
+        ),
+        (
+            r#""events":[{"at_s":1,"silence":{"unit":"ECM","seconds":5,"unti":1}}]"#,
+            "events[0].silence.unti",
+        ),
+        (
+            r#""events":[{"at_s":1,"delay":{"unit":"ECM","ms":5,"mss":1}}]"#,
+            "events[0].delay.mss",
+        ),
+        (
+            r#""events":[{"at_s":1,"set_signal":{"signal":"n","value":5,"vlaue":1}}],"signals":{"n":1}"#,
+            "events[0].set_signal.vlaue",
+        ),
+        (
+            r#""events":[{"at_s":1,"dtc":{"unit":"ECM","add_stored":"P0420","add_stord":"P0420"}}]"#,
+            "events[0].dtc.add_stord",
+        ),
+        (
+            r#""events":[{"at_s":1,"disconnect":{"seconds":5},"untill":2}]"#,
+            "events[0].untill",
+        ),
+    ];
+    for (rest, path) in cases {
+        let problems = problems_of(&pack_text("6", "", rest));
+        assert!(
+            problems
+                .iter()
+                .any(|p| p.starts_with(&format!("{path}: unknown field"))),
+            "{rest}: {problems:?}"
+        );
+    }
+}
+
+#[test]
+fn bad_event_and_signal_values_are_problems_and_never_panic() {
+    let cases: &[(&str, &str)] = &[
+        (
+            r#""events":[{"at_s":1,"at_request":2,"cable_off":true}]"#,
+            "exactly one trigger",
+        ),
+        (r#""events":[{"at_s":1}]"#, "exactly one action"),
+        (
+            r#""events":[{"at_s":1,"disconnect":{"seconds":-5}}]"#,
+            "must not be negative",
+        ),
+        (
+            r#""events":[{"at_s":1,"delay":{"unit":"ECM","ms":1e300}}]"#,
+            "must not be greater",
+        ),
+        (
+            r#""events":[{"at_request":2.5,"cable_off":true}]"#,
+            "whole number",
+        ),
+        (
+            r#""events":[{"at_s":1,"silence":{"unit":"TCM","seconds":5}}]"#,
+            "unknown unit",
+        ),
+        (
+            r#""events":[{"at_s":1,"set_signal":{"signal":"nope","value":5}}]"#,
+            "unknown signal",
+        ),
+        (r#""seed":-1"#, "unsigned 64-bit"),
+        (
+            r#""signals":{"h":{"hold":{"signal":"h","seconds":0}}}"#,
+            "greater than 0",
+        ),
+        (
+            r#""signals":{"s":{"slosh":{"amplitude":1,"period_s":0}}}"#,
+            "greater than 0",
+        ),
+    ];
+    for (rest, text) in cases {
+        let full = pack_text("6", "", rest);
+        let problems = problems_of(&full);
+        assert!(
+            problems.iter().any(|p| p.contains(text)),
+            "{rest}: {problems:?}"
+        );
+        // Insisting loads the repaired pack, and playing it does not panic.
+        let loaded = VehiclePack::from_json_with(&full, true)
+            .unwrap_or_else(|e| panic!("{rest}: repaired pack refused: {e}"));
+        let mut rig = Rig::with(Arc::new(loaded.pack));
+        rig.ask("ATE0");
+        rig.ask("0100");
+        rig.ask("010C");
+        rig.clock.set(5.0);
+        rig.ask("010C");
+        let _ = rig.demo.lost();
+    }
+}
+
+fn lines_pack(protocol: &str, rule_reply: &str) -> String {
+    let header = if protocol == "6" {
+        ("7E0", "7E8")
+    } else {
+        ("686AF1", "486B10")
+    };
+    format!(
+        r#"{{"format":1,"id":"lines","protocol":"{protocol}","units":[{{"name":"ECM","request_header":"{}","response_header":"{}","functional":true,"requests":[{{"request":"221234","reply":{rule_reply}}}]}}]}}"#,
+        header.0, header.1
+    )
+}
+
+#[test]
+fn lines_inside_a_sequence_are_answered_as_lines() {
+    for protocol in ["6", "1"] {
+        let mut rig = Rig::json(&lines_pack(
+            protocol,
+            r#"{"sequence":[{"lines":["11 22 33"]},{"bytes":"62 12 34 55"}],"repeat":true}"#,
+        ));
+        rig.ask("ATE0");
+        rig.ask("ATS0");
+        let first = rig.ask("221234");
+        assert!(first.contains("11 22 33"), "{protocol}: {first}");
+        let second = rig.ask("221234");
+        assert!(second.contains("62123455"), "{protocol}: {second}");
+        let third = rig.ask("221234");
+        assert!(third.contains("11 22 33"), "{protocol}: {third}");
+        assert!(!third.contains("NODATA"), "{protocol}: {third}");
+    }
+    // Nested sequences carry raw lines out as well.
+    let mut rig = Rig::json(&lines_pack(
+        "6",
+        r#"{"sequence":[{"sequence":[{"lines":["AA BB"]}]}]}"#,
+    ));
+    rig.ask("ATE0");
+    rig.ask("ATS0");
+    let answer = rig.ask("221234");
+    assert!(answer.contains("AA BB"), "{answer}");
+}
+
+#[test]
+fn lines_as_a_mode01_value_are_a_pack_problem() {
+    let text = pack_text(
+        "6",
+        r#","mode01":{"supported":["00","0C"],"values":{"0C":{"lines":["41 0C 1A 2B"]}}}"#,
+        r#""signals":{}"#,
+    );
+    let problems = problems_of(&text);
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.starts_with("units[0].mode01.values.0C") && p.contains("lines cannot be")),
+        "{problems:?}"
+    );
+}
+
+fn mil_pack(events: &str, stored: &str) -> String {
+    format!(
+        r#"{{"format":1,"id":"mil","protocol":"6","units":[{{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true,"mode01":{{"supported":["00","01"],"values":{{"01":{{"bytes":"00 07 E5 00"}}}}}},"dtcs":{{"stored":[{stored}],"pending":[],"permanent":[]}}}}],"events":[{events}]}}"#
+    )
+}
+
+fn first_byte_of_0101(rig: &mut Rig) -> String {
+    let answer = rig.ask("0101");
+    let compact: String = answer.chars().filter(|c| c.is_ascii_hexdigit()).collect();
+    let at = compact.find("4101").unwrap_or_else(|| panic!("{answer}"));
+    compact[at + 4..at + 6].to_string()
+}
+
+#[test]
+fn fixed_0101_follows_the_stored_codes() {
+    // Clear, then an event adds a stored code: MIL on, count 1.
+    let mut rig = Rig::json(&mil_pack(
+        r#"{"at_s":10,"dtc":{"unit":"ECM","add_stored":"P0420"}}"#,
+        "",
+    ));
+    rig.ask("ATE0");
+    assert_eq!(first_byte_of_0101(&mut rig), "00");
+    rig.ask("04");
+    assert_eq!(first_byte_of_0101(&mut rig), "00");
+    rig.clock.set(11.0);
+    let codes = rig.ask("03");
+    assert!(codes.contains("04 20"), "{codes}");
+    assert_eq!(first_byte_of_0101(&mut rig), "81");
+
+    // An event adds the only stored code, then removes it: MIL off again.
+    let mut rig = Rig::json(&mil_pack(
+        r#"{"at_s":10,"dtc":{"unit":"ECM","add_stored":"P0420"}},{"at_s":20,"dtc":{"unit":"ECM","remove":"P0420"}}"#,
+        "",
+    ));
+    rig.ask("ATE0");
+    rig.clock.set(11.0);
+    assert_eq!(first_byte_of_0101(&mut rig), "81");
+    rig.clock.set(21.0);
+    assert_eq!(first_byte_of_0101(&mut rig), "00");
+
+    // A pending code does not turn the MIL on.
+    let mut rig = Rig::json(&mil_pack(
+        r#"{"at_s":10,"dtc":{"unit":"ECM","add_pending":"P0420"}}"#,
+        "",
+    ));
+    rig.ask("ATE0");
+    rig.ask("04");
+    rig.clock.set(11.0);
+    assert_eq!(first_byte_of_0101(&mut rig), "00");
+
+    // Stored codes at load time that the fixed value does not show.
+    let mut rig = Rig::json(&mil_pack("", r#""P0171","P0300""#));
+    rig.ask("ATE0");
+    assert_eq!(first_byte_of_0101(&mut rig), "82");
+}
+
+const NOISE_PACK: &str = r#"{"format":1,"id":"noise","protocol":"6","seed":5,"units":[{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true,"mode01":{"supported":["00","0C"],"values":{"0C":{"signal":"rpm","encode":"u16"}}}}],"signals":{"rpm":{"const":1000,"then":[{"noise":{"amplitude":200}}]}}}"#;
+
+fn real_time_answers() -> Vec<String> {
+    let mut options = DemoOptions {
+        latency_scale: 0.0,
+        ..DemoOptions::default()
+    };
+    options.pack = Some(Arc::new(VehiclePack::from_json(NOISE_PACK).expect("pack")));
+    let mut demo = DemoTransport::new(options);
+    demo.flush_input();
+    let mut rig = Rig {
+        clock: DemoClock::new(0.0),
+        demo,
+    };
+    rig.ask("ATE0");
+    let mut out = Vec::new();
+    for _ in 0..6 {
+        std::thread::sleep(std::time::Duration::from_millis(3));
+        out.push(rig.ask("010C"));
+    }
+    out
+}
+
+#[test]
+fn same_seed_repeats_the_noise_in_real_time() {
+    let a = real_time_answers();
+    std::thread::sleep(std::time::Duration::from_millis(7));
+    let b = real_time_answers();
+    assert_eq!(a, b);
+    assert!(a.iter().any(|x| x != &a[0]), "noise changes: {a:?}");
+}
+
+#[test]
+fn pack_code_reads_no_wall_clock_except_the_demo_clock() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut files = vec![
+        dir.join("adapter/pack.rs"),
+        dir.join("adapter.rs"),
+        dir.join("session.rs"),
+    ];
+    for entry in std::fs::read_dir(dir.join("pack")).expect("pack dir") {
+        files.push(entry.expect("entry").path());
+    }
+    for file in files {
+        let text = std::fs::read_to_string(&file).expect("read");
+        // Tests may measure time; the pack code itself may not.
+        let code = text.split("#[cfg(test)]").next().unwrap_or("");
+        for needle in ["SystemTime", "Instant::now"] {
+            for (n, line) in code.lines().enumerate() {
+                if line.contains(needle) && !line.trim_start().starts_with("//") {
+                    // The adapter clock origin is the demo clock when no
+                    // test clock is set; it is read once per connection.
+                    // Output scheduling uses the real clock for the delay of
+                    // an answer, which does not change the answer itself.
+                    let origin = file.ends_with("adapter.rs")
+                        && (line.contains("origin") || line.contains("ready"));
+                    assert!(origin, "{}:{}: {line}", file.display(), n + 1);
+                }
+            }
+        }
+    }
+}
+
+fn session_rig(
+    session: &caruspex_demo::PackSession,
+    clock: &DemoClock,
+    id: &str,
+    seed: u64,
+) -> Rig {
+    let mut options = DemoOptions::with_clock(clock);
+    options.pack = Some(builtin(id).unwrap_or_else(|| panic!("missing pack {id}")));
+    options.seed = Some(DemoSeed::Fixed(seed));
+    options.session = Some(session.clone());
+    let mut demo = DemoTransport::new(options);
+    demo.flush_input();
+    let mut rig = Rig {
+        clock: clock.clone(),
+        demo,
+    };
+    rig.ask("ATE0");
+    rig.ask("ATSP6");
+    rig
+}
+
+fn fuel(rig: &mut Rig) -> String {
+    let answer = rig.ask("012F");
+    let compact: String = answer.chars().filter(|c| c.is_ascii_hexdigit()).collect();
+    let at = compact.find("412F").unwrap_or_else(|| panic!("{answer}"));
+    compact[at + 4..at + 6].to_string()
+}
+
+#[test]
+fn reconnect_after_a_pack_disconnect_continues_the_run() {
+    let session = caruspex_demo::PackSession::new();
+    let clock = DemoClock::new(0.0);
+    let mut rig = session_rig(&session, &clock, "refuel-and-disconnect", 7);
+    clock.set(301.0);
+    rig.ask("012F");
+    assert!(rig.demo.lost(), "pack disconnect at 300 s");
+    drop(rig);
+    // The user connects again after the disconnect.
+    clock.set(310.0);
+    let mut rig = session_rig(&session, &clock, "refuel-and-disconnect", 7);
+    assert!(!rig.demo.lost());
+    clock.set(601.0);
+    assert_eq!(fuel(&mut rig), "F2", "refuel to 95 percent at 600 s");
+}
+
+#[test]
+fn manual_disconnect_or_another_seed_starts_the_run_at_zero() {
+    // DemoClock time is absolute, so a fresh run is told apart by the reply
+    // sequence: a continued run answers the next reply of the sequence.
+    let text = r#"{"format":1,"id":"resume","protocol":"6","units":[{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true,"requests":[{"request":"221234","reply":{"sequence":[{"bytes":"01"},{"bytes":"02"},{"bytes":"03"}]}}]}],"events":[{"at_s":300,"disconnect":{"seconds":5}}]}"#;
+    let pack = Arc::new(VehiclePack::from_json(text).expect("pack"));
+    let open = |session: &caruspex_demo::PackSession, clock: &DemoClock, seed: u64| {
+        let mut options = DemoOptions::with_clock(clock);
+        options.pack = Some(pack.clone());
+        options.seed = Some(DemoSeed::Fixed(seed));
+        options.session = Some(session.clone());
+        let mut demo = DemoTransport::new(options);
+        demo.flush_input();
+        let mut rig = Rig {
+            clock: clock.clone(),
+            demo,
+        };
+        rig.ask("ATE0");
+        rig.ask("ATS0");
+        rig
+    };
+    let answer = |rig: &mut Rig| {
+        rig.ask("221234")
+            .replace("SEARCHING...", "")
+            .replace(['\r', ' ', '>'], "")
+    };
+
+    // Manual disconnect: the next connection starts the sequence again.
+    let session = caruspex_demo::PackSession::new();
+    let clock = DemoClock::new(0.0);
+    let mut rig = open(&session, &clock, 7);
+    assert_eq!(answer(&mut rig), "01");
+    assert_eq!(answer(&mut rig), "02");
+    drop(rig);
+    let mut rig = open(&session, &clock, 7);
+    assert_eq!(
+        answer(&mut rig),
+        "01",
+        "a manual disconnect starts a new run"
+    );
+    drop(rig);
+
+    // Pack disconnect, same seed: the sequence continues.
+    let session = caruspex_demo::PackSession::new();
+    let clock = DemoClock::new(0.0);
+    let mut rig = open(&session, &clock, 7);
+    assert_eq!(answer(&mut rig), "01");
+    clock.set(301.0);
+    rig.ask("0100");
+    assert!(rig.demo.lost());
+    drop(rig);
+    clock.set(310.0);
+    let mut rig = open(&session, &clock, 7);
+    assert_eq!(
+        answer(&mut rig),
+        "02",
+        "after a pack disconnect the run continues"
+    );
+    drop(rig);
+
+    // Pack disconnect, another seed: a new run.
+    let session = caruspex_demo::PackSession::new();
+    let clock = DemoClock::new(0.0);
+    let mut rig = open(&session, &clock, 7);
+    assert_eq!(answer(&mut rig), "01");
+    clock.set(301.0);
+    rig.ask("0100");
+    assert!(rig.demo.lost());
+    drop(rig);
+    clock.set(310.0);
+    let mut rig = open(&session, &clock, 8);
+    assert_eq!(answer(&mut rig), "01", "another seed starts a new run");
+}

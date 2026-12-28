@@ -30,7 +30,7 @@ A real session can be played back in the same way, see [recordings](Reports-and-
 
 ## Vehicle packs
 
-Besides the built-in car, the demo can load a vehicle pack: a JSON file that describes the protocol, the control units, which PIDs and the VIN are answered, manufacturer requests by header, and how values change over time. Values can be fixed, taken from the built-in drive cycle, ramps, lookup curves, steps, sequences, and noise or slosh with a fixed seed. Events at a fixed time or request count can disconnect and reconnect, silence a unit or change the fault memory. Unknown fields are an error that names the field.
+Besides the built-in car, the demo can load a vehicle pack: a JSON file that describes the protocol, the control units, which PIDs and the VIN are answered, manufacturer requests by header, and how values change over time. Values can be fixed, taken from the built-in drive cycle, ramps, lookup curves, steps, sequences, and noise or slosh with a fixed seed. Events at a fixed time or request count can disconnect, silence a unit or change the stored and pending fault codes. After a disconnect by a pack event, connecting again with the same pack and seed in the app continues the run, so later events such as a refuel still happen; after a manual disconnect, or with another pack or seed, the run starts again at 0. The same seed repeats a run when the requests arrive at the same demo times and in the same order; noise depends on the seed and the request count only. Unknown fields are an error that names the field.
 
 Without a pack the demo car behaves as before.
 

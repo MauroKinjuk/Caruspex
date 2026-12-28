@@ -30,15 +30,21 @@ export default function DemoPackPicker() {
           demoPackChoice.pack = value;
         }}
       />
-      <TextInput
-        className="connect-field ltr"
-        aria-label={tr("Startwert")}
-        value={seed}
-        onChange={(value) => {
-          setSeed(value);
-          demoPackChoice.seed = value.trim();
-        }}
-      />
+      {pack !== "" ? (
+        <label className="connect-line">
+          <span>{tr("Startwert")}</span>
+          <TextInput
+            className="connect-field ltr"
+            aria-label={tr("Startwert")}
+            placeholder={tr("Startwert")}
+            value={seed}
+            onChange={(value) => {
+              setSeed(value);
+              demoPackChoice.seed = value.trim();
+            }}
+          />
+        </label>
+      ) : null}
       {resolved ? (
         <Button
           onClick={() => {
