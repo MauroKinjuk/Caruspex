@@ -1,6 +1,6 @@
 # Sources for fault codes, control units and live values
 
-Date of the last look: 2026-12-23. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
+Date of the last look: 2026-12-28. This page lists every source that was looked at for manufacturer codes (P1, P30 to P33, C1, C2, B1, B2, U1, U2), generic codes, control unit addresses and live value packs: what it holds, under which terms, and whether Caruspex uses it. The binding rules are in [legal-review.md](legal-review.md).
 
 ## Rules
 
@@ -70,7 +70,7 @@ Date of the last look: 2026-12-23. This page lists every source that was looked 
 
 ## BMW and Mini
 
-BMW does not print P, B, C or U codes in its bulletins, but the six digit numbers of its own fault memory, such as 20A508. Newer cars report exactly these numbers over UDS, so they have a table of their own: [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv), 1,144 numbers from 542 bulletins at NHTSA, 170 confirmed and 974 from one source. Every number was found in the bulletin it names and read against its wording. 745 of them came in on 2026-12-22.
+BMW does not print P, B, C or U codes in its bulletins, but the six digit numbers of its own fault memory, such as 20A508. Newer cars report exactly these numbers over UDS, so they have a table of their own: [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv), 1,147 numbers from 543 bulletins at NHTSA, 170 confirmed and 977 from one source. Every number was found in the bulletin it names and read against its wording. 745 of them came in on 2026-12-22, 3 on 2026-12-28.
 
 - They hold for control units that speak UDS, roughly from the F series on. The units of the older E series on the K-line use other numbers, those are not looked up here.
 - A bulletin for BMW and the same one for Mini count as one source. Six numbers are "single" for that reason.
@@ -79,7 +79,7 @@ BMW does not print P, B, C or U codes in its bulletins, but the six digit number
 
 ## Where each row is checked again
 
-Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) and of [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`), or the number of a paper of a recall or an investigation. The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is the one the authority received it in and can differ from the date on the bulletin by one.
+Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) and of [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`), or the number of a paper of a recall or an investigation. The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is mostly the one the authority received it in. For bulletins handed in years later it is the year on the bulletin (10158293 of 2017, received in 2019).
 
 Two things to know when checking:
 
@@ -102,11 +102,11 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Toyota/Lexus | 38 | 95 | 168 | 28 | 33 | 42 | 98 |
 | Honda/Acura | 58 | 68 | 91 | 26 | 17 | 25 | 40 |
 | Nissan/Infiniti | 81 | 132 | 245 | 44 | 17 | 43 | 158 |
-| Hyundai/Kia | 17 | 58 | 242 | 7 | 28 | 77 | 158 |
+| Hyundai/Kia | 17 | 58 | 252 | 7 | 28 | 83 | 162 |
 | Renault/Dacia | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Peugeot/Citroën | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Fiat/Alfa Romeo | 47 | 74 | 103 | 0 | 39 | 48 | 55 |
-| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 665 | 0 | 335 | 407 | 258 |
+| Chrysler/Dodge/Jeep/Ram | 239 | 425 | 668 | 0 | 335 | 411 | 257 |
 | Volvo | 0 | 4 | 84 | 0 | 1 | 0 | 84 |
 | Subaru | 16 | 35 | 87 | 8 | 4 | 11 | 68 |
 | Mitsubishi | 7 | 14 | 522 | 5 | 1 | 18 | 499 |
@@ -115,10 +115,10 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Suzuki | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 1 | 9 |
-| Maserati | 0 | 0 | 56 | 0 | 0 | 2 | 54 |
-| **Total** | **722** | **2412** | **6757** | **249** | **618** | **993** | **5515** |
+| Maserati | 0 | 0 | 60 | 0 | 0 | 2 | 58 |
+| **Total** | **722** | **2412** | **6774** | **249** | **618** | **1003** | **5522** |
 
-Maserati is new since 2026-12-23: 56 codes from 31 bulletins about the Ghibli, Levante, Quattroporte, Grecale, GranTurismo and MC20. The codes of Chrysler, Dodge, Jeep and Ram do not count for it as a whole, because some differ: C10D0 is the control unit of the parking brake at Maserati and the switched off parking brake at Chrysler. P2A18 and P2A19 have a general meaning that the bulletins contradict; there the Maserati text comes first. B0100, B0114 and B0115 are airbag faults, where the general table only says that they may be. The three airbag codes and the two of the limited slip differential were read for the MC20 only.
+Maserati is new since 2026-12-23: 60 codes from 34 bulletins about the Ghibli, Levante, Quattroporte, Grecale, GranTurismo and MC20. The codes of Chrysler, Dodge, Jeep and Ram do not count for it as a whole, because some differ: C10D0 is the control unit of the parking brake at Maserati and the switched off parking brake at Chrysler. P2A18 and P2A19 have a general meaning that the bulletins contradict; there the Maserati text comes first. B0100, B0114 and B0115 are airbag faults, where the general table only says that they may be. The three airbag codes and the two of the limited slip differential were read for the MC20 only.
 
 ### Marked as unconfirmed
 
@@ -149,6 +149,19 @@ Some cars carry the badge of one maker and come from another: the Subaru Trezia,
 **Codes read for some cars only.** Where the sources of a family name only a few model lines, the app adds them behind the text: "documented for: Verona 2005". The list is [scopes.csv](../tools/dtc/scopes.csv), so far for Suzuki and Mitsubishi. Models and years come from the entries of the cited bulletins in NHTSA's data set, so they carry their US names: the Mirage is the Space Star in Europe, the Outlander Sport the ASX. On another car of the brand the code may well mean the same; nobody has read it there.
 
 Read again on the way: Jaguar/Land Rover B14AD is the touch screen, as its bulletin (10142161) says, and Hyundai C1604 is filed under the chassis, not under the steering. None of this was tested on a car.
+
+### Check of the existing codes and new bulletins, 2026-12-28
+
+A random sample of 200 manufacturer codes was read next to the passage of its source. No meaning was wrong. After that a program compared all 6,508 rows of the brand table with their sources, and every row whose words did not clearly match was looked at by eye. The full text of 225 bulletins was fetched for this, because only the summary had been at hand; 10 old ones are no longer to be found, there the summary gives the meaning. The 1,144 numbers of BMW went the same way, and the 7,985 generic codes were compared with OBDex. No meaning was wrong there either.
+
+- 20 texts were too general, so that two codes for different parts read the same. They name the part now: the radar sensors at the rear side (GM U1150, U1151, U1366, U1367), the two temperature sensors in the control module of the particulate matter sensor (GM P142C to P142F), the front and rear HVAC display (GM U2209, U220A), the CAN bus of the gateway that is off (GM U1005, U2413 to U2415), the rear switch banks (Chrysler U1122, U1123), the front parking sensors (VAG B15EC) and the device on the optical data bus (VAG U10CA, U10CC, U10CF).
+- Nissan U111B and U111D stay without a side on purpose: the bulletins contradict each other about left and right (10192633, 10091449).
+- What this check cannot see: a mistake in the source itself, and a number that means something else on another model.
+- 236 bulletins of car makers have come to the NHTSA since the round before (up to 2026-12-22). They bring 17 manufacturer codes (Hyundai and Genesis 10, Maserati 4, Chrysler 3) and 3 numbers of BMW. 10 codes are confirmed now, because a second bulletin with its own number gives the same meaning.
+- The table of the Genesis G90 (11041250) was read from the page as a picture. In the text layer of the file the meanings slip by several lines. Left out of it: C1652 and B1688, which stand there with two or three meanings, B16V8 (not a possible code) and the rows that do not say which part is meant.
+- Bulletins that name a code without its meaning are not used: Chrysler P1D8A, P1D8B and P11B0 to P11B2, GM P3013 and P3029.
+
+None of this was tested on a car.
 
 ### New codes of Ford and codes that had no source, 2026-12-23
 

@@ -297,8 +297,10 @@
 1B8004;DME;Coolant temperature of the exhaust air catalyst sensor;;implausible signal;-;low;cooling;;single;10138383,10138414,10169478,10171485
 1B8302;DME;LIN communication with the exhaust air catalyst sensor;;message missing;-;low;network;lost_comm;single;10165271,10165248
 1B9702;DME;Engine off timer against the instrument cluster;;implausible signal;-;low;engine;;single;10147601,10148170
+1C0101;DME;Engine oil pressure control;;pressure too high;-;high;lubrication;oil_pressure;single;11041260
 1C0102;DME;Engine oil pressure control, static;;pressure too low;-;critical;lubrication;oil_pressure;confirmed;10135026,10148345
 1C0301;DME;Engine oil pressure control valve;;stuck fully energized;-;high;lubrication;oil_pressure;confirmed;10148345,10146946,10147219,10147282
+1C2001;DME;Engine oil pump;;pressure too high;-;high;lubrication;oil_pressure;single;11041260
 1C2002;DME;Engine oil pump;;pressure too low;-;critical;lubrication;oil_pressure;confirmed;10146628,10146946,10147282,10148345
 1C4001;;Engine oil level;;measurement required;-;low;lubrication;;single;10159117
 1C4002;DME;Engine oil level;;too low;-;high;lubrication;;single;10135020,10136735
@@ -347,6 +349,7 @@
 21B042;;Lower active air flap control;;blocked at all temperatures;-;medium;cooling;;confirmed;10160279,10179815,11005449
 21B043;;Upper active air flap control;;blocked at all temperatures;-;medium;cooling;;confirmed;10160279,10179815,11005449
 21B209;DME;Belt of the 48 volt starter generator;;torn;-;high;charging;;single;10224197
+21B2C7;DME;Engine oil pressure, plausibility check;;pressure too high;-;high;lubrication;oil_pressure;single;11041260
 21E600;KLE;Charging plug pulled out of the socket by force;;;-;low;hybrid;;single;10147828
 21E6E9;KLE;Charging interrupted;;;-;low;hybrid;;single;10142936
 21F028;SME;High voltage battery current;;above the upper safety limit;-;high;hybrid;hybrid_battery;single;10242700

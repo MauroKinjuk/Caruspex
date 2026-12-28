@@ -152,7 +152,7 @@ VAG;B1538;Steering wheel heater;;;-;low;body;;confirmed;10153137,10159809
 VAG;B1546;Seat belt feeder;;;-;low;body;;single;10145652
 VAG;B1581;High voltage heater control module;;;-;medium;climate;;confirmed;10238197,11005944
 VAG;B159B;Control unit commissioning not completed;;;-;medium;airbag;airbag;confirmed;10236625,10242954
-VAG;B15EC;Parking sensor supply voltage;;;-;low;body;;single;10249230
+VAG;B15EC;Front parking sensor supply voltage;;;-;low;body;;single;10249230
 VAG;B1630;Predictive route data;;;-;low;body;;confirmed;10224843,10232028
 VAG;B168A;High voltage heater;;;-;medium;climate;;single;11005944
 VAG;B16A1;Refrigerant shut-off valve;;;-;low;climate;;single;10241851,11018072
@@ -513,9 +513,9 @@ VAG;U10B5;Microphone control module;;Lost communication;:;low;network;lost_comm;
 VAG;U10B8;Local data bus;;;-;low;network;;single;11007239
 VAG;U10BA;Local data bus;;no signal;-;low;network;;confirmed;10144605,11005982
 VAG;U10C0;Instrument cluster display;;Lost communication;:;low;network;lost_comm;single;10197903
-VAG;U10CA;Optical data bus (MOST);;intermittent;-;low;network;;single;10168781,10169688
-VAG;U10CC;Optical data bus (MOST);;intermittent;-;low;network;;single;10123613
-VAG;U10CF;Optical data bus (MOST);;intermittent;-;low;network;;single;10163431,10173866
+VAG;U10CA;Optical data bus (MOST) for the infotainment control unit;;intermittent;-;low;network;;single;10168781,10169688
+VAG;U10CC;Optical data bus (MOST) for the digital sound system;;intermittent;-;low;network;;single;10123613
+VAG;U10CF;Optical data bus (MOST) for the instrument cluster display;;intermittent;-;low;network;;single;10163431,10173866
 VAG;U10DA;Control unit configuration;;fault;-;medium;network;;single;10242955,10249160
 VAG;U10DB;Local data bus %1;3;electrical fault;-;medium;network;;single;10253931
 VAG;U10DC;Local data bus %1;4;electrical fault;-;medium;network;;single;10253931
@@ -1343,6 +1343,12 @@ HYUNDAI;B1481;Driver airbag stage %1 circuit;2;resistance too high;-;high;airbag
 HYUNDAI;B1621;Control unit electronics;;;-;low;body;;single;10209456
 HYUNDAI;B1684;Control unit configuration;;fault;-;high;airbag;airbag;single;10162040,10238218
 HYUNDAI;B1695;A/C compressor control module;;Lost communication;:;low;climate;;confirmed;10089384,10089050
+HYUNDAI;B16C6;Active air flap module;;communication fault;-;low;network;lost_comm;single;11041250
+HYUNDAI;B16D6;Airbag control unit;;internal fault;-;high;airbag;airbag;single;11041254
+HYUNDAI;B1600;Crash signal active, airbag deployment command received;;;-;high;airbag;airbag;single;11041250
+HYUNDAI;B1A30;HVAC air mix door;;fault;-;low;climate;;single;11041250
+HYUNDAI;B1A6A;Air distribution flap motor;;fault;-;low;climate;;single;11041250
+HYUNDAI;B1A74;Recirculation flap motor;;fault;-;low;climate;;single;11041250
 HYUNDAI;B1762;Control unit configuration;;fault;-;high;airbag;airbag;single;10162040,10238218
 HYUNDAI;B1763;Occupant classification system;;internal fault;-;high;airbag;airbag;single;11032525,11032526
 HYUNDAI;B1764;Occupant classification system sensor mat;;;-;high;airbag;airbag;single;11032525,11032526
@@ -1379,17 +1385,21 @@ HYUNDAI;C1611;Power steering CAN communication with the engine control unit;;fau
 HYUNDAI;C1613;Engine control module;;communication fault;-;low;chassis;;single;10206359,10208865
 HYUNDAI;C1620;Front radar sensor calibration;;;-;medium;chassis;;confirmed;10252366,10126935
 HYUNDAI;C1626;Implausible control by the stability control;;;-;medium;brakes;;single;10227830
-HYUNDAI;C1642;Brake system control module;;communication fault;-;medium;network;lost_comm;single;11017242
+HYUNDAI;C1642;Brake system control module;;communication fault;-;medium;network;lost_comm;confirmed;11041250,11017242
 HYUNDAI;C164C;Right blind spot sensor;;Lost communication;:;low;chassis;;single;10201470,10217298
 HYUNDAI;C164D;Left blind spot sensor;;Lost communication;:;low;chassis;;single;10201470,10217298
+HYUNDAI;C1660;Powertrain CAN bus off;;;-;medium;network;lost_comm;single;11041250
 HYUNDAI;C166A;Lane keeping assist camera;;communication fault;-;medium;network;lost_comm;single;10176070
-HYUNDAI;C1693;Brake system control module;;communication fault;-;low;chassis;;single;10206359,10208865
+HYUNDAI;C1668;Vehicle speed signal;;timeout;-;medium;network;lost_comm;single;11041250
+HYUNDAI;C1693;Brake system control module;;communication fault;-;low;chassis;;confirmed;11041250,10206359,10208865
 HYUNDAI;C1741;Stability control not available;;;-;high;brakes;;single;10206359,10208865
 HYUNDAI;C1743;Control unit software missing or faulty;;;-;medium;brakes;;single;10161684
 HYUNDAI;C1805;Lane keeping assist camera;;communication fault;-;medium;network;lost_comm;confirmed;10200074,10222083
 HYUNDAI;C1812;Gateway %1;A;communication fault;-;low;chassis;;confirmed;10200074,10222083,10225460
 HYUNDAI;C1818;Blind spot monitor master sensor;;communication fault;-;medium;network;lost_comm;confirmed;10200074,10222083
-HYUNDAI;C1835;Brake system control module;;communication fault;-;low;chassis;;single;10206359,10208865
+HYUNDAI;C1835;Brake system control module;;communication fault;-;low;chassis;;confirmed;11041250,10206359,10208865
+HYUNDAI;C1881;Corner radar sensors;;communication fault;-;medium;network;lost_comm;single;11041250
+HYUNDAI;C2088;Front camera;;communication fault;-;medium;network;lost_comm;single;11041250
 HYUNDAI;C2402;Electric power steering motor;;;-;medium;steering;;single;10227321
 HYUNDAI;C2416;Left park brake actuator;;circuit;-;medium;brakes;;confirmed;10191793,10235346
 HYUNDAI;C2417;Right park brake actuator;;circuit;-;medium;brakes;;confirmed;10191793,10235346
@@ -1501,13 +1511,13 @@ HYUNDAI;C1315;Right rear tyre pressure sensor radio channel;;fault;-;medium;chas
 HYUNDAI;C1335;Tire pressure sensor rear right;;;-;medium;chassis;;single;10116101
 HYUNDAI;C1374;Front left centre parking sensor;;;-;low;body;;single;11037493,11037494
 HYUNDAI;C1603;Power steering motor overheat protection;;;-;medium;steering;;single;10168850
-HYUNDAI;C1612;Transmission control signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1612;Transmission control signal to the power steering;;fault;-;medium;steering;;confirmed;11041250,10168850
 HYUNDAI;C1616;Power steering CAN bus off;;;-;medium;steering;;single;10168850
 HYUNDAI;C1622;Vehicle speed signal to the power steering;;fault;-;medium;steering;;single;10168850
 HYUNDAI;C1623;CAN communication of the power steering with the steering angle sensor;;timeout;-;medium;steering;;single;10168850
 HYUNDAI;C1628;Instrument cluster signal to the power steering;;fault;-;medium;steering;;single;10168850
-HYUNDAI;C1646;Transmission control signal to the power steering;;fault;-;medium;steering;;single;10168850
-HYUNDAI;C1656;Instrument cluster signal to the power steering;;fault;-;medium;steering;;single;10168850
+HYUNDAI;C1646;Transmission control signal to the power steering;;fault;-;medium;steering;;confirmed;11041250,10168850
+HYUNDAI;C1656;Instrument cluster signal to the power steering;;fault;-;medium;steering;;confirmed;11041250,10168850
 HYUNDAI;C1662;Tyre pressure sensor auto-learning;;fault;-;medium;chassis;;single;10186817,10230909
 HYUNDAI;C1687;CAN communication of the power steering with the stability management (VSM);;timeout;-;medium;steering;;single;10168850
 HYUNDAI;C1688;Stability management (VSM) signal to the power steering;;fault;-;medium;steering;;single;10168850
@@ -1792,8 +1802,9 @@ CHRYSLER;B1945;Power tailgate pinch sensor left;;;-;low;body;;single;11031222
 CHRYSLER;B1963;Power tailgate;;performance;-;low;body;;single;11030264
 CHRYSLER;B197B;Door latch ratchet switch;;;-;low;body;;confirmed;11017363,11031222,11040162,11040167
 CHRYSLER;B197C;Door latch pawl switch;;;-;low;body;;confirmed;11017363,11031222,11040162,11040167
-CHRYSLER;B197D;Gear position switch %1;1;;-;low;body;;single;11031222
+CHRYSLER;B197D;Gear position switch %1;1;;-;low;body;;confirmed;11041138,11031222
 CHRYSLER;B197E;Gear position switch %1;2;;-;low;body;;single;11031222
+CHRYSLER;B197F;Power tailgate latch control %1;1;;-;low;body;;single;11041138
 CHRYSLER;B1A08;Remote key %1;1;performance;-;low;body;;single;11027848,11027849,11028217,11032309
 CHRYSLER;B1A09;Remote key %1;2;performance;-;low;body;;single;11027848,11027849,11028217,11032309
 CHRYSLER;B1A0A;Remote key %1;3;performance;-;low;body;;confirmed;11012034,11025627,11020777
@@ -1844,7 +1855,7 @@ CHRYSLER;B1EB2;Right front seat heater sensor;;;-;low;body;;single;10181570
 CHRYSLER;B1F04;Mirror folding control;;;-;low;body;;single;10168463
 CHRYSLER;B1F28;Third row seat left recline motor %1;1;;-;low;body;;confirmed;10198373,10244440,10244445
 CHRYSLER;B1F29;Third row seat left recline motor %1;2;;-;low;body;;single;10198373
-CHRYSLER;B1F2A;Third row seat right recline motor %1;1;;-;low;body;;single;10198373
+CHRYSLER;B1F2A;Third row seat right recline motor %1;1;;-;low;body;;confirmed;11041091,10198373
 CHRYSLER;B1F2B;Third row seat right recline motor %1;2;;-;low;body;;single;10198373
 CHRYSLER;B210A;System voltage;;too low;-;low;body;;single;11002748
 CHRYSLER;B210B;System voltage;;too high;-;low;body;;single;10187036,10215857,10187054,10215875
@@ -1924,7 +1935,7 @@ CHRYSLER;C10FB;Right front wheel hub disconnect;;performance;-;medium;transmissi
 CHRYSLER;C1205;Brake pedal switch;;;-;medium;brakes;;single;10231743
 CHRYSLER;C120E;Brake booster vacuum sensor;;;-;medium;brakes;;confirmed;11033862,11036746,11038307,11033863
 CHRYSLER;C1214;Configuration message missing;;;-;medium;network;lost_comm;confirmed;10148664,10168452,10176567
-CHRYSLER;C1215;Brake pedal switch;;;-;medium;brakes;;single;11022165,11024302,11024590
+CHRYSLER;C1215;Brake pedal switch;;;-;medium;brakes;;confirmed;11041297,11022165,11024302,11024590
 CHRYSLER;C1219;Steering wheel angle sensor;;intermittent or erratic;-;medium;steering;;confirmed;10140047,10019541,10217579
 CHRYSLER;C121A;Steering wheel angle sensor;;not learned;-;medium;steering;;confirmed;11001591,11033943,11035978
 CHRYSLER;C121C;Torque request from the ABS/ESC unit refused;;;-;medium;brakes;;confirmed;10080001,10141280,10212348,10224733
@@ -2015,7 +2026,7 @@ CHRYSLER;C2200;ABS control unit internal fault;;;-;high;brakes;abs_unit;confirme
 CHRYSLER;C2201;Driveline control module;;;-;medium;chassis;;confirmed;10204324,11006202
 CHRYSLER;C2202;Stored VIN missing or does not match;;;-;low;body;;confirmed;10248847,11014486,11014487,11014503
 CHRYSLER;C2203;Stored VIN missing or does not match;;;-;medium;chassis;;confirmed;11006628,11026793,11027724,11031668
-CHRYSLER;C2205;Steering wheel angle sensor;;internal fault;-;medium;steering;;single;10140047,10217579
+CHRYSLER;C2205;Steering wheel angle sensor;;internal fault;-;medium;steering;;confirmed;11041090,10140047,10217579
 CHRYSLER;C2206;Vehicle configuration mismatch;;;-;low;chassis;;confirmed;10236934,11024053,11026544,11027625
 CHRYSLER;C220C;Control unit software missing or faulty;;;-;low;network;ecu_internal;confirmed;10168390,10204407,10173268
 CHRYSLER;C2210;Power steering control unit overheated;;;-;high;steering;;confirmed;10128936,10216306,11031692,11033903
@@ -2082,6 +2093,8 @@ CHRYSLER;P1289;NOx sensor bank %1 sensor %2 zero offset;1|2;too low;-;medium;die
 CHRYSLER;P1296;EGR slow response - increasing flow;;;-;medium;egr;egr;confirmed;10118801,10139789,10139912,10141269
 CHRYSLER;P1297;EGR slow response - decreasing flow;;;-;medium;egr;egr;confirmed;10118801,10139789,10139912,10144840
 CHRYSLER;P1300;Crankshaft position sensor learning;;not learned;-;medium;engine;;single;10184432,10184732
+CHRYSLER;P130B;Hybrid/EV battery system contactors;;stuck closed;-;critical;hybrid;hybrid_battery;single;11041077
+CHRYSLER;P130C;Hybrid/EV battery system contactors;;stuck open;-;high;hybrid;hybrid_battery;single;11041077
 CHRYSLER;P1336;Misfire in several cylinders;;;-;medium;engine;;confirmed;11023069,11030127
 CHRYSLER;P1337;Cylinder %1 misfire detected;1;;-;medium;engine;;confirmed;11023069,11030127
 CHRYSLER;P1338;Cylinder %1 misfire detected;2;;-;medium;engine;;confirmed;11023069,11030127
@@ -2230,8 +2243,8 @@ CHRYSLER;U110E;Ambient temperature message missing;;;-;low;network;lost_comm;con
 CHRYSLER;U1110;Vehicle speed message missing;;;-;medium;network;lost_comm;confirmed;10222991,11018599,11023606,11028759
 CHRYSLER;U1111;Odometer message missing;;;-;medium;network;lost_comm;single;10169261,10220113
 CHRYSLER;U1120;Wheel distance message missing;;;-;medium;network;lost_comm;confirmed;10222991,11023606
-CHRYSLER;U1122;Switch bank module;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10230346,10225264
-CHRYSLER;U1123;Switch bank module;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10230346,10225264
+CHRYSLER;U1122;Switch bank module rear left;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10230346,10225264
+CHRYSLER;U1123;Switch bank module rear right;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10230346,10225264
 CHRYSLER;U1124;LIN control unit %1;4;Lost communication;:;low;network;lost_comm;single;10243193
 CHRYSLER;U1125;Ride height switch module;;Lost communication;:;medium;network;lost_comm;confirmed;10223810,10225263,10225264
 CHRYSLER;U112D;Steering wheel switches;;Lost communication;:;low;network;lost_comm;confirmed;10223810,10225263,10225264,10227756
@@ -3933,10 +3946,10 @@ GM;P1428;EGR temperature sensor %1;1;circuit range/performance;-;medium;egr;egr;
 GM;P1429;EGR temperature sensor %1;2;circuit range/performance;-;medium;egr;egr;confirmed;GM-16OBDG02,GM-19OBDG02,10190514
 GM;P142A;EGR temperature sensor %1;2;circuit range/performance;-;medium;egr;egr;single;GM-25OBDG04
 GM;P142B;Particulate matter sensor control module temperature;;too high;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
-GM;P142C;Particulate matter sensor control module temperature;;circuit low;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
-GM;P142D;Particulate matter sensor control module temperature;;circuit high;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
-GM;P142E;Particulate matter sensor control module temperature;;circuit low;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
-GM;P142F;Particulate matter sensor control module temperature;;circuit high;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
+GM;P142C;Particulate matter sensor control module temperature sensor %1;A;circuit low;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
+GM;P142D;Particulate matter sensor control module temperature sensor %1;A;circuit high;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
+GM;P142E;Particulate matter sensor control module temperature sensor %1;B;circuit low;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
+GM;P142F;Particulate matter sensor control module temperature sensor %1;B;circuit high;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
 GM;P1434;Fuel level sensor %1;A;range/performance;-;low;fuel;fuel_level;single;GM-L5D23HDOBDL5D
 GM;P1435;Particulate matter sensor control module temperature;;implausible signal;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
 GM;P1436;Particulate matter sensor message;;message counter incorrect;-;medium;exhaust;dpf_sensor;single;GM-18OBDG04
@@ -5519,7 +5532,7 @@ GM;U06B4;Particulate filter pressure sensor temperature signal;;Lost communicati
 GM;U06B6;Downstream exhaust pressure sensor temperature signal;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04A,GM-24OBDG06C
 GM;U1002;Control module communication bus %1 off;1;;-;high;network;can_bus;single;GM-25OBDG04
 GM;U1004;Control module communication bus %1 off;3;;-;high;network;can_bus;single;GM-25OBDG04
-GM;U1005;Gateway CAN bus off;;;-;high;network;can_bus;single;GM-20OBDG03E
+GM;U1005;Gateway CAN bus %1 off;4;;-;high;network;can_bus;single;GM-20OBDG03E
 GM;U1006;Control module communication bus %1 off;5;;-;high;network;can_bus;single;GM-25OBDG04
 GM;U1009;Reductant control module CAN bus off;;;-;medium;network;can_bus;single;GM-24OBDG04B
 GM;U100B;Control module wake-up circuit;;circuit low;-;medium;network;can_bus;single;GM-20OBDG03E
@@ -5541,8 +5554,8 @@ GM;U1126;Left rear short range radar sensor;;Lost communication;:;medium;network
 GM;U1127;Right rear short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
 GM;U112A;Cooling fan %1;3;Lost communication;:;high;network;lost_comm;single;GM-23OBDG07
 GM;U112B;Cooling fan %1;4;Lost communication;:;high;network;lost_comm;single;GM-23OBDG07
-GM;U1150;Left rear short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
-GM;U1151;Right rear short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
+GM;U1150;Left rear side short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
+GM;U1151;Right rear side short range radar sensor;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
 GM;U1153;HVAC control panel;;Lost communication;:;medium;network;lost_comm;single;GM-2006FILE11PCM
 GM;U1191;Transmission range position sensor %1;1;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03A
 GM;U1194;Transmission range position sensor %1;2;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03A
@@ -5570,8 +5583,8 @@ GM;U1349;LIN bus %1;5;fault;-;medium;network;can_bus;single;GM-20OBDG07
 GM;U135A;Park lock/pawl actuator;;Lost communication;:;medium;network;lost_comm;confirmed;GM-18OBDG04,10217118
 GM;U135C;Stop/start capacitor control module;;Lost communication;:;medium;network;lost_comm;single;GM-16OBDG03
 GM;U135E;Transmission control module;;Lost communication;:;medium;network;lost_comm;single;GM-23OBDG03A
-GM;U1366;Left rear short range radar sensor;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
-GM;U1367;Right rear short range radar sensor;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
+GM;U1366;Left rear side short range radar sensor;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
+GM;U1367;Right rear side short range radar sensor;;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
 GM;U1368;Serial data gateway module %1;A;Invalid data received;:;medium;network;invalid_data;single;GM-24OBDG04B
 GM;U1369;Body control module;;Invalid data received;:;medium;network;invalid_data;single;GM-25OBDG04
 GM;U136C;Throttle position sensor %1 bank %2;1|1;Invalid data received;:;medium;network;invalid_data;single;GM-20OBDG07,GM-23OBDG07
@@ -5768,8 +5781,8 @@ GM;U2201;Serial data gateway module %1;A;Lost communication;:;medium;network;los
 GM;U2203;Body control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
 GM;U2204;Reductant control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
 GM;U2205;Power steering control module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
-GM;U2209;HVAC control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
-GM;U220A;HVAC control panel;;Lost communication;:;low;network;lost_comm;single;GM-23OBDG03B
+GM;U2209;Front HVAC display;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
+GM;U220A;Rear HVAC display;;Lost communication;:;low;network;lost_comm;single;GM-23OBDG03B
 GM;U220C;Restraints control module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
 GM;U220D;Shifter interface module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG03C
 GM;U220E;Transfer case control module;;Lost communication;:;medium;network;lost_comm;single;GM-24OBDG04B
@@ -5785,9 +5798,9 @@ GM;U2405;Engine control module;;Lost communication;:;medium;network;lost_comm;si
 GM;U240D;Control module communication bus %1 off;EXP;;-;high;network;can_bus;single;GM-23OBDG04B
 GM;U240E;Control module communication bus %1 off;SEN;;-;high;network;can_bus;single;GM-23OBDG03A
 GM;U2412;Reductant control module CAN bus off;;;-;medium;network;can_bus;single;GM-23OBDG04B
-GM;U2413;Gateway CAN bus off;;;-;high;network;can_bus;single;GM-21OBDG03,GM-25OBDG03,GM-25OBDG04
-GM;U2414;Gateway CAN bus off;;;-;high;network;can_bus;single;GM-19OBDG02
-GM;U2415;Gateway CAN bus off;;;-;high;network;can_bus;single;GM-19OBDG02
+GM;U2413;Gateway high speed CAN bus off;;;-;high;network;can_bus;single;GM-21OBDG03,GM-25OBDG03,GM-25OBDG04
+GM;U2414;Gateway high speed extension CAN bus off;;;-;high;network;can_bus;single;GM-19OBDG02
+GM;U2415;Gateway chassis expansion CAN bus off;;;-;high;network;can_bus;single;GM-19OBDG02
 GM;U2418;Brake system control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
 GM;U2419;Brake system control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
 GM;U241C;Engine control module;;Lost communication;:;medium;network;lost_comm;single;GM-25OBDG04
@@ -6475,6 +6488,8 @@ MASERATI;C10D0;Electric parking brake control unit;;;-;medium;brakes;;single;102
 MASERATI;C1240;Steering wheel angle sensor;;performance;-;medium;steering;;single;10187433
 MASERATI;C1562;Air suspension compressor;;;-;medium;chassis;;single;10203317,10237989,11007821
 MASERATI;C15A1;Air suspension cannot reach the requested ride height;;;-;medium;chassis;;single;10203317,10237989,11007821
+MASERATI;C15D1;Left front wheel acceleration sensor;;;-;medium;chassis;;single;11041320
+MASERATI;C15D2;Right front wheel acceleration sensor;;;-;medium;chassis;;single;11041320
 MASERATI;C15D9;Air suspension air mass too low;;;-;medium;chassis;;single;10203317,10237989,11007821
 MASERATI;C220C;Active suspension control unit internal signal;;;-;medium;chassis;;single;10217992
 MASERATI;C2212;Control unit still in plant mode;;;-;medium;chassis;;confirmed;10203313,10237989,11007821
@@ -6484,6 +6499,8 @@ MASERATI;P080E;Transmission system pressure relief valve;;performance;-;medium;t
 MASERATI;P0F03;Hybrid/EV battery module %1;4;performance;-;high;hybrid;hybrid_battery;single;11011975
 MASERATI;P1066;Solenoid valve of the variable valve lift (MultiAir);;;-;medium;timing;vvt;single;10247787
 MASERATI;P106A;Solenoid valve of the variable valve lift (MultiAir);;;-;medium;timing;vvt;single;10247787
+MASERATI;P100C;Soft top hydraulics;;over temperature;-;low;body;;single;11041321
+MASERATI;P1B05;High voltage interlock circuit of the drive motor control module %1;A;;-;critical;hybrid;hv_isolation;single;11041327
 MASERATI;P1217;Active exhaust valve;;;-;low;exhaust;;single;10239772,11000469
 MASERATI;P121B;Active exhaust valve;;;-;low;exhaust;;single;10239772
 MASERATI;P13D0;Ion current module fuse bank %1;2;blown;-;high;ignition;;single;10217986,11000475

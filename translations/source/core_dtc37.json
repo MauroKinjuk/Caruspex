@@ -1,0 +1,117 @@
+[
+ {
+  "id": "c-dtc37-1",
+  "de": "Modul der aktiven Luftklappe",
+  "en": "Active air flap module"
+ },
+ {
+  "id": "c-dtc37-2",
+  "de": "Eckradarsensoren",
+  "en": "Corner radar sensors"
+ },
+ {
+  "id": "c-dtc37-3",
+  "de": "Crash-Signal liegt an, Auslösebefehl der Airbags empfangen",
+  "en": "Crash signal active, airbag deployment command received"
+ },
+ {
+  "id": "c-dtc37-4",
+  "de": "Motoröldruckregelung",
+  "en": "Engine oil pressure control"
+ },
+ {
+  "id": "c-dtc37-5",
+  "de": "Motoröldruck, Plausibilitätsprüfung",
+  "en": "Engine oil pressure, plausibility check"
+ },
+ {
+  "id": "c-dtc37-6",
+  "de": "Klimaanzeige vorn",
+  "en": "Front HVAC display"
+ },
+ {
+  "id": "c-dtc37-7",
+  "de": "CAN-Bus %1 am Gateway abgeschaltet",
+  "en": "Gateway CAN bus %1 off"
+ },
+ {
+  "id": "c-dtc37-8",
+  "de": "Fahrwerks-CAN (Erweiterung) am Gateway abgeschaltet",
+  "en": "Gateway chassis expansion CAN bus off"
+ },
+ {
+  "id": "c-dtc37-9",
+  "de": "High-Speed-CAN am Gateway abgeschaltet",
+  "en": "Gateway high speed CAN bus off"
+ },
+ {
+  "id": "c-dtc37-10",
+  "de": "High-Speed-CAN (Erweiterung) am Gateway abgeschaltet",
+  "en": "Gateway high speed extension CAN bus off"
+ },
+ {
+  "id": "c-dtc37-11",
+  "de": "Stromkreis der Hochvolt-Sicherheitslinie am Fahrmotor-Steuergerät %1",
+  "en": "High voltage interlock circuit of the drive motor control module %1"
+ },
+ {
+  "id": "c-dtc37-12",
+  "de": "Nahbereichsradar seitlich hinten links",
+  "en": "Left rear side short range radar sensor"
+ },
+ {
+  "id": "c-dtc37-13",
+  "de": "Optischer Datenbus (MOST) des digitalen Soundsystems",
+  "en": "Optical data bus (MOST) for the digital sound system"
+ },
+ {
+  "id": "c-dtc37-14",
+  "de": "Optischer Datenbus (MOST) des Infotainment-Steuergeräts",
+  "en": "Optical data bus (MOST) for the infotainment control unit"
+ },
+ {
+  "id": "c-dtc37-15",
+  "de": "Optischer Datenbus (MOST) der Anzeige im Kombiinstrument",
+  "en": "Optical data bus (MOST) for the instrument cluster display"
+ },
+ {
+  "id": "c-dtc37-16",
+  "de": "Temperatursensor %1 im Rußsensor-Steuergerät",
+  "en": "Particulate matter sensor control module temperature sensor %1"
+ },
+ {
+  "id": "c-dtc37-17",
+  "de": "Ansteuerung %1 des Schlosses der elektrischen Heckklappe",
+  "en": "Power tailgate latch control %1"
+ },
+ {
+  "id": "c-dtc37-18",
+  "de": "Antriebs-CAN abgeschaltet (Bus-Off)",
+  "en": "Powertrain CAN bus off"
+ },
+ {
+  "id": "c-dtc37-19",
+  "de": "Klimaanzeige hinten",
+  "en": "Rear HVAC display"
+ },
+ {
+  "id": "c-dtc37-20",
+  "de": "Nahbereichsradar seitlich hinten rechts",
+  "en": "Right rear side short range radar sensor"
+ },
+ {
+  "id": "c-dtc37-21",
+  "de": "Hydraulik des Verdecks",
+  "en": "Soft top hydraulics"
+ },
+ {
+  "id": "c-dtc37-22",
+  "de": "Schalterleiste hinten links",
+  "en": "Switch bank module rear left"
+ },
+ {
+  "id": "c-dtc37-23",
+  "de": "Schalterleiste hinten rechts",
+  "en": "Switch bank module rear right"
+ }
+]
