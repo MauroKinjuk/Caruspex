@@ -1985,6 +1985,12 @@ fn a_code_kept_for_years_does_not_name_the_wrong_car() {
             "1HTKJPVK0PH000001",
             "Chevrolet Silverado 4500HD to 6500HD I",
         ),
+        // The heavy duty trucks of 2027 keep T1XX.
+        ("1GC4KNEY0VF000001", "Chevrolet Silverado T1XX"),
+        ("1GT4UNEY0VF000001", "GMC Sierra T1XX"),
+        // The electric Silverado is another truck.
+        ("1GC10ZED0SU000001", "Chevrolet Silverado EV I"),
+        ("1GC403ED0TU000001", "Chevrolet Silverado EV I"),
         ("4S2CK58V0S4000001", "Isuzu Rodeo I"),
         ("4S2CK58W0Y4000001", "Isuzu Rodeo UE"),
         ("1GCCS1440WK000001", "Chevrolet S-10 II"),

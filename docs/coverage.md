@@ -2497,7 +2497,7 @@ Share of generations with data; empty where the question does not apply.
 | Silverado GMT900 | 2007 to 2013 | yes | no | no | yes | yes | yes | partly |
 | Silverado K2XX | 2014 to 2018 | yes | no | no | yes | yes | yes | partly |
 | Silverado T1XX | from 2019 | yes | yes | no | yes | yes | yes | partly |
-| Silverado EV I | from 2024 | no | no |  | no | yes | yes | partly |
+| Silverado EV I | from 2024 | yes | no |  | no | yes | yes | partly |
 | Tahoe GMT400 | 1995 to 1999 | yes | no | no | yes |  | yes | no |
 | Tahoe GMT800 | 2000 to 2006 | yes | partly | no | yes |  | yes | partly |
 | Tahoe GMT900 | 2007 to 2014 | yes | no | no | yes | yes | yes | partly |
