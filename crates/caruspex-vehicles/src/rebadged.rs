@@ -84,7 +84,7 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
             ("Vision (Mexico)", ""),
         ],
     ),
-    // Suzuki, Dodge, Mitsubishi, Renault, Peugeot
+    // Suzuki, Dodge, Mitsubishi, Renault, Peugeot, Citroën
     (
         "Fiat",
         &[
@@ -93,6 +93,7 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
             ("Sedici", ""),
             ("Talento", ""),
             ("Titano", ""),
+            ("Topolino", ""),
         ],
     ),
     (
@@ -356,6 +357,7 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
             // Chevrolet, Peugeot and Citroën, BMW
             ("Cavalier", ""),
             ("Proace", ""),
+            ("Proace City", ""),
             ("Supra", "A90"),
         ],
     ),

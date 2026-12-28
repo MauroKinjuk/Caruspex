@@ -50,6 +50,7 @@ describe("the name of a car from its VIN", () => {
     expect((await identifyVin(vin, "SsangYong|Torres|I")).generation?.generation).toBe("J100");
     expect(currentKey("Mazda|121|DW")).toBe("Mazda|121|Fiesta");
     expect(currentKey("Mazda|Demio|DW")).toBe("Mazda|Demio|DW");
+    expect(currentKey("BYD|Seal 6 DM-i|I")).toBe("BYD|Seal 6|I");
   });
 
   it("asks nothing when only one model fits", async () => {

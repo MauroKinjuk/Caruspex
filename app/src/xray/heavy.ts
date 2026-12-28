@@ -101,7 +101,7 @@ export const HEAVY_ROWS: HeavyRow[] = [
   ...rows("ACMAT", "rigid", 2, ["VLA"]),
   ...rows("AM General", "rigid", 2, ["Humvee"], "conventional"),
   ...rows("Avia", "rigid", 2, ["A15 / A20 / A30", "A21 / A31", "A60 to A80", "D-Reihe"]),
-  ...rows("Chevrolet", "rigid", 2, ["Kodiak"], "conventional"),
+  ...rows("Chevrolet", "rigid", 2, ["Kodiak", "Silverado 4500HD to 6500HD"], "conventional"),
   ...rows("Citroën", "rigid", 2, ["Belphégor"]),
   ...rows("Citroën", "rigid", 2, ["U23", "Typ 45", "Typ 55"], "conventional"),
   ...rows("DAF", "rigid", 2, ["F1600 to F2700", "80", "45/55", "65/75/85", "CF", "LF", "XB", "XD"]),
@@ -168,6 +168,8 @@ export const HEAVY_ROWS: HeavyRow[] = [
   ...rows("Volvo Trucks", "tractor", 2, ["NL", "NH"], "conventional"),
   ...rows("Volvo Trucks", "tractor", 3, ["VN (USA)", "VNL (USA)"], "conventional"),
   ...rows("Western Star", "tractor", 3, ["Constellation", "5700XE", "X-Serie"], "conventional"),
+  ...rows("Yutong", "citybus", 2, ["U12", "U13", "U15", "U18", "IC12E", "IC13E"]),
+  { brand: "Yutong", model: "T12E", kind: "coach" },
   ...rows("Zastava", "rigid", 2, ["620B"]),
 ];
 

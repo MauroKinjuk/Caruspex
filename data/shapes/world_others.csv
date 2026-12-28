@@ -1077,3 +1077,49 @@ Ford,Courier (Brazil),I,,Ford|Fiesta|Mk4,size=4.46/1.70/1.48/2.83 style=pickup c
 Ford,F-100 (Argentina),I,,Ford|F-100|VI,size=5.20/2.02/1.80/3.10 wheel=0.755 grille.height=0.2 headlight.height=0.17 headlight.round=10,Built for decades in Pacheco; drawn as the seventies and eighties cab with square lamps
 Ford,Fairlane (Australia),I,,Ford|Falcon|EF,size=5.10/1.86/1.46/2.92 rearWindow=30 deck=0.62 lastPillar=0.36 tail=0.7 noseRound=5 headlight.wrap=0.08 headlight.round=8 headlight.rise=0 taillight.width=0.56 taillight.round=8 grille.width=0.3 grille.height=0.12 grille.drop=0.03 grille.round=8,Stretched Falcon with a formal grille and roof; drawn as the long nineties model
 Ford,Falcon (Argentina),I,,Ford|Falcon (USA)|I,size=4.65/1.79/1.40/2.78 rideHeight=0.18 noseRound=6 headlight.width=0.2 headlight.round=9 taillight.width=0.18 taillight.height=0.13 taillight.round=9 grille.width=0.46 grille.height=0.14 grille.round=9,The first American Falcon kept alive until 1991 with square lamps and a flat grille
+Dacia,1100,I,,Simca|1000|I,size=3.99/1.49/1.41/2.27,The Renault 8 built in Romania: engine behind the rear axle.
+Dacia,1310,I,,Dacia|1300|I,size=4.35/1.64/1.36/2.44 headlight.width=0.32 headlight.wrap=-0.05 headlight.drop=0.07 headlight.height=0.16 headlight.round=2 headlight.rise=0,The 1300 with twin lamps and plastic bumpers.
+Dacia,1310,I,estate,Dacia|1300|I,style=estate rearWindow=70 lastPillar=0.13 roofDrop=0.01 headlight.width=0.32 headlight.wrap=-0.05 headlight.drop=0.07 headlight.height=0.16 headlight.round=2 headlight.rise=0,The Break.
+Dacia,1320,I,,Dacia|1300|I,style=hatchback size=4.40/1.64/1.44/2.44 rearWindow=42,The 1310 with a sloping tailgate.
+Dacia,1325,I,,Dacia|1300|I,style=hatchback size=4.40/1.64/1.43/2.44 rearWindow=40 headlight.width=0.34 headlight.height=0.14,Successor of the 1320 with one wide lamp per side.
+Dacia,500 Lastun,I,,,doors=2 size=2.95/1.41/1.35/1.92 drive=across-fwd wheel=0.5 frontShare=0.46 cowl=0.2 windscreen=40 rearWindow=74 belt=0.58 beltRise=0 nose=0.52 headlight.width=0.2 headlight.wrap=-0.05 headlight.height=0.16 headlight.round=8,"Two-cylinder plastic city car, under three metres."
+Dacia,Nova,I,,,style=fastback size=4.03/1.64/1.43/2.48 drive=across-fwd wheel=0.56 frontShare=0.52 cowl=0.46 windscreen=32 rearWindow=34 belt=0.59 lastPillar=0.26 tail=0.68 headlight.width=0.36 headlight.wrap=0.08 headlight.height=0.13 headlight.round=7,Plain liftback in the shape of the eighties.
+Dacia,SupeRNova,I,,Dacia|Nova|I,size=4.03/1.64/1.39/2.48,The Nova with Renault engine and gearbox.
+Dacia,Solenza,I,,Dacia|Nova|I,size=4.08/1.66/1.38/2.48 headlight.width=0.42 headlight.wrap=0.14 headlight.height=0.17 headlight.round=4,The Nova once more with big round-edged lamps.
+Dacia,Pick-Up,I,,Dacia|1300|I,style=pickup doors=2 size=4.60/1.64/1.60/2.67,The 1300 front with a load bed.
+Lada,2101,Klassik,,Lada|2105|Klassik,size=4.07/1.61/1.38/2.42 headlight.width=0.19 headlight.wrap=-0.1 headlight.drop=0.07 headlight.height=0.18 headlight.round=2 headlight.rise=0,"The first Lada, after the Fiat 124: one round lamp per side, thin chrome, the box of the later 2105."
+Lada,2102,Klassik,,Lada|2105|Klassik|estate,size=4.06/1.61/1.40/2.42 headlight.width=0.19 headlight.wrap=-0.1 headlight.drop=0.07 headlight.height=0.18 headlight.round=2 headlight.rise=0,Estate of the 2101 with the same single round lamps.
+Lada,2103,Klassik,,Lada|2105|Klassik,size=4.12/1.61/1.44/2.42 headlight.width=0.32 headlight.wrap=-0.05 headlight.drop=0.07 headlight.height=0.16 headlight.round=2 headlight.rise=0,Twin round lamps in a chrome grille.
+Lada,2106,Klassik,,Lada|2105|Klassik,size=4.17/1.61/1.44/2.42 headlight.width=0.32 headlight.wrap=-0.05 headlight.drop=0.07 headlight.height=0.16 headlight.round=2 headlight.rise=0,The 2103 with black lamp surrounds and wide tail lamps.
+Lada,2104,Klassik,,Lada|2105|Klassik|estate,size=4.12/1.62/1.44/2.42,The estate of the 2105.
+Lada,2107,Klassik,,Lada|2105|Klassik,size=4.15/1.61/1.44/2.42 grille.width=0.3 grille.height=0.2 grille.drop=0.03 grille.round=9,The 2105 with a tall upright chrome grille.
+Lada,Samara,II,,Lada|Samara|I,size=4.12/1.65/1.40/2.46 headlight.width=0.36 headlight.wrap=0.1 headlight.height=0.13 headlight.round=5,"Samara with a rounder nose, narrow lamps and painted bumpers."
+Lada,Samara,II,sedan,Lada|Samara|I|sedan,headlight.width=0.36 headlight.wrap=0.1 headlight.height=0.13 headlight.round=5,"The 2115, the first of the renewed cars."
+Lada,Niva Travel,2123,,Lada|Niva|2121,doors=4 size=4.05/1.80/1.68/2.45 wheel=0.7 rearWindow=78 spare=yes headlight.width=0.3 headlight.wrap=0.08 headlight.drop=0.04 headlight.height=0.16 headlight.round=5,"Five doors on the running gear of the old Niva, spare wheel on the tailgate; a Chevrolet until 2020."
+Lada,Kalina,II,,Lada|Kalina|I,size=3.89/1.70/1.50/2.48 headlight.height=0.16 grille.width=0.36,Kalina with the front of the Granta.
+Lada,Kalina,II,estate,Lada|Kalina|I|estate,,"The estate, also as Cross."
+Lada,Granta,FL,,Lada|Granta|I,size=4.27/1.70/1.50/2.48 headlight.width=0.42 headlight.wrap=0.14 headlight.height=0.12,Granta with the X face of the Vesta.
+Lada,Granta,FL,estate,Lada|Kalina|I|estate,,The former Kalina estate under the Granta name.
+Lada,XRAY,I,,Dacia|Sandero|II,size=4.17/1.76/1.57/2.59 rideHeight=0.195 wheel=0.65 beltRise=0.05 headlight.width=0.42 headlight.wrap=0.14,"Sandero underneath, X-shaped creases in nose and flanks."
+Lada,Largus,II,,Lada|Largus|I,size=4.47/1.75/1.67/2.91,"Same body, built with Russian engines after Renault had left."
+Lada,Iskra,I,,Dacia|Logan|III,size=4.33/1.78/1.52/2.65,Saloon on the platform of the third Logan.
+Lada,Azimut,I,,Renault|Austral|I,size=4.42/1.84/1.61/2.68 headlight.width=0.36 headlight.height=0.08 grille.height=0.18,Crossover on parts of the Vesta with thin lamps above a wide grille.
+Lada,2120 Nadezhda,I,,,size=4.29/1.77/1.69/2.70 drive=long-awd wheel=0.68 rideHeight=0.2 frontShare=0.48 cowl=0.42 rearWindow=72 belt=0.57,Van on the running gear of the long Niva.
+Lada,1111 Oka,I,,,doors=2 size=3.20/1.42/1.40/2.18 drive=across-fwd wheel=0.52 frontShare=0.5 cowl=0.3 windscreen=38 rearWindow=72 belt=0.58 beltRise=0 nose=0.54 roofCrown=0.01 headlight.width=0.22 headlight.wrap=0 headlight.height=0.15 headlight.round=9,Tiny upright box with square lamps and a sheer tailgate.
+Renault,Twizy,I,,,doors=2 size=2.34/1.23/1.45/1.69 motor=rwd wheel=0.55 frontShare=0.48 cowl=0 windscreen=46 rearWindow=60 belt=0.5 rideHeight=0.12 roofCrown=0.03 headlight.width=0.16 headlight.wrap=-0.1 headlight.height=0.14 headlight.round=2,"Two seats in line, free-standing wheels and open sides."
+Renault,Latitude,I,,Renault|Fluence|I,size=4.90/1.83/1.48/2.76 wheel=0.68,"Large saloon from Busan, sold in Korea as the Samsung SM5."
+Renault,Duster,III,,Dacia|Duster|III,size=4.34/1.83/1.66/2.66 grille.height=0.14,"The third Duster with a Renault grille, for Turkey, India and Africa."
+Renault,Kardian,I,,Dacia|Sandero|III,size=4.12/1.77/1.54/2.60 rideHeight=0.2 headlight.width=0.36 headlight.height=0.07 grille.height=0.16,Raised hatchback for South America with split lamps.
+Renault,Boreal,I,,Dacia|Bigster|I,size=4.55/1.84/1.65/2.70 grille.height=0.18 headlight.width=0.36,The Bigster under another skin.
+Renault,Oroch,I,,Dacia|Duster|I,style=pickup size=4.70/1.82/1.69/2.83,Duster with four doors and a short bed.
+Renault,Niagara,I,,Dacia|Bigster|I,style=pickup size=4.93/1.83/1.72/2.96 grille.height=0.18,Pickup on the platform of the Boreal.
+Renault,Triber,I,,Nissan|Gravite|T15,size=3.99/1.74/1.64/2.64 grille.height=0.13,Seven seats in under four metres; Nissan sells it as the Gravite.
+Renault,Kiger,I,,Nissan|Magnite|DD0,size=3.99/1.75/1.60/2.50 headlight.width=0.3 headlight.height=0.06,Sister of the Nissan Magnite with split lamps and a sloping roof.
+Renault,Filante,I,,Renault|Rafale|I,size=4.92/1.89/1.64/2.82,Large coupe-like crossover from Busan on a Geely platform.
+Yutong,U12,I,,,size=12.17/2.55/3.60/6.00 motor=rwd wheel=0.97,Electric low-floor city bus.
+Yutong,U13,I,,,size=12.97/2.55/3.39/6.80 motor=rwd wheel=0.97,"Electric city bus of 13 metres, the L a little longer."
+Yutong,U15,I,,,motor=rwd wheel=0.97,Electric city bus of 15 metres with three axles.
+Yutong,U18,I,,,motor=rwd wheel=0.97,Electric articulated city bus.
+Yutong,IC12E,I,,,size=12.66/2.55/3.50/6.38 motor=rwd wheel=0.97,Electric bus for longer lines.
+Yutong,IC13E,I,,,size=13.18/2.55/3.50/6.86 motor=rwd wheel=0.97,The longer IC12E.
+Yutong,T12E,I,,,size=12.25/2.55/3.71/6.09 motor=rwd wheel=0.97,Electric coach.

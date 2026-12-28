@@ -737,6 +737,13 @@ Tucker,48,I,1947,1948,sedan,P,,none,,Torpedo,,,,,"Wikidata Q1364665; Wikipedia d
 Twike,Twike III,I,1995,0,micro,E,,other>obd2?@2001,,Twike 3,Reines Elektroauto: Das Gesetz verlangt keine genormten Werte. Eine genormte Buchse ist nicht belegt.,Battery electric: the law requires no standard values. A standard socket is not documented.,,,"Wikipedia de 'Twike' (CC BY-SA, nur Fakt); RDW Erstzulassung 200901-201407 n=5"
 Unilli,AX-50,I,2002,2015,micro,P,,obd2?,,AX50,Leichtfahrzeug: Eine OBD-Pflicht galt beim Bau nicht oder nur teilweise. Eine genormte Buchse ist nicht belegt.,Light vehicle: an OBD duty did not apply or only in part when it was built. A standard socket is not documented.,,,RDW UNILLI AX-50 Klasse L6e Erstzulassung 2002-2015 n=134
 VPG,MV-1,I,2011,2016,mpv,PG,,obd2,,Mobility Ventures MV-1,,,,,"Wikipedia en 'Vehicle Production Group' (CC BY-SA, nur Fakt); NHTSA vPIC Modell MV-1; NHTSA vPIC WMI 523"
+Yutong,U12,I,2025,0,truck,E,,other,,Yutong U12,Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.,Light truck or bus: socket and protocol are not documented.,,,RDW YUTONG U12 from 2025 n=342 (CC0)
+Yutong,U13,I,2026,0,truck,E,,other,,Yutong U13,Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.,Light truck or bus: socket and protocol are not documented.,,,RDW YUTONG U13 from 2026 n=99 (CC0)
+Yutong,U15,I,2024,0,truck,E,,other,,Yutong U15,Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.,Light truck or bus: socket and protocol are not documented.,,,RDW YUTONG U15 from 2024 n=219 (CC0)
+Yutong,U18,I,2025,0,truck,E,,other,,Yutong U18,Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.,Light truck or bus: socket and protocol are not documented.,,,RDW YUTONG U18 from 2025 n=70 (CC0)
+Yutong,IC12E,I,2026,0,truck,E,,other,,Yutong IC12E,Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.,Light truck or bus: socket and protocol are not documented.,,,RDW YUTONG IC12E from 2026 n=7 (CC0)
+Yutong,IC13E,I,2026,0,truck,E,,other,,Yutong IC13E,Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.,Light truck or bus: socket and protocol are not documented.,,,RDW YUTONG IC13E from 2026 n=20 (CC0)
+Yutong,T12E,I,2024,0,truck,E,,other,,Yutong T12E,Leichter Lkw oder Bus: Buchse und Protokoll sind nicht belegt.,Light truck or bus: socket and protocol are not documented.,,,RDW YUTONG T12E from 2024 n=22 (CC0)
 Vanderhall,Carmel,I,2019,0,roadster,P,,obd2?,,,Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.,No standard socket is documented for this truck. It may not answer.,,,"Wikipedia en 'Vanderhall Motor Works' (CC BY-SA, nur Fakt)"
 Vanderhall,Laguna,I,2016,0,roadster,P,,obd2?,,,Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.,No standard socket is documented for this truck. It may not answer.,,,"Wikipedia en 'Vanderhall Motor Works' (CC BY-SA, nur Fakt)"
 Vanderhall,Venice,I,2017,0,roadster,P,,obd2?,,,Für diesen Lkw ist keine genormte Buchse belegt. Er antwortet vielleicht nicht.,No standard socket is documented for this truck. It may not answer.,,,"Wikipedia en 'Vanderhall Motor Works' (CC BY-SA, nur Fakt)"
@@ -763,6 +770,33 @@ Zenvo,ST1,I,2009,2016,coupe,P,,obd2?,,,Kleinserie: In der EU galt lange keine vo
 Zenvo,TS1 GT,I,2016,2025,coupe,P,,obd2?,,TSR|TSR-S,Kleinserie: In der EU galt lange keine volle OBD-Pflicht. Eine genormte Buchse ist nicht belegt.,Small series: for a long time the EU had no full OBD duty for it. A standard socket is not documented.,,,"Wikipedia en 'Zenvo TS1 GT' (CC BY-SA, nur Fakt)"
 Zündapp,Janus,I,1957,1958,micro,P,,none,,Janus 250,,,,,"Wikidata Q195388; Wikipedia de, Zündapp Janus, Rev. 262627367 (CC BY-SA)"
 #@ market=eu
+Dacia,1100,I,1968,1971,sedan,P,,none,,Renault 8,,,,,"Wikipedia en: Dacia 1100, rev 1384061302 (CC BY-SA 4.0)"
+Dacia,1310,I,1979,2004,sedan,P,,none>other@1999,,1210|1410|Dacia Denem,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en: Dacia 1310, rev 1381341974 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Dacia,1320,I,1987,1990,hatch,P,,none,,,,,,,"Wikipedia ru: Dacia 1320, rev 146851750 (CC BY-SA 4.0)"
+Dacia,1325,I,1991,1996,hatch,P,,none,,1325 Liberta|Liberta,,,,,"Wikipedia en: Dacia 1325, rev 1354724224 (CC BY-SA 4.0)"
+Dacia,500 Lastun,I,1988,1991,micro,P,,none,,Lăstun|Lastun|Dacia 500,,,,,"Wikipedia ru: Dacia Lăstun, rev 146837620 (CC BY-SA 4.0)"
+Dacia,Nova,I,1995,2000,hatch,P,,none>other@1998,,Nova GTi|R523|R524,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en: Dacia Nova, rev 1381991849 (CC BY-SA 4.0); Wikipedia ru: Dacia Nova, rev 146726793 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Dacia,SupeRNova,I,2000,2003,hatch,P,,obd2?,,Supernova|Super Nova,,,,,"Wikipedia en: Dacia SupeRNova, rev 1381341552 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Dacia,Solenza,I,2003,2005,hatch,PD,,obd2?,,,,,,,"Wikipedia en: Dacia Solenza, rev 1364506594 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Dacia,Pick-Up,I,1975,2006,pickup,PD,,none>other@1999,,1302|1304|1305|1307|Dacia Double Cab|Dacia Shifter,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia en: Dacia Pick-Up, rev 1393421671 (CC BY-SA 4.0); Wikipedia ru: Dacia Pick-Up, rev 151957159 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,2101,Klassik,1970,1988,sedan,P,,none,,21011|21013|Lada 1200|Lada 1300|Kopeika|Shiguli|Zhiguli,,,,,"Wikipedia ru: ВАЗ-2101, rev 156522574 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,2102,Klassik,1971,1986,estate,P,,none,,Lada 1200 Combi|Shiguli|Zhiguli,,,,,"Wikipedia ru: ВАЗ-2102, rev 156209187 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,2103,Klassik,1972,1984,sedan,P,,none,,Lada 1500|Shiguli|Zhiguli,,,,,"Wikipedia ru: ВАЗ-2103, rev 156209191 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,2106,Klassik,1976,2006,sedan,P,,none,,21061|21063|21065|Lada 1600|Shiguli|Zhiguli,,,,,"Wikipedia ru: ВАЗ-2106, rev 156209317 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,2104,Klassik,1984,2012,estate,PG,,none>obd2@2008,,21043|Nova|Riva|Shiguli|Zhiguli,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia ru: ВАЗ-2104, rev 154748790 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,2107,Klassik,1982,2014,sedan,PG,,none>obd2@2008,,21070|21074|Nova|Riva|Signet|Shiguli|Zhiguli,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia ru: ВАЗ-2107, rev 154748433 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,Samara,II,1997,2013,hatch,P,,other>obd2@2008,,2113|2114|2115|Samara 2,Bei frühen Baujahren ist die Buchse nicht belegt.,The socket is not confirmed for early model years.,,,"Wikipedia ru: Автомобили семейства Lada Samara второго поколения, rev 155837730 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,Niva Travel,2123,2020,0,suv,P,,obd2,,2123,,,,,"Wikipedia ru: Lada Niva Travel, rev 156821107 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,Kalina,II,2013,2018,hatch,P,,,,2192|2194|Kalina Cross,,,,,"Wikipedia ru: Lada Kalina, rev 156308256 (CC BY-SA 4.0); Wikipedia en: Lada Kalina, rev 1371840227 (CC BY-SA 4.0)"
+Lada,Granta,FL,2018,0,sedan,P,,,,2190|2191|2192|2194|Granta Cross,,,,,"Wikipedia ru: Lada Granta, rev 156429167 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,XRAY,I,2015,2022,suv,P,,,,XRAY Cross|GAB,,,,,"Wikipedia ru: Lada Xray, rev 156762705 (CC BY-SA 4.0); Wikipedia en: Lada Xray, rev 1393319755 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Lada,Largus,II,2023,0,estate,P,,,,Largus Cross|Largus Van|e-Largus,,,,,"Wikipedia ru: Lada Largus, rev 156707614 (CC BY-SA 4.0)"
+Lada,Iskra,I,2025,0,sedan,P,,,,Iskra SW,,,,,"Wikipedia ru: Lada Iskra, rev 156871607 (CC BY-SA 4.0); Wikipedia en: Lada Iskra, rev 1393319839 (CC BY-SA 4.0)"
+Lada,Azimut,I,2026,0,suv,P,,,,,,,,,"Wikipedia ru: Lada Azimut, rev 156842796 (CC BY-SA 4.0); Wikipedia en: Lada Azimut, rev 1393319740 (CC BY-SA 4.0)"
+Lada,2120 Nadezhda,I,1998,2006,mpv,P,,other,,Nadezhda|Nadeschda|Hope,,,,,"Wikipedia ru: ВАЗ-2120, rev 155902805 (CC BY-SA 4.0); Wikipedia en: Lada Nadezhda, rev 1393319930 (CC BY-SA 4.0)"
+Lada,1111 Oka,I,1987,2008,micro,P,,none,,Oka|11113|11116|SeAZ Oka|KamAZ Oka,,,,,"Wikipedia ru: Ока (автомобиль), rev 156432362 (CC BY-SA 4.0); Wikipedia en: Oka (automobile), rev 1393340309 (CC BY-SA 4.0); vehicle register of Ukraine, data.gov.ua (CC BY)"
+Renault,Twizy,I,2012,2023,micro,E,,obd2?,,Twizy 45|Twizy 80|Twizy Cargo,Reines Elektroauto: Das Gesetz verlangt keine genormten Werte. Eine genormte Buchse ist nicht belegt.,Battery electric: the law requires no standard values. A standard socket is not documented.,,,"Wikipedia en: Renault Twizy, rev 1393342855 (CC BY-SA 4.0); RDW from 2012"
+Renault,Latitude,I,2010,2015,sedan,PD,,,,Safrane (Gulf),,,,,"Wikipedia en: Renault Latitude, rev 1349239649 (CC BY-SA 4.0); RDW from 2011"
 Ford,Bantam,I,1983,2011,pickup,P,,none>other@1990,,,,,,,"Wikidata Q2510516; Wikipedia en, Ford Bantam, rev 1391977917 (CC BY-SA, nur Fakten)"
 Ford,Belina,I,1970,1991,estate,P,,none>other@1990,,,,,,,"Wikidata Q10283405; Wikipedia pt, Ford Belina, rev 72638508 (CC BY-SA, nur Fakten)"
 Ford,Capri,SA,1989,1994,cabrio,P,,other,,,,,,,"Wikidata Q19481215; en.wikipedia 'Ford Capri (Australia)' rev 1358959632 (CC BY-SA, nur Fakten)"
@@ -1085,3 +1119,11 @@ Dodge,Dart (Brazil),I,1969,1981,sedan,P,,none,,,,,,,"Wikidata Q1468221; Wikipedi
 Dodge,Polara (Brazil),I,1973,1981,sedan,P,,none,,Dodge 1800,,,,,"Wikidata Q61000977; Wikipedia pt, Dodge Polara (Brasil), rev 73768768 (CC BY-SA, nur Fakten)"
 Renault,City K-ZE,I,2019,0,hatch,E,,obd2?,,K-ZE|Kwid E-Tech,Reines Elektroauto: Das Gesetz verlangt keine genormten Werte. Eine genormte Buchse ist nicht belegt.,Battery electric: the law requires no standard values. A standard socket is not documented.,,,"Wikipedia en: Renault Kwid, rev 1387881303 (CC BY-SA 4.0)"
 Renault,Kwid,I,2015,0,hatch,P,,obd2?,,,Für diesen Markt ist kein Pflichtdatum für die genormte Abfrage belegt. Das Auto antwortet vielleicht nicht.,No legal start date for the standard readout is documented for this market. The car may not answer.,,,"Wikipedia en: Renault Kwid, rev 1387881303 (CC BY-SA 4.0)"
+Renault,Duster,III,2024,0,suv,PHG,,,,Duster E-Tech,,,,,"Wikipedia en: Dacia Duster, rev 1393353666 (CC BY-SA 4.0)"
+Renault,Kardian,I,2023,0,hatch,P,,obd2,,,,,,,"Wikipedia en: Renault Kardian, rev 1387555782 (CC BY-SA 4.0)"
+Renault,Boreal,I,2025,0,suv,P,,obd2,,,,,,,"Wikipedia en: Renault Boreal, rev 1393347821 (CC BY-SA 4.0)"
+Renault,Oroch,I,2015,2026,pickup,P,,obd2,,Duster Oroch,,,,,"Wikipedia en: Renault Duster Oroch, rev 1393354862 (CC BY-SA 4.0)"
+Renault,Niagara,I,2026,0,pickup,P,,obd2,,,,,,,"Wikipedia en: Renault Niagara, rev 1393354856 (CC BY-SA 4.0)"
+Renault,Triber,I,2019,0,mpv,P,,obd2?,,,Für diesen Markt ist kein Pflichtdatum für die genormte Abfrage belegt. Das Auto antwortet vielleicht nicht.,No legal start date for the standard readout is documented for this market. The car may not answer.,,,"Wikipedia en: Renault Triber, rev 1393344960 (CC BY-SA 4.0)"
+Renault,Kiger,I,2021,0,suv,P,,obd2?,,,Für diesen Markt ist kein Pflichtdatum für die genormte Abfrage belegt. Das Auto antwortet vielleicht nicht.,No legal start date for the standard readout is documented for this market. The car may not answer.,,,"Wikipedia en: Renault Kiger, rev 1384917581 (CC BY-SA 4.0)"
+Renault,Filante,I,2026,0,suv,H,,obd2,,,,,,,"Wikipedia en: Renault Filante (crossover), rev 1393348124 (CC BY-SA 4.0)"
