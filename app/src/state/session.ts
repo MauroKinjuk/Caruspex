@@ -411,17 +411,21 @@ function tellModel(vin: string, model: string): void {
   void call("picked_model", { vin, model: RENAMED[model] ?? model }).catch(() => undefined);
 }
 
-async function onVin(vin: string): Promise<void> {
-  const saved = findCar(vin)?.model;
+async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: string; fingerprint?: CarFingerprint }): Promise<void> {
+  const saved = findCar(selectedId || vin)?.model;
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
   const car = await identifyVin(vin, saved);
-  if (session.get().vin !== vin) return;
+  if (session.get().vin !== vin || (selectedId && session.get().carId !== selectedId)) return;
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
+  // A worker-selected car already went through selectGarageCar. Looking it
+  // up again by VIN could create a second entry for a dedicated adapter.
+  if (selectedId) return;
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
   const savedCar = findCar(vin);
+  if (savedCar && fingerprint) updateCarFingerprint(carKey(savedCar), fingerprint);
   if (savedCar && session.get().vin === vin) session.set({ carId: carKey(savedCar) });
   rememberConnection(savedCar ? carKey(savedCar) : vin, session.get().route, session.get().adapter);
   setTimeout(() => remindServices(true), 1500);
@@ -477,12 +481,12 @@ function afterBreak(carId: string): void {
   carBefore = null;
 }
 
-function setVin(raw: string): void {
+function setVin(raw: string, fingerprint?: CarFingerprint): void {
   const clean = raw.trim().toUpperCase();
   if (!clean || clean === session.get().vin) return;
   const known = findCar(clean);
   session.set({ vin: clean, carId: known ? carKey(known) : "", pendingIdPrompt: null });
-  void onVin(clean);
+  void onVin(clean, { fingerprint });
 }
 
 // Selects a Garage car (typically one without a VIN) for the active session,
@@ -662,13 +666,13 @@ export function startSession(): void {
     session.set({ adapterMismatch: ev.adapterMismatch, lastFingerprint: ev.fingerprint });
     if (ev.outcome === "selected") {
       const matched = ev.carId ? findCar(ev.carId) : undefined;
+      const vin = ev.vin.trim().toUpperCase();
       if (matched && carKey(matched) === ev.carId) {
+        if (vin) session.set({ vin });
         selectGarageCar(ev.carId, ev.fingerprint);
-        if (ev.vin) session.set({ vin: ev.vin.trim().toUpperCase() });
-      } else if (ev.vin) {
-        setVin(ev.vin);
-        const created = findCar(ev.vin);
-        if (ev.fingerprint && created) updateCarFingerprint(carKey(created), ev.fingerprint);
+        if (vin) void onVin(vin, { selectedId: ev.carId });
+      } else if (vin) {
+        setVin(vin, ev.fingerprint);
       } else if (ev.carId) {
         selectGarageCar(ev.carId, ev.fingerprint);
       }
