@@ -21,7 +21,8 @@ Try the [demo car](Demo-car.md) first. If it works, Caruspex is fine and the pro
 
 ### Bluetooth
 
-- Bluetooth LE adapters are not paired in the system, only searched for in Caruspex.
+- Bluetooth LE adapters are not paired in the system, only searched for in Caruspex. The OBDLink CX and the
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) ask for pairing when you connect.
 - Classic adapters are paired in the system first, the PIN is usually `1234` or `0000`.
 - An adapter only talks to one device. Switch off Bluetooth on the phone that used it before.
 - iPhone: classic Bluetooth, and with it the OBDLink MX+ and LX, cannot work, see
@@ -30,7 +31,8 @@ Try the [demo car](Demo-car.md) first. If it works, Caruspex is fine and the pro
 ### Wi-Fi
 
 - Join the network of the adapter first. "No internet" is normal there.
-- Most use `192.168.0.10:35000`, some `192.168.4.1:35000`.
+- Most use `192.168.0.10:35000`. If you leave that as it is, Caruspex also tries other known addresses, but only in the
+  network your device is in. If yours has a different one, type it in.
 - iPhone: allow access to the local network. Android: stay in the network although it has no internet.
 
 ## The adapter answers, the car does not
@@ -41,11 +43,20 @@ Try the [demo car](Demo-car.md) first. If it works, Caruspex is fine and the pro
 - VW, Audi, Seat and Skoda before about 2004 often need a [KKL cable](Older-VW-and-BMW-cars.md).
 - Is the fuse of the diagnostic socket or the cigarette lighter blown? Then the adapter has no light either.
 
+## A CAN stick says that the bus is silent
+
+- Is the ignition on? A sleeping car sends nothing.
+- Many newer cars say nothing at the socket until they are asked. Press **Connect at 500 kbit/s**.
+- If you picked a bit rate and the car runs at the other one, Caruspex sends nothing and names the right one.
+
 ## The connection breaks off
 
+- Over Bluetooth and Wi-Fi Caruspex tries to connect again by itself, every minute after the first four tries. A button ends
+  it.
 - USB: no hub, another cable. Bluetooth and Wi-Fi: move the computer closer.
 - Raise **Patience with the adapter** in the settings for a slow clone.
-- When the ignition goes off, many cars end the conversation. That is normal.
+- When the ignition goes off, many cars end the conversation. That is normal. Caruspex then asks less and less often and stops
+  after 15 minutes.
 
 ## A network cable finds nothing
 

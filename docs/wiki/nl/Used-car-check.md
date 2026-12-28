@@ -1,4 +1,4 @@
-<!-- en: 7d6a7c47 -->
+<!-- en: a2473570 -->
 # Tweedehandsautocheck
 
 Voor de bezichtiging voordat je koopt. Neem een laptop of telefoon en een adapter mee, vraag het de verkoper, steek hem in en
@@ -14,6 +14,7 @@ open **Occasion**. De controle duurt ongeveer een halve minuut en leest alleen.
 | Is de kilometerstand aannemelijk? | De kilometerstanden van de regeleenheden worden met elkaar vergeleken en met de afstand sinds de auto nieuw was, waar de auto die geeft. |
 | Is het geheugen net gewist? | Afstand en tijd sinds de laatste keer wissen, en de gereedheidsmonitoren. |
 | Is er iets mis? | Foutcodes, een korte gezondheidscheck en de 12V-voeding. |
+| Wat gaat vaak kapot? | **Typische gebreken van deze generatie** naar leeftijd of kilometerstand, voor veel modellen, uit de Britse MOT-keuringen van 2024. |
 | Is er een terugroepactie? | De officiële lijsten van Nederland en de Verenigde Staten, in het programma ingebouwd. |
 | Hoe goed is de accu? | Bij elektrische auto's de gezondheid van de accu, waar de auto die meldt. |
 

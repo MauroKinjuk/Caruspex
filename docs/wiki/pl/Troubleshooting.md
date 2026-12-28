@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Rozwiązywanie problemów
 
 Najpierw wypróbuj [samochód demo](Demo-car.md). Jeśli działa, Caruspex jest w porządku, a problem leży między komputerem a autem.
@@ -22,7 +22,8 @@ Najpierw wypróbuj [samochód demo](Demo-car.md). Jeśli działa, Caruspex jest 
 
 ### Bluetooth
 
-- Adapterów Bluetooth LE nie paruje się w systemie, tylko wyszukuje w Caruspex.
+- Adapterów Bluetooth LE nie paruje się w systemie, tylko wyszukuje w Caruspex. OBDLink CX i
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) proszą o parowanie przy łączeniu.
 - Klasyczne adaptery najpierw paruje się w systemie, PIN to zwykle `1234` albo `0000`.
 - Adapter rozmawia tylko z jednym urządzeniem. Wyłącz Bluetooth w telefonie, który używał go wcześniej.
 - iPhone: klasyczny Bluetooth, a więc i OBDLink MX+ oraz LX, nie może działać, zobacz
@@ -31,7 +32,8 @@ Najpierw wypróbuj [samochód demo](Demo-car.md). Jeśli działa, Caruspex jest 
 ### Wi-Fi
 
 - Najpierw połącz się z siecią adaptera. Komunikat "Brak internetu" jest tam normalny.
-- Większość używa `192.168.0.10:35000`, niektóre `192.168.4.1:35000`.
+- Większość używa `192.168.0.10:35000`. Jeśli zostawisz to bez zmian, Caruspex spróbuje też innych znanych adresów, ale tylko
+  w sieci, w której jest twoje urządzenie. Jeśli twój ma inny adres, wpisz go.
 - iPhone: zezwól na dostęp do sieci lokalnej. Android: zostań w sieci, choć nie ma internetu.
 
 ## Adapter odpowiada, auto nie
@@ -42,11 +44,19 @@ Najpierw wypróbuj [samochód demo](Demo-car.md). Jeśli działa, Caruspex jest 
 - VW, Audi, Seat i Skoda sprzed około 2004 roku często potrzebują [kabla KKL](Older-VW-and-BMW-cars.md).
 - Czy bezpiecznik gniazda diagnostycznego lub zapalniczki jest przepalony? Wtedy lampka adaptera też się nie świeci.
 
+## Interfejs CAN mówi, że na magistrali jest cisza
+
+- Czy zapłon jest włączony? Uśpione auto nic nie wysyła.
+- Wiele nowszych aut nic nie mówi na gnieździe diagnostycznym, dopóki się ich nie zapyta. Naciśnij **Połącz z 500 kbit/s**.
+- Jeśli wybrałeś prędkość transmisji, a auto pracuje z inną, Caruspex nic nie wysyła i podaje właściwą.
+
 ## Połączenie się zrywa
 
+- Przez Bluetooth i Wi-Fi Caruspex sam próbuje połączyć się ponownie, po czterech pierwszych próbach co minutę. Można to
+  zakończyć przyciskiem.
 - USB: bez huba, inny kabel. Bluetooth i Wi-Fi: przysuń komputer bliżej.
 - Dla powolnego klonu zwiększ w ustawieniach **Cierpliwość wobec adaptera**.
-- Po wyłączeniu zapłonu wiele aut kończy rozmowę. To normalne.
+- Po wyłączeniu zapłonu wiele aut kończy rozmowę. To normalne. Caruspex pyta wtedy coraz rzadziej i po 15 minutach przestaje.
 
 ## Kabel sieciowy niczego nie znajduje
 

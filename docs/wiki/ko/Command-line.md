@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # 명령줄
 
 `caruspex_cli`는 앱이 창으로 하는 일을 창 없이 해요: 스크립트, 서버, 터미널을 좋아하는 분을 위한 도구예요. Windows 설치 프로그램에 함께 들어 있고, Windows, Linux, macOS용 별도 압축 파일로도 받을 수 있어요.
@@ -58,7 +58,9 @@ caruspex_cli j1939 --port COM5
 
 ## 알아 두면 좋은 것
 
-- `clear`와 `j1939 --clear`는 **묻지 않고** 고장 메모리를 지워요. 명령 자체가 결정이기 때문이에요. 먼저 [지우기가 하는 일](Faults-and-what-to-do.md#clearing-faults)을 읽으세요. 나머지 명령은 모두 읽기만 해요.
+- `clear`와 `j1939 --clear`는 **묻지 않고** 고장 메모리를 지워요. 명령 자체가 결정이기 때문이에요. 먼저 [지우기가 하는 일](Faults-and-what-to-do.md#clearing-faults)을 읽으세요. 나머지 명령은 모두 읽기만 해요. `mcp`에서는 지우기를 먼저 허용해야 해요.
+- `caruspex_cli mcp`는 [AI 프로그램](AI-programs.md)을 위한 것이에요. 터미널에서는 기다리기만 해요.
+- `status`와 `misfires`를 읽을 수 없었으면 `ecus --json`은 그 값을 `null`로 주고 이유를 함께 알려 줘요.
 - `log`는 기존 파일을 절대 덮어쓰지 않아요.
 - `--json`이나 CSV를 표준 출력으로 낼 때는 `-v`의 줄이 오류 출력으로 가요.
 - `--did`에는 `--ids`가, `--groups`에는 `--address`가 필요해요.

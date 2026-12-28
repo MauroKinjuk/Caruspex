@@ -34,6 +34,13 @@ These are for difficult adapters. The defaults fit almost everyone.
 - Check for a new version and **Install updates automatically**, see
   [Updates and verifying downloads](Updates-and-verifying-downloads.md).
 
+- **Units** and **Currency**: by region or picked by hand, for example miles, °F, gallons and mpg.
+
+## AI reads along
+
+An AI program on this computer may use the connection of Caruspex, only for reading and only until you close Caruspex. It is
+off until you switch it on. What that means is on [AI programs](AI-programs.md).
+
 ## Your data
 
 - **Log**: the log can also be written into a file. It can contain the VIN.

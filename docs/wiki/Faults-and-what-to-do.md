@@ -9,7 +9,7 @@ The page **Fault memory** reads what the control units have stored and explains 
 For each code you see:
 
 - whether it is **stored**, **pending** or **permanent**, and which control unit reported it,
-- a traffic light and the answer to the first question: *can I keep driving?*
+- how urgent it is, the same on every page. The most urgent fault is on top and already open,
 - common causes, what you can check yourself and a rough cost range,
 - where the part sits in the car.
 
@@ -18,6 +18,8 @@ For each code you see:
 | Pending | Seen once, not yet confirmed. The warning lamp is still off. |
 | Stored | Confirmed. The engine light is usually on. |
 | Permanent | Cannot be cleared by hand. The car removes it after it has seen for itself that the fault is gone. |
+
+For brakes, steering, airbag and ABS Caruspex does not promise that you can keep driving. A fault code cannot know that.
 
 Manufacturer codes such as P1xxx mean something different for each brand. Caruspex uses the meaning for the brand it
 detected. Where only one source gives a meaning, it says so.
@@ -50,8 +52,10 @@ Caruspex asks before it clears and reads the memory again afterwards.
 
 A single control unit can only be cleared when the last scan found it, see [Control units](Control-units.md).
 
-Later the fault page shows whether the repair holds and asks **What was it in the end?** You pick the part, and the answer
-stays with the car. If the code comes back, you see what it was the last time. If you like, you share the answer: only the
+### Does the repair hold?
+
+After clearing, the garage remembers the codes. After every read the fault page says what became of them: back, not tested yet
+or not back so far. It also asks **What was it in the end?** You pick the part, and the answer stays with the car. If the code comes back, you see what it was the last time. If you like, you share the answer: only the
 code, the kind of car, the part and your own sentence go out. Once enough people have told, Caruspex shows what a code
 mostly was.
 

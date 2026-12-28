@@ -1,4 +1,4 @@
-<!-- en: 7d6a7c47 -->
+<!-- en: a2473570 -->
 # Verificação de carro usado
 
 Para quando você vai ver um carro antes de comprar. Leve um notebook ou um celular e um adaptador, peça licença ao vendedor,
@@ -14,6 +14,7 @@ conecte e abra **Carro usado**. A verificação leva cerca de meio minuto e só 
 | A quilometragem é plausível? | As leituras de hodômetro das centrais são comparadas entre si e com a distância desde que o carro era novo, quando o carro informa. |
 | A memória foi apagada há pouco? | Distância e tempo desde o último apagamento, e os monitores de prontidão. |
 | Há algo errado? | Códigos de falha, uma verificação de saúde rápida e a alimentação de 12 V. |
+| O que quebra com frequência? | **Defeitos típicos desta geração** por idade ou quilometragem, para muitos modelos, das inspeções MOT britânicas de 2024. |
 | Há algum recall? | As listas oficiais da Holanda e dos Estados Unidos, embutidas no programa. |
 | Como está a bateria? | Em carros elétricos, o estado de saúde, quando o carro informa. |
 

@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Arızalar ve yapılacaklar
 
 ## Arıza belleği
@@ -10,7 +10,7 @@
 Her kod için şunları görürsünüz:
 
 - **kayıtlı**, **bekleyen** veya **kalıcı** olup olmadığı ve hangi kontrol ünitesinin bildirdiği,
-- bir trafik ışığı ve ilk sorunun cevabı: *yola devam edebilir miyim?*
+- ne kadar acil olduğu, her sayfada aynı şekilde. En acil arıza en üsttedir ve zaten açıktır,
 - yaygın nedenler, kendiniz neleri kontrol edebileceğiniz ve kabaca bir maliyet aralığı,
 - parçanın araçta nerede olduğu.
 
@@ -19,6 +19,8 @@ Her kod için şunları görürsünüz:
 | Bekleyen | Bir kez görüldü, henüz doğrulanmadı. Uyarı lambası hâlâ sönük. |
 | Kayıtlı | Doğrulandı. Motor arıza lambası genellikle yanar. |
 | Kalıcı | Elle silinemez. Araç, arızanın giderildiğini kendisi gördükten sonra kaldırır. |
+
+Frenler, direksiyon, hava yastığı ve ABS için Caruspex yola devam edebileceğinizi vaat etmez. Bunu bir arıza kodu bilemez.
 
 P1xxx gibi üretici kodları her markada farklı bir anlama gelir. Caruspex, tespit ettiği markanın anlamını kullanır. Bir
 anlam yalnızca tek bir kaynaktan geliyorsa bunu belirtir.
@@ -52,9 +54,12 @@ Caruspex silmeden önce sorar, sonra belleği yeniden okur.
 
 Tek bir kontrol ünitesi yalnızca son taramada bulunmuşsa silinebilir, bkz. [Kontrol üniteleri](Control-units.md).
 
-Daha sonra arıza sayfası onarımın tutup tutmadığını gösterir ve **Sonunda neydi?** diye sorar. Parçayı seçersiniz ve cevap
-aracın yanında kalır. Kod geri gelirse geçen sefer ne olduğunu görürsünüz. İsterseniz cevabı paylaşırsınız: yalnızca kod, araç
-türü, parça ve kendi cümleniz gönderilir. Yeterince kişi anlattığında Caruspex bir kodun çoğunlukla ne olduğunu gösterir.
+### Onarım kalıcı mı?
+
+Sildikten sonra garaj kodları hatırlar. Her okumadan sonra arıza sayfası onlara ne olduğunu söyler: geri geldi, henüz test
+edilmedi veya şimdiye kadar geri gelmedi. Ayrıca **Sonunda neydi?** diye sorar. Parçayı seçersiniz ve cevap aracın yanında
+kalır. Kod geri gelirse geçen sefer ne olduğunu görürsünüz. İsterseniz cevabı paylaşırsınız: yalnızca kod, araç türü, parça ve
+kendi cümleniz gönderilir. Yeterince kişi anlattığında Caruspex bir kodun çoğunlukla ne olduğunu gösterir.
 
 ## Kamyonlar
 

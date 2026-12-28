@@ -19,6 +19,10 @@ Caruspex works on your device. There is no account, no cloud and no tracking.
 - **The update check**, only after you said yes. It asks GitHub for the newest version. As with every website, GitHub sees your
   IP address. Nothing about you or the car is sent.
 - **Nothing else by itself.** Buttons such as *Report on GitHub* only open your browser.
+- **What was it in the end?** stays on your device. If you press **Share**, you see the text first, then GitHub or your mail
+  program opens. There is no VIN in it, but it is not anonymous.
+- **[AI programs](AI-programs.md)**, only if you set one up: Caruspex hands its answers to that program, and most programs send
+  them on to the maker of the AI. The VIN in them is shortened.
 - Adapters with Wi-Fi and network cables stay in your local network.
 - The iPhone version does not look for updates. With a test version from TestFlight, Apple's rules apply.
 

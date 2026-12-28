@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Tanya jawab
 
 ### Apakah Caruspex berbayar?
@@ -36,7 +36,11 @@ Tidak. Teks kesalahan, katalog, dan penarikan kembali sudah ada di dalamnya. Han
 
 ### Apakah Caruspex mengirim data saya ke mana-mana?
 
-Tidak, lihat [Privasi](Privacy.md).
+Tidak dengan sendirinya, lihat [Privasi](Privacy.md).
+
+### Bisakah AI membaca mobil saya?
+
+Bisa, kalau kamu menyiapkannya sendiri. Apa yang bisa dilakukannya dan siapa yang menerima jawabannya ada di [program AI](AI-programs.md).
 
 ### Kenapa adaptor saya mengaku versi 2.1 tapi tetap gagal?
 

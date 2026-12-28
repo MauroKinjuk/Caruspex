@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # Adaptör seçimi
 
 Adaptör, aracın teşhis soketi ile bilgisayarınız veya telefonunuz arasındaki ara parçadır. Hangisinin uyacağı **araca** ve
@@ -18,8 +18,8 @@ kullanmak istediğiniz **cihaza** bağlıdır.
 |---|---|
 | Windows | bu sayfadaki her şey |
 | Linux, macOS | J2534 dışında her şey; macOS'ta USB, Wi-Fi veya Bluetooth LE tercih edin |
-| Android | Wi-Fi, klasik Bluetooth, Bluetooth LE ve OTG kablosuyla USB adaptörleri; OTG adaptörüyle KKL kablosu yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi), CAN arayüzleri yalnızca Wi-Fi üzerinden |
-| iPhone, iPad | **yalnızca Bluetooth LE ve Wi-Fi** adaptörleri |
+| Android | Wi-Fi, klasik Bluetooth, Bluetooth LE ve OTG kablosuyla USB adaptörleri; OTG adaptörüyle KKL kablosu yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi), CAN arayüzleri ve ENET yalnızca Wi-Fi üzerinden |
+| iPhone, iPad | **yalnızca Bluetooth LE ve Wi-Fi** adaptörleri, Wi-Fi üzerinden CAN arayüzleri ve ENET de dahil |
 
 Tam tablo [Adaptörler ve sistemler](Adapters-and-systems.md) sayfasındadır.
 

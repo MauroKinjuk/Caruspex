@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Fehlersuche
 
 Probier zuerst das [Demo-Auto](Demo-car.md). Wenn es geht, ist Caruspex in Ordnung, und das Problem liegt zwischen Computer
@@ -24,7 +24,8 @@ und Auto.
 
 ### Bluetooth
 
-- Bluetooth-LE-Adapter werden nicht im System gekoppelt, sondern nur in Caruspex gesucht.
+- Bluetooth-LE-Adapter werden nicht im System gekoppelt, sondern nur in Caruspex gesucht. Der OBDLink CX und der
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) fragen beim Verbinden nach dem Koppeln.
 - Klassische Adapter werden zuerst im System gekoppelt, die PIN ist meist `1234` oder `0000`.
 - Ein Adapter spricht nur mit einem Gerät. Schalte Bluetooth an dem Handy aus, das ihn vorher benutzt hat.
 - iPhone: Klassisches Bluetooth, und damit der OBDLink MX+ und LX, kann nicht funktionieren, siehe
@@ -33,7 +34,8 @@ und Auto.
 ### WLAN
 
 - Verbinde dich zuerst mit dem Netz des Adapters. „Kein Internet“ ist dort normal.
-- Die meisten nutzen `192.168.0.10:35000`, manche `192.168.4.1:35000`.
+- Die meisten nutzen `192.168.0.10:35000`. Lässt du das so stehen, probiert Caruspex auch andere bekannte Adressen, aber nur in
+  dem Netzwerk, in dem dein Gerät ist. Hat deiner eine andere, tippe sie ein.
 - iPhone: Erlaube den Zugriff auf das lokale Netzwerk. Android: Bleib im Netz, obwohl es kein Internet hat.
 
 ## Der Adapter antwortet, das Auto nicht
@@ -44,11 +46,20 @@ und Auto.
 - VW, Audi, Seat und Skoda vor etwa 2004 brauchen oft ein [KKL-Kabel](Older-VW-and-BMW-cars.md).
 - Ist die Sicherung der Diagnosebuchse oder des Zigarettenanzünders durch? Dann hat der Adapter auch kein Licht.
 
+## Ein CAN-Stick sagt, dass der Bus still ist
+
+- Ist die Zündung an? Ein schlafendes Auto sendet nichts.
+- Viele neuere Autos sagen an der Buchse nichts, bis man sie fragt. Drücke **Mit 500 kbit/s verbinden**.
+- Hast du eine Bitrate gewählt und das Auto läuft mit der anderen, sendet Caruspex nichts und nennt die richtige.
+
 ## Die Verbindung bricht ab
 
+- Über Bluetooth und WLAN versucht Caruspex von selbst, sich wieder zu verbinden, nach den ersten vier Versuchen jede Minute. Ein
+  Knopf beendet das.
 - USB: kein Hub, ein anderes Kabel. Bluetooth und WLAN: den Computer näher heranbringen.
 - Erhöhe bei einem langsamen Nachbau **Geduld mit dem Adapter** in den Einstellungen.
-- Wenn die Zündung ausgeht, beenden viele Autos das Gespräch. Das ist normal.
+- Wenn die Zündung ausgeht, beenden viele Autos das Gespräch. Das ist normal. Caruspex fragt dann immer seltener und hört nach
+  15 Minuten auf.
 
 ## Ein Netzwerkkabel findet nichts
 

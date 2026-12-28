@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Sık sorulan sorular
 
 ### Caruspex ücretli mi?
@@ -39,7 +39,12 @@ o da ancak siz evet dedikten sonra.
 
 ### Caruspex verilerimi bir yere gönderiyor mu?
 
-Hayır, bkz. [Gizlilik](Privacy.md).
+Kendiliğinden hayır, bkz. [Gizlilik](Privacy.md).
+
+### Bir yapay zekâ aracımı okuyabilir mi?
+
+Evet, kendiniz kurarsanız. Neler yapabildiği ve cevapları kimin aldığı [yapay zekâ programları](AI-programs.md) sayfasında
+yazıyor.
 
 ### Adaptörüm neden sürüm 2.1 diyor ama yine de başarısız oluyor?
 

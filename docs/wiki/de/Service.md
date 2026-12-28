@@ -1,4 +1,4 @@
-<!-- en: 91b0c4f9 -->
+<!-- en: a3fdaeb9 -->
 # Service
 
 Die Seite **Service** erklärt, wie man nach einem Ölwechsel oder einer Inspektion die Serviceanzeige **mit den Tasten des
@@ -12,6 +12,11 @@ Autos selbst** zurücksetzt. Caruspex schreibt dafür nichts ins Auto.
 - Wenn dein Auto nicht dabei ist, schau in die Betriebsanleitung.
 
 > Erst die Arbeit, dann das Zurücksetzen. Eine Anzeige, die ohne Ölwechsel zurückgesetzt wurde, erinnert dich zu spät.
+
+## Die Vorschau am Demo-Auto
+
+Am Demo-Auto zeigt die Seite auch, wie Caruspex die Anzeige später selbst zurückstellen könnte: eine Prüfung, eine Vorschau, eine
+Sicherung des alten Werts und ein Weg zurück. **An einem echten Auto lehnt Caruspex das ab.**
 
 Wann als Nächstes etwas fällig ist, nach Strecke oder Zeit, lässt sich in der [Garage](Garage-and-backup.md#what-a-car-has)
 festhalten.

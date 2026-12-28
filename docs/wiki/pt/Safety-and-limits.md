@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Segurança e limites
 
 O Caruspex é um projeto de hobby gratuito, sem nenhuma garantia, como diz a [licença MIT](../../LICENSE). Você o usa por sua conta
@@ -22,14 +22,18 @@ Todo o resto só lê.
 | Teste de saídas | cabo KKL | pergunta antes; somente motor, ar-condicionado e central elétrica; movimenta peças de verdade |
 | Ajuste básico da borboleta | cabo KKL | pergunta antes; somente o motor por KWP1281, somente os blocos 060 e 098 |
 
-A ferramenta de linha de comando só consegue apagar, e faz isso sem perguntar, porque o comando é a decisão.
+A ferramenta de linha de comando só consegue apagar, e faz isso sem perguntar, porque o comando é a decisão. Um
+[programa de IA](AI-programs.md#allowing-it-to-clear-faults) só pode apagar se você permitiu na partida e disser sim a cada vez.
+
+Num telefone Android, as páginas do cabo KKL só leem.
 
 Comandos digitados à mão e listas de valores próprias só conseguem ler. Alguns valores precisam da sessão de diagnóstico estendida,
 que o Caruspex abre somente para lê-los, veja [Valores ao vivo](Live-values.md#values-of-the-maker).
 
 ## O que esta versão não faz
 
-Ela não codifica centrais nem grava valores de adaptação.
+Ela não codifica centrais nem grava valores de adaptação. Zerar o lembrete de revisão é apenas uma pré-visualização no
+[carro de demonstração](Service.md#the-preview-on-the-demo-car).
 
 ## O que ele nunca faz
 
