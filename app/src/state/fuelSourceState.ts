@@ -72,12 +72,6 @@ export function applyFuelSearch(id: string, outcome: FuelSearchOutcome): void {
   const existing = findCar(id);
   if (!existing) return;
   const key = carKey(existing);
-  if (outcome.kind === "notConnected") {
-    const fuelSearch = { ...garageStore.get().fuelSearch };
-    delete fuelSearch[key];
-    garageStore.set({ fuelSearch });
-    return;
-  }
   garageStore.set({
     fuelSearch: { ...garageStore.get().fuelSearch, [key]: { searching: false, outcome } },
   });
@@ -94,6 +88,11 @@ export function chooseFuelHit(id: string, hit: GarageFuelSource): void {
   setFuelSource(id, storedHit(hit, true, false));
 }
 
+
+// A value in litres or gallons only becomes a level with the size of the tank.
+export function needsTankSize(fuel: GarageFuelSource, tankLitres: number | undefined): boolean {
+  return /^(l|gal)$/i.test(fuel.unit ?? "") && !(tankLitres && tankLitres > 0);
+}
 
 // The stand-in that lets an enabled manufacturer fuel source answer for 012F.
 // Uses the key resolved for this start when known; otherwise hands the pack

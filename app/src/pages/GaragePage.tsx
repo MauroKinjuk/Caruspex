@@ -145,7 +145,7 @@ export default function GaragePage() {
 
   const linkConnected = () => {
     if (!car) return;
-    if (lastFingerprint) updateCarFingerprint(selectedKey, lastFingerprint);
+    if (lastFingerprint) updateCarFingerprint(selectedKey, lastFingerprint, true);
     selectGarageCar(selectedKey);
   };
 

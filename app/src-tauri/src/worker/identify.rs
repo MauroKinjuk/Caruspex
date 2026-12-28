@@ -929,6 +929,12 @@ pub(crate) enum FingerprintMatch {
     Strong,
 }
 
+/// The same control units in any order: the Garage joins those of several
+/// visits in the order they were seen.
+fn same_units(a: &[String], b: &[String]) -> bool {
+    a.iter().all(|unit| b.contains(unit)) && b.iter().all(|unit| a.contains(unit))
+}
+
 fn has_strong_fields(fp: &CarFingerprint) -> bool {
     !fp.ecu_serial.is_empty()
         || !fp.calid.is_empty()
@@ -1002,7 +1008,12 @@ pub(crate) fn fingerprint_match(saved: &CarFingerprint, seen: &CarFingerprint) -
     cmp_str!(software_version, 2);
     cmp_str!(hardware_version, 2);
     cmp_vec!(pid_bitmaps, 0);
-    cmp_vec!(ecu_addresses, 0);
+    if !saved.ecu_addresses.is_empty() && !seen.ecu_addresses.is_empty() {
+        compared += 1;
+        if !same_units(&saved.ecu_addresses, &seen.ecu_addresses) {
+            return FingerprintMatch::NoMatch;
+        }
+    }
     cmp_vec!(supported_monitors, 1);
     cmp_opt!(compression_ignition, 1);
     cmp_str!(o2_layout, 1);
@@ -1511,14 +1522,13 @@ fn saved_car_contradicts(saved: &GarageSnapshotCar, vin: &str, seen: &CarFingerp
     {
         return true;
     }
-    let lists = [
-        (&fp.ecu_addresses, &seen.ecu_addresses),
-        (&fp.supported_monitors, &seen.supported_monitors),
-    ];
-    if lists
-        .iter()
-        .any(|(a, b)| !a.is_empty() && !b.is_empty() && a != b)
-    {
+    let other_units = !fp.ecu_addresses.is_empty()
+        && !seen.ecu_addresses.is_empty()
+        && !same_units(&fp.ecu_addresses, &seen.ecu_addresses);
+    let other_monitors = !fp.supported_monitors.is_empty()
+        && !seen.supported_monitors.is_empty()
+        && fp.supported_monitors != seen.supported_monitors;
+    if other_units || other_monitors {
         return true;
     }
     if fp.compression_ignition.is_some()
@@ -2708,5 +2718,19 @@ mod tests {
         let mut probe = e350_probe();
         let res = IdentifyRunner::new(&mut probe, &[blank, second], None).run();
         assert_eq!(res.outcome, "chooseNewOrLink");
+    }
+
+    /// The Garage joins the control units of several visits in the order
+    /// they were seen.
+    #[test]
+    fn the_order_of_the_control_units_does_not_matter() {
+        let units = |list: &[&str]| CarFingerprint {
+            protocol: "6".into(),
+            ecu_addresses: list.iter().map(|m| (*m).to_string()).collect(),
+            ..Default::default()
+        };
+        let saved = units(&["7E9", "7E8"]);
+        assert!(fingerprint_matches(&saved, &units(&["7E8", "7E9"])));
+        assert!(!fingerprint_matches(&saved, &units(&["7E8", "7EA"])));
     }
 }

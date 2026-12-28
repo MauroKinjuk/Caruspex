@@ -13,7 +13,9 @@ use caruspex_link::StnBus;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
-use caruspex_vehicles::catalog::{self, code_brand, match_vin, vin_never_over_can};
+use caruspex_vehicles::catalog::{
+    self, VehicleGeneration, code_brand, match_vin, vin_never_over_can,
+};
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
@@ -65,6 +67,13 @@ fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
         note: ecu.note.clone(),
         bus: bus.key().to_string(),
     }
+}
+
+/// The catalog entry of "brand|model|generation".
+pub(super) fn model_of(picked: &str) -> Option<&'static VehicleGeneration> {
+    catalog::all()
+        .iter()
+        .find(|g| picked.split('|').eq([g.brand, g.model, g.generation]))
 }
 
 impl Worker {
@@ -135,13 +144,14 @@ impl Worker {
     /// VIN (the empty one) nothing else says the brand.
     pub(super) fn pick_model(&mut self, vin: String, model: String) {
         if vin.trim().is_empty() && self.car_vin.is_empty() {
-            let picked = catalog::all().iter().find(|g| {
-                [g.brand, g.model, g.generation]
-                    .iter()
-                    .eq(model.split('|').collect::<Vec<_>>().iter())
-            });
+            let picked = model_of(&model);
             self.car_family = picked.map(|g| brand_family(g.brand));
             self.built_by_another = picked.is_some_and(|g| code_brand(g).is_empty());
+            // What an AI knows was found without that word.
+            #[cfg(desktop)]
+            if self.picked_for("") != model {
+                self.loan = None;
+            }
         }
         self.picked_model = Some((vin, model));
     }

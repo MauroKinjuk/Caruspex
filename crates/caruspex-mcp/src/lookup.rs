@@ -1,6 +1,7 @@
 //! What needs no car: fault codes and the vehicle catalog.
 
 use caruspex_data::dtc::{DtcInfo, brand_family, cost_class_hint, lookup_dtc};
+use caruspex_data::repairs::{PARTS, Shared, shared};
 use caruspex_data::severity::severity_label;
 use caruspex_vehicles::catalog::{self, VehicleGeneration};
 use serde_json::{Value, json};
@@ -62,7 +63,26 @@ pub(crate) fn explain(code: &str, brand: &str) -> Result<Value, String> {
         "meaning_from": info.family_label,
         "note": note(&info),
         "brand_note": brand_note,
+        "after_repairs": shared(&info.code, brand).map(|s| after_repairs(&s)),
     }))
+}
+
+/// What it was in the end on other cars, as people told after the repair.
+fn after_repairs(told: &Shared) -> Value {
+    let parts: Vec<Value> = told
+        .parts
+        .iter()
+        .filter_map(|(id, cars)| {
+            let part = PARTS.iter().find(|p| p.id == *id)?;
+            Some(json!({"part": part.name.get(), "cars": cars}))
+        })
+        .collect();
+    json!({
+        "cars": told.cars,
+        "same_brand_only": told.same_brand,
+        "it_was": parts,
+        "note": "Told by people after a repair, nobody checked it. A hint where to look first, no proof for this car.",
+    })
 }
 
 /// One fault code as the reading tools show it.
@@ -120,6 +140,23 @@ mod tests {
                 assert!(explain(bad, "").is_err(), "{bad}");
             }
             assert!(explain("123456", "BMW").is_ok());
+        });
+    }
+
+    #[test]
+    fn what_it_was_on_other_cars_is_told_with_its_number() {
+        with_language(Language::English, || {
+            let told = after_repairs(&Shared {
+                cars: 5,
+                parts: vec![("ignition_coil", 4), ("wiring", 1)],
+                same_brand: true,
+            });
+            assert_eq!(told["cars"], 5);
+            assert_eq!(
+                told["it_was"][0],
+                json!({"part": "Ignition coil", "cars": 4})
+            );
+            assert_eq!(told["it_was"][1]["cars"], 1);
         });
     }
 
