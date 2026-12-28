@@ -618,12 +618,23 @@ fn finish_save(path: &Path) -> Result<String> {
 
 // An export from an open recording must never replace the recording,
 // even if the chosen name is another link to the same file.
-fn write_text(path: &Path, content: &str, create_new: bool) -> std::io::Result<()> {
-    if create_new {
-        std::fs::File::create_new(path)?.write_all(content.as_bytes())
-    } else {
-        std::fs::write(path, content.as_bytes())
+fn write_text(path: &Path, content: &str, create_new: bool) -> Result<()> {
+    if !create_new {
+        return std::fs::write(path, content.as_bytes()).map_err(|e| e.to_string());
     }
+    let mut file = std::fs::File::create_new(path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::AlreadyExists {
+            caruspex_i18n::l(
+                "Diese Datei ist bereits vorhanden. Bitte wähle einen anderen Namen.",
+                "This file already exists. Please choose another name.",
+            )
+            .to_string()
+        } else {
+            e.to_string()
+        }
+    })?;
+    file.write_all(content.as_bytes())
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -638,7 +649,7 @@ pub(crate) async fn save_text_file(
     let Some(path) = ask_save_path(&app, &title, &suggested_name, &filters) else {
         return Ok(None);
     };
-    write_text(&path, &content, create_new.unwrap_or(false)).map_err(|e| e.to_string())?;
+    write_text(&path, &content, create_new.unwrap_or(false))?;
     finish_save(&path).map(Some)
 }
 
@@ -2300,8 +2311,13 @@ mod free_name_tests {
     fn a_drive_export_cannot_replace_the_input() {
         let path = std::env::temp_dir().join(format!("caruspex-clip-{}.csv", std::process::id()));
         write_text(&path, "original", false).unwrap();
-        let error = write_text(&path, "clip", true).unwrap_err();
-        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+        let error = caruspex_i18n::with_language(caruspex_i18n::Language::English, || {
+            write_text(&path, "clip", true).unwrap_err()
+        });
+        assert_eq!(
+            error,
+            "This file already exists. Please choose another name."
+        );
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "original");
         std::fs::remove_file(&path).unwrap();
         write_text(&path, "clip", true).unwrap();
