@@ -73,6 +73,7 @@ PAUSE = 1.1       # robots.txt of the RDW asks for one second between two reques
 FIRST_YEAR = 1996  # older cars have no OBD-II socket
 SAMPLE = 120       # cars looked at per Dutch recall
 PLATES = 400       # cars per question to the register
+NUMBERS = 60       # recalls per question for their cars
 MIN_SHARE = 0.05
 MIN_CARS = 2
 SIDE_BY_SIDE = 4   # years together that are more than a change-over
@@ -104,7 +105,15 @@ MAKERS = re.compile(
     r"volkswagen|audi|porsche|bentley|lamborghini|bmw|rolls|mercedes|daimler|smart|ford motor|general motors|"
     r"\bgm\b|chrysler|fca|fiat|ferrari|maserati|alfa|toyota|honda|nissan|mazda|mitsubishi|subaru|fuji heavy|"
     r"suzuki|isuzu|hyundai|kia|genesis|volvo|polestar|saab|jaguar|land rover|tesla|rivian|lucid|fisker|vinfast|"
-    r"aston|lotus|mclaren|mini|daewoo|stellantis|ineos|karma|bugatti", re.I)
+    r"aston|lotus|mclaren|mini|daewoo|stellantis|ineos|karma|bugatti|"
+    r"arcimoto|polaris|saleen|think north|koenigsegg|pagani|lordstown|\bgem\b|am general|\bcoda\b|campagna|"
+    r"morgan motor|faraday|rimac|wheego|qingqi", re.I)
+# Both sources list motorcycles under the same make, and their names start like the codes of cars:
+# a Gold Wing "GL1800" like the WR-V (GL), a "CB500F" like an Accord (CB), a "K 1600 GT" like the Glas.
+MOTORCYCLES = {
+    "Honda": re.compile(r"(?:HONDA )?(?!S ?\d)[A-Z]{1,3} ?\d{2,4}(?!\d)", re.I),
+    "BMW": re.compile(r"(?:BMW )?(?:[CFGKRS] ?\d{3,4}|CE ?0\d|HP ?\d)(?!\d)", re.I),
+}
 
 
 def tool(name: str):
@@ -173,41 +182,55 @@ def read_csv(name: str):
 def fetch_years() -> None:
     """years.csv: recall, make, trade name, year of first registration, cars in the sample.
 
-    One part per year of the recall number, so that a broken run goes on where it stopped."""
+    One part per year of the recall number, so that a broken run goes on where it stopped. The
+    lists of this year and the last one still grow, so they are read again. Of the older ones only
+    recalls not asked for yet: new ones, and those of makes the catalog did not have. A recall
+    without cars is kept as a line with 0 cars, else it would be asked for every time."""
     coverage = tool("coverage")
     makes = coverage.brand_names(coverage.load_catalog())
     wanted = collections.defaultdict(set)
     for row in read_csv("names.csv"):
         if coverage.split_make(row["merk"], row["type"], makes)[0]:
             wanted[row["referentiecode_rdw"][:5]].add(row["referentiecode_rdw"])
+    this_year = datetime.date.today().year
+    growing = {f"MGP{year % 100:02}" for year in (this_year, this_year - 1)}
     for prefix in sorted(wanted):
-        path = os.path.join(CACHE, f"years-{prefix}.csv")
-        if os.path.exists(path):
+        name = f"years-{prefix}.csv"
+        path = os.path.join(CACHE, name)
+        known = [] if prefix in growing or not os.path.exists(path) else [list(row.values()) for row in read_csv(name)]
+        missing = wanted[prefix] - {row[0] for row in known}
+        if not missing:
             continue
-        counts = sample_years(prefix, wanted[prefix])
+        some = sorted(missing)
+        where = [f"starts_with(referentiecode_rdw,'{prefix}')"] if not known else [
+            "referentiecode_rdw in(" + ",".join(f"'{n}'" for n in some[i:i + NUMBERS]) + ")"
+            for i in range(0, len(some), NUMBERS)]
+        counts = sample_years(prefix, missing, where)
+        found = {k[0] for k in counts}
+        rows = known + [[*key, n] for key, n in counts.items()] + [[n, "", "", "", 0] for n in missing - found]
         with open(path + ".part", "w", encoding="utf-8", newline="\n") as f:
             writer = csv.writer(f, lineterminator="\n")
             writer.writerow(["recall", "make", "name", "year", "cars"])
-            writer.writerows([*key, n] for key, n in sorted(counts.items()))
+            writer.writerows(sorted(rows, key=lambda row: row[:4]))
         os.replace(path + ".part", path)
-        print(f"{prefix}: {len(wanted[prefix])} recalls, {len({k[0] for k in counts})} with cars", flush=True)
+        print(f"{prefix}: asked for {len(missing)} of {len(wanted[prefix])} recalls, {len(found)} with cars", flush=True)
 
 
-def sample_years(prefix: str, wanted: set[str]) -> collections.Counter:
+def sample_years(prefix: str, wanted: set[str], questions: list[str]) -> collections.Counter:
     chance = random.Random(prefix)
     sample: dict[str, list[str]] = collections.defaultdict(list)
     seen: collections.Counter = collections.Counter()
-    where = f"starts_with(referentiecode_rdw,'{prefix}')"
-    with ask("t49b-isb7", select="referentiecode_rdw,kenteken", where=where, limit="9000000") as answer:
-        for row in rows_of(answer):
-            recall = row["referentiecode_rdw"]
-            if recall not in wanted:
-                continue
-            seen[recall] += 1
-            if len(sample[recall]) < SAMPLE:
-                sample[recall].append(row["kenteken"])
-            elif (i := chance.randrange(seen[recall])) < SAMPLE:
-                sample[recall][i] = row["kenteken"]
+    for where in questions:
+        with ask("t49b-isb7", select="referentiecode_rdw,kenteken", where=where, limit="9000000") as answer:
+            for row in rows_of(answer):
+                recall = row["referentiecode_rdw"]
+                if recall not in wanted:
+                    continue
+                seen[recall] += 1
+                if len(sample[recall]) < SAMPLE:
+                    sample[recall].append(row["kenteken"])
+                elif (i := chance.randrange(seen[recall])) < SAMPLE:
+                    sample[recall][i] = row["kenteken"]
     recalls_of = collections.defaultdict(list)
     for recall, plates in sample.items():
         for plate in plates:
@@ -295,6 +318,8 @@ class Catalog:
         key = (make, name)
         if key not in self.known:
             brand, rest = self.coverage.split_make(make, name, self.makes)
+            if brand in MOTORCYCLES and MOTORCYCLES[brand].match(name.strip()):
+                rest = ""
             self.known[key] = self.coverage.find(brand, rest, self.by_brand) if brand and rest else []
         return self.known[key]
 
@@ -303,28 +328,39 @@ class Catalog:
         a, b = self.by_key[a], self.by_key[b]
         return min(a.last, b.last) - max(a.start, b.start) >= SIDE_BY_SIDE
 
+    def enough(self, n: int, total: int, us: bool) -> bool:
+        """Whether n of the cars sampled of a model are more than wrong entries. The US list has no cars."""
+        return us or total < 20 or (n >= MIN_CARS and n >= MIN_SHARE * total)
+
     def generations(self, cars: collections.Counter, us: bool) -> dict:
         """(make, name, year) -> cars of one recall, as generation key -> (first year, last year)."""
-        by_model = collections.defaultdict(list)  # model -> [(year, cars, generations)]
+        # A successor can have another model name (Mini and Cooper, Vito and V-Klasse), so the years
+        # speak for all generations a trade name can mean, not only for those of one model.
+        entries = []  # (year, cars, generations the name can mean, those it means in that year)
         for (make, name, year), n in cars.items():
-            placed = self.coverage.place(self.hits(make, name), year, us, self.by_model)
-            for model in {(g.brand, g.model) for g in placed}:
-                by_model[model].append((year, n, [g.key for g in placed if (g.brand, g.model) == model]))
-        out = {}
-        for entries in by_model.values():
-            certain = {keys[0] for _, _, keys in entries if len(keys) == 1}
-            years = collections.defaultdict(collections.Counter)
-            for year, n, keys in entries:
-                sure = [k for k in keys if k in certain]
-                for key in [k for k in keys if k in sure or all(self.side_by_side(k, s) for s in sure)]:
+            hits = [g for g, _ in self.hits(make, name)]
+            entries.append((year, n, hits, [g.key for g in self.coverage.place(self.hits(make, name), year, us, self.by_model)]))
+        named, alone = collections.Counter(), collections.Counter()  # cars whose name can mean the model, only this row
+        for _, n, hits, keys in entries:
+            for model in {(g.brand, g.model) for g in hits}:
+                named[model] += n
+            if len(keys) == 1:
+                alone[keys[0]] += n
+        # A few cars registered late do not speak for the successor.
+        certain = {key for key, n in alone.items() if self.enough(n, named[key[:2]], us)}
+        years = collections.defaultdict(collections.Counter)
+        for year, n, hits, keys in entries:
+            sure = [g.key for g in hits if g.key in certain and (g.key in keys or g.start <= year <= g.last)]
+            for key in dict.fromkeys(keys + sure):
+                if key in sure or all(self.side_by_side(key, s) for s in sure):
                     years[key][year] += n
-            total = sum(n for _, n, _ in entries)
-            for key, counted in years.items():
-                n = sum(counted.values())
-                if us or total < 20 or (n >= MIN_CARS and n >= MIN_SHARE * total):
-                    # A single stray year at the edge is a car registered late or a typing error.
-                    good = [y for y, c in counted.items() if us or c >= 0.02 * n]
-                    out[key] = (min(good), max(good))
+        out = {}
+        for key, counted in years.items():
+            n = sum(counted.values())
+            if self.enough(n, named[key[:2]], us):
+                # A single stray year at the edge is a car registered late or a typing error.
+                good = [y for y, c in counted.items() if us or c >= 0.02 * n]
+                out[key] = (min(good), max(good))
         return out
 
 
@@ -444,6 +480,15 @@ def do_selftest() -> int:
         ("sold side by side for years: the recall goes to both",
          catalog.generations(cars(("RAM", "1500", 2018, 1), ("RAM", "1500", 2019, 1)), True),
          {("Ram", "1500", "IV"): (2018, 2019), ("Ram", "1500", "V"): (2019, 2019)}),
+        ("a successor with another model name gets no recall for a few late cars",
+         catalog.generations(cars(("MINI", "COOPER SE", 2020, 32), ("MINI", "COOPER SE", 2023, 24),
+                                  ("MINI", "COOPER SE", 2024, 2)), False), {("Mini", "Mini", "F56"): (2020, 2024)}),
+        ("a motorcycle is no car",
+         catalog.generations(cars(("HONDA", "GL1800", 2018, 50), ("HONDA", "CB500FA", 2014, 50),
+                                  ("HONDA", "HONDA ST1300A", 2010, 9), ("BMW", "K 1600 GT", 2014, 50)), False), {}),
+        ("a car with a short name stays one",
+         sorted(k[1] for k in catalog.generations(cars(("HONDA", "S2000", 2005, 9), ("HONDA", "CR-V", 2015, 9),
+                                                       ("BMW", "X5", 2015, 9)), False)), ["CR-V", "S2000", "X5"]),
         ("a make that is not in the catalog", catalog.generations(cars(("HOBBY", "DIVERSE", 2015, 50)), False), {}),
         ("the list of cars goes, the defect stays",
          defect_us("Ford Motor Company (Ford) is recalling certain 2020 Escape vehicles.  The hose may leak.  "

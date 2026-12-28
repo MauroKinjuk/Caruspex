@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Perguntas frequentes
 
 ### O Caruspex custa alguma coisa?
@@ -37,7 +37,11 @@ depois de você dizer sim.
 
 ### O Caruspex envia meus dados para algum lugar?
 
-Não, veja [Privacidade](Privacy.md).
+Não por conta própria, veja [Privacidade](Privacy.md).
+
+### Uma IA pode ler o meu carro?
+
+Sim, se você mesmo configurar. O que ela pode fazer e quem recebe as respostas está em [Programas de IA](AI-programs.md).
 
 ### Por que o meu adaptador diz versão 2.1 e mesmo assim falha?
 

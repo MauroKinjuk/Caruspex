@@ -27,7 +27,7 @@ mod tests;
 
 use std::sync::{Arc, OnceLock};
 
-use caruspex_i18n::{Language, l, language};
+use caruspex_i18n::{Language, l, language, translate_core_owned};
 
 /// Rough grouping for the live view, so a long list of values can be shown
 /// in sensible sections.
@@ -284,74 +284,106 @@ const fn mb(mask: i32, name: &'static str) -> MonitorBit {
     MonitorBit { mask, name }
 }
 
-pub fn monitors_b() -> &'static [MonitorBit] {
-    static GERMAN: [MonitorBit; 3] = [
-        mb(0x01, "Verbrennungsaussetzer"),
-        mb(0x02, "Kraftstoffsystem"),
-        mb(0x04, "Bauteilüberwachung"),
+/// The English name of a monitor, whichever of the two tables it came from.
+/// A saved car is compared by it, so it is still recognised after the
+/// language of the app was changed. Other texts come back as they are.
+pub fn monitor_key(name: &str) -> &str {
+    // The exhaust gas recirculation has one German name and two English ones.
+    if name == "EGR and VVT system" {
+        return "EGR system";
+    }
+    let tables: [(&[MonitorBit], &[MonitorBit]); 3] = [
+        (&B_GERMAN, &B_ENGLISH),
+        (&C_GERMAN, &C_ENGLISH),
+        (&DIESEL_GERMAN, &DIESEL_ENGLISH),
     ];
-    static ENGLISH: [MonitorBit; 3] = [
-        mb(0x01, "Misfire"),
-        mb(0x02, "Fuel system"),
-        mb(0x04, "Comprehensive components"),
-    ];
-    if language() == Language::English {
-        &ENGLISH
-    } else {
-        &GERMAN
+    tables
+        .iter()
+        .flat_map(|(de, en)| de.iter().zip(en.iter()))
+        .find(|(de, _)| de.name == name)
+        .map_or(name, |(_, en)| en.name)
+}
+
+/// The name of a monitor in the active language, for display: the tables
+/// themselves know only German and English.
+pub fn monitor_name(name: &str) -> String {
+    match language() {
+        Language::German | Language::English => name.to_string(),
+        other => translate_core_owned(other, monitor_key(name)),
     }
 }
+
+static B_GERMAN: [MonitorBit; 3] = [
+    mb(0x01, "Verbrennungsaussetzer"),
+    mb(0x02, "Kraftstoffsystem"),
+    mb(0x04, "Bauteilüberwachung"),
+];
+static B_ENGLISH: [MonitorBit; 3] = [
+    mb(0x01, "Misfire"),
+    mb(0x02, "Fuel system"),
+    mb(0x04, "Comprehensive components"),
+];
+
+pub fn monitors_b() -> &'static [MonitorBit] {
+    if language() == Language::English {
+        &B_ENGLISH
+    } else {
+        &B_GERMAN
+    }
+}
+
+static C_GERMAN: [MonitorBit; 8] = [
+    mb(0x01, "Katalysator"),
+    mb(0x02, "Katalysatorheizung"),
+    mb(0x04, "Tankentlüftung"),
+    mb(0x08, "Sekundärluft"),
+    mb(0x10, "Klimaanlage"),
+    mb(0x20, "Lambdasonde"),
+    mb(0x40, "Lambdasondenheizung"),
+    mb(0x80, "Abgasrückführung"),
+];
+static C_ENGLISH: [MonitorBit; 8] = [
+    mb(0x01, "Catalyst"),
+    mb(0x02, "Heated catalyst"),
+    mb(0x04, "Evaporative system"),
+    mb(0x08, "Secondary air system"),
+    mb(0x10, "A/C refrigerant"),
+    mb(0x20, "Oxygen sensor"),
+    mb(0x40, "Oxygen sensor heater"),
+    mb(0x80, "EGR system"),
+];
 
 /// Readiness monitors in byte C/D of PID 0x01 for spark ignition engines.
 pub fn monitors_c() -> &'static [MonitorBit] {
-    static GERMAN: [MonitorBit; 8] = [
-        mb(0x01, "Katalysator"),
-        mb(0x02, "Katalysatorheizung"),
-        mb(0x04, "Tankentlüftung"),
-        mb(0x08, "Sekundärluft"),
-        mb(0x10, "Klimaanlage"),
-        mb(0x20, "Lambdasonde"),
-        mb(0x40, "Lambdasondenheizung"),
-        mb(0x80, "Abgasrückführung"),
-    ];
-    static ENGLISH: [MonitorBit; 8] = [
-        mb(0x01, "Catalyst"),
-        mb(0x02, "Heated catalyst"),
-        mb(0x04, "Evaporative system"),
-        mb(0x08, "Secondary air system"),
-        mb(0x10, "A/C refrigerant"),
-        mb(0x20, "Oxygen sensor"),
-        mb(0x40, "Oxygen sensor heater"),
-        mb(0x80, "EGR system"),
-    ];
     if language() == Language::English {
-        &ENGLISH
+        &C_ENGLISH
     } else {
-        &GERMAN
+        &C_GERMAN
     }
 }
 
+static DIESEL_GERMAN: [MonitorBit; 6] = [
+    mb(0x01, "Oxidationskatalysator (NMHC)"),
+    mb(0x02, "Stickoxid-Nachbehandlung (SCR)"),
+    mb(0x08, "Ladedruck"),
+    mb(0x20, "Abgassensor"),
+    mb(0x40, "Partikelfilter"),
+    mb(0x80, "Abgasrückführung"),
+];
+static DIESEL_ENGLISH: [MonitorBit; 6] = [
+    mb(0x01, "NMHC catalyst"),
+    mb(0x02, "NOx aftertreatment (SCR)"),
+    mb(0x08, "Boost pressure"),
+    mb(0x20, "Exhaust gas sensor"),
+    mb(0x40, "Particulate filter"),
+    mb(0x80, "EGR and VVT system"),
+];
+
 /// The same bytes mean something else on compression ignition (diesel) engines.
 pub fn monitors_c_diesel() -> &'static [MonitorBit] {
-    static GERMAN: [MonitorBit; 6] = [
-        mb(0x01, "Oxidationskatalysator (NMHC)"),
-        mb(0x02, "Stickoxid-Nachbehandlung (SCR)"),
-        mb(0x08, "Ladedruck"),
-        mb(0x20, "Abgassensor"),
-        mb(0x40, "Partikelfilter"),
-        mb(0x80, "Abgasrückführung"),
-    ];
-    static ENGLISH: [MonitorBit; 6] = [
-        mb(0x01, "NMHC catalyst"),
-        mb(0x02, "NOx aftertreatment (SCR)"),
-        mb(0x08, "Boost pressure"),
-        mb(0x20, "Exhaust gas sensor"),
-        mb(0x40, "Particulate filter"),
-        mb(0x80, "EGR and VVT system"),
-    ];
     if language() == Language::English {
-        &ENGLISH
+        &DIESEL_ENGLISH
     } else {
-        &GERMAN
+        &DIESEL_GERMAN
     }
 }

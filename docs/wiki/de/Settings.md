@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Einstellungen
 
 Alles gilt sofort, außer Sprache und Erscheinungsbild, die sich beim nächsten Start ändern.
@@ -34,6 +34,13 @@ Das ist für schwierige Adapter. Die Voreinstellungen passen fast allen.
 - **Sprache**: 19 Sprachen oder die deines Systems. **Erscheinungsbild**: dunkel, hell oder wie das System.
 - Nach einer neuen Version suchen und **Updates automatisch installieren**, siehe
   [Updates und Downloads prüfen](Updates-and-verifying-downloads.md).
+
+- **Einheiten** und **Währung**: nach Region oder von Hand gewählt, zum Beispiel Meilen, °F, Gallonen und mpg.
+
+## KI liest mit
+
+Ein KI-Programm auf diesem Computer darf die Verbindung von Caruspex mitbenutzen, nur zum Lesen und nur, bis du Caruspex
+schließt. Es ist aus, bis du es einschaltest. Was das bedeutet, steht auf [KI-Programme](AI-programs.md).
 
 ## Deine Daten
 

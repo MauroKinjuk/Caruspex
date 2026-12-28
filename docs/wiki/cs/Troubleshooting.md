@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Řešení potíží
 
 Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádku a problém je mezi počítačem a autem.
@@ -22,7 +22,8 @@ Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádk
 
 ### Bluetooth
 
-- Adaptéry Bluetooth LE se v systému nepárují, jen se vyhledávají v Caruspexu.
+- Adaptéry Bluetooth LE se v systému nepárují, jen se vyhledávají v Caruspexu. OBDLink CX a
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) požádají o párování při připojení.
 - Klasické adaptéry se nejdřív spárují v systému, PIN bývá `1234` nebo `0000`.
 - Adaptér mluví jen s jedním zařízením. Vypněte Bluetooth na telefonu, který ho používal předtím.
 - iPhone: klasický Bluetooth, a s ním OBDLink MX+ a LX, fungovat nemůže, viz
@@ -31,7 +32,8 @@ Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádk
 ### Wi-Fi
 
 - Nejdřív se připojte k síti adaptéru. To, že tam není internet, je normální.
-- Většina používá `192.168.0.10:35000`, některé `192.168.4.1:35000`.
+- Většina používá `192.168.0.10:35000`. Když to necháte tak, Caruspex zkusí i další známé adresy, ale jen v síti, ve které je
+  vaše zařízení. Pokud má ten váš jinou, zadejte ji.
 - iPhone: povolte přístup k místní síti. Android: zůstaňte v síti, i když nemá internet.
 
 ## Adaptér odpovídá, auto ne
@@ -42,11 +44,21 @@ Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádk
 - VW, Audi, Seat a Škoda přibližně před rokem 2004 často potřebují [kabel KKL](Older-VW-and-BMW-cars.md).
 - Není spálená pojistka diagnostické zásuvky nebo zapalovače? Pak nesvítí ani kontrolka adaptéru.
 
+## Adaptér CAN hlásí, že je na sběrnici ticho
+
+- Je zapnuté zapalování? Spící auto nic neposílá.
+- Mnoho novějších aut na diagnostické zásuvce nic neříká, dokud se jich někdo nezeptá. Stiskněte
+  **Připojit rychlostí 500 kbit/s**.
+- Pokud jste zvolili přenosovou rychlost a auto běží na jiné, Caruspex nic neodešle a řekne tu správnou.
+
 ## Spojení se přerušuje
 
+- Přes Bluetooth a Wi-Fi se Caruspex zkouší připojit znovu sám, po prvních čtyřech pokusech každou minutu. Ukončit to můžete
+  tlačítkem.
 - USB: bez rozbočovače, jiný kabel. Bluetooth a Wi-Fi: dejte počítač blíž.
 - U pomalého klonu zvyšte v nastavení **Trpělivost s adaptérem**.
-- Když se vypne zapalování, mnoho aut komunikaci ukončí. To je normální.
+- Když se vypne zapalování, mnoho aut komunikaci ukončí. To je normální. Caruspex se pak ptá čím dál méně často a po 15 minutách
+  přestane.
 
 ## Síťový kabel nic nenajde
 

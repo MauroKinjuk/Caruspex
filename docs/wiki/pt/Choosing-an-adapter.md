@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # Escolhendo um adaptador
 
 O adaptador é o plugue que fica entre a tomada de diagnóstico do carro e o seu computador ou celular. Qual serve depende do
@@ -18,8 +18,8 @@ O adaptador é o plugue que fica entre a tomada de diagnóstico do carro e o seu
 |---|---|
 | Windows | tudo desta página |
 | Linux, macOS | tudo, menos J2534; no macOS prefira USB, Wi-Fi ou Bluetooth LE |
-| Android | Wi-Fi, Bluetooth clássico, Bluetooth LE e adaptadores USB com cabo OTG; cabos KKL com adaptador OTG só para leitura (novo na 0.36, ainda não testado num carro), interfaces CAN só por Wi-Fi |
-| iPhone, iPad | **somente adaptadores Bluetooth LE e Wi-Fi** |
+| Android | Wi-Fi, Bluetooth clássico, Bluetooth LE e adaptadores USB com cabo OTG; cabos KKL com adaptador OTG só para leitura (novo na 0.36, ainda não testado num carro), interfaces CAN e ENET só por Wi-Fi |
+| iPhone, iPad | **somente adaptadores Bluetooth LE e Wi-Fi**, também interfaces CAN e ENET por Wi-Fi |
 
 A tabela completa está em [Adaptadores e sistemas](Adapters-and-systems.md).
 

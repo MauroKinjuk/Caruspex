@@ -75,6 +75,33 @@ fn read_and_clear_faults_over_kwp2000() {
     assert!(line.read_faults().expect("faults").is_empty());
 }
 
+/// Bits 5 and 6 of the status say whether the fault is there right now, bit 7
+/// whether it asks for the warning lamp (ISO 14230-3).
+#[test]
+fn the_warning_lamp_does_not_make_a_fault_present() {
+    let _lang = german();
+    let mut ecu = FakeEcu2000::default();
+    ecu.faults = vec![
+        0x40, 0x66, 0x60, // present, no lamp
+        0x40, 0x67, 0xE8, // present, lamp
+        0x40, 0x68, 0x20, // not present
+        0x40, 0x69, 0xA0, // not present, lamp
+    ];
+    let faults = line2000(ecu).read_faults().expect("faults");
+    let sporadic: Vec<bool> = faults.iter().map(|f| f.sporadic).collect();
+    assert_eq!(sporadic, [false, false, true, true]);
+}
+
+#[test]
+fn a_list_shorter_than_its_count_is_not_the_whole_one() {
+    let _lang = german();
+    let mut ecu = FakeEcu2000::default();
+    ecu.faults = vec![0x40, 0x66, 0xE0, 0x02, 0x31, 0x60];
+    ecu.fault_count = Some(3);
+    let error = line2000(ecu).read_faults().expect_err("one is missing");
+    assert!(error.contains("16486, 00561"), "{error}");
+}
+
 #[test]
 fn measuring_block_over_kwp2000() {
     let _lang = german();

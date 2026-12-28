@@ -502,6 +502,8 @@ impl ByteStream for J2534KLine {
             LineParity::None => NO_PARITY,
             LineParity::Even => EVEN_PARITY,
         };
+        // What came in before is of the old line, see ByteStream::set_line.
+        self.clear_rx();
         self.driver
             .ioctl(&Ioctl::SetConfig(vec![(DATA_RATE, baud), (PARITY, parity)]))
             .is_some()

@@ -1,4 +1,4 @@
-<!-- en: 91b0c4f9 -->
+<!-- en: a3fdaeb9 -->
 # Servicio
 
 La página **Servicio** explica cómo reiniciar el aviso de revisión **con los botones del propio coche** después de un cambio de aceite o una
@@ -10,5 +10,10 @@ revisión. Caruspex no escribe nada en el coche para esto.
 - Si tu coche no está cubierto, mira en el manual del propietario.
 
 > Primero el trabajo, después el reinicio. Un aviso reiniciado sin haber cambiado el aceite te avisará demasiado tarde.
+
+## La vista previa en el coche de demostración
+
+En el coche de demostración, la página muestra además cómo Caruspex podría restablecer el aviso por sí mismo más adelante: una
+comprobación, una vista previa, una copia del valor antiguo y una forma de volver atrás. **En un coche real, Caruspex se niega a hacerlo.**
 
 Cuándo toca lo próximo, por distancia o por tiempo, se puede anotar en el [garaje](Garage-and-backup.md#what-a-car-has).

@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Ligne de commande
 
 `caruspex_cli` fait sans fenêtre ce que l'application fait avec : pour les scripts, les serveurs et ceux qui aiment le terminal. Il est fourni avec l'installateur Windows et aussi dans une archive à part pour Windows, Linux et macOS.
@@ -58,7 +58,11 @@ Voici la sortie de `caruspex_cli help` :
 
 ## Bon à savoir
 
-- `clear`, ainsi que `j1939 --clear`, effacent la mémoire de défauts **sans demander**, parce que la commande elle-même est la décision. Lisez d'abord [ce que fait l'effacement](Faults-and-what-to-do.md#clearing-faults). Toutes les autres commandes ne font que lire.
+- `clear`, ainsi que `j1939 --clear`, effacent la mémoire de défauts **sans demander**, parce que la commande elle-même est la
+  décision. Lisez d'abord [ce que fait l'effacement](Faults-and-what-to-do.md#clearing-faults). Toutes les autres commandes ne
+  font que lire ; avec `mcp`, l'effacement doit d'abord être autorisé.
+- `caruspex_cli mcp` est destiné aux [programmes d'IA](AI-programs.md). Dans un terminal, il ne fait qu'attendre.
+- `ecus --json` donne `null` avec une raison pour `status` et `misfires` quand ils n'ont pas pu être lus.
 - `log` n'écrase jamais un fichier existant.
 - Avec `--json` ou du CSV sur la sortie standard, les lignes de `-v` vont sur la sortie d'erreur.
 - `--did` nécessite `--ids`, et `--groups` nécessite `--address`.

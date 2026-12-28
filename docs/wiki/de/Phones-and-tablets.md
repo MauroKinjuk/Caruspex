@@ -1,4 +1,4 @@
-<!-- en: 002ea7ad -->
+<!-- en: 732e2df4 -->
 # Handys und Tablets
 
 Die Handy-App ist dasselbe Programm wie am Computer, mit einem Aufbau für kleine Bildschirme. **Weder die Android- noch die
@@ -11,10 +11,11 @@ Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wi
 
 | Geht | Geht nicht |
 |---|---|
-| WLAN, klassisches Bluetooth, Bluetooth LE | CAN-Interfaces am USB |
+| WLAN, klassisches Bluetooth, Bluetooth LE | CAN-Interfaces an der USB-Buchse |
 | USB-Adapter an einem OTG-Kabel (FTDI, CH340, CP210x, PL2303) | Netzwerkkabel (ENET, DoIP) |
 | KKL-Kabel an einem OTG-Adapter, nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt) | K+DCAN-Kabel für BMW |
-| Demo-Auto und Mitschnitte | Messen im Hintergrund |
+| CAN-Interfaces (SLCAN, GVRET) und ENET-Adapter mit eigenem WLAN | Messen im Hintergrund |
+| Demo-Auto und Mitschnitte | |
 
 - **Berechtigung**: Android 12 und neuer fragen nach Zugriff auf *Geräte in der Nähe*. Ohne ihn ist kein Bluetooth-Adapter
   erreichbar. Wenn du abgelehnt hast, erlaube ihn in den Android-Einstellungen der App.
@@ -24,6 +25,8 @@ Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wi
 - **Dateien**: Mitschnitte und Protokolle liegen im eigenen Dokumentenordner der App. Berichte sind HTML-Seiten.
 - **Updates**: Die App zeigt an, dass es eine neue Version gibt, und öffnet die Release-Seite.
 
+CAN-Interfaces und ENET über WLAN sind bisher nur mit nachgebauten Geräten geprüft, bei Android und beim iPhone.
+
 ## iPhone und iPad
 
 Die App ist über [TestFlight](https://testflight.apple.com/join/R3R5avF2) im Test und **noch nicht im App Store**.
@@ -31,12 +34,14 @@ Die App ist über [TestFlight](https://testflight.apple.com/join/R3R5avF2) im Te
 | Geht | Geht nicht |
 |---|---|
 | Bluetooth-LE-Adapter, zum Beispiel Vgate iCar Pro BLE, vLinker mit LE, OBDLink CX, Veepeak BLE | klassisches Bluetooth: billige Stecker mit PIN, **OBDLink MX+ und LX** |
-| WLAN-Adapter | USB-, KKL- und Netzwerkkabel, CAN-Interfaces |
+| WLAN-Adapter | USB-, KKL- und Netzwerkkabel, CAN-Interfaces mit Kabel |
+| CAN-Interfaces (SLCAN, GVRET) und ENET-Adapter mit eigenem WLAN | |
 | Demo-Auto und Mitschnitte | |
 
 - iOS fragt einmal nach **Bluetooth** und einmal nach dem **lokalen Netzwerk**. Je nach Adapter wird beides gebraucht.
-- Koppel den Adapter nicht in den iOS-Einstellungen. Bluetooth-LE-Adapter werden in der App gefunden. Nur der OBDLink CX
-  fragt nach dem Koppeln.
+- **ENET über WLAN**: Tippe die Adresse des Autos ein. Auf dem iPhone darf eine App das Netzwerk nicht danach absuchen.
+- Koppel den Adapter nicht in den iOS-Einstellungen. Bluetooth-LE-Adapter werden in der App gefunden. Der OBDLink CX und der
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) fragen beim Verbinden nach dem Koppeln.
 - Die Dateien liegen in der App Dateien unter „Auf meinem iPhone“, „Caruspex“.
 
 ## Bei einem Test helfen

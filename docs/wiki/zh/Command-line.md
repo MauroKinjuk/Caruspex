@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # 命令行
 
 `caruspex_cli` 不开窗口就能完成应用在窗口里做的事：适合脚本、服务器和喜欢用终端的人。它随 Windows 安装程序一起提供，也有面向 Windows、Linux 和 macOS 的独立压缩包。
@@ -58,7 +58,9 @@ caruspex_cli j1939 --port COM5
 
 ## 须知
 
-- `clear` 和 `j1939 --clear` 会**不经询问**直接清除故障存储器，因为敲下命令本身就是决定。请先阅读[清除会有什么后果](Faults-and-what-to-do.md#clearing-faults)。其他所有命令都只读取。
+- `clear` 和 `j1939 --clear` 会**不经询问**直接清除故障存储器，因为敲下命令本身就是决定。请先阅读[清除会有什么后果](Faults-and-what-to-do.md#clearing-faults)。其他所有命令都只读取；使用 `mcp` 时，清除必须事先获得允许。
+- `caruspex_cli mcp` 是给 [AI 程序](AI-programs.md)用的。在终端里它只会等待。
+- 当 `status` 和 `misfires` 无法读取时，`ecus --json` 会为它们给出 `null` 并附上原因。
 - `log` 从不覆盖已有文件。
 - 当标准输出上是 `--json` 或 CSV 时，`-v` 的信息行会输出到错误输出。
 - `--did` 需要配合 `--ids`，`--groups` 需要配合 `--address`。

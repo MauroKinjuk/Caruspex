@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Riga di comando
 
 `caruspex_cli` fa senza finestra quello che l'app fa con una finestra: per script, server e chi ama il terminale. Arriva con
@@ -60,7 +60,10 @@ Questo è l'output di `caruspex_cli help`:
 ## Da sapere
 
 - `clear` e `j1939 --clear` cancellano la memoria errori **senza chiedere**, perché il comando stesso è la decisione. Leggi
-  prima [cosa fa la cancellazione](Faults-and-what-to-do.md#clearing-faults). Tutti gli altri comandi leggono soltanto.
+  prima [cosa fa la cancellazione](Faults-and-what-to-do.md#clearing-faults). Tutti gli altri comandi leggono soltanto; con
+  `mcp` la cancellazione va prima consentita.
+- `caruspex_cli mcp` è pensato per i [programmi di IA](AI-programs.md). In un terminale resta solo in attesa.
+- `ecus --json` restituisce `null` con un motivo per `status` e `misfires` quando non è stato possibile leggerli.
 - `log` non sovrascrive mai un file esistente.
 - Con `--json` o CSV sull'output standard, le righe di `-v` vanno sull'output degli errori.
 - `--did` richiede `--ids`, e `--groups` richiede `--address`.

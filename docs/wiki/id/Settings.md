@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Pengaturan
 
 Semuanya langsung berlaku, kecuali bahasa dan tampilan, yang berubah pada start berikutnya.
@@ -34,6 +34,12 @@ Ini untuk adaptor yang rewel. Nilai bawaannya cocok untuk hampir semua orang.
 - **Bahasa**: 19 bahasa, atau bahasa sistemmu. **Tampilan**: gelap, terang, atau mengikuti sistem.
 - Periksa versi baru dan **Pasang pembaruan secara otomatis**, lihat
   [Pembaruan dan verifikasi unduhan](Updates-and-verifying-downloads.md).
+
+- **Satuan** dan **Mata uang**: menurut wilayah atau dipilih sendiri, misalnya mil, °F, galon, dan mpg.
+
+## AI ikut membaca
+
+Program AI di komputer ini boleh memakai koneksi Caruspex, hanya untuk membaca dan hanya sampai kamu menutup Caruspex. Fitur ini mati sampai kamu menyalakannya. Artinya dijelaskan di [program AI](AI-programs.md).
 
 ## Datamu
 

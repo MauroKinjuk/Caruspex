@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Najczęstsze pytania
 
 ### Czy Caruspex coś kosztuje?
@@ -36,7 +36,11 @@ Nie. Opisy usterek, katalog i akcje serwisowe są wbudowane. Internetu używa ty
 
 ### Czy Caruspex gdzieś wysyła moje dane?
 
-Nie, zobacz [Prywatność](Privacy.md).
+Sam z siebie nie, zobacz [Prywatność](Privacy.md).
+
+### Czy AI może odczytać moje auto?
+
+Tak, jeśli sam to ustawisz. Co potrafi i kto dostaje odpowiedzi, opisuje strona [Programy AI](AI-programs.md).
 
 ### Dlaczego adapter podaje wersję 2.1, a mimo to nie działa?
 

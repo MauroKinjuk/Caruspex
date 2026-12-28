@@ -11,6 +11,8 @@ use caruspex_protocols::kwp2000::service;
 pub(crate) struct FakeEcu2000 {
     /// Faults as groups of three: two bytes number, one byte status.
     pub faults: Vec<u8>,
+    /// The count in front of the list when it is not the right one.
+    pub fault_count: Option<u8>,
     pub group_payload: Vec<u8>,
     pub identification: String,
     pub clear_was_called: bool,
@@ -48,6 +50,7 @@ impl Default for FakeEcu2000 {
     fn default() -> Self {
         Self {
             faults: vec![0x40, 0x66, 0xE0, 0x02, 0x31, 0x60],
+            fault_count: None,
             group_payload: vec![
                 0x01, 0x40, 0x64, 0x05, 0x28, 0x8C, 0x21, 0x00, 0x50, 0x00, 0x00, 0x00,
             ],
@@ -123,7 +126,8 @@ impl FakeEcu2000 {
                 self.reply(&out);
             }
             service::READ_DTC_BY_STATUS => {
-                let mut out = vec![sid + 0x40, (self.faults.len() / 3) as u8];
+                let count = self.fault_count.unwrap_or((self.faults.len() / 3) as u8);
+                let mut out = vec![sid + 0x40, count];
                 out.extend_from_slice(&self.faults);
                 self.reply(&out);
             }

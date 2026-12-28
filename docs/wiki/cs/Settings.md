@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Nastavení
 
 Všechno se projeví hned, kromě jazyka a vzhledu, ty se změní při dalším spuštění.
@@ -34,6 +34,13 @@ Tohle je pro problematické adaptéry. Výchozí hodnoty vyhovují téměř kaž
 - **Jazyk**: 19 jazyků, nebo jazyk vašeho systému. **Vzhled**: tmavý, světlý nebo podle systému.
 - Kontrola nové verze a **Instalovat aktualizace automaticky**, viz
   [Aktualizace a ověření stažených souborů](Updates-and-verifying-downloads.md).
+
+- **Jednotky** a **Měna**: podle regionu nebo vybrané ručně, například míle, °F, galony a mpg.
+
+## AI čte
+
+Program s AI na tomto počítači smí používat spojení Caruspexu, jen ke čtení a jen dokud Caruspex nezavřete. Je to vypnuté,
+dokud to nezapnete. Co to znamená, najdete na stránce [Programy s AI](AI-programs.md).
 
 ## Vaše data
 

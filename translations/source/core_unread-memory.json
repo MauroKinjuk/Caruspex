@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-unread-memory-1",
+  "de": "Kein Steuergerät hat seine Fehler gemeldet, der Fehlerspeicher ist also nicht gelesen.",
+  "en": "No control unit reported its faults, so the fault memory was not read."
+ },
+ {
+  "id": "c-unread-memory-2",
+  "de": "Nach dem Löschen stehen noch im Speicher: ",
+  "en": "Still stored after clearing: "
+ }
+]

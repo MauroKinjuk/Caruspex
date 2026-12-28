@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Sorun giderme
 
 Önce [demo aracı](Demo-car.md) deneyin. O çalışıyorsa Caruspex'te sorun yoktur, sorun bilgisayar ile araç arasındadır.
@@ -23,7 +23,8 @@
 
 ### Bluetooth
 
-- Bluetooth LE adaptörleri sistemde eşleştirilmez, yalnızca Caruspex içinde aranır.
+- Bluetooth LE adaptörleri sistemde eşleştirilmez, yalnızca Caruspex içinde aranır. OBDLink CX ve
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) bağlanırken eşleştirme ister.
 - Klasik adaptörler önce sistemde eşleştirilir, PIN genellikle `1234` veya `0000` olur.
 - Bir adaptör yalnızca tek bir cihazla konuşur. Onu daha önce kullanan telefonda Bluetooth'u kapatın.
 - iPhone: klasik Bluetooth, dolayısıyla OBDLink MX+ ve LX de çalışamaz, bkz.
@@ -32,7 +33,8 @@
 ### Wi-Fi
 
 - Önce adaptörün ağına bağlanın. Orada "İnternet yok" normaldir.
-- Çoğu `192.168.0.10:35000`, bazıları `192.168.4.1:35000` kullanır.
+- Çoğu `192.168.0.10:35000` kullanır. Bunu olduğu gibi bırakırsanız Caruspex bilinen diğer adresleri de dener, ama yalnızca
+  cihazınızın bulunduğu ağda. Sizinkinin adresi farklıysa onu yazın.
 - iPhone: yerel ağa erişime izin verin. Android: internet olmasa da ağda kalın.
 
 ## Adaptör yanıt veriyor, araç vermiyor
@@ -43,11 +45,20 @@
 - Yaklaşık 2004 öncesi VW, Audi, Seat ve Skoda çoğu zaman bir [KKL kablosu](Older-VW-and-BMW-cars.md) ister.
 - Teşhis soketinin veya çakmaklığın sigortası atmış mı? O zaman adaptörün ışığı da yanmaz.
 
+## Bir CAN çubuğu veri yolunun sessiz olduğunu söylüyor
+
+- Kontak açık mı? Uyuyan bir araç hiçbir şey göndermez.
+- Daha yeni araçların çoğu, sorulana kadar diyagnoz soketinde hiçbir şey söylemez. **500 kbit/s ile bağlan** düğmesine basın.
+- Bir bit hızı seçtiyseniz ve araç diğerinde çalışıyorsa Caruspex hiçbir şey göndermez ve doğrusunu söyler.
+
 ## Bağlantı kopuyor
 
+- Bluetooth ve Wi-Fi üzerinden Caruspex kendiliğinden yeniden bağlanmayı dener, ilk dört denemeden sonra dakikada bir. Bir
+  düğme bunu sonlandırır.
 - USB: hub kullanmayın, başka kablo deneyin. Bluetooth ve Wi-Fi: bilgisayarı yaklaştırın.
 - Yavaş bir klon için ayarlarda **Adaptöre sabır** değerini yükseltin.
-- Kontak kapanınca birçok araç iletişimi keser. Bu normaldir.
+- Kontak kapanınca birçok araç iletişimi keser. Bu normaldir. Caruspex o zaman gitgide daha seyrek sorar ve 15 dakika sonra
+  durur.
 
 ## Ağ kablosu hiçbir şey bulmuyor
 

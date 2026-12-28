@@ -1,0 +1,30 @@
+// What stands in the log window can be posted: the lines of the interface go
+// through the backend too, and the button copies what is on screen.
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+const { call } = vi.hoisted(() => ({ call: vi.fn() }));
+vi.mock("../api", async (original) => ({ ...(await original<typeof import("../api")>()), call }));
+
+import { appendLog, clearLog, logStore } from "../state/session";
+import { copyLog } from "./LogDrawer";
+
+afterEach(() => {
+  clearLog();
+  vi.unstubAllGlobals();
+});
+
+describe("the log window", () => {
+  it("shows its own lines as the backend gives them back, and copies them", async () => {
+    call.mockImplementation((_name: string, { line }: { line: string }) => Promise.resolve(line.replace("Jakob", "~")));
+    appendLog("Log goes to /home/Jakob/car.log");
+    appendLog("Ready");
+    await vi.waitFor(() => expect(logStore.get().lines).toHaveLength(2));
+    const lines = logStore.get().lines;
+    expect(lines.map((l) => l.slice(10))).toEqual(["Log goes to /home/~/car.log", "Ready"]);
+
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    await copyLog();
+    expect(writeText).toHaveBeenCalledWith(lines.join("\n"));
+  });
+});

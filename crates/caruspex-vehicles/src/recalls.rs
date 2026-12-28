@@ -107,6 +107,11 @@ impl Recall {
         }
     }
 
+    /// The authority warns of driving the car or of parking it near buildings.
+    pub fn is_urgent(&self) -> bool {
+        self.do_not_drive || self.park_outside
+    }
+
     /// Whether a car built in that year can be among those concerned (any
     /// year when `year` <= 0). The year asked for is a year of building or a
     /// model year, the Dutch data has the year of registration: a year of
@@ -249,8 +254,9 @@ pub fn market_of(g: &VehicleGeneration) -> RecallCountry {
 }
 
 /// The recalls that concern cars of this generation, those of its own market
-/// ([`market_of`]) first, each newest first. `year` narrows them to the cars
-/// of that year, 0 = all.
+/// ([`market_of`]) first. In each part those with a warning not to drive or to
+/// park outside come first, then the newest. `year` narrows them to the cars of
+/// that year, 0 = all.
 pub fn recalls_for(g: &VehicleGeneration, year: i32) -> Vec<Recall> {
     let Some(directory) = read_directory() else {
         return Vec::new();
@@ -279,6 +285,6 @@ pub fn recalls_for(g: &VehicleGeneration, year: i32) -> Vec<Recall> {
         .collect();
     let own = market_of(g);
     // Stable: the dates stay in order.
-    out.sort_by_key(|r| r.country != own);
+    out.sort_by_key(|r| (r.country != own, !r.is_urgent()));
     out
 }

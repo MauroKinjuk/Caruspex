@@ -1,4 +1,4 @@
-<!-- en: 51922ebb -->
+<!-- en: ee3ccbb1 -->
 # Opdrachtregel
 
 `caruspex_cli` doet zonder venster wat de app met venster doet: voor scripts, servers en mensen die graag in een terminal
@@ -60,7 +60,10 @@ Dit is de uitvoer van `caruspex_cli help`:
 ## Goed om te weten
 
 - `clear`, en `j1939 --clear`, wissen het foutgeheugen **zonder te vragen**, omdat het commando zelf de beslissing is. Lees
-  eerst [wat wissen doet](Faults-and-what-to-do.md#clearing-faults). Alle andere commando's lezen alleen.
+  eerst [wat wissen doet](Faults-and-what-to-do.md#clearing-faults). Alle andere commando's lezen alleen; bij
+  `mcp` moet wissen eerst worden toegestaan.
+- `caruspex_cli mcp` is bedoeld voor [AI-programma's](AI-programs.md). In een terminal wacht het alleen.
+- `ecus --json` geeft bij `status` en `misfires` `null` met een reden als ze niet gelezen konden worden.
 - `log` overschrijft nooit een bestaand bestand.
 - Bij `--json` of CSV op de standaarduitvoer gaan de regels van `-v` naar de foutuitvoer.
 - `--did` heeft `--ids` nodig, en `--groups` heeft `--address` nodig.

@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Häufige Fragen
 
 ### Kostet Caruspex etwas?
@@ -39,7 +39,11 @@ gesagt hast.
 
 ### Schickt Caruspex meine Daten irgendwohin?
 
-Nein, siehe [Datenschutz](Privacy.md).
+Nicht von selbst, siehe [Datenschutz](Privacy.md).
+
+### Kann eine KI mein Auto auslesen?
+
+Ja, wenn du es selbst einrichtest. Was sie kann und wer die Antworten bekommt, steht auf [KI-Programme](AI-programs.md).
 
 ### Warum meldet mein Adapter Version 2.1 und versagt trotzdem?
 
