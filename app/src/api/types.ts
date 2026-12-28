@@ -774,7 +774,7 @@ export interface GarageCar {
 
 export interface GarageFuelSource {
   pack?: string;
-  key: number;
+  key?: number;
   name: string;
   header?: string;
   request: string;

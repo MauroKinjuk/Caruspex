@@ -1457,7 +1457,7 @@ pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::
     job(&state, Job::SetOwnValues(values));
 }
 
-/// Runs protocol-aware fuel level source discovery for a newly added Garage car.
+/// Searches pack fuel level values for the connected Garage car.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn detect_fuel_source(

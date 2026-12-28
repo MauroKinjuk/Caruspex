@@ -27,7 +27,7 @@ pub use custom_pids::{
 pub use drive_log::read_drive;
 pub use fuel_source::{
     FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,
-    family_fuel_candidates, header_fits_protocol,
+    family_fuel_candidates, header_fits_protocol, resolve_fuel_key,
 };
 pub use json_writer::{JsonWriter, ToJson};
 pub use live_log::{LiveFrame, live_frames};

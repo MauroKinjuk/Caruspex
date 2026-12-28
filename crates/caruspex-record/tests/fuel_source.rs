@@ -1,6 +1,6 @@
 use caruspex_record::{
     FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,
-    family_fuel_candidates, header_fits_protocol,
+    family_fuel_candidates, header_fits_protocol, resolve_fuel_key,
 };
 
 fn hit(header: &str, request: &str, unit: &str, reading: f64, other: bool) -> FuelHit {
@@ -150,18 +150,41 @@ fn unitless_fuel_values_are_left_out_of_the_search() {
 
 #[test]
 fn identical_signals_across_packs_are_deduplicated() {
-    let malibu = exact_fuel_candidates("Chevrolet", "Malibu", 2010, 2010, 2010, '6');
-    let golf = exact_fuel_candidates("Volkswagen", "Golf", 2015, 2015, 2015, '6');
-    let a4 = exact_fuel_candidates("Audi", "A4", 2007, 2007, 2007, '6');
+    let malibu = family_fuel_candidates("Chevrolet", "Malibu", 2010, 2010, 2010, '6');
+    let golf = family_fuel_candidates("VW", "Golf", 2015, 2015, 2015, '6');
+    let a4 = family_fuel_candidates("Audi", "A4", 2007, 2007, 2007, '6');
     assert!(
-        malibu.len() <= 5,
-        "malibu had too many duplicates: {}",
+        !malibu.is_empty() && malibu.len() <= 15,
+        "malibu: {}",
         malibu.len()
     );
-    assert!(
-        golf.len() <= 25,
-        "golf had too many duplicates: {}",
-        golf.len()
+    assert!(!golf.is_empty() && golf.len() <= 35, "golf: {}", golf.len());
+    assert!(!a4.is_empty() && a4.len() <= 35, "a4: {}", a4.len());
+}
+
+#[test]
+fn resolve_fuel_key_finds_built_in_and_obdb_values_without_stored_keys() {
+    let e350 = exact_fuel_candidates("Ford", "E-Series", 1999, 1999, 1999, '1');
+    let hit = e350
+        .iter()
+        .find(|h| h.request == "2216C1")
+        .expect("E-350 hit");
+    assert_eq!(
+        resolve_fuel_key(&hit.pack, &hit.header, &hit.request, &hit.name),
+        Some(hit.key)
     );
-    assert!(a4.len() <= 25, "a4 had too many duplicates: {}", a4.len());
+    let e350_can = exact_fuel_candidates("Ford", "E-Series", 1999, 1999, 1999, '6');
+    let ghit = e350_can
+        .iter()
+        .find(|h| h.request == "2216C1")
+        .expect("E-350 OBDb hit");
+    assert_eq!(
+        resolve_fuel_key(&ghit.pack, &ghit.header, &ghit.request, &ghit.name),
+        Some(ghit.key)
+    );
+    assert_eq!(resolve_fuel_key("", "C410F1", "2216C1", "Fuel level"), None);
+    assert_eq!(
+        resolve_fuel_key("no-such-pack", "7E0", "22002F", "Fuel"),
+        None
+    );
 }

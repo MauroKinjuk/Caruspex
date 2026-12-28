@@ -8,7 +8,6 @@ const { applyFuelSearch, chooseFuelHit, confirmFuelSource, fuelStandIn, setFuelS
 
 const E350: GarageFuelSource = {
   pack: "ford-e-series-1999-pwm",
-  key: 7,
   name: "Fuel level",
   header: "C410F1",
   request: "2216C1",
@@ -56,10 +55,21 @@ describe("garage fuelSource", () => {
     expect(findCar(id)?.fuelSource?.header).toBe("C410F1");
   });
 
-  it("rejects unitless fuel sources in fuelStandIn", () => {
-    expect(fuelStandIn({ ...E350, unit: "" }, 60)).toBeUndefined();
-    expect(fuelStandIn({ ...E350, unit: "%" }, undefined)?.factor).toBe(1);
-    expect(fuelStandIn({ ...E350, unit: "l" }, 50)?.factor).toBe(2);
-    expect(fuelStandIn({ ...E350, unit: "l" }, undefined)).toBeUndefined();
+  it("rejects unitless fuel sources and uses resolved key or pack reference in fuelStandIn", () => {
+    expect(fuelStandIn({ ...E350, unit: "" }, 60, 42)).toBeUndefined();
+    expect(fuelStandIn({ ...E350, unit: "%" }, undefined, 42)).toEqual({ pid: 0x2f, key: 42, always: true, factor: 1, offset: 0 });
+    expect(fuelStandIn({ ...E350, unit: "l" }, 50, 42)?.factor).toBe(2);
+    expect(fuelStandIn({ ...E350, unit: "l" }, undefined, 42)).toBeUndefined();
+    expect(fuelStandIn({ ...E350, unit: "%" }, undefined, 0)).toEqual({
+      pid: 0x2f,
+      key: 0,
+      pack: "ford-e-series-1999-pwm",
+      header: "C410F1",
+      request: "2216C1",
+      name: "Fuel level",
+      always: true,
+      factor: 1,
+      offset: 0,
+    });
   });
 });

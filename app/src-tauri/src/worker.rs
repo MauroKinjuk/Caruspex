@@ -189,7 +189,7 @@ pub enum Job {
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
     SetOwnValues(OwnValues),
-    /// Discover the fuel level source for a newly added Garage car.
+    /// Search pack fuel level values for the connected Garage car.
     DetectFuelSource {
         car_id: String,
         brand: String,

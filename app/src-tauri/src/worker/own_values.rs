@@ -33,11 +33,16 @@ pub struct OwnValues {
 }
 
 /// The value `key` is delivered as the standard PID `pid`.
-#[derive(Clone, Debug, PartialEq, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub struct StandIn {
     pub pid: i32,
     pub key: i32,
+    /// Pack reference resolved to this start's key when `key == 0`.
+    pub pack: String,
+    pub header: String,
+    pub request: String,
+    pub name: String,
     /// Also when the car has the standard PID; it is read then only while the
     /// value has none.
     pub always: bool,
@@ -73,6 +78,15 @@ impl StandIn {
 
 impl Worker {
     pub(super) fn set_own_values(&mut self, mut own: OwnValues) {
+        for s in &mut own.stand_ins {
+            if s.key == 0 && !s.pack.is_empty() {
+                if let Some(key) =
+                    caruspex_record::resolve_fuel_key(&s.pack, &s.header, &s.request, &s.name)
+                {
+                    s.key = key;
+                }
+            }
+        }
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         own.stand_ins.retain(|s| {
             !own.off.contains(&s.key)

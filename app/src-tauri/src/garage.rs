@@ -391,9 +391,12 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub tank_size_source: Option<TankSizeSource>,
-    /// Fuel level source detected when the car was added to the Garage, or
-    /// overridden by the owner in the Garage.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Fuel level source found from the Garage, or chosen by the owner.
+    #[serde(
+        default,
+        deserialize_with = "lenient_fuel_source",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub fuel_source: Option<GarageFuelSource>,
 }
 
@@ -405,9 +408,6 @@ pub(crate) struct GarageFuelSource {
     /// Pack id, empty for standard 012F.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub pack: String,
-    /// Key of the value in the pack, 0 for standard 012F.
-    #[serde(default)]
-    pub key: i32,
     #[serde(default)]
     pub name: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -439,6 +439,25 @@ pub(crate) struct GarageFuelSource {
 
 fn default_true() -> bool {
     true
+}
+
+/// Reads `fuelSource` leniently so a hand-edited or damaged entry does not
+/// make the whole car fail to load. Anything that does not deserialize into a
+/// valid `GarageFuelSource` with a non-empty `request` becomes `None`.
+fn lenient_fuel_source<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<GarageFuelSource>, D::Error> {
+    let raw = Option::<serde_json::Value>::deserialize(deserializer)?;
+    let Some(value) = raw else {
+        return Ok(None);
+    };
+    let Ok(source) = serde_json::from_value::<GarageFuelSource>(value) else {
+        return Ok(None);
+    };
+    if source.request.trim().is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(source))
 }
 
 /// Reads `lookupTables` leniently so a hand-edited or malformed table does not
@@ -511,82 +530,6 @@ fn optional_tank_size_source<'de, D: serde::Deserializer<'de>>(
         Some("derived") => Some(TankSizeSource::Derived),
         _ => None,
     })
-}
-
-/// The lowest and highest fuel level, in percent, at which litres and
-/// percentage readings give a usable tank size. Near empty the percentage is
-/// coarse and moves a lot for little fuel, and near full some senders stay
-/// at their top reading, so both ends are left out.
-pub(crate) const DEFAULT_TRUSTED_FUEL_MIN: f64 = 10.0;
-pub(crate) const DEFAULT_TRUSTED_FUEL_MAX: f64 = 95.0;
-
-/// The tank size from fuel readings in litres and in percent taken at the
-/// same time: litres / (percent / 100). None when the litres are not
-/// positive or the percentage is outside the trusted range.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn tank_litres_from_readings(
-    litres: f64,
-    percent: f64,
-    trusted_min: f64,
-    trusted_max: f64,
-) -> Option<f64> {
-    if !litres.is_finite()
-        || !percent.is_finite()
-        || !trusted_min.is_finite()
-        || !trusted_max.is_finite()
-        || litres <= 0.0
-        || percent <= 0.0
-        || trusted_min > trusted_max
-    {
-        return None;
-    }
-    if !(trusted_min..=trusted_max).contains(&percent) {
-        return None;
-    }
-    let capacity = litres / (percent / 100.0);
-    (capacity.is_finite() && capacity > 0.0).then_some(capacity)
-}
-
-/// Stores a tank size estimated from readings, unless the owner entered one:
-/// an owner-entered tank size is kept. Returns whether the car changed.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn apply_derived_tank_size(car: &mut GarageCar, litres: f64, percent: f64) -> bool {
-    if car.tank_litres.is_some() && car.tank_size_source == Some(TankSizeSource::User) {
-        return false;
-    }
-    let Some(capacity) = tank_litres_from_readings(
-        litres,
-        percent,
-        DEFAULT_TRUSTED_FUEL_MIN,
-        DEFAULT_TRUSTED_FUEL_MAX,
-    ) else {
-        return false;
-    };
-    car.tank_litres = Some(capacity);
-    car.tank_size_source = Some(TankSizeSource::Derived);
-    true
-}
-
-/// The tank size to calculate with: None while it is undefined.
-fn known_tank_litres(car: &GarageCar) -> Option<f64> {
-    car.tank_litres
-        .filter(|litres| litres.is_finite() && *litres > 0.0)
-}
-
-/// Fuel in litres as a percentage of the tank. None without a tank size, so
-/// a calculation that needs it has no value.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn fuel_percent_of_tank(car: &GarageCar, litres: f64) -> Option<f64> {
-    let tank = known_tank_litres(car)?;
-    litres.is_finite().then_some(litres * 100.0 / tank)
-}
-
-/// A fuel percentage as litres in the tank. None without a tank size, so a
-/// calculation that needs it has no value.
-#[cfg_attr(not(test), allow(dead_code))]
-pub(crate) fn fuel_litres_of_tank(car: &GarageCar, percent: f64) -> Option<f64> {
-    let tank = known_tank_litres(car)?;
-    percent.is_finite().then_some(percent / 100.0 * tank)
 }
 
 #[derive(Serialize, Deserialize)]
@@ -1811,97 +1754,6 @@ mod tests {
         assert_eq!(cars[0].tank_litres, Some(60.0));
         assert_eq!(cars[0].tank_size_source, None);
     }
-
-    #[test]
-    fn a_tank_size_is_derived_only_from_readings_in_the_usable_range() {
-        assert_eq!(
-            tank_litres_from_readings(
-                30.0,
-                50.0,
-                DEFAULT_TRUSTED_FUEL_MIN,
-                DEFAULT_TRUSTED_FUEL_MAX
-            ),
-            Some(60.0)
-        );
-        assert_eq!(
-            tank_litres_from_readings(
-                6.0,
-                10.0,
-                DEFAULT_TRUSTED_FUEL_MIN,
-                DEFAULT_TRUSTED_FUEL_MAX
-            ),
-            Some(60.0)
-        );
-        assert_eq!(
-            tank_litres_from_readings(
-                57.0,
-                95.0,
-                DEFAULT_TRUSTED_FUEL_MIN,
-                DEFAULT_TRUSTED_FUEL_MAX
-            ),
-            Some(60.0)
-        );
-        for (litres, percent) in [
-            (3.0, 9.9),
-            (0.0, 5.0),
-            (0.0, 50.0),
-            (-1.0, 50.0),
-            (58.0, 95.1),
-            (60.0, 100.0),
-            (30.0, 0.0),
-            (f64::NAN, 50.0),
-            (30.0, f64::NAN),
-        ] {
-            assert_eq!(
-                tank_litres_from_readings(
-                    litres,
-                    percent,
-                    DEFAULT_TRUSTED_FUEL_MIN,
-                    DEFAULT_TRUSTED_FUEL_MAX
-                ),
-                None,
-                "{litres} {percent}"
-            );
-        }
-    }
-
-    #[test]
-    fn a_derived_tank_size_never_replaces_one_the_owner_entered() {
-        let (mut cars, _) = parse(&tank_car(""));
-        let car = &mut cars[0];
-        assert!(apply_derived_tank_size(car, 30.0, 50.0));
-        assert_eq!(car.tank_litres, Some(60.0));
-        assert_eq!(car.tank_size_source, Some(TankSizeSource::Derived));
-        // A later estimate may update an earlier estimate.
-        assert!(apply_derived_tank_size(car, 31.0, 50.0));
-        assert_eq!(car.tank_litres, Some(62.0));
-
-        car.tank_litres = Some(55.0);
-        car.tank_size_source = Some(TankSizeSource::User);
-        assert!(!apply_derived_tank_size(car, 30.0, 50.0));
-        assert_eq!(car.tank_litres, Some(55.0));
-        assert_eq!(car.tank_size_source, Some(TankSizeSource::User));
-
-        // Readings outside the usable range change nothing.
-        car.tank_litres = None;
-        car.tank_size_source = None;
-        assert!(!apply_derived_tank_size(car, 1.0, 2.0));
-        assert_eq!(car.tank_litres, None);
-    }
-
-    #[test]
-    fn litres_and_percent_convert_only_with_a_tank_size() {
-        let (mut cars, _) = parse(&tank_car(""));
-        let car = &mut cars[0];
-        assert_eq!(fuel_percent_of_tank(car, 30.0), None);
-        assert_eq!(fuel_litres_of_tank(car, 50.0), None);
-        car.tank_litres = Some(60.0);
-        assert_eq!(fuel_percent_of_tank(car, 30.0), Some(50.0));
-        assert_eq!(fuel_litres_of_tank(car, 50.0), Some(30.0));
-        car.tank_litres = Some(0.0);
-        assert_eq!(fuel_percent_of_tank(car, 30.0), None);
-        assert_eq!(fuel_litres_of_tank(car, 50.0), None);
-    }
 }
 
 #[cfg(test)]
@@ -1993,7 +1845,6 @@ mod fuel_source_garage_tests {
         let mut cars = cars;
         cars[0].fuel_source = Some(GarageFuelSource {
             pack: "ford-e-series-1999-pwm".into(),
-            key: 1,
             name: "Fuel level".into(),
             header: "C410F1".into(),
             request: "2216C1".into(),
@@ -2009,8 +1860,35 @@ mod fuel_source_garage_tests {
         });
         let text = serialise(&cars);
         assert!(text.contains("fuelSource"), "{text}");
+        assert!(
+            !text.contains(r#""key""#),
+            "must not store positional key: {text}"
+        );
         let (again, lost) = parse(&text);
         assert!(!lost);
         assert_eq!(again[0].fuel_source, cars[0].fuel_source);
+    }
+
+    #[test]
+    fn damaged_fuel_source_does_not_drop_the_car() {
+        let (cars, lost) = parse(
+            r#"{ "version": 2, "cars": [
+                { "id": "str", "name": "Str", "fuelSource": "broken" },
+                { "id": "num", "name": "Num", "fuelSource": 42 },
+                { "id": "bad-field", "name": "Bad", "fuelSource": { "request": "2216C1", "enabled": "yes" } },
+                { "id": "empty-req", "name": "Empty", "fuelSource": { "request": "" } },
+                { "id": "legacy-key", "name": "Legacy", "fuelSource": { "pack": "ford-e-series-1999-pwm", "key": 999, "name": "Fuel level", "header": "C410F1", "request": "2216C1", "unit": "%", "source": "test" } }
+            ] }"#,
+        );
+        assert!(!lost);
+        assert_eq!(cars.len(), 5);
+        assert!(cars[0].fuel_source.is_none());
+        assert!(cars[1].fuel_source.is_none());
+        assert!(cars[2].fuel_source.is_none());
+        assert!(cars[3].fuel_source.is_none());
+        assert_eq!(
+            cars[4].fuel_source.as_ref().map(|f| f.request.as_str()),
+            Some("2216C1")
+        );
     }
 }

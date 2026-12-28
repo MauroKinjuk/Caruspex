@@ -997,17 +997,13 @@ function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
   return { tankLitres: c.tankLitres, ...source };
 }
 
-// What the owner said about a car and how it was connected, out of a backup.
-// The file may come from anywhere: a wrong type would make the backend refuse
-// the whole garage, and a path on another computer would be asked for.
-// The tank size of a backup, only when it is a positive number of litres.
+// The fuel level source of a backup, without positional keys.
 function cleanFuelSource(raw: unknown): GarageFuelSource | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const s = raw as Partial<GarageFuelSource>;
   if (typeof s.request !== "string" || s.request === "") return undefined;
   const text = (v: unknown) => (typeof v === "string" ? v : "");
   const out: GarageFuelSource = {
-    key: typeof s.key === "number" && Number.isFinite(s.key) ? s.key : 0,
     name: text(s.name),
     request: s.request,
     unit: text(s.unit),
@@ -1024,6 +1020,9 @@ function cleanFuelSource(raw: unknown): GarageFuelSource | undefined {
   return out;
 }
 
+// What the owner said about a car and how it was connected, out of a backup.
+// The file may come from anywhere: a wrong type would make the backend refuse
+// the whole garage, and a path on another computer would be asked for.
 function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   const out: Partial<GarageCar> = {};
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";

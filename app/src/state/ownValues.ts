@@ -171,8 +171,10 @@ async function tellBackend(): Promise<void> {
   const { carId, vin } = session.get();
   const car = storedOf(carId || vin);
   const values = car ? cleanOwnValues(car.ownValues) : loose.get().values;
+  const fuel = car?.fuelSource;
+  const activeFuel = !!(fuel && fuel.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack);
   const refs = [...values.off, ...values.along, ...values.keep, ...values.standIns.map((s) => s.value)];
-  const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) ? await packRows() : [])];
+  const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) || activeFuel ? await packRows() : [])];
   const pids = values.standIns.length > 0 ? await (table ??= call("pid_table")) : [];
   if (mine !== turn) return;
   const byRef = new Map(rows.map((r) => [refOf(r), r]));
@@ -189,9 +191,15 @@ async function tellBackend(): Promise<void> {
   });
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));
   const keep = car ? values.keep.flatMap((ref) => byRef.get(ref)?.key ?? []) : [];
-  const fuel = car?.fuelSource;
-  if (fuel && fuel.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.key) {
-    const standIn = (await import("./fuelSourceState")).fuelStandIn(fuel, car?.tankLitres);
+  if (activeFuel && fuel) {
+    const fuelRow = rows.find(
+      (r) =>
+        r.pack === fuel.pack &&
+        r.request.toUpperCase() === fuel.request.toUpperCase() &&
+        (!fuel.header || r.header.toUpperCase() === fuel.header.toUpperCase()) &&
+        (!fuel.name || r.name === fuel.name || (r.shortNameEn ?? r.shortName) === fuel.name),
+    );
+    const standIn = (await import("./fuelSourceState")).fuelStandIn(fuel, car?.tankLitres, fuelRow?.key ?? 0);
     if (standIn && !standIns.some((s) => s.pid === 0x2f)) standIns.push(standIn);
   }
   const lookupTables = car?.lookupTables ?? {};

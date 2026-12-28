@@ -32,7 +32,6 @@ export function confirmFuelSource(id: string): void {
 function storedHit(hit: GarageFuelSource, enabled: boolean, needsConfirmation: boolean): GarageFuelSource {
   return {
     ...(hit.pack ? { pack: hit.pack } : {}),
-    key: hit.key ?? 0,
     name: hit.name ?? "",
     ...(hit.header ? { header: hit.header } : {}),
     request: hit.request ?? "",
@@ -72,10 +71,13 @@ export function chooseFuelHit(id: string, hit: GarageFuelSource): void {
 
 
 // The stand-in that lets an enabled manufacturer fuel source answer for 012F.
+// Uses the key resolved for this start when known; otherwise hands the pack
+// reference to the backend to resolve (for example a pack of another model).
 export function fuelStandIn(
   fuel: GarageFuelSource,
   tankLitres: number | undefined,
-): { pid: number; key: number; always: boolean; factor: number; offset: number } | undefined {
+  key = 0,
+): { pid: number; key: number; pack?: string; header?: string; request?: string; name?: string; always: boolean; factor: number; offset: number } | undefined {
   const unit = (fuel.unit ?? "").toLowerCase();
   let factor = 1;
   if (unit === "l" || unit === "gal") {
@@ -84,5 +86,17 @@ export function fuelStandIn(
   } else if (unit !== "%") {
     return undefined;
   }
-  return { pid: 0x2f, key: fuel.key, always: true, factor, offset: 0 };
+  if (key > 0) return { pid: 0x2f, key, always: true, factor, offset: 0 };
+  if (!fuel.pack || !fuel.request) return undefined;
+  return {
+    pid: 0x2f,
+    key: 0,
+    pack: fuel.pack,
+    ...(fuel.header ? { header: fuel.header } : {}),
+    request: fuel.request,
+    name: fuel.name,
+    always: true,
+    factor,
+    offset: 0,
+  };
 }

@@ -414,3 +414,28 @@ pub fn decide_fuel_answers(
 pub fn car_known(brand: &str, year: i32, year_from: i32, year_to: i32) -> bool {
     !brand.trim().is_empty() && (year > 0 || year_from > 0 || year_to > 0)
 }
+
+/// Looks up the current runtime key of a fuel value stored by `(pack, header, request, name)`.
+/// Pack keys are list positions that shift across updates, so stored fuel sources
+/// resolve their key at every start.
+pub fn resolve_fuel_key(pack: &str, header: &str, request: &str, name: &str) -> Option<i32> {
+    if pack.is_empty() || request.is_empty() {
+        return None;
+    }
+    let matches_fields = |pid: &CustomPid, display_name: &str| {
+        pid.request.eq_ignore_ascii_case(request)
+            && (header.is_empty() || pid.header.eq_ignore_ascii_case(header))
+            && (name.is_empty() || display_name == name || pid.short_name == name)
+    };
+    for pid in obdb_pack_pids(pack) {
+        if matches_fields(&pid, &pid.name) {
+            return Some(pid.key);
+        }
+    }
+    for value in crate::pack_values_en(pack) {
+        if matches_fields(&value.pid, &value.name_en) {
+            return Some(value.pid.key);
+        }
+    }
+    None
+}
