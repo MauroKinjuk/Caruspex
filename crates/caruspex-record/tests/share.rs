@@ -125,13 +125,15 @@ fn every_form_loses_the_serial_number() {
 #[test]
 fn a_known_vin_is_hidden_even_where_the_traffic_hides_it_well() {
     use RecordedDirection::{Rx, Tx};
-    // A first frame alone (the rest was lost): not a whole VIN in the
-    // traffic, but the program knows it from the session.
+    // Not in the answer to a request for the VIN, but the program knows it
+    // from the session. In the greeting of the adapter all of it goes.
     let recording = Recording {
         version: 1,
         events: vec![
             event(0.1, Tx, "ATI\r"),
             event(0.2, Rx, "ELM327 v1.5 WVWZZZ1KZ6W123456\r\r>"),
+            event(0.3, Tx, "ATDP\r"),
+            event(0.4, Rx, "AUTO WVWZZZ1KZ6W123456\r\r>"),
         ],
         ..Recording::default()
     };

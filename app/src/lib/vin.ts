@@ -29,8 +29,9 @@ export function maskPrivate(text: string): string {
   return text.replace(/[A-Z0-9]{14,}/gi, (run) => {
     let keep = run.length;
     if (vinLike(run)) keep = VIN_KEEP;
-    else if (run.length > 17) {
-      // A VIN with other characters next to it ends in a number.
+    else if (run.length > 17 && !/^[0-9A-F]+$/i.test(run)) {
+      // A VIN with other characters next to it ends in a number. All hex is a
+      // checksum or a random id.
       for (let at = 0; at + 17 <= run.length && keep === run.length; at++) {
         const part = run.slice(at, at + 17);
         if (vinLike(part) && /[0-9]{4}$/.test(part)) keep = at + VIN_KEEP;

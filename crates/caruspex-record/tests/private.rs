@@ -142,22 +142,30 @@ fn exchange(rng: &mut Rng, vin: &str) -> (String, Vec<String>, String) {
 }
 
 /// Whether three characters in a row of `secret` stand in the lines, as text
-/// or as bytes, within one line or over the frames of a message.
+/// or as bytes, within one line or over the frames of a message. Hex digits
+/// are bytes and not text: "55 4D" has nothing to do with a serial number
+/// that ends in 554.
 fn leak(lines: &[String], secret: &str) -> Option<String> {
     let mut seen: Vec<Vec<u8>> = Vec::new();
     for line in lines {
         let plain: String = line.chars().filter(|c| !c.is_whitespace()).collect();
-        let plain = plain.to_ascii_uppercase();
         for start in 0..2 {
             let bytes = plain.as_bytes().get(start..).unwrap_or_default();
             seen.push(
                 bytes
-                    .chunks_exact(2)
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
                     .filter_map(|p| u8::from_str_radix(std::str::from_utf8(p).ok()?, 16).ok())
                     .collect(),
             );
         }
-        seen.push(plain.into_bytes());
+        let hex = |word: &&str| {
+            let mut signs = word.bytes().filter(u8::is_ascii_alphanumeric);
+            signs.all(|b| b.is_ascii_hexdigit())
+        };
+        let words = line.split_whitespace().filter(|word| !hex(word));
+        seen.extend(words.map(|word| word.as_bytes().to_vec()));
     }
     for format in [
         HeaderFormat::None,
@@ -296,7 +304,8 @@ fn nothing_private_is_left_in_a_text() {
             mask_private(&text),
             LogView::default().line(&text),
         ] {
-            let found = leak(std::slice::from_ref(&clean), tail);
+            let lines = std::slice::from_ref(&clean);
+            let found = leak(lines, tail).or_else(|| leak(lines, &tail.to_ascii_lowercase()));
             assert!(
                 found.is_none(),
                 "round {round}: {found:?} of {text} in {clean}"

@@ -13,6 +13,7 @@ describe("what goes to GitHub or into the QR code", () => {
       ["AUZ7Z0A0000417", "AUZ7Z0A*******"],
       ["8Z0920900F  KOMBI", "8Z0920900F  KOMBI"],
       ["SearchingForTheCar", "SearchingForTheCar"],
+      ["9f86d081884c7d6592ad1234cafe0815", "9f86d081884c7d6592ad1234cafe0815"],
     ] as const) {
       expect(maskPrivate(text)).toBe(masked);
     }

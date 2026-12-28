@@ -600,10 +600,9 @@ mod tests {
 
     #[test]
     fn a_name_of_the_garage_goes_unless_it_is_the_model() {
-        let car = |name: &str| crate::garage::GarageCar {
-            name: name.into(),
-            description: "VW Golf VI, 2009 to 2012".into(),
-            ..Default::default()
+        let car = |name: &str| -> crate::garage::GarageCar {
+            let description = "VW Golf VI, 2009 to 2012";
+            serde_json::from_value(json!({ "name": name, "description": description })).unwrap()
         };
         assert_eq!(names_in(&[car("VW Golf VI")], "COM5", &[]), [""; 0]);
         let port = "/dev/cu.usbserial-A50285BI";

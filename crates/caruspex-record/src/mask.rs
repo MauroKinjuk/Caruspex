@@ -34,6 +34,11 @@ fn hidden_from(run: &[char]) -> Option<usize> {
         return Some(VIN_KEEP);
     }
     if run.len() > VIN_LENGTH {
+        // A checksum or a random id, like that of a connection of the MCP
+        // server. A VIN in hex is found by mask_hex.
+        if run.iter().all(char::is_ascii_hexdigit) {
+            return None;
+        }
         return run
             .windows(VIN_LENGTH)
             .position(vin_within)
@@ -59,7 +64,9 @@ fn mask_hex(chars: &mut [char]) {
         for start in 0..places.len().saturating_sub(2 * VIN_LENGTH - 1) {
             let window = &places[start..start + 2 * VIN_LENGTH];
             let vin: Vec<char> = window
-                .chunks_exact(2)
+                .as_chunks::<2>()
+                .0
+                .iter()
                 .filter_map(|pair| {
                     let high = chars[pair[0]].to_digit(16)?;
                     char::from_u32(high * 16 + chars[pair[1]].to_digit(16)?)
@@ -126,6 +133,7 @@ mod tests {
             "036906034AM MARELLI 4LV",
             "SearchingForTheCar",
             "12345678901234567",
+            "9f86d081884c7d6592ad1234cafe0815",
             "",
         ] {
             assert_eq!(mask_private(text), text);
