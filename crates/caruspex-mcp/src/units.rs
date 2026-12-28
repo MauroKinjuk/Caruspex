@@ -6,9 +6,9 @@ use std::time::Instant;
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, ecu_definitions, ecu_from_ids, ecu_names, is_partial_list,
-    leave_out_alarm_units, mark_saab_fault_lists,
+    leave_out_alarm_units, mark_saab_fault_lists, name_swept_units, wide_ecu_sweep, wide_unit,
 };
-use caruspex_protocols::{UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
+use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
 use serde_json::{Value, json};
 
 use crate::clean::from_car;
@@ -263,6 +263,41 @@ impl Session {
     }
 }
 
+/// A car that talks with 29 bit: the units that took part in OBD are there
+/// for certain, and where the brand has no whole list, every such address
+/// the lists of all brands hold is asked as well. Returns the request ids of
+/// the ones that are there for certain.
+fn add_wide_units(on: &mut Reading, plan: &mut Plan) -> Vec<u32> {
+    if !on.elm.can_29bit() || on.elm.without_obd() || on.elm.listen_only() {
+        return Vec::new();
+    }
+    let ids = Obd2::new(on.elm).answering_units();
+    let mut wide: Vec<EcuDefinition> = ids
+        .iter()
+        .filter_map(|id| wide_unit(u32::from_str_radix(id, 16).ok()?))
+        .collect();
+    let heard = wide.iter().map(|d| d.request).collect();
+    if ecu_definitions(&plan.family).is_empty() || is_partial_list(&plan.family) {
+        wide.append(&mut wide_ecu_sweep());
+    }
+    name_swept_units(&mut wide, &plan.family);
+    // A unit that answered OBD is in the sweep as well: it is asked once.
+    let mut seen: Vec<u32> = plan.list.iter().map(|d| d.request).collect();
+    seen.extend(plan.left_out.iter().map(|d| d.request));
+    wide.retain(|unit| {
+        let new = !seen.contains(&unit.request);
+        if new {
+            seen.push(unit.request);
+        }
+        new
+    });
+    // What answers OBD could be one that sets off the alarm, too.
+    let left_out = leave_out_alarm_units(&mut wide, &on.car.badge());
+    plan.left_out.extend(left_out);
+    plan.list.append(&mut wide);
+    heard
+}
+
 /// Reads every unit. Whoever calls it has asked about the alarm.
 pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
     if let Some(offset) = call.number("offset").filter(|&o| o > 0) {
@@ -297,6 +332,7 @@ pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
                 }));
         }
     }
+    let heard = add_wide_units(on, &mut plan);
     let progress = &mut call.progress;
     let mut step = |index: usize, total: usize, name: &str| progress(index, total, name);
     let mut units = scan_ecus_after_survey(
@@ -306,6 +342,20 @@ pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
         Some(&mut step),
         Some(on.stopped),
     );
+    // Some units let the first questions of a session pass and answer the
+    // next one (issue 427). One that answered OBD is there, so it is asked
+    // again.
+    for unit in &mut units {
+        let there = heard.contains(&unit.definition.request);
+        if !there || unit.present || unit.refused_by_adapter || (on.stopped)() {
+            continue;
+        }
+        let one = std::slice::from_ref(&unit.definition);
+        let again = scan_ecus_after_survey(on.elm, one, &surveyed, None, Some(on.stopped)).pop();
+        if let Some(again) = again {
+            *unit = again;
+        }
+    }
     if (on.stopped)() {
         // The scan before is still a whole one.
         return Err("Stopped.".into());

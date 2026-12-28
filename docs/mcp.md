@@ -101,7 +101,7 @@ The entries were checked against the instructions of these programs on 24 Decemb
 
 | Tool | What it does | Car needed |
 |---|---|---|
-| `explain_fault_code` | Meaning, urgency, usual causes and first checks for a code | no |
+| `explain_fault_code` | Meaning, urgency, usual causes and first checks for a code, and what it was in the end on other cars once enough people told | no |
 | `find_vehicle` | Vehicle catalog: where the OBD socket is, which plug, what can be diagnosed | no |
 | `list_adapters` | Serial ports, CAN interfaces, demo car, released recordings | no |
 | `connect`, `disconnect` | One connection at a time; closed by itself after ten minutes without use | |
@@ -145,11 +145,13 @@ Caruspex. The entry in the AI program stays the same; the AI finds `app` in the 
 - **Only reading.** Clearing does not exist on this way, whatever arguments the server was started with. The VIN is
   shortened by the app itself, `--full-ids` has no effect here.
 - **You come first.** When you click something that needs the adapter, the reading of the AI stops after the request in
-  flight. While the app measures or records, the AI only gets the values the app reads anyway.
+  flight. While the app measures or records, the AI only gets the values the app reads anyway, those of the maker and
+  your own among them. Switching to another window or minimizing Caruspex does not disturb the AI.
 - **You see it.** The title bar shows that it is on and what is being read. A click there shows the last 20 requests and
   switches it off.
 - Connecting is up to you. The AI cannot connect or disconnect the app, and it does not get at the garage. What it reads
   does not appear on the pages of the app and is not saved in the garage.
+- A car that reports no VIN is the model you picked for it in the app. Without a pick the AI has to ask you.
 - Trucks, and cars the app talks to over the K-line or TP 2.0, are not possible this way.
 
 App and server talk over a named pipe on Windows and a socket file on macOS and Linux that only your own user account

@@ -19,7 +19,7 @@ use caruspex_i18n::{Language, with_language};
 use caruspex_link::Elm327;
 use caruspex_local::{Channel, Door, Heard, NoVisit, Place, Waker, visit};
 use caruspex_protocols::{LiveValue, Obd2};
-use caruspex_vehicles::catalog;
+use caruspex_vehicles::catalog::{self, VehicleGeneration};
 use serde_json::{Map, Value, json};
 
 use crate::clean::{Private, from_car};
@@ -342,11 +342,13 @@ pub struct Loan {
 
 impl Loan {
     /// `vin` is what the app has read. Without one the car is asked, unless
-    /// the adapter is busy (`quiet`). `None` when that was cut short.
+    /// the adapter is busy (`quiet`). `picked` is the model the person chose
+    /// for a car that tells none. `None` when that was cut short.
     pub fn new(
         elm: &mut Elm327,
         leads: Leads,
         vin: &str,
+        picked: Option<&'static VehicleGeneration>,
         quiet: bool,
         stop: &AtomicBool,
     ) -> Option<Self> {
@@ -358,7 +360,10 @@ impl Loan {
             }
         }
         // Its texts are made here, and the app runs in the language of the person.
-        let car = with_language(Language::English, || Car::from_vin(vin));
+        let car = with_language(Language::English, || match picked {
+            Some(model) if vin.is_empty() => Car::picked(model),
+            _ => Car::from_vin(vin),
+        });
         let mut private = Private::new(false);
         private.set_car(&car.vin, &car.info);
         Some(Self {
@@ -437,7 +442,7 @@ impl Loan {
             if ask.tool == "read_live_values" && !call.yes("list_available") && !values.is_empty() {
                 return Ok(json!({
                     "values": values.iter().map(value_row).collect::<Vec<_>>(),
-                    "note": "The app is measuring right now. These are the values it reads itself; others are not possible until the person stops the measurement.",
+                    "note": "The app is measuring right now. These are the values it reads itself; others are not possible until the person stops the measurement. Those without a pid are values of the maker or written by the person.",
                 }));
             }
             return Err("The app is measuring or recording right now, and that comes first. read_live_values shows the values it reads itself; everything else works once the person has stopped it.".into());
