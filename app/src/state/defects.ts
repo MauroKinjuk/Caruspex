@@ -4,7 +4,7 @@
 // one car, and every place that shows them says so.
 import { call } from "../api";
 import type { DefectBand, VehicleDefects } from "../api";
-import { locale, localeNumber, translator } from "../i18n";
+import { leftToRight, locale, localeNumber, translator } from "../i18n";
 import { shownUnit, toShown } from "../lib/units";
 import { generationOfVin } from "./recalls";
 
@@ -44,8 +44,8 @@ function mileage(thousands: number): string {
 // "5 bis 6 Jahre", "50.000 bis 100.000 km", "über 250.000 km"
 export function bandName(b: DefectBand): string {
   if (!b.mileage) return tr("%1 bis %2 Jahre", b.from, (b.end ?? b.from + 1) - 1);
-  if (b.end === null) return tr("über %1", `${mileage(b.from)} ${shownUnit("km")}`);
-  return tr("%1 bis %2", mileage(b.from), `${mileage(b.end)} ${shownUnit("km")}`);
+  if (b.end === null) return tr("über %1", leftToRight(`${mileage(b.from)} ${shownUnit("km")}`));
+  return tr("%1 bis %2", mileage(b.from), leftToRight(`${mileage(b.end)} ${shownUnit("km")}`));
 }
 
 // One decimal below ten percent: 1.4 and 2.4 are far apart, 31.4 and 32.4 are not.

@@ -1,6 +1,6 @@
 /* Trucks over SAE J1939: units with their lamps, the live values. */
 
-.j1939-unit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.j1939-unit-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
 .j1939-unit {
   display: flex;
   flex-direction: column;
@@ -28,7 +28,7 @@
 .j1939-id { font-size: var(--text-small); }
 .j1939-units .hint { margin-top: 10px; }
 
-.j1939-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.j1939-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 .j1939-table { width: 100%; border-collapse: collapse; }
 .j1939-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); vertical-align: baseline; }
 .j1939-table tr:last-child td { border-bottom: none; }

@@ -50,7 +50,7 @@ export const StatTile = memo(function StatTile({
       </div>
       <div className="stat-tile-value">
         <span className="stat-tile-number num"><Value text={value} /></span>
-        {unit ? <span className="stat-tile-unit">{unit}</span> : null}
+        {unit ? <span className="stat-tile-unit ltr">{unit}</span> : null}
       </div>
       {note ? <div className="hint">{note}</div> : null}
       {scale !== undefined ? (

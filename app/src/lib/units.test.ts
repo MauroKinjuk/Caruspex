@@ -1,13 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { setLanguage } from "../i18n";
 import {
   consumptionNumber,
   currencySign,
   distance,
   fromShown,
+  limitQuantity,
   money,
   moneyNumber,
   priceFromShown,
   priceToShown,
+  quantity,
   resolveUnits,
   setUnits,
   shownConsumption,
@@ -94,6 +97,17 @@ describe("units", () => {
     expect(shownConsumption(10)).toBeCloseTo(23.52, 2);
     expect(consumptionNumber(0)).toBe("--");
     expect(consumptionNumber(-1, "-")).toBe("-");
+  });
+
+  it("keeps a value and its unit in order in a text from right to left", async () => {
+    expect(quantity(12, "°C")).toBe("12 °C");
+    expect(limitQuantity(12.5, "V")).toBe("12,5 V");
+    for (const code of ["ar", "he"]) {
+      await setLanguage(code);
+      expect(quantity(12, "°C")).toMatch(/^\u2066.*°C\u2069$/);
+      expect(limitQuantity(12.5, "V")).toMatch(/^\u2066.* V\u2069$/);
+    }
+    await setLanguage("de");
   });
 
   it("writes money without converting it", () => {

@@ -89,7 +89,7 @@ function Big({ caption, reading, decimals, icon }: { caption: string; reading?: 
       </div>
       <div className="drive-number num" aria-hidden>
         {text}
-        <span className="drive-unit">{unit}</span>
+        <span className="drive-unit"><span className="ltr">{unit}</span></span>
       </div>
     </div>
   );
@@ -104,7 +104,7 @@ function Glass({ values, warning, onLeave }: { values: Map<number, Reading>; war
     return (
       <span className={r?.warn ? "warn" : undefined}>
         {r ? localeNumber(toShown(r.value, r.unit), decimals) : "--"}
-        <small className="ltr">{r ? shownUnit(r.unit) : ""}</small>
+        <small><span className="ltr">{r ? shownUnit(r.unit) : ""}</span></small>
       </span>
     );
   };
@@ -113,7 +113,7 @@ function Glass({ values, warning, onLeave }: { values: Map<number, Reading>; war
     <button type="button" className="drive-glass num" aria-label={tu("Scheibenanzeige beenden")} onClick={onLeave}>
       <span className="drive-glass-speed">
         {speed ? localeNumber(toShown(speed.value, speed.unit), 0) : "--"}
-        <small className="ltr">{speed ? shownUnit(speed.unit) : ""}</small>
+        <small><span className="ltr">{speed ? shownUnit(speed.unit) : ""}</span></small>
       </span>
       <span className="drive-glass-row">
         {small(0x0c, 0)}

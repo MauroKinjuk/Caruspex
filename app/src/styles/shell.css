@@ -421,6 +421,10 @@
 .bottom-badge.dot { min-width: 8px; width: 8px; height: 8px; padding: 0; background: var(--tone); }
 
 @media (max-width: 640px) {
+  /* The buttons of the log get a line of their own below its name. */
+  .log-head { flex-wrap: wrap; row-gap: 0; }
+  .log-head .spacer { flex-basis: calc(100% - 200px); }
+  .log-head .btn:not(:last-child) { order: 1; padding-inline: 10px; }
   :root { --bottom-bar: calc(58px + var(--safe-bottom)); }
   /* The sidebar becomes a menu that slides in over the page. */
   .sidebar {

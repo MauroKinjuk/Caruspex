@@ -1,6 +1,6 @@
 // The four value tiles of the start page.
 import { StatTile } from "../../components/Tiles";
-import { fixed, translator } from "../../i18n";
+import { localeNumber, translator } from "../../i18n";
 import { amount, shownUnit, toShown, useUnits } from "../../lib/units";
 import { useLiveValues } from "../../state/liveView";
 
@@ -18,7 +18,7 @@ export function LiveTiles() {
       <StatTile
         icon="battery"
         caption={tr("Batterie")}
-        value={battery !== undefined ? fixed(battery, 1) : undefined}
+        value={battery !== undefined ? localeNumber(battery, 1) : undefined}
         unit={battery !== undefined ? "V" : undefined}
         state={battery === undefined ? undefined : battery < 11.8 ? "var(--bad)" : battery < 12.3 ? "var(--warn)" : "var(--good)"}
         scale={battery === undefined ? undefined : (battery - 10) / 5}
@@ -26,7 +26,7 @@ export function LiveTiles() {
       <StatTile
         icon="thermometer"
         caption={tr("Kühlmittel")}
-        value={coolant !== undefined ? fixed(toShown(coolant, "°C"), 0) : undefined}
+        value={coolant !== undefined ? localeNumber(toShown(coolant, "°C"), 0) : undefined}
         unit={coolant !== undefined ? shownUnit("°C") : undefined}
         state={coolant === undefined ? undefined : coolant > 110 ? "var(--bad)" : coolant < 70 ? "var(--info)" : "var(--good)"}
         scale={coolant === undefined ? undefined : coolant / 120}
@@ -41,7 +41,7 @@ export function LiveTiles() {
       <StatTile
         icon="fuel"
         caption={tr("Tank")}
-        value={fuel !== undefined ? fixed(fuel, 0) : undefined}
+        value={fuel !== undefined ? localeNumber(fuel, 0) : undefined}
         unit={fuel !== undefined ? "%" : undefined}
         state={fuel === undefined ? undefined : fuel < 12 ? "var(--warn)" : "var(--good)"}
         scale={fuel === undefined ? undefined : fuel / 100}

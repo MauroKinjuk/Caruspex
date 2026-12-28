@@ -361,7 +361,7 @@ export function NumberInput({
           onChange(clamp(Number.isNaN(v) ? (min ?? 0) : v));
         }}
       />
-      {suffix ? <span className="number-suffix faint">{suffix}</span> : null}
+      {suffix ? <span className="number-suffix faint ltr">{suffix}</span> : null}
     </span>
   );
 }

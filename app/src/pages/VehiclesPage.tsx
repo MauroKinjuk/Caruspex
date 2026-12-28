@@ -59,7 +59,7 @@ function FactRow({ label, value, mono }: { label: string; value: string; mono?: 
   return (
     <div className="vehicles-fact">
       <span className="hint">{label}</span>
-      <span className={cx("selectable", mono && "mono strong ltr")}>{value}</span>
+      <span className="selectable">{mono ? <span className="mono strong ltr">{value}</span> : value}</span>
     </div>
   );
 }
@@ -446,7 +446,6 @@ export default function VehiclesPage() {
                 onClick={() => selectGeneration(g)}
               >
                 <span className="vehicles-item-name">{g.displayName}</span>
-                <span className="vehicles-item-years faint">{g.yearsText}</span>
               </button>
             ))}
           </div>

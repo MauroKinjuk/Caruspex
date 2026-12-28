@@ -85,6 +85,6 @@
 @media (max-width: 640px) {
   /* Two gauges next to each other instead of one per screen. */
   .throttle-gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; justify-items: center; }
-  .throttle-gauges .gauge { width: 100%; }
+  .throttle-gauges .gauge { max-width: 100%; }
   .throttle-gauges .gauge svg { max-width: 100%; height: auto; }
 }

@@ -9,7 +9,7 @@ import type { LiveRow } from "../api";
 import { Gauge } from "../components/Gauge";
 import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from "../components/ui";
-import { fixed, translator } from "../i18n";
+import { localeNumber, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { throttleOnPhone, useBasicSettings } from "../state/kLine";
 import { useLiveValues } from "../state/liveView";
@@ -230,7 +230,7 @@ export default function ThrottlePage() {
                   {values.map((v, i) => (
                     <tr key={`${i}-${v.name}`}>
                       <td>{v.name}</td>
-                      <td className="value ltr">{fixed(v.value, 2)}</td>
+                      <td className="value ltr">{localeNumber(v.value, 2)}</td>
                       <td className="ltr">{v.unit}</td>
                     </tr>
                   ))}
