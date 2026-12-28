@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Fouten en wat te doen
 
 ## Het foutgeheugen
@@ -10,7 +10,7 @@ De pagina **Foutgeheugen** leest wat de regeleenheden hebben opgeslagen en legt 
 Bij elke code zie je:
 
 - of ze **opgeslagen**, **in afwachting** of **permanent** is, en welke regeleenheid haar gemeld heeft,
-- een verkeerslicht en het antwoord op de eerste vraag: *kan ik doorrijden?*
+- hoe dringend het is, op elke pagina hetzelfde. De dringendste storing staat bovenaan en is al geopend,
 - veelvoorkomende oorzaken, wat je zelf kunt controleren en een ruwe indicatie van de kosten,
 - waar het onderdeel in de auto zit.
 
@@ -19,6 +19,8 @@ Bij elke code zie je:
 | In afwachting | Eén keer gezien, nog niet bevestigd. Het waarschuwingslampje is nog uit. |
 | Opgeslagen | Bevestigd. Het motorlampje brandt meestal. |
 | Permanent | Kan niet met de hand gewist worden. De auto verwijdert hem nadat hij zelf heeft gezien dat de fout weg is. |
+
+Bij remmen, besturing, airbag en ABS belooft Caruspex niet dat je kunt doorrijden. Dat kan een foutcode niet weten.
 
 Fabrikantcodes zoals P1xxx betekenen bij elk merk iets anders. Caruspex gebruikt de betekenis voor het herkende merk. Waar
 maar één bron een betekenis geeft, zegt het dat ook.
@@ -54,10 +56,12 @@ Caruspex vraagt het voordat het wist en leest het geheugen daarna opnieuw uit.
 
 Een losse regeleenheid kun je alleen wissen als de laatste scan haar gevonden heeft, zie [Regeleenheden](Control-units.md).
 
-Later toont de storingspagina of de reparatie houdt en vraagt **Wat was het uiteindelijk?** Je kiest het onderdeel en het
-antwoord blijft bij de auto. Komt de code terug, dan zie je wat het de vorige keer was. Als je wilt, deel je het antwoord:
-alleen de code, het soort auto, het onderdeel en je eigen zin gaan eruit. Als genoeg mensen het verteld hebben, toont Caruspex
-wat een code meestal was.
+### Houdt de reparatie stand?
+
+Na het wissen onthoudt de garage de codes. Na elke uitlezing zegt de storingspagina wat ervan geworden is: terug, nog niet
+getest of tot nu toe niet terug. Daar staat ook de vraag **Wat was het uiteindelijk?** Je kiest het onderdeel en het antwoord blijft bij
+de auto. Komt de code terug, dan zie je wat het de vorige keer was. Als je wilt, deel je het antwoord: alleen de code, het soort
+auto, het onderdeel en je eigen zin gaan eruit. Als genoeg mensen het verteld hebben, toont Caruspex wat een code meestal was.
 
 ## Vrachtwagens
 

@@ -1,4 +1,4 @@
-<!-- en: 42ac200c -->
+<!-- en: c3db0b85 -->
 # Soukromí
 
 Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádné sledování.
@@ -20,6 +20,10 @@ Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádn
 - **Kontrola aktualizací**, jen po vašem souhlasu. Ptá se GitHubu na nejnovější verzi. Jako každý web i GitHub vidí
   vaši IP adresu. O vás ani o autě se nic neposílá.
 - **Nic dalšího samo od sebe.** Tlačítka jako *Nahlásit na GitHubu* jen otevřou váš prohlížeč.
+- **Co to nakonec bylo?** zůstává ve vašem zařízení. Když stisknete **Sdílet**, nejdřív uvidíte text, pak se otevře GitHub nebo
+  váš poštovní program. Není v něm VIN, ale anonymní není.
+- **[Programy s AI](AI-programs.md)**, jen pokud si nějaký nastavíte: Caruspex předá své odpovědi tomuto programu a většina
+  programů je posílá dál výrobci AI. VIN je v nich zkrácený.
 - Adaptéry s Wi-Fi a síťové kabely zůstávají ve vaší místní síti.
 - Verze pro iPhone aktualizace nehledá. U testovací verze z TestFlight platí pravidla Applu.
 

@@ -49,7 +49,10 @@ use caruspex_link::timing::sleep_ms;
 use caruspex_link::{ByteStream, LineParity};
 
 use crate::kwp1281::KLineLog;
-use crate::kwp2000::{kwp_frame, negative_response_text, read_kwp_message, read_kwp_rest};
+use crate::kwp2000::{
+    kwp_frame, list_is_whole, negative_response_text, read_kwp_message, read_kwp_rest,
+};
+use crate::uds::cut_list_error;
 
 /// The tester's address in KWP2000 frames.
 pub const TESTER: u8 = 0xF1;
@@ -90,6 +93,11 @@ const SCAN_ANSWER_MS: u64 = 300;
 /// A busy unit (DS2 A1, KWP2000 7F xx 78) gets this much per round.
 const PENDING_MS: u64 = 5000;
 const INTER_BYTE_MS: u64 = 100;
+/// Bytes that came in during the pause between two requests are there at once.
+const LEFTOVER_MS: u64 = 1;
+const LEFTOVER_MAX: usize = 1024;
+/// Answers of other units that are skipped while waiting for one.
+const OTHERS_MAX: usize = 3;
 const ECHO_MS: u64 = 150;
 /// Pause between two requests (DS2 regeneration time, KWP2000 P3min).
 const REQUEST_GAP_MS: u64 = 60;
@@ -532,6 +540,9 @@ pub enum BmwError {
     NoEcho,
     /// The unit answered, but not with what was asked; or the line failed.
     Failed(String),
+    /// The echo was not what went out: something else was on the line.
+    /// Says nothing about the unit.
+    Disturbed(String),
 }
 
 impl BmwError {
@@ -543,7 +554,7 @@ impl BmwError {
             )
             .to_string(),
             Self::NoEcho => no_echo_text(),
-            Self::Failed(text) => text.clone(),
+            Self::Failed(text) | Self::Disturbed(text) => text.clone(),
         }
     }
 }
@@ -594,6 +605,9 @@ pub struct BmwKLine<S: ByteStream> {
     /// The address with an open KWP2000 session after fast init.
     session: Option<u8>,
     answer_ms: u64,
+    /// A request ended without its answer, which may still come and would be
+    /// in the way of the next one.
+    unsettled: bool,
 }
 
 impl<S: ByteStream> BmwKLine<S> {
@@ -604,6 +618,7 @@ impl<S: ByteStream> BmwKLine<S> {
             line: None,
             session: None,
             answer_ms: ANSWER_MS,
+            unsettled: false,
         }
     }
 
@@ -647,11 +662,41 @@ impl<S: ByteStream> BmwKLine<S> {
         }
         self.log(&format!("   {} ({baud} Bd)", protocol.label()));
         self.line = Some(protocol);
+        // Switching empties the buffers.
+        self.unsettled = false;
         Ok(())
     }
 
-    /// Sends a whole frame and takes its echo off the line.
+    /// Takes what is left of an earlier answer off the line. Costs next to
+    /// nothing when there is nothing.
+    fn settle(&mut self) {
+        let mut wait = LEFTOVER_MS;
+        for _ in 0..LEFTOVER_MAX {
+            if self.stream.read_byte(wait).is_none() {
+                break;
+            }
+            wait = INTER_BYTE_MS;
+        }
+        self.unsettled = false;
+    }
+
+    /// Sends a whole frame and takes its echo off the line. A frame that ran
+    /// into the answer of another unit goes out once more.
     fn send(&mut self, frame: &[u8]) -> Result<(), BmwError> {
+        if self.unsettled {
+            self.settle();
+        }
+        let mut sent = self.send_once(frame);
+        if matches!(sent, Err(BmwError::Disturbed(_))) {
+            self.settle();
+            sent = self.send_once(frame);
+        }
+        // Until the answer is there.
+        self.unsettled = true;
+        sent
+    }
+
+    fn send_once(&mut self, frame: &[u8]) -> Result<(), BmwError> {
         self.log(&format!("   -> {}", hex(frame)));
         for &byte in frame {
             if !self.stream.write_byte(byte) {
@@ -667,7 +712,7 @@ impl<S: ByteStream> BmwKLine<S> {
             match self.stream.read_byte(ECHO_MS) {
                 None => return Err(BmwError::NoEcho),
                 Some(echo) if echo != byte => {
-                    return Err(BmwError::Failed(format!(
+                    return Err(BmwError::Disturbed(format!(
                         "{}{byte:02X}{}{echo:02X}",
                         l("Echo passt nicht: erwartet ", "Echo mismatch: expected "),
                         l(", bekommen ", ", got ")
@@ -721,17 +766,18 @@ impl<S: ByteStream> BmwKLine<S> {
         for _ in 0..4 {
             sleep_ms(REQUEST_GAP_MS);
             self.send(&frame)?;
-            let reply = self.ds2_receive(self.answer_ms)?;
-            if reply.address != address {
-                return Err(BmwError::Failed(format!(
-                    "{}0x{:02X}",
-                    l(
-                        "Antwort von einer anderen Adresse: ",
-                        "Answer from another address: "
-                    ),
-                    reply.address
-                )));
+            let mut reply = self.ds2_receive(self.answer_ms)?;
+            // The late answer of the unit asked before this one.
+            for _ in 0..OTHERS_MAX {
+                if reply.address == address {
+                    break;
+                }
+                reply = self.ds2_receive(self.answer_ms)?;
             }
+            if reply.address != address {
+                return Err(BmwError::NoAnswer);
+            }
+            self.unsettled = false;
             match reply.status {
                 ds2::OK => return Ok(reply.data),
                 ds2::BUSY => sleep_ms(200),
@@ -834,6 +880,7 @@ impl<S: ByteStream> BmwKLine<S> {
                 return Err(BmwError::Failed(negative_response_text(reply[2])));
             }
             if reply.first() == Some(&(data[0] + 0x40)) {
+                self.unsettled = false;
                 return Ok(reply);
             }
         }
@@ -892,8 +939,15 @@ impl<S: ByteStream> BmwKLine<S> {
                     address,
                     &[kwp::READ_DTC_BY_STATUS, 0x02, 0xFF, 0xFF],
                 )
-                .map(|reply| kwp_faults(&reply))
-                .map_err(|e| e.message()),
+                .map_err(|e| e.message())
+                .and_then(|reply| {
+                    let faults = kwp_faults(&reply);
+                    if list_is_whole(&reply) {
+                        Ok(faults)
+                    } else {
+                        Err(cut_list_error(faults.iter().map(|f| f.code.as_str())))
+                    }
+                }),
         }
     }
 
@@ -934,6 +988,11 @@ impl<S: ByteStream> BmwKLine<S> {
                 return Ok(None);
             }
             Err(BmwError::NoEcho) => return Err(no_echo_text()),
+            Err(BmwError::Disturbed(error)) => {
+                self.log(&format!("   0x{address:02X}: {error}"));
+                self.stop_session();
+                return Ok(None);
+            }
             // A refused identification still means a unit is there.
             Err(BmwError::Failed(error)) => unit.note = error,
         }

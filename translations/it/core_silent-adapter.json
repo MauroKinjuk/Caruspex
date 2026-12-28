@@ -1,0 +1,8 @@
+{
+ "c-silent-adapter-1": "'. È ancora inserito bene, o lo sta usando un'altra app?",
+ "c-silent-adapter-2": "Un'altra app OBD, come Torque o Car Scanner, forse tiene ancora aperto l'adattatore, anche in background. La maggior parte degli adattatori risponde a una sola app. Chiudi del tutto l'altra e collega di nuovo.",
+ "c-silent-adapter-3": "Bluetooth classico",
+ "c-silent-adapter-4": "Alcuni adattatori compaiono via Bluetooth LE ma rispondono solo via Bluetooth classico. Se il tuo è una seconda volta nell'elenco con la dicitura \"classico\", scegli quella voce. Altrimenti associa l'adattatore nelle impostazioni Bluetooth del dispositivo (PIN di solito 1234 o 0000) e cerca di nuovo.",
+ "c-silent-adapter-5": "Associa di nuovo",
+ "c-silent-adapter-6": "Nelle impostazioni Bluetooth di Android elimina l'associazione con l'adattatore, se c'è. Stacca l'adattatore, reinseriscilo dopo qualche secondo, associalo di nuovo (PIN di solito 1234 o 0000) e collega ancora una volta. Ha aiutato con un adattatore che era collegato ma non rispondeva."
+}

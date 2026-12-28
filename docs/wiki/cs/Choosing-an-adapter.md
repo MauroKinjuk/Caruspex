@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # Výběr adaptéru
 
 Adaptér je zástrčka mezi diagnostickou zásuvkou auta a vaším počítačem nebo telefonem. Který se hodí, záleží na
@@ -18,8 +18,8 @@ Adaptér je zástrčka mezi diagnostickou zásuvkou auta a vaším počítačem 
 |---|---|
 | Windows | všechno na této stránce |
 | Linux, macOS | všechno kromě J2534; na macOS raději USB, Wi-Fi nebo Bluetooth LE |
-| Android | Wi-Fi, klasický Bluetooth, Bluetooth LE a USB adaptéry na kabelu OTG; kabely KKL přes OTG adaptér jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě), CAN rozhraní jen přes Wi-Fi |
-| iPhone, iPad | **jen adaptéry Bluetooth LE a Wi-Fi** |
+| Android | Wi-Fi, klasický Bluetooth, Bluetooth LE a USB adaptéry na kabelu OTG; kabely KKL přes OTG adaptér jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě), rozhraní CAN a ENET jen přes Wi-Fi |
+| iPhone, iPad | **jen adaptéry Bluetooth LE a Wi-Fi**, také rozhraní CAN a ENET přes Wi-Fi |
 
 Úplná tabulka je na stránce [Adaptéry a systémy](Adapters-and-systems.md).
 

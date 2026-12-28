@@ -1,4 +1,4 @@
-<!-- en: 03184d66 -->
+<!-- en: 9c1c769c -->
 # Erste Verbindung
 
 Du brauchst das Auto, einen [Adapter](Choosing-an-adapter.md) und etwa fünf Minuten. Kein Auto zur Hand? Nimm das
@@ -24,18 +24,21 @@ Assistent kann aus den Einstellungen und von der Seite Verbinden wieder geöffne
 | Adapter | Was zu tun ist |
 |---|---|
 | USB | In den Computer stecken; den Anschluss auf automatisch lassen. |
-| Bluetooth LE | Suchen und auswählen. Kein Koppeln, außer beim OBDLink CX: Er nimmt ein neues Gerät nur in den ersten fünf Minuten nach dem Einstecken an. |
+| Bluetooth LE | Suchen und auswählen. Kein Koppeln, mit zwei Ausnahmen: Der OBDLink CX nimmt ein neues Gerät nur in den ersten fünf Minuten nach dem Einstecken an, und der [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) fragt nach sechs Ziffern. |
 | Klassisches Bluetooth | Am Computer zuerst in den Systemeinstellungen koppeln, die PIN ist meist `1234` oder `0000`. |
-| WLAN | Zuerst mit dem Netzwerk des Adapters verbinden. Die meisten nutzen die Adresse `192.168.0.10` und den Port `35000`, beides ist voreingestellt. |
+| WLAN | Zuerst mit dem Netzwerk des Adapters verbinden. Die meisten nutzen die Adresse `192.168.0.10` und den Port `35000`, beides ist voreingestellt. Lass es so stehen, dann probiert Caruspex auch andere bekannte Adressen in diesem Netzwerk. |
 | ENET oder DoIP | Kabel anschließen, bis zu einer Minute auf eine automatische Adresse warten, **Netzwerkkabel** wählen und das Feld leer lassen. |
-| CAN-Interface | **CAN-Interface** wählen, Gerät und 500 kbit/s aussuchen. |
+| ENET mit eigenem WLAN | Mit seinem Netzwerk verbinden. Am Handy **ENET über WLAN** wählen, am Computer **Netzwerkkabel**. Auf dem iPhone die Adresse des Autos eintippen. |
+| CAN-Interface | **CAN-Interface** wählen, Gerät und 500 kbit/s aussuchen. [Manche Sticks](Adapters-and-systems.md#can-sticks-listen-first) hören erst zu und nehmen die Bitrate des Autos. |
+| CAN-Interface mit WLAN | Mit seinem Netzwerk verbinden, **CAN-Interface über WLAN** wählen und die Adresse prüfen. Die meisten nutzen `192.168.4.1:23`. |
 | KKL-Kabel | Hat im Profimodus eigene Seiten, siehe [Ältere VW und BMW](Older-VW-and-BMW-cars.md). |
 
 ## Was nach dem Verbinden passiert
 
 Caruspex liest die Fahrgestellnummer und sagt dir, welches Auto es ist. Wenn mehrere Modelle passen, fragt es nach. Das
-Auto bekommt seinen Eintrag in der [Garage](Garage-and-backup.md), und Caruspex merkt sich Adapter, Anschluss und
-Protokoll, damit es beim nächsten Mal schneller geht.
+Auto bekommt seinen Eintrag in der [Garage](Garage-and-backup.md), auch
+[ohne Fahrgestellnummer](Garage-and-backup.md#cars-without-a-vin), und Caruspex merkt sich Adapter, Anschluss und Protokoll,
+damit es beim nächsten Mal schneller geht.
 
 Drück dann auf der Startseite auf **Alles auslesen**. Dabei werden nacheinander das Auto, seine Fehler und jedes
 Steuergerät gelesen. Es wird nur gelesen und nichts verändert. Am Ende kannst du einen Testbericht erstellen, der

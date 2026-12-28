@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Ayarlar
 
 Bir sonraki açılışta değişen dil ve görünüm dışında her şey hemen uygulanır.
@@ -34,6 +34,13 @@ Bunlar zor adaptörler içindir. Varsayılanlar neredeyse herkese uyar.
 - **Dil**: 19 dil veya sisteminizin dili. **Görünüm**: koyu, açık veya sistemdeki gibi.
 - Yeni sürüm kontrolü ve **Güncellemeleri otomatik kur**, bkz.
   [Güncellemeler ve indirmeleri doğrulama](Updates-and-verifying-downloads.md).
+
+- **Birimler** ve **Para birimi**: bölgeye göre veya elle seçilir, örneğin mil, °F, galon ve mpg.
+
+## Yapay zekâ okuyor
+
+Bu bilgisayardaki bir yapay zekâ programı Caruspex'in bağlantısını kullanabilir, yalnızca okumak için ve yalnızca Caruspex'i
+kapatana kadar. Siz açana kadar kapalıdır. Bunun ne anlama geldiği [yapay zekâ programları](AI-programs.md) sayfasında yazıyor.
 
 ## Verileriniz
 

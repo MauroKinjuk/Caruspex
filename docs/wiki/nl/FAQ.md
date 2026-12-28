@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Veelgestelde vragen
 
 ### Kost Caruspex iets?
@@ -38,7 +38,11 @@ hebt gezegd.
 
 ### Stuurt Caruspex mijn gegevens ergens heen?
 
-Nee, zie [Privacy](Privacy.md).
+Niet uit zichzelf, zie [Privacy](Privacy.md).
+
+### Kan een AI mijn auto uitlezen?
+
+Ja, als je dat zelf instelt. Wat de AI kan en wie de antwoorden krijgt, staat bij [AI-programma's](AI-programs.md).
 
 ### Waarom meldt mijn adapter versie 2.1 en mislukt er toch iets?
 

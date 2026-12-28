@@ -1,4 +1,4 @@
-<!-- en: 8777eb20 -->
+<!-- en: 6db2a745 -->
 # Wybór adaptera
 
 Adapter to wtyczka między gniazdem diagnostycznym auta a twoim komputerem lub telefonem. Który pasuje, zależy od
@@ -18,8 +18,8 @@ Adapter to wtyczka między gniazdem diagnostycznym auta a twoim komputerem lub t
 |---|---|
 | Windows | wszystko z tej strony |
 | Linux, macOS | wszystko oprócz J2534; na macOS lepiej USB, Wi-Fi lub Bluetooth LE |
-| Android | Wi-Fi, klasyczny Bluetooth, Bluetooth LE i adaptery USB na kablu OTG; kable KKL przez adapter OTG tylko do odczytu (nowość w 0.36, jeszcze niesprawdzone w aucie), interfejsy CAN tylko przez Wi-Fi |
-| iPhone, iPad | **tylko adaptery Bluetooth LE i Wi-Fi** |
+| Android | Wi-Fi, klasyczny Bluetooth, Bluetooth LE i adaptery USB na kablu OTG; kable KKL przez adapter OTG tylko do odczytu (nowość w 0.36, jeszcze niesprawdzone w aucie), interfejsy CAN i ENET tylko przez Wi-Fi |
+| iPhone, iPad | **tylko adaptery Bluetooth LE i Wi-Fi**, także interfejsy CAN i ENET przez Wi-Fi |
 
 Pełna tabela jest na stronie [Adaptery i systemy](Adapters-and-systems.md).
 

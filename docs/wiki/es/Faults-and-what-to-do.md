@@ -1,4 +1,4 @@
-<!-- en: e8a3481d -->
+<!-- en: 8a0174ba -->
 # Averías y qué hacer
 
 ## La memoria de averías
@@ -10,7 +10,7 @@ La página **Memoria de averías** lee lo que las unidades de control han almace
 De cada código ves:
 
 - si está **almacenado**, **pendiente** o es **permanente**, y qué unidad de control lo ha comunicado,
-- un semáforo y la respuesta a la primera pregunta: *¿puedo seguir conduciendo?*
+- lo urgente que es, igual en todas las páginas. La avería más urgente está arriba del todo y ya desplegada,
 - las causas habituales, lo que puedes comprobar tú mismo y un rango de coste orientativo,
 - dónde está la pieza en el coche.
 
@@ -19,6 +19,8 @@ De cada código ves:
 | Pendiente | Detectada una vez, todavía sin confirmar. El testigo sigue apagado. |
 | Almacenada | Confirmada. El testigo del motor suele estar encendido. |
 | Permanente | No se puede borrar a mano. El coche la elimina cuando ha comprobado por sí mismo que la avería ha desaparecido. |
+
+En frenos, dirección, airbag y ABS, Caruspex no promete que puedas seguir conduciendo. Un código de avería no puede saberlo.
 
 Los códigos de fabricante, como los P1xxx, significan algo distinto en cada marca. Caruspex usa el significado de la marca que ha
 detectado. Cuando un significado sale de una sola fuente, lo dice.
@@ -51,7 +53,10 @@ Caruspex pregunta antes de borrar y después vuelve a leer la memoria.
 
 Una sola unidad de control solo se puede borrar cuando la ha encontrado la última búsqueda, consulta [Unidades de control](Control-units.md).
 
-Más tarde, la página de fallos muestra si la reparación aguanta y pregunta **¿Qué era al final?** Eliges la pieza y la
+### ¿Aguanta la reparación?
+
+Tras el borrado, el garaje recuerda los códigos. Después de cada lectura, la página de fallos dice qué ha pasado con ellos: han
+vuelto, aún no se han comprobado o de momento no han vuelto. También pregunta **¿Qué era al final?** Eliges la pieza y la
 respuesta queda con el coche. Si el código vuelve, ves qué fue la última vez. Si quieres, compartes la respuesta: solo salen
 el código, el tipo de coche, la pieza y tu frase. Cuando lo haya contado suficiente gente, Caruspex muestra qué solía ser un
 código.

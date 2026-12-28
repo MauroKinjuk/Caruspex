@@ -1,4 +1,4 @@
-<!-- en: b4c6cc36 -->
+<!-- en: 744a3a6e -->
 # Sécurité et limites
 
 Caruspex est un projet de loisir gratuit sans aucune garantie, comme le dit la [licence MIT](../../LICENSE). Vous l'utilisez à vos risques et périls.
@@ -20,13 +20,17 @@ Tout le reste ne fait que lire.
 | Test des sorties | Câble KKL | demande d'abord ; seulement moteur, climatisation et électronique centrale ; actionne de vraies pièces |
 | Réglage de base du papillon | Câble KKL | demande d'abord ; seulement le moteur en KWP1281, seulement les blocs 060 et 098 |
 
-L'outil en ligne de commande ne peut qu'effacer, et il le fait sans poser de question, parce que la commande est la décision.
+L'outil en ligne de commande ne peut qu'effacer, et il le fait sans poser de question, parce que la commande est la décision. Un
+[programme d'IA](AI-programs.md#allowing-it-to-clear-faults) ne peut effacer que si vous l'avez autorisé au démarrage et si vous dites oui à chaque fois.
+
+Sur un téléphone Android, les pages du câble KKL ne font que lire.
 
 Les commandes tapées à la main et vos propres listes de valeurs ne peuvent que lire. Certaines valeurs nécessitent la session de diagnostic étendue, que Caruspex n'ouvre que pour les lire, voir [Valeurs en direct](Live-values.md#values-of-the-maker).
 
 ## Ce que cette version ne fait pas
 
-Elle ne code pas les calculateurs et n'écrit aucune valeur d'adaptation.
+Elle ne code pas les calculateurs et n'écrit aucune valeur d'adaptation. La remise à zéro du rappel d'entretien n'est qu'un aperçu
+sur la [voiture de démo](Service.md#the-preview-on-the-demo-car).
 
 ## Ce qu'il ne fait jamais
 

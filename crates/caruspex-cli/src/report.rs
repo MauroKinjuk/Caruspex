@@ -313,7 +313,7 @@ pub(crate) fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> 
         readiness: status
             .readiness
             .iter()
-            .map(|r| (r.name.clone(), r.ready))
+            .map(|r| (caruspex_data::pids::monitor_name(&r.name), r.ready))
             .collect(),
         freeze_code,
         freeze: frame

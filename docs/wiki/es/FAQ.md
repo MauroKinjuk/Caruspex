@@ -1,4 +1,4 @@
-<!-- en: 3b3dc4fa -->
+<!-- en: 95516f8c -->
 # Preguntas frecuentes
 
 ### ¿Caruspex cuesta algo?
@@ -36,7 +36,11 @@ No. Los textos de averías, el catálogo y las llamadas a revisión van incorpor
 
 ### ¿Caruspex envía mis datos a algún sitio?
 
-No, consulta [Privacidad](Privacy.md).
+Por sí solo no, consulta [Privacidad](Privacy.md).
+
+### ¿Puede una IA leer mi coche?
+
+Sí, si tú mismo lo configuras. Qué puede hacer y quién recibe las respuestas está en [Programas de IA](AI-programs.md).
 
 ### ¿Por qué mi adaptador dice versión 2.1 y aun así falla?
 

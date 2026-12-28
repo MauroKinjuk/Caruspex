@@ -7,102 +7,19 @@ fn hex2(value: i32) -> String {
     format!("{:02X}", value & 0xFF)
 }
 
-/// Mode 06 on the K-Line: the test numbers are manufacturer-specific, but a few
-/// ranges are standardized.
-///
-/// On the K-Line every manufacturer assigns the test numbers itself. Only the
-/// ranges for oxygen sensors and catalytic converter are standardized, and
-/// those are the ones you need in everyday use.
+/// Mode 06 without CAN: every manufacturer assigns the test numbers itself
+/// (SAE J1979), so there is no name to give.
 pub fn monitor_test_name(test_id: i32) -> String {
-    let known = match test_id {
-        0x01 => l(
-            "Lambdasonde Bank 1 Sonde 1, Spannungsschwelle mager nach fett",
-            "O2 sensor bank 1 sensor 1, lean-to-rich threshold voltage",
-        ),
-        0x02 => l(
-            "Lambdasonde Bank 1 Sonde 1, Spannungsschwelle fett nach mager",
-            "O2 sensor bank 1 sensor 1, rich-to-lean threshold voltage",
-        ),
-        0x03 => l(
-            "Lambdasonde Bank 1 Sonde 1, tiefste Spannung",
-            "O2 sensor bank 1 sensor 1, minimum voltage",
-        ),
-        0x04 => l(
-            "Lambdasonde Bank 1 Sonde 1, höchste Spannung",
-            "O2 sensor bank 1 sensor 1, maximum voltage",
-        ),
-        0x05 => l(
-            "Lambdasonde Bank 1 Sonde 1, Umschaltzeit",
-            "O2 sensor bank 1 sensor 1, switch time",
-        ),
-        0x06 => l(
-            "Lambdasonde Bank 1 Sonde 1, Periodendauer",
-            "O2 sensor bank 1 sensor 1, period",
-        ),
-        0x07 => l(
-            "Lambdasonde Bank 1 Sonde 2, Spannungsschwelle mager nach fett",
-            "O2 sensor bank 1 sensor 2, lean-to-rich threshold voltage",
-        ),
-        0x08 => l(
-            "Lambdasonde Bank 1 Sonde 2, Spannungsschwelle fett nach mager",
-            "O2 sensor bank 1 sensor 2, rich-to-lean threshold voltage",
-        ),
-        0x09 => l(
-            "Lambdasonde Bank 1 Sonde 2, tiefste Spannung",
-            "O2 sensor bank 1 sensor 2, minimum voltage",
-        ),
-        0x0A => l(
-            "Lambdasonde Bank 1 Sonde 2, höchste Spannung",
-            "O2 sensor bank 1 sensor 2, maximum voltage",
-        ),
-        0x21 => l(
-            "Katalysator Bank 1, Wirkungsgrad",
-            "Catalyst bank 1, efficiency",
-        ),
-        0x22 => l(
-            "Katalysator Bank 2, Wirkungsgrad",
-            "Catalyst bank 2, efficiency",
-        ),
-        0x31 => l(
-            "Tankentlüftung, Leckprüfung",
-            "Evaporative system, leak check",
-        ),
-        0x32 => l("Tankentlüftung, Durchfluss", "Evaporative system, flow"),
-        0x39 => l("Abgasrückführung, Durchfluss", "EGR, flow"),
-        0x3A => l("Sekundärluft, Durchfluss", "Secondary air, flow"),
-        0x41 => l(
-            "Lambdasondenheizung Bank 1 Sonde 1",
-            "O2 sensor heater bank 1 sensor 1",
-        ),
-        0x42 => l(
-            "Lambdasondenheizung Bank 1 Sonde 2",
-            "O2 sensor heater bank 1 sensor 2",
-        ),
-        0x81 => l(
-            "Verbrennungsaussetzer, Zähler Zylinder 1",
-            "Misfire, counter cylinder 1",
-        ),
-        0x82 => l(
-            "Verbrennungsaussetzer, Zähler Zylinder 2",
-            "Misfire, counter cylinder 2",
-        ),
-        0x83 => l(
-            "Verbrennungsaussetzer, Zähler Zylinder 3",
-            "Misfire, counter cylinder 3",
-        ),
-        0x84 => l(
-            "Verbrennungsaussetzer, Zähler Zylinder 4",
-            "Misfire, counter cylinder 4",
-        ),
-        _ => {
-            return format!(
-                "Test 0x{}{}",
-                hex2(test_id),
-                l(" (herstellerspezifisch)", " (manufacturer-specific)")
-            );
-        }
-    };
-    known.to_string()
+    format!(
+        "Test 0x{}{}",
+        hex2(test_id),
+        l(" (herstellerspezifisch)", " (manufacturer-specific)")
+    )
+}
+
+/// The component of a test without CAN, or one the standard does not name.
+pub fn unnamed_component(id: i32) -> String {
+    format!("{}{}", l("Baugruppe 0x", "Component 0x"), hex2(id))
 }
 
 /// Mode 06 on CAN: standardized identifiers for the monitored component
@@ -234,7 +151,7 @@ pub fn monitor_component_name(id: i32) -> String {
             bank(id - 0xB0)
         );
     }
-    format!("{}{}", l("Baugruppe 0x", "Component 0x"), hex2(id))
+    unnamed_component(id)
 }
 
 /// Mode 06 on CAN: name of a test (TID) within a monitor (OBDMID).
@@ -262,11 +179,7 @@ pub fn monitor_test_name_can(monitor_id: i32, test_id: i32) -> String {
     if (0x01..=0x0A).contains(&test_id) && (0x01..=0x10).contains(&monitor_id) {
         return oxygen_test_name(test_id);
     }
-    format!(
-        "Test 0x{}{}",
-        hex2(test_id),
-        l(" (herstellerspezifisch)", " (manufacturer-specific)")
-    )
+    monitor_test_name(test_id)
 }
 
 /// A value together with its unit, written unit first like the standard's
@@ -479,7 +392,8 @@ mod tests {
         // An unknown ID returns the raw value instead of nonsense.
         assert!(approx(monitor_scale(0x7E, 1234).0, 1234.0));
 
-        assert!(!monitor_test_name(0x21).is_empty());
+        // Without CAN 0x21 is whatever the maker made of it.
+        assert_eq!(monitor_test_name(0x21), "Test 0x21 (herstellerspezifisch)");
         assert!(monitor_component_name(0x21).contains("Katalysator"));
         // Unknown entries stay named instead of empty.
         assert!(!monitor_test_name(0xF3).is_empty());

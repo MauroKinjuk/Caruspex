@@ -19,14 +19,18 @@ Everything else only reads.
 | Output test | KKL cable | asks first; only engine, air conditioning and central electrics; moves real parts |
 | Basic setting of the throttle | KKL cable | asks first; only the engine over KWP1281, only blocks 060 and 098 |
 
-The command line tool can only clear, and does so without a question, because the command is the decision.
+The command line tool can only clear, and does so without a question, because the command is the decision. An
+[AI program](AI-programs.md#allowing-it-to-clear-faults) can clear only if you allowed it at the start and say yes each time.
+
+On an Android phone the pages for the KKL cable only read.
 
 Commands typed by hand and lists of your own values can only read. Some values need the extended diagnostic session, which
 Caruspex opens only to read them, see [Live values](Live-values.md#values-of-the-maker).
 
 ## What this version does not do
 
-It does not code control units and writes no adaptation values.
+It does not code control units and writes no adaptation values. Resetting the service reminder is only a preview on the
+[demo car](Service.md#the-preview-on-the-demo-car).
 
 ## What it never does
 

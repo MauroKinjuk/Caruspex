@@ -53,6 +53,10 @@ pub struct ConnectFacts {
     pub classic_failed: bool,
     /// Classic Bluetooth (Android): Torque or Torque free is installed.
     pub torque_installed: bool,
+    /// The adapter was open over Bluetooth LE and did not answer.
+    pub silent_over_le: bool,
+    /// Bluetooth: classic Bluetooth was tried too.
+    pub classic_tried: bool,
     /// The adapter answered the reset (ATZ).
     pub adapter_answered: Option<bool>,
     /// Its name, e.g. "ELM327 v1.5".
@@ -249,6 +253,33 @@ fn wifi_items(f: &ConnectFacts, out: &mut Vec<CheckItem>) {
             l(
                 "Beim ersten Verbinden fragt iOS nach Geräten im lokalen Netzwerk. Bis zur Antwort schlägt der Versuch fehl: erlauben und noch einmal verbinden. Abgelehnt? In den iOS-Einstellungen bei Caruspex das lokale Netzwerk einschalten.",
                 "The first time you connect, iOS asks about devices on your local network. Until you answer, the attempt fails: allow it and connect again. Refused? Switch on Local Network in the iOS settings under Caruspex.",
+            ),
+        ));
+    }
+}
+
+/// Why an adapter that is open over Bluetooth LE says nothing.
+fn silent_over_le(f: &ConnectFacts, out: &mut Vec<CheckItem>) {
+    if !f.classic_failed {
+        out.push(check(
+            "other_app",
+            CheckState::Check,
+            l("Andere OBD-App", "Another OBD app"),
+            l(
+                "Eine andere OBD-App, etwa Torque oder Car Scanner, hat den Adapter vielleicht noch offen, auch im Hintergrund. Die meisten Adapter antworten nur einer App. Die andere ganz schließen und noch einmal verbinden.",
+                "Another OBD app, such as Torque or Car Scanner, may still have the adapter open, even in the background. Most adapters answer one app only. Close the other one completely and connect again.",
+            ),
+        ));
+    }
+    // Apple keeps classic Bluetooth from us.
+    if !f.iphone && !f.classic_tried {
+        out.push(check(
+            "classic",
+            CheckState::Check,
+            l("Klassisches Bluetooth", "Classic Bluetooth"),
+            l(
+                "Manche Adapter zeigen sich über Bluetooth LE, antworten aber nur über klassisches Bluetooth. Steht deiner noch einmal mit dem Zusatz „klassisch“ in der Liste, diesen Eintrag wählen. Sonst den Adapter in den Bluetooth-Einstellungen des Geräts koppeln (PIN meist 1234 oder 0000) und neu suchen.",
+                "Some adapters show up over Bluetooth LE but answer over classic Bluetooth only. If yours is in the list a second time, marked \"classic\", choose that entry. If not, pair the adapter in the Bluetooth settings of this device (PIN usually 1234 or 0000) and search again.",
             ),
         ));
     }
@@ -483,7 +514,7 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
         }
         LinkKind::Bluetooth => {
             // First, so it stays on top among the likely problems.
-            if f.classic_failed && !opened {
+            if f.classic_failed && (!opened || f.silent_over_le) {
                 items.push(check(
                     "other_app",
                     CheckState::Problem,
@@ -514,31 +545,47 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     "Bluetooth must be switched on.",
                 ),
             ));
-            items.push(check(
-                "pairing",
-                if opened {
-                    CheckState::Fine
-                } else {
-                    CheckState::Problem
-                },
-                l("Kopplung", "Pairing"),
-                if f.device_found == Some(false) && f.iphone {
+            if opened && f.adapter_answered == Some(false) && f.phone && !f.iphone {
+                // Open, yet nothing comes back: the pairing is not "fine".
+                items.push(check(
+                    "pairing",
+                    CheckState::Check,
+                    l("Neu koppeln", "Pair again"),
                     l(
-                        "Auf iPhone und iPad braucht Caruspex einen Adapter mit Bluetooth LE (ohne Kopplung) oder WLAN. Steht deiner nur in den Einstellungen unter Bluetooth, nutzt er klassisches Bluetooth. Das erlaubt Apple nur Apps, die der Hersteller des Adapters anmeldet. Der TOPDON CarPal zum Beispiel geht deshalb nur mit der App von TOPDON.",
-                        "On iPhone and iPad Caruspex needs an adapter with Bluetooth LE (no pairing) or Wi-Fi. If yours only shows up in the settings under Bluetooth, it uses classic Bluetooth. Apple allows that only to apps the maker of the adapter registers. The TOPDON CarPal, for example, therefore only works with TOPDON's own app.",
-                    )
-                } else if f.device_found == Some(false) {
-                    l(
-                        "Kein Adapter in der Nähe. Bluetooth-LE-Adapter brauchen keine Kopplung; klassische einmal in den Systemeinstellungen koppeln, die PIN ist meist 1234 oder 0000. Manche Adapter haben nur bei Zündung an Strom.",
-                        "No adapter nearby. Bluetooth LE adapters need no pairing; pair classic ones once in the system settings, the PIN is usually 1234 or 0000. Some adapters only have power with the ignition on.",
-                    )
-                } else {
-                    l(
-                        "Der Adapter ließ keine Verbindung zu. Ist er noch mit einem Handy verbunden? Ein Adapter spricht nur mit einem Gerät.",
-                        "The adapter refused the connection. Is it still connected to a phone? An adapter talks to one device only.",
-                    )
-                },
-            ));
+                        "In den Bluetooth-Einstellungen von Android die Kopplung mit dem Adapter löschen, falls es eine gibt. Den Adapter abziehen, nach ein paar Sekunden wieder einstecken, neu koppeln (PIN meist 1234 oder 0000) und noch einmal verbinden. Das hat bei einem Adapter geholfen, der verbunden war, aber nicht antwortete.",
+                        "Remove the pairing with the adapter in the Bluetooth settings of Android, if there is one. Unplug the adapter, plug it in again after a few seconds, pair it again (PIN usually 1234 or 0000) and connect once more. This helped with an adapter that was connected but did not answer.",
+                    ),
+                ));
+            } else {
+                items.push(check(
+                    "pairing",
+                    if opened {
+                        CheckState::Fine
+                    } else {
+                        CheckState::Problem
+                    },
+                    l("Kopplung", "Pairing"),
+                    if f.device_found == Some(false) && f.iphone {
+                        l(
+                            "Auf iPhone und iPad braucht Caruspex einen Adapter mit Bluetooth LE (ohne Kopplung) oder WLAN. Steht deiner nur in den Einstellungen unter Bluetooth, nutzt er klassisches Bluetooth. Das erlaubt Apple nur Apps, die der Hersteller des Adapters anmeldet. Der TOPDON CarPal zum Beispiel geht deshalb nur mit der App von TOPDON.",
+                            "On iPhone and iPad Caruspex needs an adapter with Bluetooth LE (no pairing) or Wi-Fi. If yours only shows up in the settings under Bluetooth, it uses classic Bluetooth. Apple allows that only to apps the maker of the adapter registers. The TOPDON CarPal, for example, therefore only works with TOPDON's own app.",
+                        )
+                    } else if f.device_found == Some(false) {
+                        l(
+                            "Kein Adapter in der Nähe. Bluetooth-LE-Adapter brauchen keine Kopplung; klassische einmal in den Systemeinstellungen koppeln, die PIN ist meist 1234 oder 0000. Manche Adapter haben nur bei Zündung an Strom.",
+                            "No adapter nearby. Bluetooth LE adapters need no pairing; pair classic ones once in the system settings, the PIN is usually 1234 or 0000. Some adapters only have power with the ignition on.",
+                        )
+                    } else {
+                        l(
+                            "Der Adapter ließ keine Verbindung zu. Ist er noch mit einem Handy verbunden? Ein Adapter spricht nur mit einem Gerät.",
+                            "The adapter refused the connection. Is it still connected to a phone? An adapter talks to one device only.",
+                        )
+                    },
+                ));
+            }
+            if f.silent_over_le && !answered {
+                silent_over_le(f, &mut items);
+            }
             if opened {
                 adapter_and_car(f, &mut items);
             } else {
@@ -1008,6 +1055,69 @@ mod tests {
             ..ConnectFacts::default()
         });
         assert!(opened.items.iter().all(|i| i.id != "other_app"));
+    }
+
+    #[test]
+    fn an_adapter_silent_over_bluetooth_le_gets_the_usual_reasons() {
+        let _lang = german();
+        let silent = ConnectFacts {
+            kind: LinkKind::Bluetooth,
+            phone: true,
+            port_opened: Some(true),
+            adapter_answered: Some(false),
+            silent_over_le: true,
+            ..ConnectFacts::default()
+        };
+        let ids = |f: &ConnectFacts| {
+            let help = connect_help(f);
+            assert!(help.items.iter().all(|i| i.id != "baud"));
+            help.items.iter().map(|i| i.id).collect::<Vec<_>>()
+        };
+        let all = ids(&silent);
+        assert_eq!(all[..4], ["power", "pairing", "other_app", "classic"]);
+        // No classic Bluetooth on an iPhone, and none to suggest when it was
+        // tried already.
+        let iphone = ConnectFacts {
+            iphone: true,
+            ..silent.clone()
+        };
+        assert!(ids(&iphone).contains(&"other_app"));
+        assert!(!ids(&iphone).contains(&"classic"));
+        let both = ConnectFacts {
+            classic_tried: true,
+            classic_failed: true,
+            ..silent.clone()
+        };
+        assert_eq!(ids(&both).iter().filter(|i| **i == "other_app").count(), 1);
+        assert_eq!(ids(&both)[0], "other_app");
+        assert!(!ids(&both).contains(&"classic"));
+        // Pairing it again is for Android, over classic Bluetooth too.
+        let pairing = |f: &ConnectFacts| {
+            let help = connect_help(f);
+            let mut found = help.items.iter().filter(|i| i.id == "pairing");
+            let state = found.next().map(|i| i.state);
+            assert!(found.next().is_none());
+            state
+        };
+        let classic = ConnectFacts {
+            silent_over_le: false,
+            ..silent.clone()
+        };
+        let computer = ConnectFacts {
+            phone: false,
+            ..silent.clone()
+        };
+        assert_eq!(pairing(&silent), Some(CheckState::Check));
+        assert_eq!(pairing(&classic), Some(CheckState::Check));
+        assert_eq!(pairing(&iphone), Some(CheckState::Fine));
+        assert_eq!(pairing(&computer), Some(CheckState::Fine));
+        // An adapter that answers has none of these points.
+        let answered = ConnectFacts {
+            adapter_answered: Some(true),
+            ..silent
+        };
+        assert!(!ids(&answered).contains(&"other_app"));
+        assert_eq!(pairing(&answered), Some(CheckState::Fine));
     }
 
     #[test]

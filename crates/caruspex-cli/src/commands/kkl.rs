@@ -3,6 +3,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use caruspex_link::kline_timed::BIT_LIMIT_US;
 use caruspex_link::timing::{now_ms, sleep_until_ms};
 use caruspex_link::{KLineStream, LogFn, Serial};
 use caruspex_net::{CanLink, ElmCanLink, Tp20, open_can_interface};
@@ -90,15 +91,36 @@ pub(crate) fn kkl_check(port: &str) -> i32 {
         fixed(total, 0)
     ));
 
-    if (average - 200.0).abs() <= 8.0 {
+    // One late edge does not show in the average.
+    let steady =
+        (average - 200.0).abs() <= 8.0 && (worst - 200.0).abs() * 1000.0 <= BIT_LIMIT_US as f64;
+    if steady {
         say("[ok]    Timing accurate enough for the wake-up address\n");
     } else {
         say("[warn]  Timing deviates. The wake-up address may fail because of it.\n");
     }
 
-    say("\nResult: the cable can do everything the protocol needs.\n");
+    let (result, code) = check_result(baud_ok, steady);
+    say(&format!("\nResult: {result}\n"));
     say("Whether the control unit answers only shows on the car with the ignition on.\n");
-    0
+    code
+}
+
+/// What the self-test says at the end, and its exit code.
+fn check_result(baud_ok: bool, steady: bool) -> (&'static str, i32) {
+    if !baud_ok {
+        (
+            "the cable does not take every baud rate the protocol needs.",
+            3,
+        )
+    } else if !steady {
+        (
+            "the cable works, but the bit times are uneven. Close other programs and run the test again.",
+            0,
+        )
+    } else {
+        ("the cable can do everything the protocol needs.", 0)
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -372,6 +394,19 @@ mod tests {
     use super::*;
     use caruspex_protocols::KLineProtocol;
     use caruspex_protocols::kwp1281::Kwp1281Fault;
+
+    #[test]
+    fn a_cable_that_failed_a_part_is_not_called_good() {
+        let good = "can do everything";
+        assert!(check_result(true, true).0.contains(good));
+        assert_eq!(check_result(true, true).1, 0);
+        assert!(!check_result(true, false).0.contains(good));
+        for steady in [true, false] {
+            let (text, code) = check_result(false, steady);
+            assert!(!text.contains(good));
+            assert_eq!(code, 3);
+        }
+    }
 
     struct MockLink {
         current: Option<u8>,

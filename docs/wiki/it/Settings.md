@@ -1,4 +1,4 @@
-<!-- en: f2209241 -->
+<!-- en: 3e6f3334 -->
 # Impostazioni
 
 Tutto si applica subito, tranne lingua e aspetto, che cambiano al prossimo avvio.
@@ -34,6 +34,13 @@ Sono per gli adattatori difficili. I valori predefiniti vanno bene quasi a tutti
 - **Lingua**: 19 lingue, oppure quella del tuo sistema. **Aspetto**: scuro, chiaro o come il sistema.
 - Cerca una nuova versione e **Installa gli aggiornamenti automaticamente**, vedi
   [Aggiornamenti e verifica dei download](Updates-and-verifying-downloads.md).
+
+- **Unità di misura** e **Valuta**: secondo la regione o scelte a mano, per esempio miglia, °F, galloni e mpg.
+
+## L'IA legge
+
+Un programma di IA su questo computer può usare il collegamento di Caruspex, solo per leggere e solo finché non chiudi
+Caruspex. È spento finché non lo accendi. Che cosa significa è spiegato in [Programmi di IA](AI-programs.md).
 
 ## I tuoi dati
 

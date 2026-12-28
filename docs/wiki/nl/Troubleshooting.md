@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Problemen oplossen
 
 Probeer eerst de [demo-auto](Demo-car.md). Werkt die, dan is er met Caruspex niets mis en zit het probleem tussen de computer en
@@ -24,7 +24,8 @@ de auto.
 
 ### Bluetooth
 
-- Bluetooth LE-adapters koppel je niet in het systeem, je zoekt ze alleen in Caruspex.
+- Bluetooth LE-adapters koppel je niet in het systeem, je zoekt ze alleen in Caruspex. De OBDLink CX en de
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) vragen om koppelen wanneer je verbinding maakt.
 - Klassieke adapters koppel je eerst in het systeem, de pincode is meestal `1234` of `0000`.
 - Een adapter praat maar met één apparaat. Zet Bluetooth uit op de telefoon die hem eerder gebruikte.
 - iPhone: klassieke Bluetooth, en daarmee de OBDLink MX+ en LX, kan niet werken, zie
@@ -33,7 +34,8 @@ de auto.
 ### Wifi
 
 - Verbind eerst met het netwerk van de adapter. "Geen internet" is daar normaal.
-- De meeste gebruiken `192.168.0.10:35000`, sommige `192.168.4.1:35000`.
+- De meeste gebruiken `192.168.0.10:35000`. Laat je dat zo staan, dan probeert Caruspex ook andere bekende adressen, maar alleen
+  in het netwerk waarin je apparaat zit. Heeft de jouwe een ander adres, typ het dan in.
 - iPhone: sta toegang tot het lokale netwerk toe. Android: blijf in het netwerk, ook al heeft het geen internet.
 
 ## De adapter antwoordt, de auto niet
@@ -45,11 +47,20 @@ de auto.
 - Is de zekering van de diagnoseaansluiting of van de sigarettenaansteker doorgebrand? Dan brandt ook het lampje van de adapter
   niet.
 
+## Een CAN-stick zegt dat de bus stil is
+
+- Staat het contact aan? Een slapende auto verstuurt niets.
+- Veel nieuwere auto's zeggen niets op de diagnosestekker totdat er iets gevraagd wordt. Druk op **Verbinden met 500 kbit/s**.
+- Heb je een bitsnelheid gekozen en draait de auto op de andere, dan verstuurt Caruspex niets en noemt het de juiste.
+
 ## De verbinding valt weg
 
+- Via Bluetooth en wifi probeert Caruspex zelf opnieuw te verbinden, na de eerste vier pogingen elke minuut. Met een knop stop
+  je dat.
 - USB: geen hub, een andere kabel. Bluetooth en wifi: zet de computer dichterbij.
 - Verhoog **Geduld met de adapter** in de instellingen bij een trage kloon.
-- Als het contact uitgaat, beëindigen veel auto's het gesprek. Dat is normaal.
+- Als het contact uitgaat, beëindigen veel auto's het gesprek. Dat is normaal. Caruspex vraagt dan steeds minder vaak en stopt
+  na 15 minuten.
 
 ## Een netwerkkabel vindt niets
 

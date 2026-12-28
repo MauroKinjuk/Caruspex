@@ -1,4 +1,4 @@
-<!-- en: 03184d66 -->
+<!-- en: 9c1c769c -->
 # Pierwsze połączenie
 
 Potrzebujesz auta, [adaptera](Choosing-an-adapter.md) i około pięciu minut. Nie masz auta pod ręką? Użyj
@@ -23,17 +23,20 @@ otworzyć ponownie w ustawieniach i na stronie Połącz.
 | Adapter | Co zrobić |
 |---|---|
 | USB | Podłącz go do komputera; port zostaw ustawiony automatycznie. |
-| Bluetooth LE | Wyszukaj i wybierz. Bez parowania, z wyjątkiem OBDLink CX: przyjmuje nowe urządzenie tylko przez pierwsze pięć minut po włożeniu do gniazda. |
+| Bluetooth LE | Wyszukaj i wybierz. Bez parowania, z dwoma wyjątkami: OBDLink CX przyjmuje nowe urządzenie tylko przez pierwsze pięć minut po włożeniu do gniazda, a [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) pyta o sześć cyfr. |
 | Klasyczny Bluetooth | Na komputerze najpierw sparuj go w ustawieniach systemu, PIN to zwykle `1234` albo `0000`. |
-| Wi-Fi | Najpierw połącz się z siecią adaptera. Większość używa adresu `192.168.0.10` i portu `35000`, który jest ustawiony domyślnie. |
+| Wi-Fi | Najpierw połącz się z siecią adaptera. Większość używa adresu `192.168.0.10` i portu `35000`, który jest ustawiony domyślnie. Zostaw go bez zmian, a Caruspex spróbuje też innych znanych adresów w tej sieci. |
 | ENET lub DoIP | Podłącz kabel, poczekaj do minuty na automatyczny adres, wybierz **Kabel sieciowy** i zostaw pole puste. |
-| Interfejs CAN | Wybierz **Interfejs CAN**, wskaż urządzenie i 500 kbit/s. |
+| ENET z własnym Wi-Fi | Połącz się z jego siecią. Na telefonie wybierz **ENET przez Wi-Fi**, na komputerze **Kabel sieciowy**. Na iPhonie wpisz adres auta. |
+| Interfejs CAN | Wybierz **Interfejs CAN**, wskaż urządzenie i 500 kbit/s. [Niektóre interfejsy](Adapters-and-systems.md#can-sticks-listen-first) najpierw słuchają i przyjmują prędkość transmisji auta. |
+| Interfejs CAN z Wi-Fi | Połącz się z jego siecią, wybierz **Interfejs CAN przez Wi-Fi** i sprawdź adres. Większość używa `192.168.4.1:23`. |
 | Kabel KKL | Ma własne strony w trybie profesjonalnym, zobacz [Starsze auta VW i BMW](Older-VW-and-BMW-cars.md). |
 
 ## Co się dzieje po połączeniu
 
 Caruspex odczytuje VIN i mówi, jakie to auto. Jeśli pasuje kilka modeli, pyta. Auto dostaje swój wpis w
-[garażu](Garage-and-backup.md), a Caruspex zapamiętuje adapter, port i protokół, więc następnym razem idzie szybciej.
+[garażu](Garage-and-backup.md), także [bez VIN](Garage-and-backup.md#cars-without-a-vin), a Caruspex zapamiętuje adapter, port
+i protokół, więc następnym razem idzie szybciej.
 
 Potem naciśnij **Odczytaj wszystko** na stronie startowej. Program odczytuje po kolei auto, jego usterki i każdy sterownik. Tylko
 odczytuje i niczego nie zmienia. Na koniec możesz utworzyć raport z testu, który pomija VIN i numer rejestracyjny.

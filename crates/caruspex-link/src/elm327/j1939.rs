@@ -305,7 +305,24 @@ impl FrameLink for Elm327 {
         let mut heard = false;
         let mut prompt = false;
         let mut done = false;
-        while !done && !prompt && now_ms() < deadline && !super::raised(interrupt) {
+        // The adapter ends its listening by itself when its buffer runs over
+        // on a busy bus, or some time after a frame it sent. It is told to go
+        // on then, unless it only answers with a prompt.
+        let mut frames = 0u32;
+        let mut monitoring = send.is_none();
+        while !done && now_ms() < deadline && !super::raised(interrupt) {
+            if prompt {
+                if monitoring && frames == 0 {
+                    break;
+                }
+                monitoring = true;
+                frames = 0;
+                prompt = false;
+                pending.clear();
+                if !t.write(b"ATMA\r") {
+                    break;
+                }
+            }
             let chunk = t.read(40);
             if chunk.is_empty() {
                 if t.lost() {
@@ -321,11 +338,12 @@ impl FrameLink for Elm327 {
             while let Some(end) = pending.iter().position(|&c| c == b'\r' || c == b'\n') {
                 let text: Vec<u8> = pending.drain(..=end).collect();
                 let text = super::ascii_text(&text);
-                if let Some(frame) = parse_j1939_line(text.trim_end_matches(['\r', '\n']))
-                    && seen(&frame)
-                {
-                    done = true;
-                    break;
+                if let Some(frame) = parse_j1939_line(text.trim_end_matches(['\r', '\n'])) {
+                    frames += 1;
+                    if seen(&frame) {
+                        done = true;
+                        break;
+                    }
                 }
             }
         }
@@ -373,6 +391,56 @@ mod tests {
         let tight = parse_j1939_line("0CF00400F07D7D9A1100FF7D").unwrap();
         assert_eq!(tight.id, 0x0CF0_0400);
         assert_eq!(tight.data.len(), 8);
+    }
+
+    /// Hands out one prepared answer per ATMA, nothing in between.
+    struct Busy {
+        answers: std::vec::IntoIter<&'static str>,
+        pending: Vec<u8>,
+    }
+
+    impl Transport for Busy {
+        fn write(&mut self, data: &[u8]) -> bool {
+            self.pending = match data {
+                b"ATMA\r" => self.answers.next().unwrap_or("").into(),
+                _ => b"STOPPED\r\r>".to_vec(),
+            };
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            std::mem::take(&mut self.pending)
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "busy".into()
+        }
+    }
+
+    /// The buffer of an ELM327 runs over within a fraction of a second on a
+    /// busy bus. What is asked for may come later.
+    #[test]
+    fn listening_goes_on_after_a_full_buffer() {
+        let listen = |answers: Vec<&'static str>| {
+            let mut elm = Elm327::new();
+            elm.transport = Some(Box::new(Busy {
+                answers: answers.into_iter(),
+                pending: Vec::new(),
+            }));
+            elm.connected = true;
+            elm.j1939_kbit = 250;
+            let mut heard = Vec::new();
+            elm.exchange(None, 200, &mut |f| {
+                heard.push(f.id);
+                heard.len() == 2
+            })
+            .expect("listens");
+            heard
+        };
+        let full = "0CF00400 F0 7D\rBUFFER FULL\r\r>";
+        let fault = "18FECA00 44 FF 69 00 03 07 FF FF\r";
+        assert_eq!(listen(vec![full, fault]), [0x0CF0_0400, 0x18FE_CA00]);
+        // An adapter that does not know the command is not asked forever.
+        assert!(listen(vec!["?\r\r>", fault]).is_empty());
     }
 
     #[test]

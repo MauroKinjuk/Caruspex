@@ -1,4 +1,4 @@
-<!-- en: 0c72e126 -->
+<!-- en: 1a3ec0ab -->
 # Pemecahan masalah
 
 Coba [mobil demo](Demo-car.md) dulu. Kalau jalan, Caruspex baik-baik saja dan masalahnya ada di antara komputer dan mobil.
@@ -22,7 +22,8 @@ Coba [mobil demo](Demo-car.md) dulu. Kalau jalan, Caruspex baik-baik saja dan ma
 
 ### Bluetooth
 
-- Adaptor Bluetooth LE tidak dipasangkan di sistem, hanya dicari di Caruspex.
+- Adaptor Bluetooth LE tidak dipasangkan di sistem, hanya dicari di Caruspex. OBDLink CX dan
+  [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) meminta pairing saat kamu menyambungkan.
 - Adaptor klasik dipasangkan dulu di sistem, PIN biasanya `1234` atau `0000`.
 - Satu adaptor hanya berbicara dengan satu perangkat. Matikan Bluetooth di ponsel yang memakainya sebelumnya.
 - iPhone: Bluetooth klasik, dan dengan itu OBDLink MX+ dan LX, tidak bisa jalan, lihat
@@ -31,7 +32,7 @@ Coba [mobil demo](Demo-car.md) dulu. Kalau jalan, Caruspex baik-baik saja dan ma
 ### Wi-Fi
 
 - Sambungkan dulu ke jaringan adaptor. "Tidak ada internet" itu normal di sana.
-- Kebanyakan memakai `192.168.0.10:35000`, sebagian `192.168.4.1:35000`.
+- Kebanyakan memakai `192.168.0.10:35000`. Kalau dibiarkan seperti itu, Caruspex juga mencoba alamat lain yang dikenal, tetapi hanya di jaringan tempat perangkatmu berada. Kalau alamat adaptormu lain, ketik sendiri.
 - iPhone: izinkan akses ke jaringan lokal. Android: tetap di jaringan itu meskipun tidak ada internet.
 
 ## Adaptor menjawab, mobil tidak
@@ -42,11 +43,18 @@ Coba [mobil demo](Demo-car.md) dulu. Kalau jalan, Caruspex baik-baik saja dan ma
 - VW, Audi, Seat, dan Skoda sebelum sekitar 2004 sering memerlukan [kabel KKL](Older-VW-and-BMW-cars.md).
 - Apakah sekring soket diagnosis atau pemantik rokok putus? Kalau begitu lampu adaptor juga tidak menyala.
 
+## Stik CAN mengatakan bus diam
+
+- Apakah kontak sudah dinyalakan? Mobil yang tidur tidak mengirim apa pun.
+- Banyak mobil yang lebih baru tidak mengatakan apa pun di soket sampai ditanya. Tekan **Sambungkan dengan 500 kbit/s**.
+- Kalau kamu memilih satu bit rate dan mobil berjalan di bit rate yang lain, Caruspex tidak mengirim apa pun dan menyebutkan yang benar.
+
 ## Koneksi terputus-putus
 
+- Lewat Bluetooth dan Wi-Fi, Caruspex mencoba menyambung lagi sendiri, setiap menit setelah empat percobaan pertama. Ada tombol untuk menghentikannya.
 - USB: tanpa hub, coba kabel lain. Bluetooth dan Wi-Fi: dekatkan komputer.
 - Naikkan **Kesabaran terhadap adaptor** di pengaturan untuk tiruan yang lambat.
-- Saat kontak dimatikan, banyak mobil mengakhiri percakapan. Itu normal.
+- Saat kontak dimatikan, banyak mobil mengakhiri percakapan. Itu normal. Caruspex lalu bertanya makin jarang dan berhenti setelah 15 menit.
 
 ## Kabel jaringan tidak menemukan apa pun
 
