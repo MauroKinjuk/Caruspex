@@ -42,12 +42,16 @@ identifier, which is where OBDb's bit index 0 is too). The bits are taken
 exactly as OBDb's reference decoder does (.schemas/python/can/signals.py):
 bit 0 is the top bit of A, blsb reverses the bytes of a value longer than 8
 bits, sign is two's complement over the length, the value is
-raw * mul / div + add. Two differences. OBDb clamps a value to [min, max]:
-an answer far beyond is shown as the limit, a wheel speed of 255 km/h on a
-parked car or a battery current of 100 A where 140 A flow. In the 193,770
-values OBDb had recorded in December 2026, one signal in seven had such answers. Here a value that is a little beyond
-is shown as it is, and one that is far beyond is no value (far_beyond
-below). And OBDb's decoder takes 0 as the lower bound when a signal names none. Where
+raw * mul / div + add. There are two differences.
+
+OBDb clamps a value to [min, max]: an answer far beyond is shown as the
+limit, a wheel speed of 255 km/h on a parked car or a battery current of
+100 A where 140 A flow. Of the 864,242 values in OBDb's recorded answers of
+December 2026, 7,866 lie outside the limits. Here a value that is a little
+beyond is shown as it is, and one that is far beyond is no value
+(far_beyond below).
+
+OBDb's decoder takes 0 as the lower bound when a signal names none. Where
 the signal's own formula goes below 0 (a signed field, a negative offset or
 factor), that 0 is not the author's: a temperature of -10 C or a fuel trim
 of -5 % would read 0. There the lower end of the formula is taken instead
