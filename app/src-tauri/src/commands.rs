@@ -616,6 +616,16 @@ fn finish_save(path: &Path) -> Result<String> {
         .unwrap_or(uri))
 }
 
+// An export from an open recording must never replace the recording,
+// even if the chosen name is another link to the same file.
+fn write_text(path: &Path, content: &str, create_new: bool) -> std::io::Result<()> {
+    if create_new {
+        std::fs::File::create_new(path)?.write_all(content.as_bytes())
+    } else {
+        std::fs::write(path, content.as_bytes())
+    }
+}
+
 #[tauri::command]
 pub(crate) async fn save_text_file(
     app: AppHandle,
@@ -623,11 +633,12 @@ pub(crate) async fn save_text_file(
     suggested_name: String,
     filters: Vec<FileFilter>,
     content: String,
+    create_new: Option<bool>,
 ) -> Result<Option<String>> {
     let Some(path) = ask_save_path(&app, &title, &suggested_name, &filters) else {
         return Ok(None);
     };
-    std::fs::write(&path, content.as_bytes()).map_err(|e| e.to_string())?;
+    write_text(&path, &content, create_new.unwrap_or(false)).map_err(|e| e.to_string())?;
     finish_save(&path).map(Some)
 }
 
@@ -2283,7 +2294,20 @@ mod order_tests {
 
 #[cfg(test)]
 mod free_name_tests {
-    use super::{free_name, new_file_in};
+    use super::{free_name, new_file_in, write_text};
+
+    #[test]
+    fn a_drive_export_cannot_replace_the_input() {
+        let path = std::env::temp_dir().join(format!("caruspex-clip-{}.csv", std::process::id()));
+        write_text(&path, "original", false).unwrap();
+        let error = write_text(&path, "clip", true).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "original");
+        std::fs::remove_file(&path).unwrap();
+        write_text(&path, "clip", true).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "clip");
+        std::fs::remove_file(path).unwrap();
+    }
 
     #[test]
     fn a_taken_name_gets_a_number() {
