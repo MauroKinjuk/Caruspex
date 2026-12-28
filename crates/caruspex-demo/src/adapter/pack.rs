@@ -213,8 +213,12 @@ impl Impl {
     }
 
     fn format_pack_reply(&self, protocol: Protocol, reply: &BusReply, lines: &mut Vec<String>) {
+        let before = lines.len();
         if let Some(raw) = &reply.raw_lines {
             lines.extend(raw.iter().cloned());
+            if lines.len() > before {
+                mark_collision(reply.collision, lines, before);
+            }
             return;
         }
         let gap = if self.spaces { " " } else { "" };
@@ -274,11 +278,57 @@ impl Impl {
                 }
             }
         }
+        if lines.len() > before {
+            mark_collision(reply.collision, lines, before);
+        }
     }
 
     pub(super) fn pack_battery(&self) -> Option<f64> {
         self.pack.as_ref().map(|r| r.pack.battery_volts)
     }
+}
+
+/// Marks the lines of one answer as a collision of the given kind.
+/// Applies to every reply form, including raw lines and legacy or CAN frames.
+fn mark_collision(
+    collision: Option<crate::pack::Collision>,
+    lines: &mut Vec<String>,
+    before: usize,
+) {
+    match collision {
+        Some(crate::pack::Collision::DataError) => {
+            if let Some(last) = lines.last_mut() {
+                last.push_str(" <DATA ERROR");
+            }
+        }
+        Some(crate::pack::Collision::Duplicate) => {
+            let copy = lines[before..].to_vec();
+            lines.extend(copy);
+        }
+        Some(crate::pack::Collision::Garbled) => {
+            for line in &mut lines[before..] {
+                garble(line);
+            }
+        }
+        None => {}
+    }
+}
+
+/// A garbled answer: every second hex digit could not be read and is
+/// printed as "?".
+fn garble(line: &mut String) {
+    let mut seen = 0;
+    *line = line
+        .chars()
+        .map(|c| {
+            if c.is_ascii_hexdigit() {
+                seen += 1;
+                if seen % 2 == 0 { '?' } else { c }
+            } else {
+                c
+            }
+        })
+        .collect();
 }
 
 pub(super) fn new_runtime(

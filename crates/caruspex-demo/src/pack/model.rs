@@ -81,22 +81,27 @@ impl Protocol {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SeedChoice {
     Fixed(u64),
+    Random,
 }
 
 /// How a runtime seed is chosen from outside the pack.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DemoSeed {
     Fixed(u64),
+    Random,
 }
 
 impl DemoSeed {
-    /// Parses a seed written as a decimal number.
+    /// Parses a seed written as a decimal number or "random".
     pub fn parse(text: &str) -> Result<DemoSeed, String> {
         let text = text.trim();
+        if text.eq_ignore_ascii_case("random") {
+            return Ok(DemoSeed::Random);
+        }
         match text.parse::<u64>() {
             Ok(n) => Ok(DemoSeed::Fixed(n)),
             Err(_) => Err(format!(
-                "invalid seed {text:?}: expected a decimal number from 0 to 18446744073709551615"
+                "invalid seed {text:?}: expected a decimal number from 0 to 18446744073709551615 or \"random\""
             )),
         }
     }
@@ -136,6 +141,14 @@ pub struct RequestRule {
     pub request: Vec<u8>,
     pub header: Option<Vec<u8>>,
     pub reply: Reply,
+    pub collision: Option<Collision>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Collision {
+    DataError,
+    Garbled,
+    Duplicate,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -161,6 +174,7 @@ pub struct Unit {
     pub mode01: Mode01,
     pub requests: Vec<RequestRule>,
     pub dtcs: Dtcs,
+    pub collision: Option<Collision>,
 }
 
 #[derive(Clone, Debug)]
@@ -244,6 +258,8 @@ pub enum Modifier {
 pub enum Trigger {
     AtS(f64),
     AtRequest(u64),
+    ChancePerRequest(f64),
+    RatePerMinute(f64),
 }
 
 #[derive(Clone, Debug)]
@@ -277,6 +293,10 @@ pub enum Action {
 pub struct Event {
     pub trigger: Trigger,
     pub action: Action,
+    pub cooldown_s: f64,
+    pub max_times: Option<u32>,
+    pub after_s: f64,
+    pub before_s: f64,
 }
 
 #[derive(Clone, Debug)]
