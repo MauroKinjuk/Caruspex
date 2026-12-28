@@ -256,6 +256,7 @@ export default function KklFirstTestPage() {
     setSteps([]);
     setReport(null);
     setSaved(null);
+    setAttach("");
     setRunning(kind);
     void call(kind === "cable" ? "kkl_cable_check" : "kkl_first_test", { device });
   };

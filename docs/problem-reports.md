@@ -42,8 +42,14 @@ Rules that must stay true:
 - A mail shows the address of the sender, and the window says so next to the button. Windows takes about 2000
   characters for a new mail; a longer report is copied and pasted by the user.
 - The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
-  (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay. The log file and the reply
-  to a command typed by hand hold everything.
+  (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay on the screen; a copy
+  loses them too (`clean_shown`). The log file and the reply to a command typed by hand hold everything, and the file
+  says so in its first line.
+- Of a VIN the first ten characters may stay where the user sees them: maker, model and year (`VIN_KEEP`). A shared
+  recording (`share.rs`) also loses serial numbers, workshop codes, fingerprints and the numbers of the immobiliser and
+  the adapter. `crates/caruspex-record/tests/private.rs` sends made-up cars through every way out.
+- `caruspex_cli -v` cleans its log like the window; `--include-vin` shows everything. The QR code and its text show the
+  whole VIN only after a tick. An issue about a KKL test never has it.
 - On a phone the GitHub app catches the address of a new issue. It knows no issue forms and takes over only `title` and
   `body`, so a test report goes there under the headings of the form (issue 485, `app/src/lib/issue.ts`). The label of
   the form does not come along. The text is copied as well, and the window says so.

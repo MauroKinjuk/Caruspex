@@ -94,7 +94,10 @@ impl Problems {
         {
             services.clear();
         }
-        let names = names_of(job);
+        self.note_names(names_of(job));
+    }
+
+    fn note_names(&self, names: Vec<String>) {
         if names.is_empty() {
             return;
         }
@@ -129,6 +132,11 @@ impl Problems {
                 {
                     text.clone_into(&mut services);
                 }
+            }
+            "names_met" => {
+                let names = payload.as_array().into_iter().flatten();
+                let names = names.filter_map(|n| n.as_str().map(str::to_string));
+                self.note_names(names.collect());
             }
             "failed" => self.set_aside(),
             "closed" if payload["lost"].is_string() => self.set_aside(),
@@ -331,6 +339,18 @@ fn names_of(job: &Job) -> Vec<String> {
         }
         Job::OpenBle { id, name, .. } => vec![id.clone(), name.clone()],
         Job::OpenTcp { host, .. } | Job::OpenEnet { host } => vec![host.clone()],
+        // "slcan:/dev/cu.usbmodem1234"
+        Job::OpenCan { spec } => {
+            let (_, device) = spec.split_once(':').unwrap_or(("", spec));
+            vec![device.to_string()]
+        }
+        Job::OpenSerial { device, .. }
+        | Job::OpenKkl { device, .. }
+        | Job::ScanAllEcus { device, .. }
+        | Job::ScanBmw { device, .. }
+        | Job::ClearBmwUnit { device, .. }
+        | Job::KklCableCheck(device)
+        | Job::KklFirstTest(device) => vec![device.clone()],
         // In one piece: a folder called "CAN" is no reason to cut that word
         // out of the whole report.
         Job::OpenReplay { path, .. } | Job::StartRecording(path) | Job::ImportCustomCsv(path) => {
@@ -622,6 +642,13 @@ mod tests {
         );
         let file = clean(&format!("{}: damaged", path.display()));
         assert_eq!(file, "<removed>.rec: damaged");
+        // The adapter the search found by itself, and the port of a cable.
+        p.on_event("names_met", &json!(["id-2", "Omas OBD"]));
+        p.on_job(&Job::KklCableCheck("/dev/cu.usbserial-A50285BI".into()));
+        let tried = p.tried.lock().unwrap().clone();
+        for name in ["Omas OBD", "/dev/cu.usbserial-A50285BI"] {
+            assert!(names_in(&[], "", &tried).contains(&name.to_string()));
+        }
         // Only the newest ones are kept.
         for n in 0..100 {
             p.on_job(&Job::StartRecording(format!("file-{n}.rec")));

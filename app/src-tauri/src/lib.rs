@@ -141,6 +141,9 @@ impl Sink for TauriSink {
             return;
         }
         self.problems.on_event(event, &payload);
+        if event == "names_met" {
+            return;
+        }
         commands::on_worker_event(&self.app, event, &payload);
         let _ = self.app.emit(event, payload);
     }
