@@ -558,7 +558,7 @@ describe("x-ray layout", () => {
       }
     }
     expect(trucks / 2).toBeGreaterThanOrEqual(23);
-    expect([...new Set(pickups)].sort()).toEqual(["AM General Humvee", "Datsun Truck", "Nissan Junior"]);
+    expect([...new Set(pickups)].sort()).toEqual(["AM General Humvee", "Datsun Truck", "GAZ AA", "Nissan Junior"]);
   }, 120_000);
 
   // A generation without a row in data/shapes gets the plain body of its type.

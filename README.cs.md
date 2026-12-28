@@ -68,7 +68,7 @@ vynutit pro jedno spuštění přes `--language fr` a podobně. Jak se překlady
 
 ### Zná auto
 - Po připojení Caruspex přečte VIN a řekne, o které auto jde: značka, model, generace, modelový rok.
-- Katalog více než 8 800 generací modelů od 573 značek, od roku 1980 do dneška, včetně značek, které už neexistují.
+- Katalog více než 8 800 generací modelů od 583 značek, od roku 1980 do dneška, včetně značek, které už neexistují.
 - U každé generace: jaký diagnostický konektor, kde sedí, jaký protokol a zda bude fungovat OBD-II, kabel KKL, nebo jen vlastní nástroje výrobce.
 - Kontrola VIN pro libovolné VIN: výrobce, země, modelový rok, kontrolní číslice, kód modelu.
 - Garáž, která pozná každé auto podle VIN a uchovává historii jeho kontrol a stavů tachometru.

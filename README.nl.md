@@ -68,7 +68,7 @@ per sessie worden afgedwongen met `--language fr` enzovoort. Hoe vertalingen wor
 
 ### Kent de auto
 - Na het verbinden leest Caruspex het VIN en vertelt het welke auto het is: merk, model, generatie, bouwjaar.
-- Een catalogus van meer dan 8.800 modelgeneraties van 573 merken, van 1980 tot nu, inclusief merken die niet meer bestaan.
+- Een catalogus van meer dan 8.800 modelgeneraties van 583 merken, van 1980 tot nu, inclusief merken die niet meer bestaan.
 - Per generatie: welke diagnoseaansluiting, waar die zit, welk protocol, en of OBD-II, een KKL-kabel of alleen het eigen gereedschap van de fabrikant werkt.
 - Een VIN-controle voor elk VIN: fabrikant, land, bouwjaar, controlecijfer, modelcode.
 - Een garage die elke auto herkent aan zijn VIN en de geschiedenis van de controles en kilometerstanden bijhoudt.

@@ -613,6 +613,19 @@ fn common_cars_are_found_under_their_usual_names() {
         ),
         ("hyundai ioniq 2019", "Hyundai Ioniq AE (2016 to 2022)"),
         ("opel zafira 2010", "Opel Zafira B (2005 to 2014)"),
+        ("uaz patriot", "UAZ Patriot I (since 2005)"),
+        ("gazelle next", "GAZ Gazelle Next I (since 2013)"),
+        ("wolga 31105", "Volga GAZ-3110 I (1997 to 2009)"),
+        ("moskvich 412", "Moskvich 412 I (1967 to 1976)"),
+        ("zaz tavria", "ZAZ 1102 Tavria I (1987 to 2007)"),
+        ("iran khodro samand", "Iran Khodro Samand I (2001 to 2022)"),
+        ("ikco dena", "Iran Khodro Dena I (since 2015)"),
+        ("samsung sm5 2003", "Renault Samsung SM5 I (1998 to 2005)"),
+        (
+            "volkswagen constellation",
+            "Volkswagen Constellation I (since 2005)",
+        ),
+        ("vw delivery 2020", "Volkswagen Delivery II (since 2018)"),
     ] {
         let found = search_catalog(query, 5);
         let first = found.first().map(|g| catalog::display_name(g));
