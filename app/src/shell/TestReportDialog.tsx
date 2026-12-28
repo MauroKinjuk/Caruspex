@@ -6,7 +6,8 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Check, Segmented } from "../components/ui";
 import { translator } from "../i18n";
-import { SecurityLink } from "./ShareRecording";
+import { openIssue } from "../lib/issue";
+import { PasteNote, SecurityLink } from "./ShareRecording";
 import { closeTestReport, mailUrl, makeTestReport, type Answer, type Answers, type TestReport, type TestRun } from "../state/testReport";
 
 const tr = translator("caruspex::TestReport");
@@ -59,12 +60,14 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
     };
   }, [run, answers]);
 
-  const copy = async (text: string, said: string) => {
+  const copy = async (text: string, said: string): Promise<boolean> => {
     try {
       await navigator.clipboard.writeText(text);
       toast(said, "success");
+      return true;
     } catch (e) {
       toast(String(e), "warning");
+      return false;
     }
   };
   const save = async (text: string) => {
@@ -80,10 +83,11 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
       toast(String(e), "warning");
     }
   };
+  const open = (opening: Promise<unknown>) => void opening.catch((e: unknown) => toast(String(e), "warning"));
   const mail = async (text: string) => {
     const { url, whole } = mailUrl(text);
-    if (!whole) await copy(text, tr("Der Bericht ist kopiert. Bitte in die Mail einfügen."));
-    void call("open_url", { url });
+    if (!whole && !(await copy(text, tr("Der Bericht ist kopiert. Bitte in die Mail einfügen.")))) return;
+    open(call("open_url", { url }));
   };
 
   return (
@@ -102,7 +106,7 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
           <Button disabled={!report} onClick={() => report && void mail(report.text)}>
             {tr("Per E-Mail schicken")}
           </Button>
-          <Button variant="primary" disabled={!report} onClick={() => report && void call("open_url", { url: report.form })}>
+          <Button variant="primary" disabled={!report} onClick={() => report && open(openIssue(report.form))}>
             {tr("Auf GitHub öffnen")}
           </Button>
         </div>
@@ -140,6 +144,7 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
           {tr("Caruspex schreibt weder Fahrgestellnummer noch Kennzeichen hinein. Hinaus geht der Bericht erst, wenn du ihn abschickst.")}
         </p>
         <p className="muted small">{tr("Auf GitHub ist der Bericht öffentlich und braucht ein Konto. Bei einer Mail ist deine Mailadresse für den Empfänger sichtbar.")}</p>
+        <PasteNote />
         <SecurityLink />
       </div>
     </Modal>

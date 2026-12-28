@@ -14,10 +14,11 @@ import { Icon, type IconName } from "../components/Icon";
 import { toast } from "../components/Toast";
 import { Button, Card, Check, Note, Page, PageHeader, Select, Spinner, type Option } from "../components/ui";
 import { translator } from "../i18n";
+import { openIssue, testReportUrl } from "../lib/issue";
 import { isAndroid } from "../lib/platform";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
-import { ISSUE_PAGE, SecurityLink } from "../shell/ShareRecording";
+import { PasteNote, SecurityLink } from "../shell/ShareRecording";
 import { settingsStore } from "../state/session";
 import { PortChoice } from "./WorkshopShared";
 import "./KklFirstTestPage.css";
@@ -97,22 +98,17 @@ export function issueUrl(report: KklTestReport, variant: Variant, includeVin: bo
   if (savedText) lines.push("", `Please drag the file ${savedText.split(/[\\/]/).pop()} into this field so it is attached.`);
   const vin = includeVin ? findVin(report).slice(0, 11) : "";
   const latency = report.cable.latencyMs !== null ? `, latency timer ${report.cable.latencyMs} ms` : "";
-  const params: [string, string][] = [
-    ["template", "test-report.yml"],
-    ["title", `Test report: ${form.car || "car with K-line"}, KKL ${report.kind === "cable" ? "cable test" : "first test"}`],
-    ["car", form.car],
-    ["year", form.year],
-    ["engine", form.engine],
-    ["vin", vin],
-    ["interface", "KKL cable (VAG 409.1)"],
-    ["adapter", `${report.cable.description} (${report.cable.familyName}${latency})`],
-    ["system", `${report.version} on ${report.platform}`],
-    ["details", lines.join("\n").slice(0, 5000)],
-  ];
-  return `${ISSUE_PAGE}?${params
-    .filter(([, v]) => v)
-    .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
-    .join("&")}`;
+  return testReportUrl(
+    `Test report: ${form.car || "car with K-line"}, KKL ${report.kind === "cable" ? "cable test" : "first test"}`,
+    {
+      ...form,
+      vin,
+      interface: "KKL cable (VAG 409.1)",
+      adapter: `${report.cable.description} (${report.cable.familyName}${latency})`,
+      system: `${report.version} on ${report.platform}`,
+    },
+    lines.join("\n"),
+  );
 }
 
 function StepRow({ step }: { step: KklTestStep }) {
@@ -313,9 +309,9 @@ export default function KklFirstTestPage() {
     }
   };
 
-  const openIssue = () => {
+  const send = () => {
     if (!report) return;
-    void call("open_url", { url: issueUrl(report, variant, includeVin, saved?.text ?? "") });
+    void openIssue(issueUrl(report, variant, includeVin, saved?.text ?? "")).catch((e: unknown) => toast(String(e), "warning"));
   };
 
   const cable = report?.cable;
@@ -454,11 +450,12 @@ export default function KklFirstTestPage() {
                 {tr("Im Ordner zeigen")}
               </Button>
             ) : null}
-            <Button icon="help" onClick={openIssue}>
+            <Button icon="help" onClick={send}>
               {tr("Testbericht auf GitHub öffnen")}
             </Button>
           </div>
           {saved ? <div className="subtle wrap ltr kft-path">{saved.text}</div> : null}
+          <PasteNote />
           <SecurityLink />
         </Card>
       ) : null}

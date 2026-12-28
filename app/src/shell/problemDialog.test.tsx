@@ -24,9 +24,12 @@ describe("the private page", () => {
   // GitHub shows the private way itself on the page where a form is chosen.
   it("stands in every file that leads to a public issue", () => {
     const sources = import.meta.glob<string>("../**/*.tsx", { query: "?raw", import: "default", eager: true });
-    const files = Object.entries(sources).filter(([name, text]) => !name.includes(".test.") && /ISSUE_PAGE|issues\/new(?!\/choose)|makeTestReport/.test(text));
+    const files = Object.entries(sources).filter(([name, text]) => !name.includes(".test.") && /openIssue|issues\/new(?!\/choose)|makeTestReport/.test(text));
     expect(files.map(([name]) => name.split("/").pop()).sort()).toEqual(["KklFirstTestPage.tsx", "ProblemDialog.tsx", "RepairAnswer.tsx", "ShareRecording.tsx", "TestReportDialog.tsx"]);
-    for (const [name, text] of files) expect(text, name).toContain("<SecurityLink />");
+    for (const [name, text] of files) {
+      expect(text, name).toContain("<SecurityLink />");
+      expect(text, name).toContain("<PasteNote />");
+    }
   });
 
   it("stands in the window, after a crash and when sharing a recording", () => {
