@@ -597,7 +597,10 @@ fn common_cars_are_found_under_their_usual_names() {
         ("toyota aygo 2018", "Toyota Aygo AB40 (2014 to 2022)"),
         ("toyota aygo x", "Toyota Aygo X AB70 (since 2022)"),
         ("citroen c5 2010", "Citroën C5 II (2008 to 2017)"),
-        ("porsche 718 cayman", "Porsche 718 Cayman 982c (since 2016)"),
+        (
+            "porsche 718 cayman",
+            "Porsche 718 Cayman 982c (2016 to 2025)",
+        ),
         (
             "mitsubishi eclipse cross 2020",
             "Mitsubishi Eclipse Cross GK (since 2017)",

@@ -68,7 +68,7 @@ Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değişti
 
 ### Arabayı tanır
 - Bağlandıktan sonra Caruspex VIN'i okur ve hangi araba olduğunu söyler: marka, model, nesil, model yılı.
-- 572 markadan 8.700'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
+- 573 markadan 8.800'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
 - Her nesil için: hangi teşhis soketi, nerede durduğu, hangi protokol ve OBD-II'nin, bir KKL kablosunun mu yoksa yalnızca üreticinin kendi araçlarının mı işe yarayacağı.
 - Herhangi bir VIN için VIN denetleyicisi: üretici, ülke, model yılı, kontrol hanesi, model kodu.
 - Her arabayı VIN'inden tanıyan ve kontrollerinin ile kilometre sayacı okumalarının geçmişini tutan bir garaj.
@@ -277,7 +277,7 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
 - **Tek bir çeviri takımı**: çekirdek ve arayüz `translations/<code>/` içindeki aynı çeviri dosyalarını
   paylaşır, 19 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
   kataloglarını aynı dosyalardan oluşturur.
-- **Her arabayı tanır**: 1.280 üretici kodlu bir VIN çözücü ve 1980'den beri 8.700'den fazla
+- **Her arabayı tanır**: 1.280 üretici kodlu bir VIN çözücü ve 1980'den beri 8.800'den fazla
   model neslinin kataloğu, hangi aracın bağlı olduğunu ve onunla neyin çalıştığını söyler.
 - **Yerleşik demo araç**: CAN üzerinde motoru ve şanzımanı olan, aynı süreç içinde çalışan bir ELM327; böylece her şey
   donanım olmadan denenebilir.

@@ -1030,5 +1030,29 @@
    "id": "Laporan belum berisi apa pun tentang masalahnya. Tulis secara singkat apa yang terjadi.",
    "he": "הדיווח עדיין לא אומר דבר על הבעיה. כתבו בקצרה מה קרה."
   }
+ },
+ {
+  "context": "caruspex::Share",
+  "de": "Der Text wird beim Öffnen auch kopiert. Fehlt er auf GitHub, lässt er sich dort einfügen.",
+  "en": "The text is also copied when this opens. If it is missing on GitHub, it can be pasted there.",
+  "tr": {
+   "es": "El texto también se copia al abrir. Si falta en GitHub, se puede pegar allí.",
+   "fr": "Le texte est aussi copié à l'ouverture. S'il manque sur GitHub, il suffit de l'y coller.",
+   "pt": "Ao abrir, o texto também é copiado. Se faltar no GitHub, basta colá-lo lá.",
+   "it": "All'apertura il testo viene anche copiato. Se manca su GitHub, basta incollarlo lì.",
+   "nl": "Bij het openen wordt de tekst ook gekopieerd. Ontbreekt hij op GitHub, dan is hij daar te plakken.",
+   "pl": "Przy otwieraniu tekst jest też kopiowany. Jeśli brakuje go na GitHubie, można go tam wkleić.",
+   "cs": "Při otevření se text také zkopíruje. Pokud na GitHubu chybí, dá se tam vložit.",
+   "ru": "При открытии текст также копируется. Если на GitHub его нет, его можно туда вставить.",
+   "uk": "Під час відкриття текст також копіюється. Якщо на GitHub його немає, його можна туди вставити.",
+   "tr": "Açılırken metin de kopyalanır. GitHub'da görünmezse oraya yapıştırılabilir.",
+   "ar": "يُنسخ النص أيضًا عند الفتح. إذا لم يظهر على GitHub، فيمكن لصقه هناك.",
+   "zh": "打开时文本也会被复制。如果 GitHub 上没有显示，可以在那里粘贴。",
+   "ja": "開くときにテキストもコピーされます。GitHub に表示されない場合は、そこに貼り付けられます。",
+   "ko": "열 때 텍스트도 복사됩니다. GitHub에 보이지 않으면 거기에 붙여 넣을 수 있습니다.",
+   "hi": "खोलते समय टेक्स्ट कॉपी भी हो जाता है। अगर वह GitHub पर न दिखे, तो उसे वहाँ चिपकाया जा सकता है।",
+   "id": "Saat dibuka, teksnya juga disalin. Jika tidak muncul di GitHub, teks itu bisa ditempel di sana.",
+   "he": "בעת הפתיחה הטקסט גם מועתק. אם הוא חסר ב-GitHub, אפשר להדביק אותו שם."
+  }
  }
 ]

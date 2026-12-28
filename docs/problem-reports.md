@@ -44,6 +44,9 @@ Rules that must stay true:
 - The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
   (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay. The log file and the reply
   to a command typed by hand hold everything.
+- On a phone the GitHub app catches the address of a new issue. It knows no issue forms and takes over only `title` and
+  `body`, so a test report goes there under the headings of the form (issue 485, `app/src/lib/issue.ts`). The label of
+  the form does not come along. The text is copied as well, and the window says so.
 - Wherever the way leads to a public issue (this window, a crash, sharing a recording) stands the link to the private
   page for security holes. An anonymous report has no such choice: nobody could ask back.
 
