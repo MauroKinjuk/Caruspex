@@ -243,7 +243,7 @@ export function ManualCarDialog({
     <Modal
       small
       icon="car"
-      title={tr("Auto ohne VIN anlegen")}
+      title={tr("Auto ohne Fahrgestellnummer anlegen")}
       onClose={onClose}
       footer={<DialogFooter onOk={accept} onCancel={onClose} okDisabled={!name.trim()} />}
     >
@@ -254,7 +254,7 @@ export function ManualCarDialog({
         <FormRow label={tr("Beschreibung")}>
           <TextInput value={description} onChange={setDescription} />
         </FormRow>
-        <FormRow label={tr("VIN (optional)")}>
+        <FormRow label={tr("Fahrgestellnummer (freiwillig)")}>
           <TextInput value={vin} onChange={setVin} />
         </FormRow>
       </div>
@@ -268,7 +268,7 @@ export function ManualCarDialog({
 // Shown when a car has no VIN and no fingerprint, so it cannot be recognised
 // again from what the vehicle answers.
 export const UNCONFIRMABLE_TEXT =
-  "Dieses Fahrzeug kann nicht automatisch bestätigt werden: Es meldet keine VIN, und es gibt keinen Fingerabdruck. Ordne ihm am besten einen Adapter fest zu. Geht dieser Adapter kaputt, kannst du ihn später durch einen anderen ersetzen.";
+  "Caruspex erkennt dieses Auto nicht von selbst wieder, denn es meldet keine Fahrgestellnummer. Lass am besten immer denselben Adapter darin stecken und ordne ihn dem Auto fest zu. Geht er kaputt, kannst du ihn später durch einen anderen ersetzen.";
 
 // Connect-time vehicle identification prompt driven by session.pendingIdPrompt.
 export function VehicleIdPromptHost() {

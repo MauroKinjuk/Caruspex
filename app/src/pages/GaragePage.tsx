@@ -132,8 +132,8 @@ export default function GaragePage() {
   const meta: string[] = [];
   if (car) {
     if (car.description) meta.push(car.description);
-    meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne VIN"));
-    if (cannotConfirmAutomatically(car)) meta.push(tr("nicht automatisch bestätigbar"));
+    meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
+    if (cannotConfirmAutomatically(car)) meta.push(tr("wird nicht von selbst erkannt"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
   }
   const isCurrent = !!car && selectedKey === current;
@@ -310,7 +310,7 @@ export default function GaragePage() {
               )}
             </div>
             <Button variant="primary" icon="car" onClick={() => setAdding(true)}>
-              {tr("Auto ohne VIN anlegen")}
+              {tr("Auto ohne Fahrgestellnummer anlegen")}
             </Button>
           </EmptyState>
         </Card>

@@ -28,7 +28,7 @@ Findings:
       Advice: You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes.
   [warning] P0300 Random/multiple cylinder misfire detected
       This fault is only pending: the control unit noticed it once but has not confirmed it yet. If it shows up again on the next trips, it gets stored for good.
-      Advice: You can keep driving, but have it looked at in the next few weeks. The fault memory shows typical causes.
+      Advice: If the check engine light is flashing, ease off at once and stop soon: unburnt fuel can destroy the catalytic converter within a short time. If it is only lit steadily, drive gently and without full load to a workshop.
   [warning] Check engine lamp on
       The control unit has switched on the yellow check engine lamp. It has found a fault that can make the emissions worse. With the lamp on, a car fails the emissions test in many countries.
       Advice: The fault list shows the reason. If the lamp flashes while driving, ease off at once and stop soon: that means heavy misfires that can destroy the catalytic converter.

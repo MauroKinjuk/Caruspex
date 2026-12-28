@@ -58,6 +58,19 @@ export function useHealthRating({
 
   useBackendEvent("closed", () => setExternal(null));
 
+  // After clearing, the last check names faults and a lamp that are gone. It
+  // stays until the new list is here: rating the old one again would look
+  // like the codes had come back.
+  const cleared = useRef(false);
+  useBackendEvent("memory_cleared", () => {
+    cleared.current = true;
+  });
+  useBackendEvent("faults", () => {
+    if (!cleared.current) return;
+    cleared.current = false;
+    setExternal(null);
+  });
+
   // rebuildFindings(): a simple rating until the full health check reports.
   useEffect(() => {
     if (external) {

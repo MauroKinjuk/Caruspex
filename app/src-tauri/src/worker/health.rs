@@ -7,7 +7,7 @@ use caruspex_analysis::common::{FuelType, Level};
 use caruspex_analysis::drive_cycle_guide::drive_cycle_guide;
 use caruspex_analysis::health_check::{self, HealthInput};
 use caruspex_analysis::inputs as ai;
-use caruspex_data::dtc::{lookup_dtc, safety_advice};
+use caruspex_data::dtc::{driving_advice, lookup_dtc};
 use caruspex_data::severity::Severity;
 use caruspex_link::timing::{now_ms, pace, sleep_ms};
 use caruspex_protocols::{Fault, VehicleStatus};
@@ -64,11 +64,12 @@ fn is_confirmed_kind(kind: &str) -> bool {
 }
 
 /// The sentence about driving with a fault of the brakes, the steering or an
-/// airbag, the same as in "what to do"; `None` for the other parts.
+/// airbag, the same as in "what to do", or with misfires, the same as in the
+/// fault memory; `None` for the other parts.
 pub(super) fn dtc_safety(code: &str, family: &str, kind: &str) -> Option<String> {
     let info = lookup_dtc(code, family);
     let soon = info.severity.look_soon(is_confirmed_kind(kind));
-    safety_advice(info.system, info.severity, soon)
+    driving_advice(&info, soon)
 }
 
 /// Target values for the health check from the engine codes of the car's

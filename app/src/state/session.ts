@@ -633,6 +633,9 @@ export function startSession(): void {
     const { faults } = session.get();
     const carId = activeCarId();
     if (carId) noteCleared(carId, faults);
+    // The check from before names faults that are gone now.
+    fullCheck = null;
+    session.set({ healthFindings: [] });
   });
 
   on("new_faults", ({ rows, before }) => {
@@ -749,7 +752,7 @@ export function startSession(): void {
     if (!active && path && !error) session.set({ lastRecording: path });
     if (error) toast(error, "error");
     else if (active) toast(t(MW, "Zeichne auf nach %1", path), "info");
-    else if (path) toast(tn(MW, "Aufzeichnung gespeichert: %1 (%n Anfragen)", exchanges, path), "success");
+    else if (path) toast(tn(MW, "Aufzeichnung gespeichert: %1 (%n {Anfrage|Anfragen})", exchanges, path), "success");
   });
 
   on("health_result", ({ row }) => {

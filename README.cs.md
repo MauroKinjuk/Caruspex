@@ -215,7 +215,7 @@ Každé vozidlo s OBD-II nebo EOBD: v Evropě benzinová auta od roku 2001 a die
 | nejnovější auta | OBD na UDS (SAE J1979-2) | v USA povinné od modelového roku 2027, už v některých novějších autech; rozpoznáno a přeloženo automaticky |
 | BMW a Mini od řady F | ENET (HSFZ přes Ethernet) nebo D-CAN s adresováním 6F1 | každá řídicí jednotka |
 | mnoho aut od zhruba 2016 | DoIP (ISO 13400) s kabelem DoIP | OBD přes Ethernet, nalezeno automaticky |
-| Tesla Model 3 a Y | bez OBD: vysílané rámce CAN | baterie, články, teploty, rychlost, stav tachometru poslechem (kabel adaptéru k diagnostickému konektoru) |
+| Tesla Model 3 a Y | bez OBD: vysílané rámce CAN | baterie, články, teploty, rychlost, stav tachometru poslechem (kabel adaptéru vzadu na středové konzole, ne na diagnostickém konektoru) |
 
 Čistě elektrická auta nemusejí nabízet emisní data OBD-II. Některá přesto odpovídají částečně; u aut bez jakékoli odpovědi, ale s provozem na sběrnici, se Caruspex připojí pro poslech a přečte, co znají vestavěné balíčky (zatím Tesla Model 3 a Y).
 

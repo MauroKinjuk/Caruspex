@@ -20,7 +20,7 @@ import { rate } from "../../../lib/rating";
 import { faultLevel } from "../advice";
 import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, simulate } from "../car";
 import { L } from "../core";
-import { lookupDtc, safetyAdvice } from "../dtc";
+import { drivingAdvice, lookupDtc } from "../dtc";
 import { liveRow, SUPPORTED_PIDS } from "../pids";
 import { appSeconds, car, emit, link, log, wait, type PartialHandlers } from "../runtime";
 import { faultRows, statusRow, stopLiveLoop } from "../session";
@@ -634,7 +634,7 @@ function checkFaults(c: Ctx): void {
   for (const f of c.input.faults) {
     const info = lookupDtc(f.code);
     const level = faultLevel(info.severity, f.kind !== "pending");
-    const safety = safetyAdvice(info.system, info.severity, level === WARNING);
+    const safety = drivingAdvice(f.code, info, level === WARNING);
     const meaning =
       f.kind === "permanent"
         ? format(

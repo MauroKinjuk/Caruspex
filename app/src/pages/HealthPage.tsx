@@ -92,7 +92,7 @@ export default function HealthPage() {
 
   useBackendEvent("health_result", ({ row }) => {
     setRunningState(false);
-    setStep(tr.n("%n Prüfungen ausgeführt.", row.checksRun));
+    setStep(tr.n("%n {Prüfung|Prüfungen} ausgeführt.", row.checksRun));
     setHeadline(row.grade < 0 ? tr("Noch offen") : gradeCaption(row.grade as Grade));
     setResult(row);
     setGeneration((g) => g + 1);
@@ -179,7 +179,7 @@ export default function HealthPage() {
                       "Am besten mit warmem Motor im Leerlauf. Die Steuergeräte senden ihre Werte von selbst, Caruspex hört nur zu und ändert nichts am Fahrzeug.",
                     )
                   : tr(
-                      "Am besten mit warmem Motor im Stand. Zwischendurch ein paar Sekunden 2500 1/min halten, dann wird das Ergebnis genauer.",
+                      "Am besten im Freien, mit warmem, laufendem Motor im Stand. Zwischendurch ein paar Sekunden leicht Gas geben, bis der Drehzahlmesser etwa 2500 zeigt: So wird das Ergebnis genauer.",
                     )}
             </p>
             {result?.truck && result.systemVolts ? (

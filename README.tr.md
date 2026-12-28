@@ -215,7 +215,7 @@ OBD-II veya EOBD'li her araç: Avrupa'da 2001'den itibaren benzinli, 2004'ten it
 | en yeni arabalar | UDS üzerinde OBD (SAE J1979-2) | ABD'de 2027 model yılından itibaren zorunlu, bazı yeni arabalarda şimdiden var; otomatik algılanır ve çevrilir |
 | F serisinden itibaren BMW ve Mini | ENET (Ethernet üzerinden HSFZ) veya 6F1 adreslemeli D-CAN | her kontrol ünitesi |
 | yaklaşık 2016'dan itibaren birçok araba | DoIP kablosuyla DoIP (ISO 13400) | Ethernet üzerinden OBD, otomatik bulunur |
-| Tesla Model 3 ve Y | OBD yok: yayın CAN kareleri | dinleyerek akü, hücreler, sıcaklıklar, hız, kilometre sayacı (teşhis soketine adaptör kablosu) |
+| Tesla Model 3 ve Y | OBD yok: yayın CAN kareleri | dinleyerek akü, hücreler, sıcaklıklar, hız, kilometre sayacı (teşhis soketine değil, orta konsolun arkasına takılan adaptör kablosu) |
 
 Saf elektrikli arabaların OBD-II emisyon verisi sunması gerekmez. Bazıları yine de kısmen yanıt verir; hiç yanıt vermeyen ama veriyolunda trafik olan arabalar için Caruspex dinlemek üzere bağlanır ve yerleşik paketlerin bildiği şeyleri okur (şimdilik Tesla Model 3 ve Y).
 

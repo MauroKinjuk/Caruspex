@@ -8,7 +8,7 @@ use caruspex_analysis::health_check::{
     run_health_check,
 };
 use caruspex_analysis::inputs;
-use caruspex_data::dtc::{lookup_dtc, safety_advice};
+use caruspex_data::dtc::{driving_advice, lookup_dtc};
 use caruspex_data::severity::Severity;
 use caruspex_link::Elm327;
 use caruspex_link::timing::{now_ms, pace};
@@ -127,7 +127,7 @@ pub(crate) fn run_health(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) 
     input.fault_advice = Some(Arc::new(move |f: &inputs::Fault| {
         let info = lookup_dtc(&f.code, &advice_brand);
         let soon = info.severity.look_soon(is_confirmed(&f.kind));
-        safety_advice(info.system, info.severity, soon)
+        driving_advice(&info, soon)
     }));
 
     progress("Reading component monitoring (mode 06) ...");

@@ -54,6 +54,14 @@ it("notes the codes of a clearing with the car, and when one is back", () => {
   expect(codes()![0]!.back).toBeTruthy();
 });
 
+it("drops the last health check once the memory is cleared", () => {
+  const finding = { id: "fault", level: 2, title: "P0300", explanation: "", advice: "" };
+  emit("health_result", { row: { score: 50, grade: 1, summary: "", findings: [finding], checksRun: 1 } } as never);
+  expect(session.get().healthFindings).toHaveLength(1);
+  emit("memory_cleared", {});
+  expect(session.get().healthFindings).toEqual([]);
+});
+
 describe("the state of the connection", () => {
   const connect = () => emit("connected", { adapter: "ELM327 v1.5", transport: "COM5", protocol: "CAN" });
 

@@ -215,7 +215,7 @@ Cualquier vehículo con OBD-II o EOBD: en Europa, coches de gasolina desde 2001 
 | los coches más nuevos | OBD sobre UDS (SAE J1979-2) | obligatorio en EE. UU. desde el año modelo 2027, ya presente en algunos coches recientes; detectado y traducido automáticamente |
 | BMW y Mini desde la serie F | ENET (HSFZ sobre Ethernet) o D-CAN con direccionamiento 6F1 | todas las unidades de control |
 | muchos coches desde 2016 aproximadamente | DoIP (ISO 13400) con un cable DoIP | OBD sobre Ethernet, encontrado automáticamente |
-| Tesla Model 3 e Y | sin OBD: tramas CAN de difusión | batería, celdas, temperaturas, velocidad, cuentakilómetros por escucha (cable adaptador al conector de diagnóstico) |
+| Tesla Model 3 e Y | sin OBD: tramas CAN de difusión | batería, celdas, temperaturas, velocidad, cuentakilómetros por escucha (cable adaptador en la parte trasera de la consola central, no en el conector de diagnóstico) |
 
 Los coches totalmente eléctricos no tienen por qué ofrecer datos de emisiones OBD-II. Algunos responden en parte de todos modos; para los coches que no responden pero tienen tráfico en el bus, Caruspex se conecta para escuchar y lee lo que saben los paquetes integrados (por ahora Tesla Model 3 e Y).
 

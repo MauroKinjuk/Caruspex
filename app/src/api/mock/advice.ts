@@ -5,7 +5,7 @@
 import type { AdviceCost, AdviceInput, AdviceItem, AdviceReport, ConnectCheck, ConnectHelp, Level, Urgency } from "../types";
 import { CarZone } from "../types";
 import { L } from "./core";
-import { brakeStopSigns, isBrakesOrSteering, locateDtc, lookupDtc, safetyAdvice } from "./dtc";
+import { brakeStopSigns, isBrakesOrSteering, isMisfire, locateDtc, lookupDtc, safetyAdvice } from "./dtc";
 
 // --- Small helpers -------------------------------------------------------------------
 
@@ -343,8 +343,10 @@ export function whatToDo(input: AdviceInput): AdviceReport {
   }
   // driving_summary() in next_steps.rs.
   const faults = items.filter((i) => i.source === "fault");
+  const brakes = faults.find((i) => isBrakesOrSteering(i.system) && i.severity > 0);
+  const misfire = brakes ? undefined : faults.find((i) => isMisfire(i.code));
   const safety =
-    faults.find((i) => isBrakesOrSteering(i.system) && i.severity > 0) ?? faults.find((i) => i.system === SYSTEM.airbag && i.urgency === SOON);
+    brakes ?? faults.find((i) => i.system === SYSTEM.airbag && i.urgency === SOON);
   const sorted = items
     .map((it, index) => ({ it, index }))
     .sort(
@@ -393,7 +395,8 @@ export function whatToDo(input: AdviceInput): AdviceReport {
     headline = L("Alles in Ordnung", "All good");
     summary = L("Kein Fehler gespeichert und nichts Auffälliges gefunden.", "No fault stored and nothing unusual found.");
   }
-  if (safety && count(STOP) === 0) summary = safetyAdvice(safety.system, safety.severity, count(SOON) > 0) ?? summary;
+  if (misfire && count(STOP) === 0) summary = lookupDtc(misfire.code).advice;
+  else if (safety && count(STOP) === 0) summary = safetyAdvice(safety.system, safety.severity, count(SOON) > 0) ?? summary;
   return { headline, summary, nothingRead, items: sorted };
 }
 
