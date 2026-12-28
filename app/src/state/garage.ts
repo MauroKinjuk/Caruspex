@@ -376,7 +376,7 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
     joined.description = now.description || before.description;
     joined.checks = [...before.checks, ...now.checks];
     joined.trips = [...before.trips, ...now.trips];
-    joined.fuel = [...before.fuel, ...now.fuel];
+    joined.fuel = [...before.fuel, ...now.fuel].sort(fuelOrder);
     joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
     if (before.scans && now.scans) joined.scans = joinScans(before.scans, now.scans);
     if (before.limits && now.limits) joined.limits = joinLimits(before.limits, now.limits);
@@ -778,12 +778,13 @@ export function addTrip(vin: string, trip: GarageTrip): void {
   changeCar(vin, (car) => ({ ...car, trips: [...car.trips.filter((t) => t.start !== trip.start), trip] }));
 }
 
+// Consumption counts every fill between the first and last full tanks.
+function fuelOrder(a: GarageFuel, b: GarageFuel): number {
+  return a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.odometerKm - b.odometerKm;
+}
+
 export function addFuel(vin: string, fuel: GarageFuel): void {
-  changeCar(vin, (car) => {
-    const list = [...car.fuel, fuel];
-    list.sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : a.odometerKm - b.odometerKm));
-    return { ...car, fuel: list };
-  });
+  changeCar(vin, (car) => ({ ...car, fuel: [...car.fuel, fuel].sort(fuelOrder) }));
 }
 
 export function removeFuel(vin: string, index: number): void {
@@ -1166,7 +1167,7 @@ export function importGarage(text: string): number {
         lastSeen: c.lastSeen ?? "",
         checks: c.checks ?? [],
         trips: c.trips ?? [],
-        fuel: c.fuel ?? [],
+        fuel: (c.fuel ?? []).sort(fuelOrder),
         services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
         ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
         ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
@@ -1215,6 +1216,7 @@ export function importGarage(text: string): number {
     for (const tr of car.trips) if (!mine.trips.some((m) => m.start === tr.start)) mine.trips.push(tr);
     for (const f of car.fuel)
       if (!mine.fuel.some((m) => m.date === f.date && Math.abs(m.odometerKm - f.odometerKm) < 0.5)) mine.fuel.push(f);
+    mine.fuel.sort(fuelOrder);
     for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
