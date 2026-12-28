@@ -53,19 +53,19 @@ describe("Manual car UI & VehicleIdPromptHost", () => {
       />,
     );
     expect(html).toContain("1999 Ford E-350");
-    expect(html).toContain("Ohne VIN");
+    expect(html).toContain("Ohne Fahrgestellnummer");
   });
 
   it("renders ManualCarDialog with Name and Beschreibung fields", () => {
     const html = renderToStaticMarkup(<ManualCarDialog onClose={() => undefined} onCreated={() => undefined} />);
-    expect(html).toContain("Auto ohne VIN anlegen");
+    expect(html).toContain("Auto ohne Fahrgestellnummer anlegen");
     expect(html).toContain("Name");
     expect(html).toContain("Beschreibung");
   });
 
   it("tells the owner at setup that a blank manual car cannot be confirmed automatically", () => {
     const html = renderToStaticMarkup(<ManualCarDialog onClose={() => undefined} onCreated={() => undefined} />);
-    expect(html).toContain("nicht automatisch bestätigt werden");
+    expect(html).toContain("erkennt dieses Auto nicht von selbst wieder");
     expect(html).toContain("durch einen anderen ersetzen");
   });
 
@@ -77,7 +77,7 @@ describe("Manual car UI & VehicleIdPromptHost", () => {
         onCreated={() => undefined}
       />,
     );
-    expect(html).toContain("Auto ohne VIN anlegen");
+    expect(html).toContain("Auto ohne Fahrgestellnummer anlegen");
     expect(html).toContain("Name");
   });
 

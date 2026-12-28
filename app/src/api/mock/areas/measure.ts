@@ -1403,7 +1403,16 @@ export const measureHandlers: PartialHandlers = {
     tellStandIns();
   },
 
-  detect_fuel_source: () => {},
+  // The demo car answers the standard request for the tank level.
+  detect_fuel_source: ({ carId, family }) => {
+    const reading = link.connected ? (readLive(0x2f)?.value ?? null) : null;
+    const hit = { name: "012F", request: "012F", unit: "%", source: "SAE J1979", enabled: true, standard: true, reading };
+    emit("fuel_source_detected", {
+      carId,
+      family,
+      outcome: reading === null ? { kind: "notConnected" } : { kind: "selected", hit, enabled: true, needsConfirmation: false },
+    });
+  },
 
   remove_custom_pid: ({ key }) => {
     const before = userRows.length;

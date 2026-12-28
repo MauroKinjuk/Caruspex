@@ -42,7 +42,7 @@ export default function EvPage() {
   const running = useLiveRun("ev");
   const [status, setStatus] = useState(
     tr(
-      "Für Hyundai Kona und Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf und Tesla Model 3 und Y (per Mithören, mit Adapterkabel an der Diagnosebuchse). Andere E-Autos lassen sich über eigene Werte auf der Seite Live-Werte ergänzen.",
+      "Für Hyundai Kona und Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf und Tesla Model 3 und Y (per Mithören, mit Adapterkabel hinten an der Mittelkonsole, nicht an der Diagnosebuchse). Andere E-Autos lassen sich über eigene Werte auf der Seite Live-Werte ergänzen.",
     ),
   );
   // ShortName -> last value, and key -> what the table shows.

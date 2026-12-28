@@ -23,7 +23,7 @@
  {
   "id": "u503",
   "context": "caruspex::MainWindow",
-  "de": "%n Anschluss/Anschlüsse gefunden.",
+  "de": "%n {Anschluss|Anschlüsse} gefunden.",
   "en": [
    "%n port found.",
    "%n ports found."
@@ -257,7 +257,7 @@
  {
   "id": "u536",
   "context": "caruspex::MainWindow",
-  "de": "Aufzeichnung gespeichert: %1 (%n Anfragen)",
+  "de": "Aufzeichnung gespeichert: %1 (%n {Anfrage|Anfragen})",
   "en": [
    "Recording saved: %1 (%n request)",
    "Recording saved: %1 (%n requests)"

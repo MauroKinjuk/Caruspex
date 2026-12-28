@@ -197,7 +197,7 @@ export function App({ startPage }: { startPage: string | null }) {
           appendLog(
             ports.length === 0
               ? t(MW, "Kein COM-Anschluss gefunden. Steckt der Adapter am Rechner?")
-              : tn(MW, "%n Anschluss/Anschlüsse gefunden.", ports.length),
+              : tn(MW, "%n {Anschluss|Anschlüsse} gefunden.", ports.length),
           );
         } catch {
           // Listing ports is best effort.

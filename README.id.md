@@ -215,7 +215,7 @@ Setiap kendaraan dengan OBD-II atau EOBD: di Eropa mobil bensin sejak 2001 dan d
 | mobil terbaru | OBD di atas UDS (SAE J1979-2) | wajib di AS sejak tahun model 2027, sudah ada di beberapa mobil yang lebih baru; terdeteksi dan diterjemahkan otomatis |
 | BMW dan Mini dari seri F | ENET (HSFZ lewat Ethernet) atau D-CAN dengan pengalamatan 6F1 | setiap unit kontrol |
 | banyak mobil sejak sekitar 2016 | DoIP (ISO 13400) dengan kabel DoIP | OBD lewat Ethernet, ditemukan otomatis |
-| Tesla Model 3 dan Y | tanpa OBD: frame CAN siaran | baterai, sel, suhu, kecepatan, odometer dengan mendengarkan (kabel adaptor ke konektor diagnostik) |
+| Tesla Model 3 dan Y | tanpa OBD: frame CAN siaran | baterai, sel, suhu, kecepatan, odometer dengan mendengarkan (kabel adaptor di bagian belakang konsol tengah, bukan di konektor diagnostik) |
 
 Mobil listrik murni tidak wajib menyediakan data emisi OBD-II. Sebagian tetap menjawab sebagian; untuk mobil yang tidak menjawab sama sekali tetapi ada lalu lintas di bus, Caruspex tersambung untuk mendengarkan dan membaca apa yang diketahui paket bawaan (sejauh ini Tesla Model 3 dan Y).
 

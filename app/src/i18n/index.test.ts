@@ -1,7 +1,7 @@
 // The interface catalogs are keyed by textKey(); the generator and the
 // lookup must agree on it, or every text would fall back to German.
 import { afterAll, describe, expect, it } from "vitest";
-import { localeDate, localeDateTime, localeNumber, setLanguage, t, textKey } from "./index";
+import { localeDate, localeDateTime, localeNumber, setLanguage, t, textKey, tn } from "./index";
 
 describe("interface catalogs", () => {
   afterAll(() => setLanguage("de"));
@@ -24,6 +24,24 @@ describe("interface catalogs", () => {
     const japanese = t(context, de);
     expect(japanese).not.toBe(de);
     expect(japanese).not.toBe(english);
+  });
+
+  it("forms singular and plural in German, which has no catalog", async () => {
+    const page = "caruspex::GaragePage";
+    const tests = "%n Bereitschaftstest(s) offen.";
+    const entries = "%n {Eintrag|Einträge}";
+    await setLanguage("de");
+    expect(tn(page, tests, 1)).toBe("1 Bereitschaftstest offen.");
+    expect(tn(page, tests, 2)).toBe("2 Bereitschaftstests offen.");
+    expect(tn("caruspex::Garage", "seit %n Tag(en) überfällig", 1)).toBe("seit 1 Tag überfällig");
+    expect(tn("caruspex::Garage", "seit %n Tag(en) überfällig", 3)).toBe("seit 3 Tagen überfällig");
+    expect(tn("caruspex::FaultsPage", entries, 1)).toBe("1 Eintrag");
+    expect(tn("caruspex::FaultsPage", entries, 4)).toBe("4 Einträge");
+    // An argument in brackets is not an ending and stays as it is.
+    expect(tn("caruspex::LivePage", "%n Zeile(n) übersprungen: %1", 1, "Zeile(n)")).toBe("1 Zeile übersprungen: Zeile(n)");
+    await setLanguage("en");
+    expect(tn("caruspex::FaultsPage", entries, 1)).not.toMatch(/[{}|]/);
+    expect(tn(page, tests, 2)).toMatch(/^2 .*s incomplete\.$/);
   });
 
   it("formats numbers and dates in the active language with the kept formatters", async () => {

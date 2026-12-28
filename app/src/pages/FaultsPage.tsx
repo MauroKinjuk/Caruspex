@@ -201,7 +201,7 @@ export default function FaultsPage() {
                     "Gelöscht werden die aktiven Fehler (DM11) und die früheren Fehler (DM3) aller Steuergeräte am J1939-Bus. Manche Steuergeräte setzen dabei auch Zähler und gelernte Werte zurück, die die Werkstatt noch braucht.\n\nLöschen ersetzt keine Reparatur.",
                   )
                 : tr(
-                    "Die Fehlerlampe geht aus und die Bereitschaftstests werden zurückgesetzt. Eine Abgasuntersuchung fällt direkt danach durch, bis das Auto wieder ein paar Fahrzyklen gelaufen ist.\n\nLöschen ersetzt keine Reparatur.",
+                    "Die Motorkontrollleuchte geht aus, und das Auto muss seine Selbsttests neu machen. Direkt danach fällt es durch die Abgasuntersuchung, bis es damit nach ein paar normalen Fahrten fertig ist.\n\nLöschen ersetzt keine Reparatur.",
                   )}
             </div>
           </>
@@ -353,7 +353,7 @@ export default function FaultsPage() {
         <span className="spacer" />
         {connected && haveFaults ? (
           <span className="subtle faults-summary">
-            {faults.length === 0 ? tr("Kein Eintrag im Speicher") : tr.n("%n Einträge", faults.length)}
+            {faults.length === 0 ? tr("Kein Eintrag im Speicher") : tr.n("%n {Eintrag|Einträge}", faults.length)}
           </span>
         ) : null}
       </div>
