@@ -105,6 +105,19 @@ The ring holds 300 lines or 32 KB. The first 60 lines of a connection stay besid
 wrong later. Live values ask the same again and again: up to 16 lines that come three times in a row take the room of one
 round.
 
+### From a report to a test
+
+1. Save the report, or simply the whole text of the issue or the mail, as `report.txt`.
+2. `caruspex_cli read-report report.txt` prints it, packed or not, the most useful lines first.
+3. `caruspex_cli read-report report.txt -o case.jsonl` writes the exchanges as a recording. `caruspex_cli read --replay case.jsonl`
+   plays it, and so does the program (Connect, More, Recording).
+4. `caruspex_cli pack-from-recording case.jsonl -o case.json` makes a demo car of it: `caruspex_cli read --demo-pack case.json`.
+5. For a test, put the shortest recording that shows the problem into `crates/caruspex-cli/tests/data/`.
+
+Answers the report hides (VIN, serial numbers) are missing in the recording, and a round that came again is there once. So a
+test shows what the adapter and the car answered, not how long it took. Never put a VIN into a test, not even a shortened one
+from an issue: make one up.
+
 ## What it was in the end
 
 After a repair the fault page asks which part it was. The answer is kept with the car in the garage. Sharing it is a second
