@@ -136,7 +136,7 @@ export interface Commands {
 
   // --- Files -----------------------------------------------------------------
   // Shows a save dialog and writes the text. Returns the path, null if cancelled.
-  save_text_file: Cmd<{ title: string; suggestedName: string; filters: FileFilter[]; content: string }, string | null>;
+  save_text_file: Cmd<{ title: string; suggestedName: string; filters: FileFilter[]; content: string; createNew?: boolean }, string | null>;
   // Shows a save dialog and renders the HTML into a PDF. Returns the path;
   // null if cancelled, or where only the print dialog could be offered.
   save_pdf: Cmd<{ title: string; suggestedName: string; html: string }, string | null>;

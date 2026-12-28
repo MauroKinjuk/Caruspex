@@ -6,12 +6,20 @@ import { useEffect, useRef, useState } from "react";
 import { call } from "../../api";
 import type { DriveTrace, DriveView } from "../../api";
 import { SeriesStore, TimeSeriesChart } from "../../components/charts/TimeSeriesChart";
-import { Button, Card, Note, Spinner } from "../../components/ui";
+import { Button, Card, Note, Spinner, TextInput } from "../../components/ui";
+import { toast } from "../../components/Toast";
 import { localeNumber, translator } from "../../i18n";
 import { quantity, toShown, useUnits } from "../../lib/units";
 import { around, clock, moved, scaled, SHORTEST, type Part } from "./part";
+import { makeMarker, markerClip, markerTime, type Marker } from "./marker";
 
 const tr = translator("caruspex::ComparePage");
+
+function duration(seconds: number, before: boolean) {
+  const value = localeNumber(seconds, Number.isInteger(seconds) ? 0 : 3);
+  const text = before ? tr("%1 s davor", value) : tr("%1 s danach", value);
+  return seconds < 30 ? tr("%1 (gekürzt)", text) : text;
+}
 
 // Drawn at first, as far as the drive has them: engine and road speed,
 // coolant, load.
@@ -36,6 +44,10 @@ export function DriveOverTime({ file }: { file: string }) {
   const [view, setView] = useState<DriveView | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
+  const [markers, setMarkers] = useState<Marker[]>([]);
+  const [time, setTime] = useState("");
+  const [label, setLabel] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let gone = false;
@@ -76,6 +88,31 @@ export function DriveOverTime({ file }: { file: string }) {
 
   const now: Part = { from: view.from, to: view.to };
   const whole = now.from <= 0 && now.to >= view.seconds;
+  const at = time === "" ? NaN : Number(time);
+  const draft = makeMarker(at, label, view.seconds);
+  const active = time ? undefined : markers.find((m) => m === part);
+  const show = (marker: Marker) => {
+    setTime("");
+    setPart(marker);
+  };
+  const save = async (marker: Marker) => {
+    const clip = markerClip(marker, view);
+    if (!clip) return;
+    setSaving(true);
+    try {
+      await call("save_text_file", {
+        title: tr("Diagrammdaten speichern"),
+        suggestedName: `caruspex-event-${marker.at}s.json`,
+        filters: [{ name: "JSON", extensions: ["json"] }],
+        content: JSON.stringify(clip),
+        createNew: true,
+      });
+    } catch (e) {
+      toast(String(e), "error", 6000);
+    } finally {
+      setSaving(false);
+    }
+  };
   const moment = (v: DriveTrace, value: number, at: number) => (
     <button type="button" className="drive-moment" title={tr("Diese Stelle zeigen")} onClick={() => setPart(around(now, at, view.seconds))}>
       {quantity(value, v.unit, decimals(v), v.name)}
@@ -107,7 +144,49 @@ export function DriveOverTime({ file }: { file: string }) {
           </Button>
         </span>
       </div>
-      <TimeSeriesChart store={chart} xTitle={tr("Zeit seit Beginn")} yTitle={tr("% Bereich")} formatTime={clock} />
+      <TimeSeriesChart
+        store={chart}
+        xTitle={tr("Zeit seit Beginn")}
+        yTitle={tr("% Bereich")}
+        formatTime={clock}
+        marker={time ? at : active?.at}
+        onPickTime={(t) => setTime(String(Math.min(view.seconds, Number(t.toFixed(3)))))}
+      />
+      <div className="drive-markers">
+        <span className="subtle">{tr("Wähle eine Stelle im Diagramm oder gib die Sekunden ein. Markierungen bleiben nur in dieser Ansicht.")}</span>
+        <form className="row" onSubmit={(e) => {
+          e.preventDefault();
+          if (!draft || busy) return;
+          setMarkers([...markers, draft]);
+          setLabel("");
+          show(draft);
+        }}>
+          <TextInput className="drive-seconds ltr" type="number" min={0} max={view.seconds} step="any" value={time} onChange={setTime}
+            aria-label={tr("Zeit seit Beginn")} placeholder="s" />
+          <TextInput className="grow" dir="auto" value={label} onChange={setLabel} maxLength={100}
+            aria-label={tr("Ereignis")} placeholder={tr("Ereignis")} />
+          <Button small type="submit" disabled={!draft || busy}>{tr("Stelle markieren")}</Button>
+        </form>
+        {markers.map((m, i) => (
+          <div className="row" key={i}>
+            <Button small aria-pressed={active === m} variant={active === m ? "primary" : "default"} onClick={() => show(m)}>
+              <bdi className="ltr">{markerTime(m.at)}</bdi> <bdi>{m.label}</bdi>
+            </Button>
+            <Button small icon="x" title={tr("Entfernen")} aria-label={`${tr("Entfernen")} ${markerTime(m.at)} ${m.label}`}
+              onClick={() => setMarkers(markers.filter((other) => other !== m))} />
+            {active === m && !busy && view.from === m.from && view.to === m.to ? (
+              <>
+                <span className="subtle">
+                  {duration(m.beforeSeconds, true)} · {duration(m.afterSeconds, false)}
+                </span>
+                <Button small busy={saving} disabled={saving || !view.values.length} onClick={() => void save(m)}>
+                  {tr("Diagrammdaten speichern")} (JSON)
+                </Button>
+              </>
+            ) : null}
+          </div>
+        ))}
+      </div>
       <p className="subtle">{tr("Ein Klick auf einen Namen blendet die Linie ein oder aus. Ein Klick auf einen Wert in der Tabelle zeigt die Stelle, an der er gemessen wurde.")}</p>
       <div className="table-wrap">
         <table className="table drive-table">
