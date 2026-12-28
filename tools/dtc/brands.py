@@ -558,7 +558,7 @@ for code, de, en, sev, sys, detail, thr in [
      "low", "evap", "evap_valve", False),
     ("P1447", "Tankentlüftung - Überwachung des Spüldurchflusses", "EVAP control system purge flow monitoring",
      "low", "evap", "evap_valve", False),
-    ("P1448", "Belüftungsventil Aktivkohlefilter - bleibt offen", "EVAP canister vent control valve open", "low",
+    ("P1448", "Belüftungsventil Aktivkohlefilter", "EVAP canister vent control valve", "low",
      "evap", "evap_valve", False),
     ("P1490", "Bypassventil des Unterdruck-Trennventils - Stromkreis", "Vacuum cut valve bypass valve circuit",
      "low", "evap", "evap_valve", False),
