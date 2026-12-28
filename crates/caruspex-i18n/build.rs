@@ -54,6 +54,44 @@ fn pack<'a>(out_dir: &Path, code: &str, texts: impl Iterator<Item = &'a str>) ->
     )
 }
 
+/// Arabic and Hebrew run from right to left and would turn "12 °C" into
+/// "C° 12". Isolating marks (U+2066, U+2069) around the degrees and their
+/// number or placeholder keep them in order. The web interface does the same
+/// with its texts, see degreesInOrder in app/scripts/gen-i18n.mjs.
+fn degrees_in_order(text: &str) -> String {
+    let mut out = String::with_capacity(text.len() + 6);
+    let mut rest = text;
+    while let Some(at) = rest
+        .match_indices('°')
+        .map(|(at, _)| at)
+        .find(|&at| rest[at + '°'.len_utf8()..].starts_with(['C', 'F']))
+    {
+        let end = at + "°C".len();
+        let before = rest[..at].strip_suffix(' ').unwrap_or(&rest[..at]);
+        // The number starts with a digit or as a placeholder, not with the
+        // comma of the sentence before it.
+        let tail = before.trim_end_matches(|c: char| c.is_ascii_digit() || "%.,".contains(c));
+        let number = before[tail.len()..].trim_start_matches(['.', ',']);
+        let start = if number.is_empty() {
+            at
+        } else {
+            // A minus belongs to the number, the hyphen of a word does not.
+            let ahead = &before[..before.len() - number.len()];
+            ahead
+                .strip_suffix('-')
+                .filter(|word| !word.ends_with(char::is_alphanumeric))
+                .unwrap_or(ahead)
+                .len()
+        };
+        out += &rest[..start];
+        out.push('\u{2066}');
+        out += &rest[start..end];
+        out.push('\u{2069}');
+        rest = &rest[end..];
+    }
+    out + rest
+}
+
 fn main() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../translations");
     println!("cargo:rerun-if-changed={}", root.display());
@@ -92,7 +130,11 @@ fn main() {
                 if let (Some(en), Some(text)) = (en_by_id.get(id), text.as_str())
                     && !text.is_empty()
                 {
-                    map.insert(en.as_str(), text.to_string());
+                    let text = match code {
+                        "ar" | "he" => degrees_in_order(text),
+                        _ => text.to_string(),
+                    };
+                    map.insert(en.as_str(), text);
                 }
             }
         }

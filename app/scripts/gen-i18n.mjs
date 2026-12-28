@@ -84,9 +84,11 @@ for (const entry of newTexts) {
 writeFileSync(join(out, "en.json"), JSON.stringify(english));
 
 // Arabic and Hebrew run from right to left and would turn "12 °C" into
-// "C° 12"; the isolating marks keep the degrees and their number in order.
+// "C° 12"; the isolating marks keep the degrees and their number in order. A
+// minus belongs to the number, the hyphen of a word does not. The core texts
+// get the same in crates/caruspex-i18n/build.rs.
 const RIGHT_TO_LEFT = ["ar", "he"];
-const degreesInOrder = (text) => (Array.isArray(text) ? text.map(degreesInOrder) : text.replace(/((?:%\d+|-?[\d.,]+) )?°[CF]/g, "\u2066$&\u2069"));
+const degreesInOrder = (text) => (Array.isArray(text) ? text.map(degreesInOrder) : text.replace(/((?:(?<![\p{L}\p{N}])-)?(?:%\d+|\d[\d.,]*) ?)?°[CF]/gu, "\u2066$&\u2069"));
 
 let summary = `en ${Object.keys(english).length}`;
 let totalMissing = 0;
@@ -132,7 +134,7 @@ for (const code of languages) {
   const catalog = {};
   for (const entry of coreSource) {
     const text = byId[entry.id];
-    if (typeof text === "string" && text !== "") catalog[entry.en] = text;
+    if (typeof text === "string" && text !== "") catalog[entry.en] = RIGHT_TO_LEFT.includes(code) ? degreesInOrder(text) : text;
   }
   writeFileSync(join(out, `core-${code}.json`), JSON.stringify(catalog));
 }
