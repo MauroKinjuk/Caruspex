@@ -2283,6 +2283,35 @@ fn ukrainian_cars_promise_the_socket_only_where_it_is_documented() {
     }
 }
 
+/// A note on early model years needs a year from which the socket is certain.
+/// Cars of markets without a documented date are assumed all the time, cars
+/// older than the duty only have what their maker built in.
+#[test]
+fn a_socket_is_certain_only_from_the_documented_year() {
+    let _guard = lock();
+    let find = |brand, model, year| catalog::find_generation(brand, model, year).unwrap();
+    // Built with Euro 3 engines since 2008.
+    let nexia = find("Chevrolet", "Nexia", 2005);
+    assert!(catalog::socket_assumed(nexia, 2005));
+    assert!(!catalog::socket_assumed(nexia, 2010));
+    // Chile and Colombia: no date found.
+    for (model, year) in [("Combo", 2010), ("Alto", 2002), ("Grand Vitara", 2012)] {
+        let car = find("Chevrolet", model, year);
+        assert!(catalog::socket_assumed(car, year), "{model}");
+        assert!(car.note.de.is_empty(), "{model}");
+    }
+    // USA: from model year 1996 on, for small makers too.
+    for (brand, model) in [("Eagle", "Summit"), ("Geo", "Tracker")] {
+        let car = find(brand, model, 1996);
+        assert_eq!(catalog::connector_for(car, 1995), Connector::Other);
+        assert_eq!(catalog::connector_for(car, 1996), Connector::Obd2);
+        assert!(!catalog::socket_assumed(car, 1996), "{brand} {model}");
+    }
+    let avanti = find("Avanti", "Avanti", 2002);
+    assert_eq!(catalog::support_for(avanti, 2002, 0), ObdSupport::Full);
+    assert!(avanti.note.de.is_empty());
+}
+
 #[test]
 fn an_assumed_socket_promises_no_full_diagnosis() {
     let _guard = lock();
