@@ -546,7 +546,7 @@ static WMI: &[WmiEntry] = &[
     w("KL4", "GM Korea (Buick)", "Buick", STD, NO_CODE, NO_COUNTRY),
     w("KL7", "GM Korea (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("KL8", "GM Korea (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
-    w("KNM", "Renault Samsung Motors", "Renault|Nissan", STD, NO_CODE, NO_COUNTRY),
+    w("KNM", "Renault Samsung Motors", "Renault|Nissan|Renault Samsung", STD, NO_CODE, NO_COUNTRY),
     w("KL5", "GM Daewoo (Suzuki)", "Suzuki", STD, NO_CODE, NO_COUNTRY),
 
     // --- China, Vietnam, India, South East Asia -------------------------
@@ -1245,7 +1245,7 @@ static BRAND_BY_POSITION_4: &[(&str, &str, &str)] = &[
     ("KL1", "Chevrolet", "T"),
     ("KMH", "Genesis", "G3 G5"),
     ("KMH", "Hyundai|Genesis", "GN"),
-    ("KNM", "Nissan", "A"),
+    ("KNM", "Nissan", "AT"),
     ("LRB", "Buick", "A F"),
     ("TMA", "Kia", "EH"),
     ("U5Y", "Hyundai", "ZT ZU"),
