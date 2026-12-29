@@ -242,7 +242,7 @@
 "u988": "Değerler toplanıyor, %1 sn kaldı",
 "u989": "Tamam",
 "u990": "Önce bağlanın.",
-"u991": "Bu araç CAN konuşmuyor. UDS yalnızca CAN'li araçlarda vardır; eski VW ve Audi'lerde kontrol üniteleri KKL kablosundan geçer.",
+"u991": "Bu bir arıza değil: bu araç CAN değil, daha eski hattı kullanıyor. Motor arızaları, canlı değerler ve muayeneye hazırlık çalışır. Hava yastığı ve ABS gibi diğer kontrol ünitelerini Caruspex burada okuyamaz.",
 "u992": "%1 arıza belleği silindi.",
 "u993": "%1 silinemedi: %2",
 "u994": "Kayıt açılamıyor: %1",

@@ -7,12 +7,15 @@ import { ACCESS } from "../../lib/access";
 import type { Finding } from "./support";
 
 const tr = translator("caruspex::XrayPage");
+const td = translator("caruspex::DashboardPage");
 
 export function XrayTour({
   tour,
   step,
   steps,
   connected,
+  haveFaults,
+  unread,
   setTour,
   endTour,
 }: {
@@ -20,18 +23,29 @@ export function XrayTour({
   step: Finding | null;
   steps: Finding[] | null;
   connected: boolean;
+  // The fault memory of the car was read.
+  haveFaults: boolean;
+  // Units that answered without their fault memory, as a sentence.
+  unread: string;
   setTour: Dispatch<SetStateAction<number | null>>;
   endTour: () => void;
 }) {
+  // Nothing found is only good news when everything was read.
+  const whole = haveFaults && !unread;
+  const nothing = !connected
+    ? tr("Erst verbinden, dann zeigt die Prüfung, wo am Auto etwas ist.")
+    : whole
+      ? tr("Kein Fehler gespeichert und jedes gefundene Steuergerät ist in Ordnung.")
+      : `${haveFaults ? td("Kein Fehler gespeichert.") : td("Der Fehlerspeicher ließ sich nicht lesen.")} ${unread}`;
   return (
-    <div className="xray-tour fade-in" key={step?.id ?? "none"} data-tone={step?.tone ?? "good"}>
+    <div className="xray-tour fade-in" key={step?.id ?? "none"} data-tone={step?.tone ?? (whole ? "good" : "warn")}>
       <div className="xray-tour-head">
-        <Icon name={step ? "alert" : "check-circle"} size={18} />
+        <Icon name={step ? "alert" : whole ? "check-circle" : "info"} size={18} />
         <span className="strong">{step ? step.title : tr("Nichts gefunden")}</span>
         {steps ? <span className="hint">{tr("%1 von %2", (tour ?? 0) + 1, steps.length)}</span> : null}
       </div>
       <div className="subtle">
-        {step ? step.text : connected ? tr("Kein Fehler gespeichert und jedes gefundene Steuergerät ist in Ordnung.") : tr("Erst verbinden, dann zeigt die Prüfung, wo am Auto etwas ist.")}
+        {step ? step.text : nothing}
       </div>
       <div className="xray-tour-buttons">
         {steps && steps.length > 1 ? (

@@ -96,6 +96,11 @@ pub trait VagDiagnosis: Send {
     fn heard(&self) -> bool {
         self.connected()
     }
+    /// The way to the car is known to be gone (cable pulled): a unit that
+    /// stays silent from then on was never asked.
+    fn lost(&mut self) -> bool {
+        false
+    }
     /// Keeps the session open while nothing else is asked.
     fn keep_alive(&mut self) -> Result<(), String>;
     fn read_adaptation(&mut self, channel: u8) -> Result<i32, String>;
@@ -451,6 +456,9 @@ impl<S: ByteStream> VagKLine<S> {
 }
 
 impl<S: ByteStream> VagDiagnosis for VagKLine<S> {
+    fn lost(&mut self) -> bool {
+        self.stream_mut().lost()
+    }
     fn connect(&mut self, ecu: Ecu) -> Result<(), String> {
         VagKLine::connect(self, ecu)
     }

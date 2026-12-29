@@ -73,7 +73,7 @@
 "c3071": "Vitesse du turbocompresseur",
 "c3072": "Turbocompresseur, actionneur de wastegate et durites de dépression",
 "c3073": "Turquie",
-"c3074": "UDS via l'ELM327 nécessite CAN ; cette voiture parle un autre protocole.",
+"c3074": "Cela ne fonctionne que sur les voitures avec CAN. Cette voiture utilise l'ancienne ligne, ce n'est pas un défaut.",
 "c3075": "USA",
 "c3076": "Ukraine",
 "c3077": "Impossible de purger la dépression du réservoir de carburant",

@@ -4,6 +4,7 @@
 // only knows which step runs, how far it is and why one was left out.
 import { call, on } from "../api";
 import type { EventName, Events } from "../api";
+import { t } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { noteStep } from "./noteStep";
 import { session } from "./session";
@@ -11,7 +12,8 @@ import { session } from "./session";
 export const STEPS = ["car", "faults", "units"] as const;
 export type StepId = (typeof STEPS)[number];
 // "failed": tried, and there is nothing to show for it.
-export type StepState = "waiting" | "running" | "done" | "failed" | "stopped";
+// "impossible": this car has nothing to ask there, which is no failure.
+export type StepState = "waiting" | "running" | "done" | "failed" | "impossible" | "stopped";
 
 export interface ReadAllState {
   // Null before the first run of this connection.
@@ -21,7 +23,7 @@ export interface ReadAllState {
   stopping: boolean;
   // The control unit asked right now.
   unit: { name: string; index: number; total: number } | null;
-  // Why the control units could not be asked, in the words of the backend.
+  // Why control units could not be asked, all of them or some.
   unitsNote: string;
   // How long each finished step took.
   seconds: Partial<Record<StepId, number>>;
@@ -144,9 +146,10 @@ async function readUnits(): Promise<StepState> {
   for (const stop of off) stop();
   // Given up on, and it may still wait for its turn.
   if (!end && session.get().connected) void call("cancel_scan");
-  const { present = 0, cancelled = false, note = "" } = end?.payload ?? {};
-  readAllStore.set({ unit: null, unitsNote: note });
+  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false } = end?.payload ?? {};
+  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : "") });
   if (cancelled) return "stopped";
+  if (impossible) return "impossible";
   return present > 0 ? "done" : "failed";
 }
 
