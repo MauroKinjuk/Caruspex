@@ -9,7 +9,9 @@ mode 21) in the Torque Pro format, extended by three columns:
     ModeAndPID        request in hex, e.g. 220101 or 2101 (0x prefix allowed),
                       or CAN plus an 11-bit id (CAN132) for a value the car
                       broadcasts by itself; Equation is then a DBC signal
-                      like DBC:0|16@1+(0.01,0) (see crates/caruspex-net/src/can_signals.rs)
+                      like DBC:0|16@1+(0.01,0) (see crates/caruspex-net/src/can_signals.rs),
+                      with " = 6:R 7:P" behind it when single values have names;
+                      names that are the same in every language only
     Equation          Torque equation over the data bytes A, B, ... (see
                       crates/caruspex-record/src/custom_pids.rs for what is supported)
     Min/Max Value     sensible gauge range
@@ -427,7 +429,10 @@ def load_pack(path: str) -> dict:
             if MONITOR.match(r["ModeAndPID"].upper()):
                 if header or response:
                     raise DataError("a broadcast value (CANxxx) has no Header or Response")
-                if not all(DBC.match(part.strip()) for part in r["Equation"].split(";")):
+                layouts, table, named = r["Equation"].partition("=")
+                if table and not re.fullmatch(r"(\s+-?\d+:[^\s:]+)+", named):
+                    raise DataError(f"'{named.strip()}' are no names of values like 6:R 7:P")
+                if not all(DBC.match(part.strip()) for part in layouts.split(";")):
                     raise DataError(f"Equation '{r['Equation']}' is not a DBC signal like DBC:0|16@1+(0.01,0)")
             else:
                 check_equation(r["Equation"])

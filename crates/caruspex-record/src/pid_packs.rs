@@ -278,7 +278,7 @@ pub fn pack_title_en(name: &str) -> &'static str {
 }
 
 /// Whether a pack only listens to broadcast values of certain cars (the
-/// opendbc packs).
+/// opendbc packs and a few of our own).
 pub fn pack_listens(name: &str) -> bool {
     find_pack(name).is_some_and(|p| p.listen)
 }
@@ -289,7 +289,7 @@ pub fn pack_names_cars(name: &str) -> bool {
     CARS.iter().any(|c| PACKS[c.pack].id == name)
 }
 
-/// The listening packs (opendbc) for a car of the catalog: same brand and
+/// The listening packs for a car of the catalog: same brand and
 /// model, the model year inside the pack's years (any when `year` <= 0).
 pub fn listen_packs_for(brand: &str, model: &str, year: i32) -> Vec<&'static str> {
     matching_packs(brand, model, year, true)

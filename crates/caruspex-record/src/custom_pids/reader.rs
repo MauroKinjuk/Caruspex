@@ -11,7 +11,8 @@ use super::equation::{
 use caruspex_i18n::l;
 use caruspex_link::{Elm327, ElmStatus};
 use caruspex_net::can_signals::{
-    CanSignal, decode_can_signal, parse_can_signals, parse_monitor_request,
+    CanSignal, can_signal_text, decode_can_signal, is_multiplexed, parse_can_signals,
+    parse_monitor_request,
 };
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
@@ -689,6 +690,9 @@ impl<'a> CustomPidReader<'a> {
                     return Ok(Decoded::NoValue);
                 }
                 out.value = v;
+                if let Some(name) = can_signal_text(&pid.equation, v) {
+                    out.text = name.to_string();
+                }
                 return Ok(Decoded::Value);
             }
         }
@@ -772,7 +776,7 @@ impl<'a> CustomPidReader<'a> {
         }
         let mut out = LiveValue::default();
         if let Some(id) = parse_monitor_request(&pid.request) {
-            let multiplexed = pid.equation.contains(" m") || pid.equation.contains(")m");
+            let multiplexed = is_multiplexed(&pid.equation);
             let frames = self.listen(id, multiplexed);
             return match self.decode_monitored(pid, &frames, &mut out)? {
                 Decoded::Value => Ok(out),
@@ -914,12 +918,7 @@ impl<'a> CustomPidReader<'a> {
                 continue;
             }
             let multiplexed = pids.iter().any(|other| {
-                parse_monitor_request(&other.request) == Some(id)
-                    && other
-                        .equation
-                        .as_bytes()
-                        .get(4..)
-                        .is_some_and(|rest| rest.contains(&b'm'))
+                parse_monitor_request(&other.request) == Some(id) && is_multiplexed(&other.equation)
             });
             let frames = self.listen(id, multiplexed);
             heard.insert(id, frames);

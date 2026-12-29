@@ -1,0 +1,13 @@
+{
+ "c-forester12-1": "Subaru Forester 2.5 (2012), câmbio automático (escuta do barramento CAN)",
+ "c-forester12-2": "Marcha engatada",
+ "c-forester12-3": "Posição da alavanca seletora",
+ "c-forester12-4": "Alavanca",
+ "c-forester12-5": "Compressor do ar-condicionado ligado",
+ "c-forester12-6": "Ar-cond.",
+ "c-forester12-7": "Desembaçador traseiro ligado",
+ "c-forester12-8": "Desembaçador",
+ "c-forester12-9": "Ventilador da cabine ligado",
+ "c-forester12-10": "Ventilador",
+ "c-forester12-11": "O carro envia estes valores sozinho, o Caruspex apenas escuta. Eles foram gravados na tomada OBD de um único carro; se ficarem vazios, o seu não os envia."
+}

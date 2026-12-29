@@ -1,0 +1,34 @@
+# Subaru Forester SH of 2012 (engine FB25, automatic gearbox with four gears):
+# values the car broadcasts at the OBD socket by itself. Caruspex only listens.
+#
+# Sources:
+#   ssm-logger   github.com/kieranwood/ssm-logger, can/forester-2012.dbc at
+#          commit 7413739a (MIT, see LICENSE-ssm-logger). Its author recorded
+#          the bus of one car at the OBD socket (500 kbit/s) and compared the
+#          signals with what the engine control unit said at the same time.
+#          Only this file was used, nothing of the program's own value lists.
+# Taken are the values the standard ones do not have and the author confirmed.
+# Left out: engine speed, coolant, pedal, throttle, air mass, pressures and
+# road speed (the car answers those when asked), the wheel speeds (which wheel
+# is which is not known) and everything the author calls likely.
+# Other years, engines or gearboxes may send something else. Not tested on a car
+# by us.
+#
+#@ id: subaru-forester-2012
+#@ title_de: Subaru Forester 2.5 (2012), Automatikgetriebe (Mithören am CAN-Bus)
+#@ title_en: Subaru Forester 2.5 (2012), automatic gearbox (listening on the CAN bus)
+#@ category: custom
+#@ listen: yes
+#@ match: Subaru|Forester|2012-2012
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: ssm-logger can/forester-2012.dbc (compared with the transmission lever and the engine control unit on one car)
+Gear engaged,Gear,CAN420,"DBC:8|4@1+(1,0) = 0:N 1:1 2:2 3:3 4:4 7:R 8:P",0,8,,,,Eingelegter Gang,Gang
+Selector lever position,Lever,CAN422,"DBC:16|8@1+(1,0) = 4:D 5:N 6:R 7:P 8:M",4,8,,,,Stellung des Wählhebels,Wählhebel
+# Source: ssm-logger can/forester-2012.dbc (one degree per step, taken from full lock to full lock on one car; positive is left)
+# -2048 stands there after the engine start until the wheel first moves.
+# No value: -601 -
+Steering wheel angle,Steering,CAN002,"DBC:4|12@1-(1,0)",-600,600,°,,,Lenkradwinkel,Lenkung
+# Source: ssm-logger can/forester-2012.dbc (the same as the switches of the engine control unit on one drive)
+Air conditioning compressor on,A/C,CAN410,"DBC:58|1@1+(1,0)",0,1,,,,Klimakompressor eingeschaltet,Klima
+Rear window heating on,Rear heat,CAN514,"DBC:24|1@1+(1,0)",0,1,,,,Heckscheibenheizung eingeschaltet,Heckscheibe
+Cabin blower on,Blower,CAN600,"DBC:48|1@1+(1,0)",0,1,,,,Lüftungsgebläse eingeschaltet,Gebläse

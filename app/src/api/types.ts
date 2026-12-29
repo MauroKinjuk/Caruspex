@@ -973,8 +973,8 @@ export interface PidPackInfo {
   // For an OBDb pack without any recorded answer of a car in its model
   // years: the note that says so, in the active language.
   unconfirmed?: string;
-  // True for a pack of opendbc that only listens to broadcast values; the
-  // description then says that the bus may sit behind the gateway.
+  // True for a pack that only listens to broadcast values; the description
+  // then says why they may stay empty.
   listen?: boolean;
 }
 
