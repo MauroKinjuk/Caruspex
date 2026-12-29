@@ -18,5 +18,17 @@
 "u1016": "Tras conectar, escribir un informe de diagnóstico (PDF, o HTML para .html) y salir",
 "u1017": "Conectar un BMW o Mini por un cable ENET, por su dirección o auto para buscar",
 "u1018": "--report necesita una conexión: --demo, --port, --tcp, --enet, --bluetooth o --replay",
+"u1019": "Interfaz CAN",
+"u1020": "Para dispositivos que proporcionan mensajes CAN sin procesar: J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik y muchos más, con el controlador de 64 bits del fabricante), adaptadores SLCAN (CANable, USBtin, CANUSB) y SocketCAN en Linux. Los coches con OBD por CAN funcionan a 500 kbit/s.",
+"u1021": "solo controlador de 32 bits",
+"u1022": "No se encontró ninguna interfaz CAN. ¿Está instalado el controlador y conectado el dispositivo?",
+"u1023": "Conectando mediante la interfaz CAN %1 ...",
+"u1024": "Adaptador SLCAN encontrado en %1",
+"u1025": "Interfaz CAN abierta: %1",
+"u1026": "Conecta una interfaz CAN: j2534:<controlador.dll>, slcan:COM5 o socketcan:can0, con @250000 para la velocidad de transmisión",
+"u1027": "Nueva versión disponible: %1",
+"u1028": "Buscar una nueva versión al iniciar (solo consulta GitHub y no envía ningún otro dato)",
+"u1029": "Ya está disponible la versión %1",
+"u1030": "Abre la página con la descarga y la lista de cambios",
 "u1031": "Unidad BMW %1 (responde, nombre desconocido)"
 }

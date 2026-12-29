@@ -27,9 +27,11 @@ export async function defectsOfVin(vin: string, modelYear: number): Promise<Defe
   return { data: await call("vehicle_defects", { generationId: found.id }), year: found.year };
 }
 
-// The band a car of that year is in today, else the nearest one there is.
+// The band a car of that year is in today, else the nearest one there is. A car
+// of an unknown year is not the oldest: it gets the band with the most tests.
 export function bandOfYear(bands: DefectBand[], year: number, today = new Date().getFullYear()): DefectBand | null {
   const ages = bands.filter((b) => !b.mileage);
+  if (year <= 0) return ages.reduce<DefectBand | null>((best, b) => (best === null || b.tests > best.tests ? b : best), null);
   const age = today - year;
   const away = (b: DefectBand) => (age < b.from ? b.from - age : b.end !== null && age >= b.end ? age - b.end + 1 : 0);
   return ages.reduce<DefectBand | null>((best, b) => (best === null || away(b) < away(best) ? b : best), null);

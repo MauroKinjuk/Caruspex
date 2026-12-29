@@ -5,6 +5,11 @@
 yourself, search for the wrong text in `translations/<code>/` or `app/src/i18n/new-texts/`, edit it there and open a
 pull request; GitHub's web editor will do. The rest of this page is for new texts and whole languages.
 
+For the README shared blocks, `README.md` is the English reference. The
+generator `tools/readme_languages.py` keeps the localized READMEs and uses
+the matching English text as a fallback when a localized block or nested key
+is missing. Missing fallbacks are reported by `python tools/readme_languages.py --check`.
+
 Caruspex speaks German and English in the code itself. Every other language
 lives in `translations/<code>/` as JSON files and is built into the program
 from there.

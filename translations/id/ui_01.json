@@ -76,7 +76,7 @@
 "u324": "Odometer turun",
 "u325": "Pada %1 tertera %2 km, pada %3 hanya %4 km. Itu bisa karena panel instrumen diganti, tetapi bisa juga odometer diputar mundur. Tanyakan soal ini saat membeli mobil bekas.",
 "u326": "setiap %1 km",
-"u327": ["setiap %n bulan"],
+"u327": ["setiap bulan", "setiap %n bulan"],
 "u328": " atau ",
 "u329": "Terakhir dilakukan: %1",
 "u330": "Selesai",

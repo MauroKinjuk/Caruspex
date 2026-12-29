@@ -17,7 +17,9 @@
 # Ajoneuvojen avoin data by Traficom (both CC BY 4.0), the vehicle register of
 # Ukraine (Ministry of Internal Affairs,
 # data.gov.ua, CC BY) and that of Spain (Origen de los datos: Dirección General
-# de Tráfico, MATRABA, CC BY 4.0). Nothing was tested on a car.
+# de Tráfico, MATRABA, CC BY 4.0); for Renaults from South America the
+# "permisos de circulación" of the municipality of Pudahuel, Chile
+# (datos.gob.cl, CC BY). Nothing was tested on a car.
 wmi;at;codes;brand;model;generation;from;to;flags
 # BMW, Mini, Rolls-Royce
 ;4;UA7 UB1 UB3 UB5 UB7 UB9 UC1 UC3 UC5 UC7 UC9 UD1 UD3 UD5 UD7 UD9 UE1 UE3 UE5 UE7 UF1 UF3 UF5 UF9 UG3 UG5 UH1 UH3 UH5 UK1 UK3 UK5 UL5 UL7 UL9 UM1 UM3 UM5 UM7 UM9 UN1 UN7 UN9 UP1 UP7 UP9 UR1 UR3 UR5 UR9;BMW;1er;E87;;;
@@ -1610,6 +1612,7 @@ KLA;4;U;Daewoo;Tacuma;U100;;;1
 1GD 1GT 2GD 2GT 3GD 3GT;4;#[12345689]@ #[12345689]#;GMC;Sierra;GMT900;2014;2014;y
 1GD 1GT 2GD 2GT 3GD 3GT;4;#[12345689]@ #[12345689]# R1@ V2@;GMC;Sierra;K2XX;2019;2019;y
 1GD 1GT 2GD 2GT 3GD 3GT;4;#[123456789U]@@;GMC;Sierra;T1XX;2027;;y
+1GT;4;10M 40L 401 1E 4E;GMC;Sierra EV;I;2024;;
 1GT;4;CS DT;GMC;Sonoma;II;;2003;
 1GT;4;CT;GMC;Sonoma;II;;;
 1GK;4;FK;GMC;Suburban;GMT400;;1999;
@@ -3617,13 +3620,12 @@ PNA;4;PF;Peugeot;408 (China, Russia);I;;;1
 # Renault, Dacia, Alpine
 VFA;4;AE;Alpine;A110;II;;;
 UU1;4;DJF01;Dacia;Bigster;I;;;
-UU1 X7L;4;HS;Dacia;Duster;I;;;
+UU1;4;HS;Dacia;Duster;I;;;
 VF1;4;HJ;Dacia;Duster;II;;;
 UU1;4;DJF01;Dacia;Duster;III;;;
 UU1;4;DJF00;Dacia;Jogger;I;;;
 UU1;4;J92 JS;Dacia;Lodgy;I;;;
 UU1;4;KS;Dacia;Logan;I;;;
-X7L;4;LS;Dacia;Logan;I;;;
 UU1;4;7S K52;Dacia;Logan;II;;;
 UU1;4;BS;Dacia;Sandero;I;;;
 UU1;4;5S B52;Dacia;Sandero;II;;;
@@ -4957,3 +4959,40 @@ JF4;4;GG;Saab;9-2X;I;;;1
 LZY;4;TMGCW;Yutong;U12;I;;;1
 LZY;4;TMGCW;Yutong;U13;I;;;1
 LZY;4;TMTEW;Yutong;IC12E;I;;;1
+# Renault and Dacia, also from Colombia (9FB), Brazil (93Y), Argentina (8A1)
+# and Russia (X7L): the same codes at positions 4 and 5 in all plants
+VF1;4;BA DA EA KA LA;Renault;Mégane;I;;;
+VF1 93Y;4;JA;Renault;Scénic;I;;;
+93Y 8A1;4;BB CB;Renault;Clio;II;;2012;1
+93Y;4;LB;Renault;Clio;II;;;1
+93Y;4;LB;Renault;Symbol;I;;;1
+VF1;4;LB;Renault;Symbol;;;2012;
+VF1;4;B57 C57 557;Renault;Clio;I;;;
+VF1;4;B56 K56;Renault;Laguna;I;;;
+VF1;4;B53 C53 D53 L53;Renault;19;I;;;
+VF1;4;C40;Renault;5;II;;;
+VF1;4;FC;Renault;Kangoo;I;;;
+VF1;4;JD;Renault;Master;II;;;
+VF1;4;VB ML;Renault;Master;III;;;
+VF1;4;MB;Renault;Master;III;;;1
+VF1;4;2F;Renault;Trafic;III;;;
+VF1;4;4F EL;Renault;Trafic;III;;;1
+93Y;4;RBB;Renault;Kwid;I;;;1
+93Y;4;9S;Renault;Oroch;I;;;
+VF1 9FB X7L;4;HS;Renault;Duster;I;;;
+VF1 9FB X7L;4;BS;Renault;Sandero;I;;;
+VF1;4;5S B52;Renault;Sandero;II;;;1
+X7L;4;5S;Renault;Sandero;II;;;1
+9FB X7L VF1;4;LS;Renault;Logan;I;;;
+VF1;4;KS FS;Renault;Logan;I;;;1
+VF1 9FB X7L;4;4S;Renault;Logan;II;;;
+VF1 9FB;4;4S;Renault;Symbol;III;;;1
+VF1;4;7S L52;Renault;Logan;II;;;1
+VF1;4;0S 8S;Renault;Dokker;I;;;
+VF1;4;JS;Renault;Lodgy;I;;;1
+X7L;4;AS;Renault;Kaptur;I;;;1
+X7L;4;LZ;Renault;Fluence;I;;;1
+X7L;4;RJC;Renault;Arkana;I;;;1
+UU1;4;LS;Dacia;Logan;I;;;
+UU1;4;4S L52;Dacia;Logan;II;;;
+UU1;4;J9;Dacia;Lodgy;I;;;

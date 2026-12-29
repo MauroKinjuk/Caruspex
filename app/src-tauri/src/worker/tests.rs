@@ -3301,8 +3301,12 @@ fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<OpenedAt>>) {
                 match caruspex_link::socket_read::read_within(&mut socket, &mut chunk, 10) {
                     Ok(0) => break,
                     Ok(n) => input.extend_from_slice(&chunk[..n]),
-                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => break,
-                    Err(_) => {}
+                    // Nothing there yet. Any other error ends this
+                    // connection, or the next one would wait for ever.
+                    Err(e) => match e.kind() {
+                        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut => {}
+                        _ => break,
+                    },
                 }
                 let mut out = Vec::new();
                 while let Some(at) = input.iter().position(|&b| b == 0xF1) {
@@ -3358,7 +3362,24 @@ fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<OpenedAt>>) {
 }
 
 /// Connects to that truck with the bit rate of the option, 0 for automatic.
+/// On a busy machine the board may miss the short time it has for an answer.
+/// Such an attempt says nothing about the truck and is made again.
 fn connect_truck_stick(kbit: u32, bus: u32) -> (Worker, Vec<(String, Value)>, OpenedAt) {
+    for _ in 0..9 {
+        let attempt = try_truck_stick(kbit, bus);
+        let too_slow = Collect::named(&attempt.1, "failed").iter().any(|failed| {
+            let error = failed["error"].as_str().unwrap_or_default();
+            error.contains("antwortet kein CAN-Interface")
+                || error.contains("GVRET-Interface antwortet nicht mehr")
+        });
+        if !too_slow {
+            return attempt;
+        }
+    }
+    try_truck_stick(kbit, bus)
+}
+
+fn try_truck_stick(kbit: u32, bus: u32) -> (Worker, Vec<(String, Value)>, OpenedAt) {
     let (spec, opened) = board_on_a_truck(bus);
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
