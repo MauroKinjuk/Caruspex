@@ -56,9 +56,9 @@ Aplikasi bisa meminjamkan koneksinya ke server ini, tetapi hanya kalau kamu meny
 
 Rekaman dari mobil sungguhan membantu membuat Caruspex lebih baik untuk lebih banyak mobil. **Bagikan rekaman** menyiapkan salinan dan menunjukkan dengan tepat apa yang tetap dan apa yang dibuang:
 
-- **Dibuang**: digit terakhir VIN (di seluruh file), nama port dan alamat Bluetooth atau jaringan adaptor, serta jam perekaman.
+- **Dibuang**: digit terakhir VIN (di seluruh file), nama port dan alamat Bluetooth atau jaringan adaptor, serta jam perekaman, nomor seri dan kode bengkel, serta nomor imobiliser dan adaptor.
 - **Tidak pernah ada di rekaman**: lokasimu dan data pengguna.
-- **Tetap**: permintaan dan jawaban, jenis adaptor, protokol, dan tanggal. Jawaban bisa berisi nomor seri unit kontrol.
+- **Tetap**: permintaan dan jawaban, jenis adaptor, protokol, dan tanggal. Jika pabrikan menyimpan nomor seri di tempatnya sendiri, nomor itu masih bisa ada di jawaban.
 
 File tetap di komputermu sampai kamu sendiri menyimpannya dan melampirkannya ke issue GitHub. Tidak ada yang diunggah otomatis.
 

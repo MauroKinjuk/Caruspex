@@ -5,8 +5,8 @@
 // identification, fault memory, measuring blocks 001 to 003, then 17, 03,
 // 15, 46 and 09. Nothing is written: no clearing, no output test. At the end
 // the report goes into a file in the config folder, and the test report form
-// on GitHub can be opened with the summary filled in; the VIN only when the
-// box is ticked. The port is opened only when a test starts.
+// on GitHub can be opened with the summary filled in, the VIN shortened. In
+// the files it is whole when the box is ticked. The port is opened only when a test starts.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { KklSavedReport, KklStepState, KklTestReport, KklTestStep, KklWakeRow } from "../api";
@@ -17,6 +17,7 @@ import { translator } from "../i18n";
 import { openIssue, testReportUrl } from "../lib/issue";
 import { isAndroid } from "../lib/platform";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { VIN_KEEP, maskPrivate } from "../lib/vin";
 import { navigate } from "../shell/nav";
 import { PasteNote, SecurityLink } from "../shell/ShareRecording";
 import { settingsStore } from "../state/session";
@@ -48,20 +49,6 @@ const STATE_ICON: Record<KklStepState, IconName> = {
   skip: "chevron-right",
 };
 
-// The same masking as kkl_report.rs: a VIN keeps 11 characters, a VAG
-// immobiliser id 7.
-export function maskPrivate(text: string): string {
-  return text.replace(/[A-Z0-9]+/g, (run) => {
-    const digits = (run.match(/[0-9]/g) ?? []).length;
-    const letters = (run.match(/[A-Z]/g) ?? []).length;
-    if (run.length === 17 && /^[A-HJ-NPR-Z0-9]+$/.test(run) && digits > 0 && letters > 0) {
-      return run.slice(0, 11) + "*".repeat(6);
-    }
-    if (run.length === 14 && /^[A-Z]{2}Z/.test(run) && digits >= 6) return run.slice(0, 7) + "*".repeat(7);
-    return run;
-  });
-}
-
 function findVin(report: KklTestReport): string {
   for (const s of report.steps) {
     for (const line of s.lines) {
@@ -73,9 +60,9 @@ function findVin(report: KklTestReport): string {
 }
 
 // The body of the issue: what ran, the verdict and the timing in short.
-export function issueUrl(report: KklTestReport, variant: Variant, includeVin: boolean, savedText: string): string {
+// Everybody can read it, so it is masked whatever the box says.
+export function issueUrl(report: KklTestReport, variant: Variant, savedText: string): string {
   const form = VARIANT_FORM[variant];
-  const clean = (text: string) => (includeVin ? text : maskPrivate(text));
   const lines = [
     `KKL ${report.kind === "cable" ? "cable test" : "first test on the car"} from Caruspex ${report.version}.`,
     "",
@@ -84,9 +71,9 @@ export function issueUrl(report: KklTestReport, variant: Variant, includeVin: bo
   for (const w of report.verdict.warnings) lines.push(`! ${w}`);
   lines.push("");
   for (const s of report.steps) {
-    lines.push(`[${s.state.toUpperCase()}] ${s.title}: ${clean(s.summary)}`);
+    lines.push(`[${s.state.toUpperCase()}] ${s.title}: ${s.summary}`);
     if (s.state === "ok" && (s.id === "ident" || s.id.startsWith("unit-"))) {
-      for (const line of s.lines.slice(0, 4)) lines.push(`    ${clean(line)}`);
+      for (const line of s.lines.slice(0, 4)) lines.push(`    ${line}`);
     }
   }
   const timing = report.wakes.slice(0, 8).map(
@@ -96,7 +83,7 @@ export function issueUrl(report: KklTestReport, variant: Variant, includeVin: bo
   );
   if (timing.length > 0) lines.push("", "Wake-up timing:", ...timing);
   if (savedText) lines.push("", `Please drag the file ${savedText.split(/[\\/]/).pop()} into this field so it is attached.`);
-  const vin = includeVin ? findVin(report).slice(0, 11) : "";
+  const vin = findVin(report).slice(0, VIN_KEEP);
   const latency = report.cable.latencyMs !== null ? `, latency timer ${report.cable.latencyMs} ms` : "";
   return testReportUrl(
     `Test report: ${form.car || "car with K-line"}, KKL ${report.kind === "cable" ? "cable test" : "first test"}`,
@@ -107,7 +94,7 @@ export function issueUrl(report: KklTestReport, variant: Variant, includeVin: bo
       adapter: `${report.cable.description} (${report.cable.familyName}${latency})`,
       system: `${report.version} on ${report.platform}`,
     },
-    lines.join("\n"),
+    maskPrivate(lines.join("\n")),
   );
 }
 
@@ -218,6 +205,8 @@ export default function KklFirstTestPage() {
   const [steps, setSteps] = useState<KklTestStep[]>([]);
   const [report, setReport] = useState<KklTestReport | null>(null);
   const [includeVin, setIncludeVin] = useState(false);
+  // The saved file, if it may go to GitHub: not with the full VIN in it.
+  const [attach, setAttach] = useState("");
   const [saved, setSaved] = useState<KklSavedReport | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -248,6 +237,7 @@ export default function KklFirstTestPage() {
     setSteps([]);
     setReport(null);
     setSaved(null);
+    setAttach("");
     setRunning(kind);
     void call(kind === "cable" ? "kkl_cable_check" : "kkl_first_test", { device });
   };
@@ -303,6 +293,7 @@ export default function KklFirstTestPage() {
     try {
       const where = await call("kkl_test_save_report", { report, context: context(), includeVin });
       setSaved(where);
+      setAttach(includeVin ? "" : where.text);
       toast(tr("Bericht gespeichert: %1", where.text), "success", 6000);
     } catch (e) {
       toast(String(e), "error", 6000);
@@ -311,7 +302,7 @@ export default function KklFirstTestPage() {
 
   const send = () => {
     if (!report) return;
-    void openIssue(issueUrl(report, variant, includeVin, saved?.text ?? "")).catch((e: unknown) => toast(String(e), "warning"));
+    void openIssue(issueUrl(report, variant, attach)).catch((e: unknown) => toast(String(e), "warning"));
   };
 
   const cable = report?.cable;
@@ -430,14 +421,16 @@ export default function KklFirstTestPage() {
         <Card title={tr("Bericht")} icon="file">
           <p className="subtle wrap">
             {isAndroid
-              ? tr("Schick mir das Ergebnis über das Formular auf GitHub, das hilft am meisten. Ohne Haken sind FIN und Wegfahrsperren-Nummer gekürzt.")
+              ? tr("Schick mir das Ergebnis über das Formular auf GitHub, das hilft am meisten. FIN und Wegfahrsperren-Nummer sind darin gekürzt.")
               : tr(
               "Der Bericht kommt als Text und als JSON in den Einstellungsordner von Caruspex. Schick ihn mir über das Formular auf GitHub, das hilft am meisten. Ohne Haken sind FIN und Wegfahrsperren-Nummer gekürzt.",
             )}
           </p>
-          <Check checked={includeVin} onChange={setIncludeVin}>
-            {tr("FIN und Wegfahrsperren-Nummer vollständig mitschicken")}
-          </Check>
+          {isAndroid ? null : (
+            <Check checked={includeVin} onChange={setIncludeVin}>
+              {tr("In den gespeicherten Dateien FIN und Wegfahrsperren-Nummer vollständig lassen, nur für dich")}
+            </Check>
+          )}
           <div className="ws-bar">
             {/* A phone shows nobody the folder the files would go to. */}
             {isAndroid ? null : (

@@ -68,7 +68,7 @@ Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değişti
 
 ### Arabayı tanır
 - Bağlandıktan sonra Caruspex VIN'i okur ve hangi araba olduğunu söyler: marka, model, nesil, model yılı.
-- 573 markadan 8.800'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
+- 583 markadan 8.800'den fazla model neslinin kataloğu, 1980'den bugüne, artık var olmayan markalar dahil.
 - Her nesil için: hangi teşhis soketi, nerede durduğu, hangi protokol ve OBD-II'nin, bir KKL kablosunun mu yoksa yalnızca üreticinin kendi araçlarının mı işe yarayacağı.
 - Herhangi bir VIN için VIN denetleyicisi: üretici, ülke, model yılı, kontrol hanesi, model kodu.
 - Her arabayı VIN'inden tanıyan ve kontrollerinin ile kilometre sayacı okumalarının geçmişini tutan bir garaj.

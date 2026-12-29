@@ -54,7 +54,7 @@ describe("the address", () => {
       kind: "car", version: "1", platform: "android", steps: Array(80).fill(step), wakes: [], verdict: { kind: "ok", headline: "", warnings: [] },
       cable: { description: "FT232", familyName: "FTDI", latencyMs: null },
     } as unknown as KklTestReport;
-    const url = issueUrl(report, "a2-14", false, "");
+    const url = issueUrl(report, "a2-14", "");
     expect(url.length).toBeLessThanOrEqual(ISSUE_LIMIT);
     expect(parts(url).get("body")).toMatch(/^### Car\n\nAudi A2 \(8Z\)[^]*\[OK\] Türsteuergerät[^]*\n\.\.\.$/);
   });

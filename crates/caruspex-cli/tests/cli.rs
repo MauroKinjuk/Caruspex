@@ -255,6 +255,24 @@ fn clear_live_info_and_ecus_give_json_too() {
     assert!(!v["values"].as_array().unwrap().is_empty());
 }
 
+/// An old car that answers 0100 with an empty list and 0101 with no test.
+#[test]
+fn a_car_that_lists_nothing_still_shows_its_values() {
+    let car = ["--replay", "tests/data/empty-list.jsonl"];
+    let r = run(&[&["pids"], &car[..]].concat());
+    assert_eq!(r.code, 0, "{}", r.err);
+    for pid in ["05,", "0C,", "11,"] {
+        assert!(r.out.lines().any(|l| l.starts_with(pid)), "{}", r.out);
+    }
+    let r = run(&[&["read"], &car[..]].concat());
+    assert!(
+        r.out.contains("No readiness monitors reported."),
+        "{}",
+        r.out
+    );
+    assert!(r.out.contains("No faults stored."), "{}", r.out);
+}
+
 /// A car that answers nothing has not said that there are no misfires.
 #[test]
 fn ecus_says_what_could_not_be_read() {

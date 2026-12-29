@@ -287,6 +287,8 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
     ),
     // Isuzu, Fiat
     ("Opel", &[("Combo", "D"), ("Monterey", "")]),
+    // Iran Khodro: the body of the 405 on the Paykan
+    ("Peugeot", &[("Roa", "")]),
     (
         "Ram",
         &[
@@ -378,9 +380,17 @@ pub(crate) const BUILT_BY_OTHERS: &[(&str, Models)] = &[
     ),
     // Holden
     ("Vauxhall", &[("Monaro", ""), ("VXR8", "")]),
-    // Ford, Chrysler, Toyota
+    // Ford, Chrysler, Toyota, the trucks of the Brazilian truck maker
     (
         "Volkswagen",
-        &[("Amarok", "II"), ("Routan", ""), ("Taro", "")],
+        &[
+            ("Amarok", "II"),
+            ("Constellation", ""),
+            ("Delivery", ""),
+            ("Meteor", ""),
+            ("Routan", ""),
+            ("Taro", ""),
+            ("Worker", ""),
+        ],
     ),
 ];

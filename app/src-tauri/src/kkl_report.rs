@@ -6,7 +6,7 @@
 // unless the user ticked to include them.
 use std::path::{Path, PathBuf};
 
-use caruspex_record::mask_private;
+use caruspex_record::{LogView, mask_private, plain_port};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -23,12 +23,42 @@ pub(crate) struct SavedReport {
     pub text: String,
 }
 
+/// Everything the car said is shortened, and the raw traffic goes the way of
+/// the log window: there the bytes of a VIN stand in several lines.
 fn mask_value(value: &mut Value) {
     match value {
         Value::String(s) => *s = mask_private(s),
         Value::Array(items) => items.iter_mut().for_each(mask_value),
-        Value::Object(map) => map.values_mut().for_each(mask_value),
+        Value::Object(map) => {
+            for (key, value) in map {
+                match value {
+                    Value::Array(lines) if key == "log" => {
+                        let mut view = LogView::default();
+                        for line in lines {
+                            if let Value::String(s) = line {
+                                *s = view.line(s);
+                            }
+                        }
+                    }
+                    _ => mask_value(value),
+                }
+            }
+        }
         _ => {}
+    }
+}
+
+/// On macOS and Linux the name of a port may hold the serial number of the
+/// cable. That helps nobody, so it goes in any case.
+fn hide_ports(report: &mut Value) {
+    for at in ["/device", "/cable/device"] {
+        if let Some(Value::String(port)) = report.pointer_mut(at)
+            && !port.is_empty()
+            && !plain_port(port)
+            && !port.starts_with("sim:")
+        {
+            *port = "<removed>".into();
+        }
     }
 }
 
@@ -215,6 +245,7 @@ pub(crate) fn save(
     include_vin: bool,
 ) -> Result<SavedReport, String> {
     let mut context = context.to_vec();
+    hide_ports(&mut report);
     if !include_vin {
         mask_value(&mut report);
         context = context.iter().map(|c| mask_private(c)).collect();
@@ -282,6 +313,7 @@ mod tests {
                 title: "17".into(),
                 state: "ok".into(),
                 lines: vec!["WAUZZZ8Z01N000417".into()],
+                log: vec!["   <- 5A 90 57 41 55 5A 5A 5A 38 5A 30 31 4E 30 30 30 34 31 37 ".into()],
                 ..Default::default()
             }],
             ..Default::default()
@@ -289,11 +321,16 @@ mod tests {
         let value = serde_json::to_value(&report).unwrap();
         let saved = save(&dir, value.clone(), &["Car: Audi A2".into()], false).unwrap();
         let text = std::fs::read_to_string(&saved.text).unwrap();
-        assert!(text.contains("WAUZZZ8Z01N******"), "{text}");
+        assert!(text.contains("WAUZZZ8Z01*******"), "{text}");
         assert!(text.contains("Car: Audi A2"));
         let json = std::fs::read_to_string(&saved.json).unwrap();
         assert!(!json.contains("000417"));
+        assert!(!json.contains("34 31 37"), "{json}");
         assert!(saved.json.ends_with("kkl-car-2026-11-20-1.json"));
+        let mut mac = value.clone();
+        mac["device"] = "/dev/cu.usbserial-A50285BI".into();
+        hide_ports(&mut mac);
+        assert_eq!(mac["device"], "<removed>");
         // A second save does not overwrite the first; with the box ticked
         // the VIN stays.
         let again = save(&dir, value, &[], true).unwrap();

@@ -415,7 +415,10 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
   const car = await identifyVin(vin, saved);
-  if (session.get().vin !== vin || (selectedId && session.get().carId !== selectedId)) return;
+  const { vin: now, carId } = session.get();
+  if (now !== vin) return;
+  // The owner chose another car of the garage meanwhile: its model counts.
+  if (selectedId && carId && carId !== selectedId) return onVin(vin, { selectedId: carId });
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
   // A worker-selected car already went through selectGarageCar. Looking it
@@ -720,7 +723,9 @@ export function startSession(): void {
     session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),
   );
   const offered = (car: number[], standIns: number[]) => (car.length > 0 ? [...new Set([...car, ...standIns])] : car);
-  on("supported_pids", ({ pids }) => session.set((s) => ({ carPids: pids, supportedPids: offered(pids, s.standIns) })));
+  for (const event of ["supported_pids", "car_pids"] as const) {
+    on(event, ({ pids }) => session.set((s) => ({ carPids: pids, supportedPids: offered(pids, s.standIns) })));
+  }
   on("stand_ins", ({ pids }) => session.set((s) => ({ standIns: pids, supportedPids: offered(s.carPids, pids) })));
 
   on("live_values", ({ rows }) => {

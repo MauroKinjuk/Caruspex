@@ -146,6 +146,7 @@ export const appHandlers: PartialHandlers = {
     };
     return JSON.stringify(report, null, 2);
   },
+  log_to_copy: ({ text }) => text,
   problem_send: async () => {
     await new Promise((r) => setTimeout(r, 600));
     sentReports.unshift({ number: "K7M4-2QX9", when: Math.floor(Date.now() / 1000), title: "The adapter does not answer." });

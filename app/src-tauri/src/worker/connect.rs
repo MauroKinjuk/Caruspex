@@ -358,6 +358,7 @@ impl Worker {
         } else {
             vec![device.to_string()]
         };
+        self.names_met(devices.iter());
         let bauds: Vec<u32> = if baud > 0 {
             vec![baud as u32]
         } else if searching {
@@ -639,6 +640,12 @@ impl Worker {
         self.connect_failed(error);
     }
 
+    /// Names of devices that may stand in the messages from now on, for the
+    /// problem report to take out. The interface does not get this.
+    fn names_met<'a>(&self, names: impl Iterator<Item = &'a String>) {
+        self.emit("names_met", names.collect::<Vec<_>>());
+    }
+
     pub(super) fn scan_ble(&mut self, milliseconds: i32) {
         self.busy(true);
         let (devices, error) = ble::scan(milliseconds);
@@ -742,6 +749,7 @@ impl Worker {
             }]
         };
 
+        self.names_met(candidates.iter().flat_map(|d| [&d.id, &d.name]));
         let mut error = String::new();
         for d in candidates {
             let shown = if d.name.is_empty() {

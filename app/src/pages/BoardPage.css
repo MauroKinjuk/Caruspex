@@ -141,3 +141,11 @@ button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px va
 .board-full .board-grid { flex: 1 1 0; grid-auto-rows: minmax(112px, 1fr); gap: 12px; }
 .board-leave { position: fixed; top: calc(10px + var(--safe-top)); inset-inline-end: calc(10px + var(--safe-right)); z-index: 2; opacity: 0.55; }
 .board-leave:is(:hover, :focus-visible) { opacity: 1; }
+
+/* Every value of the car (ValuesPage.tsx): as many rows as it takes. */
+.values-page section { display: flex; flex-direction: column; gap: 10px; }
+.values-page.board-full .board-grid { flex: none; grid-auto-rows: 148px; }
+.values-page .board-tile { content-visibility: auto; }
+@container (max-width: 620px) {
+  .values-page.board-full .board-grid { grid-auto-rows: 124px; }
+}

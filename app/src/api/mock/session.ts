@@ -425,7 +425,7 @@ export const sessionHandlers: PartialHandlers = {
     const lines = [
       '{"format":"caruspex-recording","version":1,"created":"2026-11-17","adapter":"ELM327 v1.5"}',
       '{"t":0.512,"dir":"tx","data":"0902\\r"}',
-      '{"t":0.538,"dir":"rx","data":"014\\r0:490201575657\\r1:5A5A5A314B5A36\\r2:57303030303030\\r\\r>"}',
+      '{"t":0.538,"dir":"rx","data":"014\\r0:490201575657\\r1:5A5A5A314B5A36\\r2:30303030303030\\r\\r>"}',
       '{"t":0.610,"dir":"tx","data":"03\\r"}',
       '{"t":0.655,"dir":"rx","data":"43020171030000\\r\\r>"}',
     ];
@@ -437,9 +437,10 @@ export const sessionHandlers: PartialHandlers = {
         adapter: "ELM327 v1.5",
         protocol: PROTOCOL_TEXT,
         created: "2026-11-17",
-        vins: ["WVWZZZ1KZ6W000000"],
+        vins: ["WVWZZZ1KZ60000000"],
         vinPlaces: 1,
-        hiddenDigits: 6,
+        idsHidden: 0,
+        hiddenDigits: 7,
         transportRemoved: true,
         requests: [
           { kind: L("Fahrzeugdaten (VIN, Software) (09)", "Vehicle data (VIN, software) (09)"), count: 1 },
@@ -488,6 +489,7 @@ export const sessionHandlers: PartialHandlers = {
         freezeRows: frames[0]?.values ?? [],
       });
       emit("freeze_frames", { frames });
+      emit("car_pids", { pids: SUPPORTED_PIDS });
       for (const pid of [0x05, 0x2f, 0x42, 0xa6]) {
         const row = readLive(pid);
         if (row) emit("live_values", { rows: [row] });
