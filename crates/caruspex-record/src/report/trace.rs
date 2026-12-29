@@ -109,6 +109,34 @@ impl LogView {
     }
 }
 
+/// A line of the window ([`LogView`], with the time in front) on its way out
+/// of the program. Only here everything in `known` is taken out as well: on
+/// the screen the user has to read which adapter is meant.
+pub fn clean_shown(line: &str, known: &Known<'_>) -> String {
+    let time = |b: &[u8]| {
+        b.iter().enumerate().all(|(i, c)| match i {
+            2 | 5 => *c == b':',
+            8 | 9 => *c == b' ',
+            _ => c.is_ascii_digit(),
+        })
+    };
+    let (stamp, rest) = match line.as_bytes().first_chunk::<10>() {
+        Some(start) if time(start) => line.split_at(10),
+        _ => ("", line),
+    };
+    let exchange = rest.strip_prefix("  ").is_some_and(|rest| {
+        ["> ", "-> ", "<- ", "ELM -> ", "ELM <- ", "TP2 "]
+            .iter()
+            .any(|start| rest.starts_with(start))
+    });
+    let clean = match exchange {
+        true if holds_known(rest, known) => format!("  {HIDDEN_LINE}"),
+        true => rest.to_string(),
+        false => clean_text(rest, known),
+    };
+    format!("{stamp}{clean}")
+}
+
 /// The kinds of lines the drivers write (elm327.rs, elm_can.rs, kwp1281.rs,
 /// kwp2000.rs, vag_tp20.rs, bmw_kline.rs, tp20.rs).
 enum Line<'a> {

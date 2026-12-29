@@ -9,7 +9,7 @@ para você ou para a oficina.
 - No app: pela garagem enquanto o carro está conectado, ou no final de uma verificação. No computador é um PDF; no celular, uma
   página HTML que qualquer navegador consegue mostrar e imprimir.
 - Pelo terminal: `caruspex_cli report --port COM5 report.pdf`
-- Um código QR pode passar uma versão curta para outro celular.
+- Um código QR pode passar uma versão curta para outro celular. Do VIN mostra só marca, modelo e ano.
 
 O relatório contém o VIN, porque a oficina precisa dele. Dê uma olhada antes de passar adiante.
 
@@ -28,7 +28,7 @@ Uma gravação contém cada comando e cada resposta de uma sessão. Ela ajuda a 
 
 | Removido da cópia | Continua nela |
 |---|---|
-| os últimos dígitos do VIN, porta e endereço do adaptador, a hora do dia | pedidos e respostas, tipo de adaptador, protocolo, data |
+| os últimos dígitos do VIN, porta e endereço do adaptador, a hora do dia, números de série e códigos de oficina | pedidos e respostas, tipo de adaptador, protocolo, data |
 
 Uma gravação pode ser reproduzida na página **Conectar** ou com `--replay <file>`, no app e na linha de comando.
 

@@ -15,7 +15,9 @@ afterEach(() => {
 
 describe("the log window", () => {
   it("shows its own lines as the backend gives them back, and copies them", async () => {
-    call.mockImplementation((_name: string, { line }: { line: string }) => Promise.resolve(line.replace("Jakob", "~")));
+    call.mockImplementation((name: string, { line, text }: { line: string; text: string }) =>
+      Promise.resolve(name === "log_to_copy" ? text.replace("Ready", "clean") : line.replace("Jakob", "~")),
+    );
     appendLog("Log goes to /home/Jakob/car.log");
     appendLog("Ready");
     await vi.waitFor(() => expect(logStore.get().lines).toHaveLength(2));
@@ -25,6 +27,6 @@ describe("the log window", () => {
     const writeText = vi.fn(() => Promise.resolve());
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     await copyLog();
-    expect(writeText).toHaveBeenCalledWith(lines.join("\n"));
+    expect(writeText).toHaveBeenCalledWith(lines.join("\n").replace("Ready", "clean"));
   });
 });

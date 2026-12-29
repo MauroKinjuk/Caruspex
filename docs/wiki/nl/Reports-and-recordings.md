@@ -9,7 +9,7 @@ garage.
 - In de app: vanuit de garage terwijl de auto verbonden is, of aan het eind van een controle. Op een computer is het een PDF, op
   een telefoon een HTML-pagina die elke browser kan tonen en afdrukken.
 - Vanuit een terminal: `caruspex_cli report --port COM5 report.pdf`
-- Met een QR-code kun je een korte versie aan een andere telefoon doorgeven.
+- Met een QR-code kun je een korte versie aan een andere telefoon doorgeven. Van het VIN toont die alleen merk, model en jaar.
 
 Het rapport bevat het VIN, omdat een garage dat nodig heeft. Kijk het na voordat je het doorgeeft.
 
@@ -28,7 +28,7 @@ Een opname bevat elk commando en elk antwoord van een sessie. Ze helpt om een fo
 
 | Uit de kopie verwijderd | Blijft erin |
 |---|---|
-| de laatste cijfers van het VIN, poort en adres van de adapter, het tijdstip | verzoeken en antwoorden, type adapter, protocol, datum |
+| de laatste cijfers van het VIN, poort en adres van de adapter, het tijdstip, serienummers en werkplaatscodes | verzoeken en antwoorden, type adapter, protocol, datum |
 
 Een opname kun je afspelen op de pagina **Verbinden** of met `--replay <file>`, in de app en op de opdrachtregel.
 

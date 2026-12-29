@@ -56,9 +56,9 @@ Uygulama bağlantısını bu sunucuya ödünç verebilir, ancak yalnızca ayarla
 
 Gerçek araçlardan alınan kayıtlar Caruspex'i daha fazla araç için daha iyi yapmaya yardımcı olur. **Kaydı paylaş** bir kopya hazırlar ve neyin kalıp neyin gittiğini size tam olarak gösterir:
 
-- **Kaldırılanlar**: VIN'in son haneleri (dosyanın her yerinde), port adı ve adaptörün Bluetooth veya ağ adresi, günün saati.
+- **Kaldırılanlar**: VIN'in son haneleri (dosyanın her yerinde), port adı ve adaptörün Bluetooth veya ağ adresi, günün saati, seri numaraları ve servis kodları, immobilizer ve adaptör numaraları.
 - **Bir kayıtta asla bulunmayanlar**: konumunuz ve kullanıcı verileriniz.
-- **Kalanlar**: istekler ve yanıtlar, adaptör türü, protokol ve tarih. Yanıtlar kontrol ünitelerinin seri numaralarını içerebilir.
+- **Kalanlar**: istekler ve yanıtlar, adaptör türü, protokol ve tarih. Bir üretici seri numarasını kendine özgü bir yerde tutuyorsa, bu numara bir yanıtta yine de bulunabilir.
 
 Dosya, siz kaydedip kendiniz bir GitHub kaydına (issue) ekleyene kadar bilgisayarınızda kalır. Hiçbir şey otomatik olarak yüklenmez.
 

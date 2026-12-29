@@ -56,9 +56,9 @@ L'application peut prêter sa connexion à ce serveur, mais seulement si vous ac
 
 Les enregistrements de vraies voitures aident à améliorer Caruspex pour plus de voitures. **Partager l'enregistrement** prépare une copie et vous montre exactement ce qui reste et ce qui part :
 
-- **Retiré** : les derniers chiffres du VIN (partout dans le fichier), le nom du port et l'adresse Bluetooth ou réseau de l'adaptateur, l'heure.
+- **Retiré** : les derniers chiffres du VIN (partout dans le fichier), le nom du port et l'adresse Bluetooth ou réseau de l'adaptateur, l'heure, les numéros de série et codes d'atelier, les numéros de l'antidémarrage et de l'adaptateur.
 - **Jamais dans un enregistrement** : votre position et vos données d'utilisateur.
-- **Reste** : les requêtes et les réponses, le type d'adaptateur, le protocole et la date. Les réponses peuvent contenir des numéros de série de calculateurs.
+- **Reste** : les requêtes et les réponses, le type d'adaptateur, le protocole et la date. Si un constructeur range un numéro de série à un endroit qui lui est propre, il peut encore figurer dans une réponse.
 
 Le fichier reste sur votre ordinateur jusqu'à ce que vous l'enregistriez et le joigniez vous-même à un ticket GitHub. Rien n'est envoyé automatiquement.
 

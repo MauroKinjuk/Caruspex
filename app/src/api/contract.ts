@@ -113,6 +113,8 @@ export interface Commands {
   // The problem report as it would be sent, cleaned. Sending takes only the
   // text of the last draft. waiting: no internet, it is sent later.
   problem_draft: Cmd<{ input: ProblemInput }, string>;
+  // Lines of the log window as they may go to the clipboard.
+  log_to_copy: Cmd<{ text: string; vin: string }, string>;
   problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
   problem_retry: Cmd<None, void>;
   problem_reports: Cmd<None, ProblemReports>;

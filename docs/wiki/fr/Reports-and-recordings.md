@@ -7,7 +7,7 @@ Le rapport met sur papier le véhicule, le bilan de santé, les défauts, les mo
 
 - Dans l'application : depuis le garage tant que la voiture est connectée, ou à la fin d'un contrôle. Sur un ordinateur c'est un PDF, sur un téléphone une page HTML que tout navigateur peut afficher et imprimer.
 - Depuis un terminal : `caruspex_cli report --port COM5 report.pdf`
-- Un code QR peut transmettre une version courte à un autre téléphone.
+- Un code QR peut transmettre une version courte à un autre téléphone. Du VIN, elle ne montre que la marque, le modèle et l'année.
 
 Le rapport contient le VIN, parce qu'un garage en a besoin. Regardez-le avant de le transmettre.
 
@@ -25,7 +25,7 @@ Un enregistrement contient chaque commande et chaque réponse d'une session. Il 
 
 | Retiré de la copie | Reste dedans |
 |---|---|
-| les derniers chiffres du VIN, le port et l'adresse de l'adaptateur, l'heure | requêtes et réponses, type d'adaptateur, protocole, date |
+| les derniers chiffres du VIN, le port et l'adresse de l'adaptateur, l'heure, numéros de série et codes d'atelier | requêtes et réponses, type d'adaptateur, protocole, date |
 
 Un enregistrement peut être rejoué sur la page **Connecter** ou avec `--replay <file>`, dans l'application et en ligne de commande.
 

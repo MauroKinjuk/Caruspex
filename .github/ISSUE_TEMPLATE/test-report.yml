@@ -37,8 +37,8 @@ body:
     id: vin
     attributes:
       label: VIN, shortened
-      description: Only the first 11 characters (maker, model and model year). Never the full VIN.
-      placeholder: WVWZZZ1JZ4W
+      description: Only the first 10 characters (maker, model and model year). Never the full VIN.
+      placeholder: WVWZZZ1JZ4
     validations:
       required: false
   - type: dropdown
