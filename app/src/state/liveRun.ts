@@ -3,11 +3,11 @@
 // reads all of it and ends when nobody wants anything. Without this a page
 // that stopped its values stopped those of the others too. When a lost
 // connection comes back by itself, the same values go on.
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { call, on } from "../api";
 import { createStore, useStore } from "../lib/store";
 
-export type LiveUser = "live" | "gauges" | "board" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939";
+export type LiveUser = "live" | "gauges" | "board" | "drive" | "ev" | "trip" | "performance" | "xray" | "j1939" | "values";
 
 interface Want {
   pids: readonly number[];
@@ -133,4 +133,31 @@ export function useLiveRun(user: LiveUser, onEnded?: () => void): boolean {
     return () => void ended.delete(fn);
   }, [user]);
   return useStore(wants, (s) => !!s[user]);
+}
+
+export interface Ask {
+  pids: readonly number[];
+  custom: readonly number[];
+}
+
+/** Reads these values for a page as long as `reading` is set. Says whether
+ *  something else, a scan or a check, needed the adapter and ended that, and
+ *  how to go on. */
+export function useReading(user: LiveUser, reading: boolean, ask: Ask): [boolean, () => void] {
+  const sorted = (list: readonly number[]) => [...list].sort((a, b) => a - b);
+  const wanted = JSON.stringify([sorted(ask.pids), sorted(ask.custom)]);
+  const [again, setAgain] = useState(0);
+  useEffect(() => {
+    if (!reading) return;
+    const [pids, custom] = JSON.parse(wanted) as [number[], number[]];
+    if (pids.length + custom.length > 0) void startLive(user, pids, { custom });
+    else void stopLive(user);
+  }, [user, reading, wanted, again]);
+  useEffect(() => (reading ? () => void stopLive(user) : undefined), [user, reading]);
+  const [ended, setEnded] = useState(false);
+  const running = useLiveRun(user, () => setEnded(true));
+  useEffect(() => {
+    if (running || !reading) setEnded(false);
+  }, [running, reading]);
+  return [ended, useCallback(() => setAgain((n) => n + 1), [])];
 }

@@ -17,6 +17,7 @@ const OWN = {
   "first-test": ["kkl_test_step", "kkl_test_finished"],
   bmw: ["bmw_scan_started", "bmw_scan_progress", "bmw_unit", "bmw_scan_finished", "bmw_clear_result"],
   adapter: ["adapter_report", "failed"],
+  values: ["live_missing"],
 } as Record<string, string[]>;
 
 test("pages built on demand hear only what they started themselves", () => {

@@ -723,7 +723,9 @@ export function startSession(): void {
     session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),
   );
   const offered = (car: number[], standIns: number[]) => (car.length > 0 ? [...new Set([...car, ...standIns])] : car);
-  on("supported_pids", ({ pids }) => session.set((s) => ({ carPids: pids, supportedPids: offered(pids, s.standIns) })));
+  for (const event of ["supported_pids", "car_pids"] as const) {
+    on(event, ({ pids }) => session.set((s) => ({ carPids: pids, supportedPids: offered(pids, s.standIns) })));
+  }
   on("stand_ins", ({ pids }) => session.set((s) => ({ standIns: pids, supportedPids: offered(s.carPids, pids) })));
 
   on("live_values", ({ rows }) => {
