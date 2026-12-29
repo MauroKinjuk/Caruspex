@@ -6,11 +6,30 @@
 //! (CustomPids, PidPacks) are tested in the crates that own them.
 
 use caruspex_net::can_signals::{
-    decode_can_signal, parse_can_signal, parse_can_signals, parse_monitor_request,
+    can_signal_text, decode_can_signal, is_multiplexed, parse_can_signal, parse_can_signals,
+    parse_monitor_request,
 };
 
 fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-6
+}
+
+#[test]
+fn single_values_of_a_signal_can_have_names() {
+    let lever = "DBC:16|8@1-(1,0) = 6:R 7:P -1:off";
+    assert_eq!(parse_can_signals(lever).unwrap().len(), 1);
+    assert_eq!(can_signal_text(lever, 7.0), Some("P"));
+    assert_eq!(can_signal_text(lever, -1.0), Some("off"));
+    assert_eq!(can_signal_text(lever, 5.0), None);
+    assert_eq!(can_signal_text(lever, 6.5), None);
+    assert_eq!(can_signal_text("DBC:16|8@1+(1,0)", 7.0), None);
+    for bad in ["=", "= P", "= 7:", "= :P", "= 7.5:P", "= 6:R P"] {
+        let text = format!("DBC:16|8@1+(1,0) {bad}");
+        assert!(parse_can_signals(&text).is_err(), "{bad}");
+    }
+    // An m in a name is no multiplexer.
+    assert!(!is_multiplexed("DBC:16|8@1+(1,0) = 1:warm"));
+    assert!(is_multiplexed("DBC:16|8@1+(1,0) m1@0|8 = 1:cold"));
 }
 
 #[test]

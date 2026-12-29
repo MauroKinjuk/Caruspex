@@ -179,10 +179,8 @@ class TripComputer {
 
     this.distanceKm += dDistance;
     this.fuelLitres += dFuel;
-    if (engineOn) {
-      this.drivingSeconds += dt;
-      if (source !== NONE) this.sourceSeconds.set(source, (this.sourceSeconds.get(source) ?? 0) + dt);
-    }
+    if (engineOn || v >= MOVING_KMH) this.drivingSeconds += dt;
+    if (engineOn && source !== NONE) this.sourceSeconds.set(source, (this.sourceSeconds.get(source) ?? 0) + dt);
     if (v >= MOVING_KMH) this.movingSeconds += dt;
     if (engineOn && speed && v < MOVING_KMH) {
       this.idleSeconds += dt;
@@ -999,7 +997,24 @@ function evaluateCharging(input: BatteryInput, r: Draft): void {
   }
 }
 
-function evaluateBattery(input: BatteryInput): BatteryReport {
+// A 24 V system has two batteries in a row and is judged by one of them.
+function perBattery(input: BatteryInput): BatteryInput | null {
+  const highest = Math.max(input.restingVolts ?? 0, input.idleVolts ?? 0, input.loadedVolts ?? 0, ...input.cranking.map((s) => s.volts));
+  if (highest <= 19) return null;
+  const half = (v: number | null) => (v === null ? null : v / 2);
+  return {
+    ...input,
+    restingVolts: half(input.restingVolts),
+    cranking: input.cranking.map((s) => ({ ...s, volts: s.volts / 2 })),
+    crankingMinimumVolts: half(input.crankingMinimumVolts),
+    idleVolts: half(input.idleVolts),
+    loadedVolts: half(input.loadedVolts),
+  };
+}
+
+function evaluateBattery(measured: BatteryInput): BatteryReport {
+  const oneOfTwo = perBattery(measured);
+  const input = oneOfTwo ?? measured;
   const r: Draft = { steps: [], missing: [], soc: null, crankingRate: 0 };
   evaluateResting(input, r);
   evaluateCranking(input, r);
@@ -1021,6 +1036,13 @@ function evaluateBattery(input: BatteryInput): BatteryReport {
               "The electrical system has a serious problem. Please deal with it soon, or the car may not start any more.");
     if (r.missing.length > 0) {
       summary = plus(summary, format("{} von 4 Schritten fehlen noch.", "{} of 4 steps are still missing.", [number(r.missing.length, 0)]));
+    }
+    if (oneOfTwo) {
+      summary = plus(
+        format("Bordnetz mit 24 V: Alle Werte gelten je Batterie, also die Hälfte der gemessenen Spannung.",
+          "24 V system: all values are per battery, so half of the measured voltage."),
+        summary,
+      );
     }
   }
   const steps: BatteryStepResult[] = r.steps.map((s) => ({

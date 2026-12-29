@@ -68,7 +68,7 @@ Caruspex가 찾은 것을 보여 주고, 한 번 누르면 연결됩니다. 읽�
 
 ### 차를 압니다
 - 연결하면 Caruspex가 VIN을 읽고 어떤 차인지 알려 줍니다. 제조사, 모델, 세대, 연식입니다.
-- 573개 브랜드, 8,800개가 넘는 모델 세대의 카탈로그로, 1980년부터 지금까지이며 더 이상 존재하지 않는 브랜드도 포함합니다.
+- 583개 브랜드, 8,800개가 넘는 모델 세대의 카탈로그로, 1980년부터 지금까지이며 더 이상 존재하지 않는 브랜드도 포함합니다.
 - 세대마다 어떤 진단 커넥터인지, 어디에 있는지, 어떤 프로토콜인지, 그리고 OBD-II, KKL 케이블, 제조사 전용 도구 중 무엇이 되는지 알려 줍니다.
 - 아무 VIN이나 확인하는 VIN 검사기: 제조사, 국가, 연식, 체크 디지트, 모델 코드.
 - 차고는 VIN으로 모든 차를 알아보고 점검 기록과 주행 거리계 값을 보관합니다.
@@ -577,10 +577,14 @@ OBD 모드 04는 고장 메모리, 프리즈 프레임, 준비 상태 모니터�
 <a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
 <a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
 <a href="https://github.com/iceyy-y"><img src="https://github.com/iceyy-y.png?size=96" width="48" height="48" alt="iceyy-y" title="iceyy-y"></a>
+<a href="https://github.com/mhdwasi"><img src="https://github.com/mhdwasi.png?size=96" width="48" height="48" alt="mhdwasi" title="mhdwasi"></a>
+<a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
+<a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
+<a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
 
-실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
+실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

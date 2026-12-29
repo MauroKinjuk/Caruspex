@@ -1,0 +1,13 @@
+{
+ "c-forester12-1": "Subaru Forester 2.5(2012), 자동변속기(CAN 버스 수신)",
+ "c-forester12-2": "현재 기어",
+ "c-forester12-3": "변속 레버 위치",
+ "c-forester12-4": "레버",
+ "c-forester12-5": "에어컨 컴프레서 작동",
+ "c-forester12-6": "에어컨",
+ "c-forester12-7": "뒷유리 열선 작동",
+ "c-forester12-8": "뒷유리",
+ "c-forester12-9": "실내 송풍기 작동",
+ "c-forester12-10": "송풍기",
+ "c-forester12-11": "이 값은 차가 스스로 보내며 Caruspex는 듣기만 합니다. 단 한 대의 차의 OBD 소켓에서 기록된 것입니다. 계속 비어 있으면 내 차는 이 값을 보내지 않는 것입니다."
+}

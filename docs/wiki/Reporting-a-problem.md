@@ -3,16 +3,24 @@
 ## The easy way
 
 Press **Report a problem** in the title bar or in the settings. Caruspex makes a report on your device and shows you the
-**exact text** before anything happens with it. You can then copy it, save it or open it on GitHub. It cannot send the report
-by itself yet, because there is no server for it.
+**exact text** before anything happens with it. Add a sentence if you like, then choose:
+
+| Way | Who sees what |
+|---|---|
+| **Report on GitHub** | the report is public, with the name of your account |
+| **Send by email** | only I get it, with your mail address |
+
+You can also copy or save it. Caruspex cannot send a report anonymously yet, because there is no server for it. A long report
+goes along packed, as one long word at the end. If it is too long even for that, Caruspex copies it and says where to paste it.
 
 | In the report | Never in the report |
 |---|---|
-| version, system, language, open page | the last six digits of the VIN |
+| version, system, language | the last seven characters of the VIN |
 | the error message | serial numbers and the immobiliser number |
 | kind of adapter and the protocol | addresses and the name of the adapter |
 | make, model and year of the car | your notes in the garage |
 | the last requests to the car with their answers | your home folder |
+| the last pages and buttons, and what the program was doing | what you typed anywhere else |
 
 ## Which way
 

@@ -22,7 +22,8 @@ import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
 import { quantity } from "../lib/units";
 import { navigate } from "../shell/nav";
-import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
+import { unreadText, unreadUnits } from "../lib/unitFaults";
 import { usePhoneLayout } from "../lib/platform";
 import { useAllFaults } from "../state/allFaults";
 import { faultUrgency, isPending } from "../state/advice";
@@ -118,6 +119,7 @@ export default function FaultsPage() {
   const obd = useSession((s) => s.faults.length);
   const scanned = useSession((s) => s.udsEcus.length > 0);
   const haveFaults = useSession((s) => s.haveFaults);
+  const unread = useSession((s) => unreadText(unreadUnits(s.udsEcus)));
   const frames = useSession((s) => s.freezeFrames);
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const body = useSession((s) => s.identity?.body ?? 0);
@@ -161,6 +163,11 @@ export default function FaultsPage() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [clearLog]);
 
+  useNewConnection(() => {
+    setClearLog([]);
+    setClearLogVisible(false);
+  });
+
   useBackendEvent("clear_progress", ({ line }) => {
     setClearLogVisible(true);
     setClearLog((lines) => [...lines, line]);
@@ -171,7 +178,9 @@ export default function FaultsPage() {
       ...lines,
       everythingGone
         ? tr("Fertig: der Speicher ist leer.")
-        : tr(
+        : remaining === null
+          ? t("caruspex::DashboardPage", "Der Fehlerspeicher ließ sich nicht lesen.")
+          : tr(
             "Fertig: %1 Einträge bleiben stehen. Das heißt, die Ursache besteht noch. Der Reiter Fehlerspeicher zeigt oben rechts am Fahrzeug, wo zu suchen ist.",
             remaining,
           ),
@@ -302,7 +311,9 @@ export default function FaultsPage() {
 
   const emptyText =
     haveFaults && faults.length === 0
-      ? tr("Kein Fehler gespeichert. Gut so.")
+      ? unread
+        ? `${t("caruspex::DashboardPage", "Kein Fehler gespeichert.")} ${unread}`
+        : tr("Kein Fehler gespeichert. Gut so.")
       : tr("Noch nichts gelesen. Nach dem Verbinden stehen hier die Einträge, mit Erklärung.");
 
   const clearLimits =

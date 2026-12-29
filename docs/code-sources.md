@@ -37,6 +37,7 @@ Date of the last look: 2026-12-28. This page lists every source that was looked 
 | [mme-record](https://github.com/sillygoose/mme-record) (3bfad3763d59), [sprinter-wwh-obd](https://github.com/CzarofAK/sprinter-wwh-obd) (0973dd783121) | MIT | The control units of a Ford Mustang Mach-E; a Mercedes Sprinter W907 | Control units |
 | [id3esp32obd2](https://github.com/codingABI/id3esp32obd2) | BSD-2-Clause | What a small display asks a VW ID.3 | Control units (two addresses) |
 | [model3dbc](https://github.com/joshwardell/model3dbc) | MIT | Tesla Model 3 and Y | Value pack |
+| [ssm-logger](https://github.com/kieranwood/ssm-logger) (7413739a) | MIT | Signals one Subaru Forester of 2012 sends at the OBD socket, worked out by the author on the car | Value pack for listening. Only `can/forester-2012.dbc`; the value lists of the program itself come from elsewhere and were not used |
 | [ev-obd-pids](https://github.com/Iternio-Planning-AB/ev-obd-pids) | Apache 2.0 | A Mazda 6e of 2026, measured by the author of the profile, and the Honda e:Ny1 | Value packs |
 | [GiuliaAndStelvioDPFMonitor](https://github.com/dixtone/GiuliaAndStelvioDPFMonitor) | MIT | Engine, tires and service of the Alfa Romeo Giulia and Stelvio | Two value packs |
 | [Esco EV OBD Scanner](https://github.com/EsaHub/EscoEvObdScanner) | Car files CC BY 4.0, program MIT | Battery, motor and charger of an Opel Mokka-e of 2023, measured by the author | Value pack |
@@ -336,7 +337,7 @@ Size of the fourth import: the command line program grows by 240 KB (10,016,256 
 
 ## Live values
 
-OBDb gives 199,050 values for 649 cars (signal sets of 2026-12-28), the packs of `data/pids` 1,557 more (9 of them only for the demo car) and those of opendbc 155 (listening only). What was decided on 2026-12-11, none of it tried on a car:
+OBDb gives 199,050 values for 649 cars (signal sets of 2026-12-28), the packs of `data/pids` 1,563 more (9 of them only for the demo car) and those of opendbc 155 (listening only). What was decided on 2026-12-11, none of it tried on a car:
 
 - **Units and impossible values** (2026-12-28): all signal sets were compared with each other and with the answers OBDb recorded on real cars. A wrong or missing unit is corrected only where the name of the value and another set of the same make, or the recorded answers, show the right one; the reason stands next to every entry of `REPO_FIXES` in `tools/gen_obdb.py`. A value whose recorded answers are mostly impossible is left out (`IMPOSSIBLE`), because no factor was found that explains them. OBDb shows its limit for an answer beyond it, for example 255 km/h on a parked car; Caruspex shows "no value" when the answer is more than a quarter of the range beyond. No unit was taken from another make or guessed.
 - **OBDb values without a free source** (2026-12-28): in December 2026 OBDb took in values from the tables of ScanGauge, from forums and owner pages, from GPL projects and from projects without a licence, and copied some models from cars of another make. `data/obdb/left-out.csv` lists each of these changes with its commit and its reason, and `tools/gen_obdb.py` leaves its values out. This covers the changes since the state of OBDb that Caruspex had before; older ones were not gone through again.

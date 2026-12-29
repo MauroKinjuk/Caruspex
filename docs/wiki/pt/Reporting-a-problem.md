@@ -1,19 +1,26 @@
-<!-- en: e06fc3a5 -->
+<!-- en: f6cd7d37 -->
 # Comunicando um problema
 
 ## O jeito fácil
 
 Aperte **Comunicar um problema** na barra de título ou nas configurações. O Caruspex cria um relatório no seu aparelho e mostra o
-**texto exato** antes que qualquer coisa aconteça com ele. Depois você pode copiá-lo, salvá-lo ou abri-lo no GitHub. Ele ainda não
-consegue enviar o relatório sozinho, porque não há um servidor para isso.
+**texto exato** antes que qualquer coisa aconteça com ele. Acrescente uma frase, se quiser, e escolha:
+
+| Caminho | Quem vê o quê |
+|---|---|
+| **Relatar no GitHub** | o relatório é público, com o nome da sua conta |
+| **Enviar por e-mail** | só eu o recebo, com o seu endereço de e-mail |
+
+Você também pode copiá-lo ou salvá-lo. O Caruspex ainda não consegue enviar um relatório de forma anônima, porque não há um servidor para isso. Um relatório longo vai compactado, como uma única palavra longa no final. Se mesmo assim for longo demais, o Caruspex o copia e diz onde colá-lo.
 
 | No relatório | Nunca no relatório |
 |---|---|
-| versão, sistema, idioma, página aberta | os últimos seis dígitos do VIN |
+| versão, sistema, idioma | os últimos sete caracteres do VIN |
 | a mensagem de erro | números de série e o número do imobilizador |
 | tipo de adaptador e o protocolo | endereços e o nome do adaptador |
 | marca, modelo e ano do carro | suas notas na garagem |
 | os últimos pedidos ao carro com as respostas | sua pasta pessoal |
+| as últimas páginas e botões, e o que o programa estava fazendo | o que você digitou em qualquer outro lugar |
 
 ## Qual caminho
 

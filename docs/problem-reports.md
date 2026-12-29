@@ -8,13 +8,15 @@ switches the sending on.
 | Part | Where |
 |---|---|
 | What a report holds, and the only place that cleans it | `crates/caruspex-record/src/report.rs` |
-| The last exchanges with the car, in a small ring in memory | `Trace` there, filled in `app/src-tauri/src/problem.rs` |
+| What happened last, in a small ring in memory | `Trace` there (`report/trace.rs`), filled in `app/src-tauri/src/problem.rs` |
+| Pages, buttons and what "read everything" waits for | `app/src/state/steps.ts` |
 | Making, sending and listing reports | `app/src-tauri/src/problem.rs` |
 | What waits for the internet, and the numbers of sent reports | `app/src-tauri/src/problem/queue.rs` |
 | The request itself | `app/src-tauri/src/problem/send.rs`, on iOS `url_session.rs` |
 | The system, its version and the Bluetooth permission | `app/src-tauri/src/problem/device.rs` |
 | When to ask, and when to stay quiet | `app/src/state/problem.ts` |
-| The window | `app/src/shell/ProblemDialog.tsx` |
+| The window, loaded when it opens | `app/src/shell/ProblemDialog.tsx` |
+| The issue and the mail | `app/src/lib/reportText.ts`, `app/src/lib/issue.ts` |
 
 Rules that must stay true:
 
@@ -22,7 +24,7 @@ Rules that must stay true:
 - A report is cleaned before it is stored anywhere, not only before it is sent.
 - Nothing is sent without a yes: one press for each report, or the switch in the settings, which is off at first.
 - No question while driving, once per problem and run, never for the demo car or a replay.
-- At most 10 reports wait, 64 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
+- At most 10 reports wait, 60 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
 - About the device a report says the system with its version and whether Bluetooth is allowed (`problem/device.rs`), and
   no name, model or number.
 - About a Bluetooth LE device it says the numbers of its services (`services`), so that an adapter with an unknown name
@@ -39,8 +41,16 @@ Rules that must stay true:
 - The answer of the server is foreign input: only a number in the fixed format is taken from it.
 - A server that is full or away is no lost report: it stays in the queue, and the window says "later" and not
   "no internet".
-- A mail shows the address of the sender, and the window says so next to the button. Windows takes about 2000
-  characters for a new mail; a longer report is copied and pasted by the user.
+- What each way shows stands in the window: on GitHub the name of the account, in a mail the address of the sender.
+  Neither is anonymous, and the window never says so.
+- A report never arrives cut off without a word. GitHub takes about 8000 characters in an address and Windows about 2000
+  for a new mail. A longer report goes along packed (`pack_report`: deflate and base64url, one word that begins with
+  `caruspex-report:1:`), with a readable summary and the last lines before it. If even that is too long, it is copied,
+  and the issue or the mail has a place to paste it (`app/src/lib/reportText.ts`). The packed text is made with the
+  report, because WebKit copies only right after a press; if copying fails, the way opens all the same and asks for it.
+  60 KB are the most, so a pasted report fits into one issue.
+- `copyText` in `app/src/lib/clipboard.ts` is the only way to the clipboard. A text that is cleaned first goes there as a
+  promise, never raw, and whoever calls it says what else helps when it fails.
 - The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
   (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay on the screen; a copy
   loses them too (`clean_shown`). The log file and the reply to a command typed by hand hold everything, and the file
@@ -57,6 +67,59 @@ Rules that must stay true:
   the form does not come along. The text is copied as well, and the window says so.
 - Wherever the way leads to a public issue (this window, a crash, sharing a recording) stands the link to the private
   page for security holes. An anonymous report has no such choice: nobody could ask back.
+
+## Reading a report
+
+A report is JSON with `"format": "caruspex-report"` and a `version`. Version 2 is the one described here; version 1 had
+only exchanges in `trace`, without times. New fields may come without a new number, so ignore what you do not know. A
+field that says nothing is left out.
+
+| Field | What it says |
+|---|---|
+| `running` | the job the program was at, and for how long. Empty when it was idle |
+| `waits` | what the interface waited for, for example "read all: car for 43 s" |
+| `recognised` | whether the car was recognised, and if not, how far that got |
+| `vin` | maker, model and year, the rest are asterisks |
+| `values`, `units` | how many values the car offers, how many control units answered |
+| `rawLog` | "off": the user turned the raw log off, so there are no exchanges |
+| `trace` | what happened, oldest first |
+
+Every line of `trace` begins with the seconds since the start of the program:
+
+```text
+12.40 = page: connect
+13.02 = pressed: Verbinden
+13.05 = connect (serial)
+13.31 > ATZ -> ELM327 v1.5
+14.90 > 01 00 -> SEARCHING... | UNABLE TO CONNECT
+15.00 # The car does not answer
+15.01 = connect (serial) done, 2.0 s
+```
+
+`=` is a step: a page, a button (with its German text from the code, whatever the language), a job of the worker and how
+long it took. `#` is a message of the program, `~` says that the lines before came again or that some are left out. The
+rest are exchanges. A button that shows a name of the user is only "a button with other text".
+
+Start with `running` and `waits`: when something hangs, they say where. "read all gives up on this step" in the history
+means that no answer came at all, a step that ends as "failed" without it got one and had nothing to show. Then look at
+the last `=` without a "done".
+
+The ring holds 300 lines or 32 KB. The first 60 lines of a connection stay besides, because they explain most of what goes
+wrong later. Live values ask the same again and again: up to 16 lines that come three times in a row take the room of one
+round.
+
+### From a report to a test
+
+1. Save the report, or simply the whole text of the issue or the mail, as `report.txt`.
+2. `caruspex_cli read-report report.txt` prints it, packed or not, the most useful lines first.
+3. `caruspex_cli read-report report.txt -o case.jsonl` writes the exchanges as a recording. `caruspex_cli read --replay case.jsonl`
+   plays it, and so does the program (Connect, More, Recording).
+4. `caruspex_cli pack-from-recording case.jsonl -o case.json` makes a demo car of it: `caruspex_cli read --demo-pack case.json`.
+5. For a test, put the shortest recording that shows the problem into `crates/caruspex-cli/tests/data/`.
+
+Answers the report hides (VIN, serial numbers) are missing in the recording, and a round that came again is there once. So a
+test shows what the adapter and the car answered, not how long it took. Never put a VIN into a test, not even a shortened one
+from an issue: make one up.
 
 ## What it was in the end
 

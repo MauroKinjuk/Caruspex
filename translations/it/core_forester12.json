@@ -1,0 +1,13 @@
+{
+ "c-forester12-1": "Subaru Forester 2.5 (2012), cambio automatico (ascolto del bus CAN)",
+ "c-forester12-2": "Marcia inserita",
+ "c-forester12-3": "Posizione della leva del cambio",
+ "c-forester12-4": "Leva",
+ "c-forester12-5": "Compressore del climatizzatore acceso",
+ "c-forester12-6": "Clima",
+ "c-forester12-7": "Lunotto termico acceso",
+ "c-forester12-8": "Lunotto",
+ "c-forester12-9": "Ventola dell'abitacolo accesa",
+ "c-forester12-10": "Ventola",
+ "c-forester12-11": "L'auto invia questi valori da sola, Caruspex si limita ad ascoltare. Sono stati registrati alla presa OBD di una sola auto; se restano vuoti, la tua non li invia."
+}

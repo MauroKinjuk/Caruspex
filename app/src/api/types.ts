@@ -160,6 +160,8 @@ export interface CustomRow {
   range?: readonly [number, number];
   // Its equation goes on from reading to reading: a total, a mean.
   overTime?: boolean;
+  // References in its equation that fit several different values.
+  unclear?: readonly { reference: string; used: string; others: readonly string[] }[];
 }
 
 // analysis::Level: 0 good, 1 info, 2 warning, 3 critical.
@@ -729,6 +731,9 @@ export interface GarageCar {
   // Where vin came from: "obd" or an OBD source when the car reported it,
   // "manual" when the owner typed it. A manual VIN is not used to recognise the car.
   vinSource?: string;
+  // The control unit that told this VIN because the engine tells none. It can
+  // come from another car, so such a VIN counts like a typed one ("manual").
+  vinUnit?: string;
   name: string;
   description: string;
   bodyStyle: number;
@@ -973,8 +978,8 @@ export interface PidPackInfo {
   // For an OBDb pack without any recorded answer of a car in its model
   // years: the note that says so, in the active language.
   unconfirmed?: string;
-  // True for a pack of opendbc that only listens to broadcast values; the
-  // description then says that the bus may sit behind the gateway.
+  // True for a pack that only listens to broadcast values; the description
+  // then says why they may stay empty.
   listen?: boolean;
 }
 
@@ -1578,6 +1583,12 @@ export interface ProblemInput {
   model: string;
   year: number;
   vin: string;
+  // Whether the car was recognised and what a page waits for, in English.
+  recognised: string;
+  waits: string;
+  // How many values the car offers and how many control units answered.
+  values: number;
+  units: number;
 }
 
 export interface ProblemReports {

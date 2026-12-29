@@ -12,9 +12,9 @@ import { toast } from "../components/Toast";
 import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { t, translator } from "../i18n";
-import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { noKklCable } from "../lib/platform";
-import { isActive, unitName } from "../lib/unitFaults";
+import { isActive, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { cableNote } from "../state/kLine";
@@ -184,6 +184,13 @@ export default function EcuPage() {
     }
   }, [rows, brand]);
 
+  useNewConnection(() => {
+    setRows([]);
+    setSelected(null);
+    setStatus("");
+    setEmptyText("");
+  });
+
   useBackendEvent("uds_scan_started", ({ total, generic }) => {
     setRunning(true);
     found.current.clear();
@@ -228,6 +235,9 @@ export default function EcuPage() {
       );
       setEmptyText(text);
     }
+    // "0 with faults" must not speak for a unit that kept its memory to itself.
+    const unread = unreadText(unreadUnits([...found.current.values()]));
+    if (unread) text += ` ${unread}`;
     // The count alone would read as if every unit had been asked.
     if (notAsked) text += ` ${tr("Nicht gefragte Steuergeräte: %1. %2", notAsked, reason ?? "")}`;
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
@@ -241,7 +251,7 @@ export default function EcuPage() {
     }
     found.current.clear();
     setStatus(text);
-    toast(text, withFaults > 0 ? "warning" : "success");
+    toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
   });
 
   useBackendEvent("uds_left_out_result", ({ request, name, present }) => {
@@ -368,14 +378,12 @@ export default function EcuPage() {
                 // A BMW keeps hundreds of old entries: only codes failing
                 // now, confirmed or pending count as faults.
                 const active = r.dtcs.filter(isActive).length;
-                const tone = !r.dtcsRead ? "var(--text-muted)" : active > 0 ? "var(--bad)" : count > 0 ? "var(--warn)" : "var(--good)";
-                const summary = !r.dtcsRead
-                  ? t("caruspex::DashboardPage", "Fehler nicht lesbar")
-                  : active > 0
-                    ? tr("%1 aktiv, %2 im Verlauf", active, count - active)
-                    : count > 0
-                      ? tr("nur Verlauf: %1", count)
-                      : tr("in Ordnung");
+                const { tone, summary } = {
+                  active: { tone: "var(--bad)", summary: tr("%1 aktiv, %2 im Verlauf", active, count - active) },
+                  history: { tone: "var(--warn)", summary: tr("nur Verlauf: %1", count) },
+                  clean: { tone: "var(--good)", summary: tr("in Ordnung") },
+                  unread: { tone: "var(--text-muted)", summary: t("caruspex::DashboardPage", "Fehler nicht lesbar") },
+                }[unitState(r)];
                 return (
                   <li key={unitKey(r)} className="fade-in">
                     <button

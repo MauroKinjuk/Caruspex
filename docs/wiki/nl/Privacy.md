@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Privacy
 
 Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen tracking.
@@ -32,7 +32,7 @@ Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen trac
 | Bestand | Bevat |
 |---|---|
 | Testverslag | geen VIN en geen kenteken |
-| Probleemrapport | het VIN zonder de laatste zes cijfers, geen serienummers, geen adressen |
+| Probleemrapport | het VIN zonder de laatste zeven tekens, geen serienummers, geen adressen, wel de gebruikte pagina's en knoppen |
 | Gedeelde opname | het VIN zonder de laatste cijfers, geen tijdstip |
 | Diagnoserapport, back-up van de garage, logbestand | **het volledige VIN** |
 

@@ -1,19 +1,26 @@
-<!-- en: e06fc3a5 -->
+<!-- en: f6cd7d37 -->
 # Sorun bildirme
 
 ## Kolay yol
 
 Başlık çubuğunda veya ayarlarda **Sorun bildir** düğmesine basın. Caruspex cihazınızda bir rapor hazırlar ve onunla
-herhangi bir şey olmadan önce size **metnin tamamını** gösterir. Sonra kopyalayabilir, kaydedebilir veya GitHub'da
-açabilirsiniz. Bunun için bir sunucu olmadığından raporu henüz kendisi gönderemez.
+herhangi bir şey olmadan önce size **metnin tamamını** gösterir. İsterseniz bir cümle ekleyin, sonra seçin:
+
+| Yol | Kim neyi görür |
+|---|---|
+| **GitHub'da bildir** | rapor herkese açıktır, hesabınızın adıyla birlikte |
+| **E-posta ile gönder** | yalnızca ben alırım, e-posta adresinizle birlikte |
+
+Raporu kopyalayabilir veya kaydedebilirsiniz de. Bunun için bir sunucu olmadığından Caruspex raporu henüz anonim olarak gönderemez. Uzun bir rapor sıkıştırılmış olarak, sonda tek bir uzun sözcük halinde eklenir. Bu haliyle bile çok uzunsa Caruspex onu kopyalar ve nereye yapıştıracağınızı söyler.
 
 | Raporda olan | Raporda asla olmayan |
 |---|---|
-| sürüm, sistem, dil, açık sayfa | VIN'in son altı hanesi |
+| sürüm, sistem, dil | VIN'in son yedi hanesi |
 | hata mesajı | seri numaraları ve immobilizer numarası |
 | adaptör türü ve protokol | adresler ve adaptörün adı |
 | aracın markası, modeli ve yılı | garajdaki notlarınız |
 | araca gönderilen son istekler ve yanıtları | ana klasörünüz |
+| son sayfalar ve düğmeler ile programın o sırada ne yaptığı | başka bir yere yazdıklarınız |
 
 ## Hangi yol
 

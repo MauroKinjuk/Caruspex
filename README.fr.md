@@ -68,7 +68,7 @@ forcée à chaque lancement avec `--language fr` et ainsi de suite. La façon do
 
 ### Connaît la voiture
 - Après la connexion, Caruspex lit le VIN et vous dit de quelle voiture il s'agit : marque, modèle, génération, année modèle.
-- Un catalogue de plus de 8 800 générations de modèles de 573 marques, de 1980 à aujourd'hui, y compris des marques qui n'existent plus.
+- Un catalogue de plus de 8 800 générations de modèles de 583 marques, de 1980 à aujourd'hui, y compris des marques qui n'existent plus.
 - Pour chaque génération : quelle prise de diagnostic, où elle se trouve, quel protocole, et si l'OBD-II, un câble KKL ou seulement les outils du constructeur fonctionneront.
 - Un vérificateur de VIN pour n'importe quel VIN : constructeur, pays, année modèle, chiffre de contrôle, code du modèle.
 - Un garage qui reconnaît chaque voiture à son VIN et conserve l'historique de ses contrôles et de ses relevés de compteur kilométrique.
@@ -577,10 +577,14 @@ Code, données et traductions par :
 <a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
 <a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
 <a href="https://github.com/iceyy-y"><img src="https://github.com/iceyy-y.png?size=96" width="48" height="48" alt="iceyy-y" title="iceyy-y"></a>
+<a href="https://github.com/mhdwasi"><img src="https://github.com/mhdwasi.png?size=96" width="48" height="48" alt="mhdwasi" title="mhdwasi"></a>
+<a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
+<a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
+<a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
 
-Signalements de vraies voitures et de vrais ordinateurs qui ont mené à une correction : [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
+Signalements de vraies voitures et de vrais ordinateurs qui ont mené à une correction : [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

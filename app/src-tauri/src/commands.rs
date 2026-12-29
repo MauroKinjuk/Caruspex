@@ -200,6 +200,14 @@ pub(crate) async fn stop_speaking() {
     let _ = tauri::async_runtime::spawn_blocking(crate::android::stop_speaking).await;
 }
 
+/// A store brings the updates: no question about them and no settings.
+#[tauri::command]
+pub(crate) async fn from_store() -> bool {
+    tauri::async_runtime::spawn_blocking(update::from_store)
+        .await
+        .unwrap_or(false)
+}
+
 #[tauri::command]
 pub(crate) async fn check_for_update(state: State<'_, AppState>) -> Result<Value> {
     let allowed = state
@@ -208,7 +216,8 @@ pub(crate) async fn check_for_update(state: State<'_, AppState>) -> Result<Value
         .map(|s| s.check_updates && s.update_choice_made)
         .unwrap_or(false)
         && state.cli.allows_update_check();
-    if !allowed {
+    // The answer may be from before, when the app came from the release page.
+    if !allowed || from_store().await {
         return Ok(Value::Null);
     }
     let found = tauri::async_runtime::spawn_blocking(|| update::check(env!("CARGO_PKG_VERSION")))
@@ -348,7 +357,8 @@ pub(crate) fn save_settings(
     values: AppSettings,
 ) -> Result<()> {
     let values = values.sanitized();
-    settings::save_settings(&state.config_dir, &values)?;
+    // They hold for this session even if the file cannot be written.
+    let saved = settings::save_settings(&state.config_dir, &values);
     if let Ok(mut current) = state.settings.lock() {
         if current.auto_report && !values.auto_report {
             state.problems.stop_automatic();
@@ -357,7 +367,7 @@ pub(crate) fn save_settings(
     }
     open_log_file(&app, &values);
     job(&state, Job::ApplySettings(values));
-    Ok(())
+    saved
 }
 
 #[tauri::command]
@@ -1553,7 +1563,7 @@ pub(crate) fn user_custom_pids(
     state
         .user_pids
         .lock()
-        .map(|list| crate::custom_pids::to_rows(&list, family.as_deref()))
+        .map(|list| crate::custom_pids::to_rows(&list, &list, family.as_deref()))
         .unwrap_or_default()
 }
 
@@ -2244,6 +2254,39 @@ pub(crate) fn restore_geometry(
     let _ = window.set_size(PhysicalSize::new(g.width, g.height));
     if g.maximized {
         let _ = window.maximize();
+    }
+}
+
+/// Keep the frameless window inside the space macOS leaves for apps.
+#[cfg(target_os = "macos")]
+pub(crate) fn fit_to_work_area(window: &WebviewWindow, cli: &crate::cli::Cli) {
+    if cli.size.is_some() || cli.window_pos.is_some() || window.is_maximized().unwrap_or(false) {
+        return;
+    }
+    let (Ok(Some(monitor)), Ok(position), Ok(size)) = (
+        window.current_monitor(),
+        window.outer_position(),
+        window.outer_size(),
+    ) else {
+        return;
+    };
+    let area = monitor.work_area();
+    let width = size.width.min(area.size.width);
+    let height = size.height.min(area.size.height);
+    let x = position.x.clamp(
+        area.position.x,
+        area.position.x + (area.size.width - width) as i32,
+    );
+    let y = position.y.clamp(
+        area.position.y,
+        area.position.y + (area.size.height - height) as i32,
+    );
+    let resized = size.width != width || size.height != height;
+    if resized {
+        let _ = window.set_size(PhysicalSize::new(width, height));
+    }
+    if resized || position.x != x || position.y != y {
+        let _ = window.set_position(PhysicalPosition::new(x, y));
     }
 }
 

@@ -68,7 +68,7 @@ Caruspex покажет, что нашёл, одно нажатие соедин
 
 ### Знает автомобиль
 - После подключения Caruspex читает VIN и сообщает, что это за автомобиль: марка, модель, поколение, модельный год.
-- Каталог из более чем 8800 поколений моделей 573 марок, с 1980 года до наших дней, включая марки, которых уже нет.
+- Каталог из более чем 8800 поколений моделей 583 марок, с 1980 года до наших дней, включая марки, которых уже нет.
 - Для каждого поколения: какой диагностический разъём, где он находится, какой протокол и что подойдёт: OBD-II, кабель KKL или только фирменные инструменты производителя.
 - Проверка VIN для любого VIN: производитель, страна, модельный год, контрольная цифра, код модели.
 - Гараж, который узнаёт каждый автомобиль по VIN и хранит историю его проверок и показаний пробега.
@@ -577,10 +577,14 @@ python tools/gen_vehicles.py
 <a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
 <a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
 <a href="https://github.com/iceyy-y"><img src="https://github.com/iceyy-y.png?size=96" width="48" height="48" alt="iceyy-y" title="iceyy-y"></a>
+<a href="https://github.com/mhdwasi"><img src="https://github.com/mhdwasi.png?size=96" width="48" height="48" alt="mhdwasi" title="mhdwasi"></a>
+<a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
+<a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
+<a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
 
-Сообщения с реальных автомобилей и компьютеров, которые привели к исправлению: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
+Сообщения с реальных автомобилей и компьютеров, которые привели к исправлению: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

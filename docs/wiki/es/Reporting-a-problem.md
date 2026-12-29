@@ -1,19 +1,26 @@
-<!-- en: e06fc3a5 -->
+<!-- en: f6cd7d37 -->
 # Informar de un problema
 
 ## La forma fácil
 
 Pulsa **Informar de un problema** en la barra de título o en los ajustes. Caruspex crea un informe en tu aparato y te muestra el
-**texto exacto** antes de que ocurra nada con él. Después puedes copiarlo, guardarlo o abrirlo en GitHub. Todavía no puede enviar el informe
-por sí solo, porque no hay un servidor para ello.
+**texto exacto** antes de que ocurra nada con él. Añade una frase si quieres y elige:
+
+| Vía | Quién ve qué |
+|---|---|
+| **Informar en GitHub** | el informe es público, con el nombre de tu cuenta |
+| **Enviar por correo** | solo lo recibo yo, con tu dirección de correo |
+
+También puedes copiarlo o guardarlo. Caruspex todavía no puede enviar un informe de forma anónima, porque no hay un servidor para ello. Un informe largo va comprimido, como una sola palabra larga al final. Si aun así es demasiado largo, Caruspex lo copia y dice dónde pegarlo.
 
 | En el informe | Nunca en el informe |
 |---|---|
-| versión, sistema, idioma, página abierta | las seis últimas cifras del VIN |
+| versión, sistema, idioma | las siete últimos caracteres del VIN |
 | el mensaje de error | números de serie y el número del inmovilizador |
 | tipo de adaptador y protocolo | direcciones y el nombre del adaptador |
 | marca, modelo y año del coche | tus notas del garaje |
 | las últimas peticiones al coche con sus respuestas | tu carpeta personal |
+| las últimas páginas y botones, y lo que hacía el programa | lo que escribiste en cualquier otro sitio |
 
 ## Qué camino
 

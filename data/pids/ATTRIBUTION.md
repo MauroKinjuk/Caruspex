@@ -73,6 +73,9 @@ sources below were added.
 - subaru-obd2-gauge by Netanel Liani,
   https://github.com/netanelork1-cmd/subaru-obd2-gauge at commit cd1b83f:
   index.html (`subaru-xv-2016.csv`). Licence: `LICENSE-subaru-obd2-gauge`.
+- ssm-logger by Kieran Wood, https://github.com/kieranwood/ssm-logger at commit
+  7413739a: can/forester-2012.dbc (`subaru-forester-2012.csv`), nothing else of
+  the program. Licence: `LICENSE-ssm-logger`.
 - obd-things by JakeIwen, https://github.com/JakeIwen/obd-things at commit
   0b20684c42a76555de78f675570b2a81f20482ce: projects/tpms/README.md
   (`ram-promaster-2022.csv`). Licence: `LICENSE-obd-things`.

@@ -403,6 +403,11 @@ fn vag_model_codes_find_the_generation() {
     assert_eq!(golf8.generation.unwrap().generation, "VIII");
     assert_eq!(golf8.year, 2021);
 
+    // Still built: W is 2028 or 1998, and there is no last year for it.
+    let next = catalog::match_vin(&decode_vin("WVWZZZCDZWW123456", 2027));
+    assert_eq!(next.generation.unwrap().generation, "VIII");
+    assert_eq!(next.year, 2028);
+
     let octavia = catalog::match_vin(&decode_vin("TMBZZZ1ZZ8B123456", 2026));
     let o = octavia.generation.unwrap();
     assert_eq!(o.model, "Octavia");
@@ -613,6 +618,25 @@ fn common_cars_are_found_under_their_usual_names() {
         ),
         ("hyundai ioniq 2019", "Hyundai Ioniq AE (2016 to 2022)"),
         ("opel zafira 2010", "Opel Zafira B (2005 to 2014)"),
+        ("uaz patriot", "UAZ Patriot I (since 2005)"),
+        ("gazelle next", "GAZ Gazelle Next I (since 2013)"),
+        ("wolga 31105", "Volga GAZ-3110 I (1997 to 2009)"),
+        ("moskvich 412", "Moskvich 412 I (1967 to 1976)"),
+        ("zaz tavria", "ZAZ 1102 Tavria I (1987 to 2007)"),
+        ("iran khodro samand", "Iran Khodro Samand I (2001 to 2022)"),
+        ("ikco dena", "Iran Khodro Dena I (since 2015)"),
+        ("samsung sm5 2003", "Renault Samsung SM5 I (1998 to 2005)"),
+        (
+            "volkswagen constellation",
+            "Volkswagen Constellation I (since 2005)",
+        ),
+        ("vw delivery 2020", "Volkswagen Delivery II (since 2018)"),
+        ("jmc boarding 2010", "JMC Baodian I (1993 to 2020)"),
+        ("jmc vigus work", "JMC Yuhu I (since 2012)"),
+        (
+            "joyear x3 2021",
+            "Dongfeng Forthing Jingyi X3 I (2014 to 2022)",
+        ),
     ] {
         let found = search_catalog(query, 5);
         let first = found.first().map(|g| catalog::display_name(g));
@@ -2028,6 +2052,158 @@ fn renaults_of_all_plants_are_named() {
     );
 }
 
+/// Cars from Brazil, Argentina and Chile, and Chevrolets from Korea with the
+/// letters of the export markets (none of them is a Cruze).
+#[test]
+fn cars_of_south_america_are_named() {
+    let _g = lock();
+    for (vin, want) in [
+        ("9BWAB45U0GT000001", "Volkswagen Gol G5 to G8"),
+        ("9BWDB45U0GT000001", "Volkswagen Voyage II"),
+        ("9BWKB45U0GP000001", "Volkswagen Saveiro G5 and later"),
+        ("9BWCH6CH0NP000001", "Volkswagen Taigo I"),
+        ("9BGKS48U0JG000001", "Chevrolet Onix I"),
+        ("9BGKT69V0JG000001", "Chevrolet Prisma II"),
+        ("9BGSE19N0YC000001", "Chevrolet Corsa B"),
+        ("8AGSE19N05R000001", "Chevrolet Classic (South America) I"),
+        ("8AGSB08N05R000001", "Chevrolet Corsa B"),
+        ("8GGTFRC10YA000001", "Chevrolet LUV TF"),
+        ("9BD195A40H0000001", "Fiat Uno 327"),
+        ("9BFZB55N0H8000001", "Ford EcoSport B515"),
+        ("8AFAR23L0HJ000001", "Ford Ranger T6"),
+        ("94DBCAN10KB000001", "Nissan Versa N17"),
+        ("988611450HK000001", "Jeep Renegade BU"),
+        ("9BR53ZEC058000001", "Toyota Corolla E120"),
+        ("8AJFB8CD0K1000001", "Toyota Hilux AN120"),
+        ("93HGH8870KZ000001", "Honda WR-V I"),
+        ("8AD2AN6A06G000001", "Peugeot 206 (South America) I"),
+        ("KL1JM5CE0EB000001", "Chevrolet Sonic T300"),
+        ("KL1JJ5260AK000001", "Chevrolet Optra J200"),
+        ("KL1JJ7C50JB000001", "Chevrolet Tracker (South America) II"),
+        ("KL1CM6CD0CC000001", "Chevrolet Spark M300"),
+        ("KL1MM6A00EC000001", "Chevrolet Spark M200 Export"),
+        ("KL1PJ9DY0EK000001", "Chevrolet Orlando J309"),
+        ("KL1PJ5C50CK000001", "Chevrolet Cruze J300"),
+        ("KL1JF69E0AK000001", "Chevrolet Cruze J300"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // One code, sold by Fiat and by Ram.
+    for (vin, want) in [
+        ("9BD578950G0000001", "Strada|700"),
+        ("988226400NK000001", "1000|Toro"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
+    }
+}
+
+/// Cars built in China, India, Thailand, Japan, Korea, Indonesia and Mexico for
+/// markets outside of Europe.
+#[test]
+fn cars_of_asia_and_mexico_are_named() {
+    let _g = lock();
+    for (vin, want) in [
+        ("LSGSA52M0DY000001", "Chevrolet Sail II"),
+        ("LSGHD52H0KD000001", "Chevrolet Sail III"),
+        ("LZWCCAGA0E6000001", "Chevrolet N300 I"),
+        ("MA6CD6CD0JT000001", "Chevrolet Beat M300"),
+        ("LSJW74U90LZ000001", "MG ZS II"),
+        ("LSJZ14U60KS000001", "MG MG3 I"),
+        ("MALA851C0HM000001", "Hyundai i10 IA"),
+        ("MALB251C0NM000001", "Hyundai i10 AC3"),
+        ("MF3PB81D0RJ000001", "Hyundai Creta SU2"),
+        ("KNCSJX76AK7000001", "Kia Bongo PU"),
+        ("3KPA24AB0KE000001", "Kia Rio YB"),
+        ("MZBFC812BMN000001", "Kia Sonet QY"),
+        ("MMBJJKL10JH000001", "Mitsubishi L200 KL"),
+        ("3N6BD33B0JK000001", "Nissan Navara D23"),
+        ("3N1EB31S0XK000001", "Nissan Tsuru B13"),
+        ("3N8CP5HE0JL000001", "Nissan Kicks P15"),
+        ("MA3WB52S0JA000001", "Suzuki Baleno EW"),
+        ("MBHZC63S0NG000001", "Suzuki Swift AZ"),
+        ("MA3FC31S0CA000001", "Suzuki Alto GF"),
+        ("TSMYD21S0HM000001", "Suzuki Vitara LY"),
+        ("MR2B29F30J1000001", "Toyota Yaris XP150"),
+        ("JTMZD8EV0HJ000001", "Toyota RAV4 XA40"),
+        ("LS4ASJ2E0JJ000001", "Changan CX70 I"),
+        ("KNMC4C2H07P000001", "Renault Samsung SM3 I"),
+        ("KNMA4C2B02P000001", "Renault Samsung SM5 I"),
+        ("KNMAT2MT0GP000001", "Nissan Rogue T32"),
+        ("LVZZU3P90NA000001", "DFSK Fengon 500 I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // Cars for export keep a digit at position 7 after 2010. An old car with a
+    // digit there stays an old one.
+    assert_eq!(decode_vin("3N6BD33A5HK000001", 2026).model_year, 2017);
+    assert_eq!(decode_vin("3KPA24AB0KE000001", 2026).model_year, 2019);
+    assert_eq!(decode_vin("1FMDU34X8PU000001", 2026).model_year, 1993);
+    assert_eq!(
+        decode_vin(&with_check_digit("1N6HD16S0SC000001"), 2026).model_year,
+        1995
+    );
+    // The catalog knows too few cars of Saipa to take the only one for it.
+    assert_eq!(models_of("NAS000000P0000001").0, "");
+    // One code for several models: all of them are offered. Rows that are not
+    // sure are left out: the FJ Cruiser shares its code with the 4Runner.
+    for vin in [
+        "LVVDB11B0KD000001",
+        "LSJA24U60LS000001",
+        "LZWADAGA0LB000001",
+    ] {
+        assert!(models_of(vin).1, "{vin}");
+    }
+    assert_ne!(models_of("JTEBU4JR0E5000001").0, "Toyota 4Runner N280");
+}
+
+/// Cars from plants in North America for other markets: a digit at position 7
+/// although they were built after 2010.
+#[test]
+fn export_cars_from_north_america_are_not_30_years_too_old() {
+    let _g = lock();
+    for (vin, year, model) in [
+        ("1HGCR3600EA000001", 2014, "Honda Accord IX"),
+        ("19XFB2550DE000001", 2013, "Honda Civic IX"),
+        ("5FNYF4850BB000001", 2011, ""),
+        ("3VVHP65N0JM000001", 2018, "Volkswagen Tiguan II"),
+        ("3VWBB49M0DM000001", 2013, "Volkswagen Bora (Mexico) IV"),
+        ("3N6PD23S0DK000001", 2013, ""),
+        ("3N6AD33U0HK000001", 2017, "Nissan Navara D23"),
+        ("56KMTA000K3000001", 2019, ""),
+    ] {
+        let vin = with_check_digit(vin);
+        assert_eq!(decode_vin(&vin, 2026).model_years, [year], "{vin}");
+        if !model.is_empty() {
+            assert_eq!(models_of(&vin).0, model, "{vin}");
+        }
+    }
+    // The same makers before 2001, and a digit as the year.
+    for (vin, year) in [
+        ("1HGCG5640YA000001", 2000),
+        ("1HGCD5630TA000001", 1996),
+        ("5FNRL1860YB000001", 2000),
+        ("3VWSA29M0XM000001", 1999),
+        ("3VWCC21C0YM000001", 2000),
+        ("1HGCP26878A000001", 2008),
+    ] {
+        let vin = with_check_digit(vin);
+        assert_eq!(decode_vin(&vin, 2026).model_years, [year], "{vin}");
+    }
+    // A trailer: the rule for position 7 is one for cars.
+    let trailer = decode_vin(&with_check_digit("573FM3620G3000001"), 2026);
+    assert_eq!(trailer.model_years, [2016, 1986]);
+    // A quad: the only Polaris in the catalog is no guess for it.
+    let quad = with_check_digit("4XASXE950FB000001");
+    assert_eq!(models_of(&quad).0, "");
+    for (vin, want) in [
+        ("LEFADDE10P0000001", "JMC Yuhu I"),
+        ("JMYXTGK00KZ000001", "Mitsubishi Eclipse Cross GK"),
+        ("JTDBT923001000001", "Toyota Yaris XP90"),
+    ] {
+        assert_eq!(models_of(vin).0, want, "{vin}");
+    }
+}
+
 /// Codes that stayed over several generations, or went to another model.
 #[test]
 fn a_code_kept_for_years_does_not_name_the_wrong_car() {
@@ -2240,6 +2416,59 @@ fn cars_sold_elsewhere_are_found_after_those_sold_here() {
 
 /// What nobody documents is not promised: a Crown of 2005 has a socket, but
 /// Japan only asked for the standard readout from October 2008.
+/// Ukraine asked for Euro 4 from 2014 on. Before that nobody documents the
+/// socket of these cars, except where the engine met the class earlier.
+#[test]
+fn ukrainian_cars_promise_the_socket_only_where_it_is_documented() {
+    for (brand, model, year, assumed) in [
+        ("Bogdan", "2110", 2010, true),
+        ("Bogdan", "2110", 2014, false),
+        ("Bogdan", "2310", 2012, true),
+        ("ZAZ", "Sens", 2010, true),
+        ("ZAZ", "Sens", 2015, false),
+        ("ZAZ", "Lanos", 2005, true),
+        ("ZAZ", "Lanos", 2009, false),
+        ("ZAZ", "Vida", 2012, false),
+        ("ZAZ", "Forza", 2011, false),
+    ] {
+        let car = catalog::find_generation(brand, model, year).unwrap();
+        assert_eq!(
+            catalog::socket_assumed(car, year),
+            assumed,
+            "{brand} {model} {year}"
+        );
+    }
+}
+
+/// A note on early model years needs a year from which the socket is certain.
+/// Cars of markets without a documented date are assumed all the time, cars
+/// older than the duty only have what their maker built in.
+#[test]
+fn a_socket_is_certain_only_from_the_documented_year() {
+    let _guard = lock();
+    let find = |brand, model, year| catalog::find_generation(brand, model, year).unwrap();
+    // Built with Euro 3 engines since 2008.
+    let nexia = find("Chevrolet", "Nexia", 2005);
+    assert!(catalog::socket_assumed(nexia, 2005));
+    assert!(!catalog::socket_assumed(nexia, 2010));
+    // Chile and Colombia: no date found.
+    for (model, year) in [("Combo", 2010), ("Alto", 2002), ("Grand Vitara", 2012)] {
+        let car = find("Chevrolet", model, year);
+        assert!(catalog::socket_assumed(car, year), "{model}");
+        assert!(car.note.de.is_empty(), "{model}");
+    }
+    // USA: from model year 1996 on, for small makers too.
+    for (brand, model) in [("Eagle", "Summit"), ("Geo", "Tracker")] {
+        let car = find(brand, model, 1996);
+        assert_eq!(catalog::connector_for(car, 1995), Connector::Other);
+        assert_eq!(catalog::connector_for(car, 1996), Connector::Obd2);
+        assert!(!catalog::socket_assumed(car, 1996), "{brand} {model}");
+    }
+    let avanti = find("Avanti", "Avanti", 2002);
+    assert_eq!(catalog::support_for(avanti, 2002, 0), ObdSupport::Full);
+    assert!(avanti.note.de.is_empty());
+}
+
 #[test]
 fn an_assumed_socket_promises_no_full_diagnosis() {
     let _guard = lock();

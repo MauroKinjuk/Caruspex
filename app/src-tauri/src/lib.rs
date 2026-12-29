@@ -148,6 +148,10 @@ impl Sink for TauriSink {
         let _ = self.app.emit(event, payload);
     }
 
+    fn work(&self, name: &'static str, begins: bool) {
+        self.problems.on_work(name, begins);
+    }
+
     fn live(&self, row: &LiveRow) {
         if let Ok(mut trip) = self.trip.lock() {
             trip.feed(row);
@@ -434,6 +438,12 @@ pub fn run() {
                 .find(|w| w.label == "main")
                 .cloned()
                 .ok_or("main window missing in tauri.conf.json")?;
+            #[cfg(target_os = "macos")]
+            {
+                // Leave room around the main window on laptop displays.
+                config.width = config.width.min(1200.0);
+                config.height = config.height.min(720.0);
+            }
             if let Some((w, h)) = cli.size {
                 config.width = w;
                 config.height = h;
@@ -465,6 +475,8 @@ pub fn run() {
             })?;
             #[cfg(desktop)]
             commands::restore_geometry(&window, &config_dir, &values, &cli);
+            #[cfg(target_os = "macos")]
+            commands::fit_to_work_area(&window, &cli);
             #[cfg(mobile)]
             let _ = window;
             Ok(())
@@ -489,6 +501,7 @@ pub fn run() {
             commands::set_system_bars,
             commands::speak,
             commands::stop_speaking,
+            commands::from_store,
             commands::check_for_update,
             commands::install_update,
             commands::open_url,
@@ -538,6 +551,8 @@ pub fn run() {
             commands::crash_report_done,
             problem::problem_draft,
             problem::log_to_copy,
+            problem::note_step,
+            problem::problem_packed,
             problem::problem_send,
             problem::problem_retry,
             problem::problem_reports,

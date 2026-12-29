@@ -7,7 +7,7 @@ use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
-    name_swept_units, wide_ecu_sweep, wide_unit,
+    name_swept_units, units_of_model, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{
@@ -26,6 +26,15 @@ use crate::texts::{args, w};
 /// What a control unit is told apart by.
 fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
     (def.request, def.response, def.extended29)
+}
+
+/// The VIN a unit tells and its name. Only one of a known maker: an unwritten
+/// unit fills the field with zeros or other characters a VIN may have.
+fn unit_vin(ecu: &UdsEcu) -> Option<(String, String)> {
+    let info = decode_vin(&ecu.info.vin, 0);
+    let wrong_digit = info.check_digit_applies && !info.check_digit_ok;
+    (info.valid && !info.frame && !info.manufacturer.is_empty() && !wrong_digit)
+        .then(|| (info.vin, ecu.definition.name.clone()))
 }
 
 fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
@@ -96,6 +105,11 @@ impl Worker {
             return;
         }
         self.vin_asked = true;
+        self.take_brand(vin);
+        self.car_vin = vin.to_string();
+    }
+
+    fn take_brand(&mut self, vin: &str) {
         let info = decode_vin(vin, 0);
         let brand = brand_for_codes(&info.brand, &info.brand_candidates);
         self.car_family = Some(brand_family(brand));
@@ -103,7 +117,27 @@ impl Worker {
             .generation
             .is_some_and(|g| code_brand(g).is_empty());
         self.never_over_can |= vin_never_over_can(vin);
-        self.car_vin = vin.to_string();
+    }
+
+    /// The car itself told no VIN: the one its control units agree on, with
+    /// the unit it comes from (issue 427). It never becomes `car_vin`, for a
+    /// unit can come from another car and prove nothing about this one.
+    fn take_unit_vin(&mut self, told: &[(String, String)]) {
+        let Some((vin, unit)) = told.first() else {
+            return;
+        };
+        if !self.car_vin.is_empty() || self.cancelled() {
+            return;
+        }
+        let conflict = told.iter().any(|(other, _)| other != vin);
+        if !conflict && self.car_family.as_deref().unwrap_or_default().is_empty() {
+            self.take_brand(vin);
+        }
+        let vin = if conflict { "" } else { vin };
+        self.emit(
+            "unit_vin",
+            json!({ "vin": vin, "unit": unit, "conflict": conflict }),
+        );
     }
 
     /// The model the owner says the connected car is. At a car that tells no
@@ -140,6 +174,54 @@ impl Worker {
             Some((of, model)) if of == vin.trim() => model,
             _ => "",
         }
+    }
+
+    /// The units of a list that only the connected model is asked for. What
+    /// the owner says the car is counts before what the VIN tells.
+    pub(super) fn units_of_this_model(&mut self, family: &str) -> Vec<EcuDefinition> {
+        if self.car_family.is_none() {
+            self.read_car_vin();
+        }
+        let picked = model_of(self.picked_for(&self.car_vin));
+        let car = picked.or_else(|| match_vin(&decode_vin(&self.car_vin, 0)).generation);
+        car.map_or_else(Vec::new, |g| {
+            units_of_model(family, g.brand, g.model, g.generation)
+        })
+    }
+
+    /// Why there is no scan of the units on a car without CAN, what works all
+    /// the same, and the cable that reaches the other units, only for the
+    /// brands where one does (issue 485). `family` is the list the user picked.
+    fn no_can_text(&self, family: &str) -> String {
+        let mut text = w(
+            "Das ist kein Fehler: Dieses Auto spricht nicht CAN, sondern die ältere Leitung. Motorfehler, Live-Werte und Prüfbereitschaft gehen. Die übrigen Steuergeräte wie Airbag und ABS kann Caruspex hier nicht lesen.",
+            "This is not a fault: this car does not speak CAN but uses the older line. Engine faults, live values and readiness work. Caruspex cannot read the other control units here, such as airbag and ABS.",
+        );
+        if self.built_by_another {
+            return text;
+        }
+        let own = self.car_family.as_deref().filter(|f| !f.is_empty());
+        let cable = match own.unwrap_or(family) {
+            "VAG" => w(
+                "Bei VW, Audi, Seat und Skoda geht das mit einem KKL-Kabel.",
+                "On VW, Audi, Seat and Skoda that works with a KKL cable.",
+            ),
+            // A Mini shares the tables of BMW, not this way in.
+            "BMW" | "BMW*"
+                if !decode_vin(&self.car_vin, 0)
+                    .brand
+                    .eq_ignore_ascii_case("mini") =>
+            {
+                w(
+                    "Bei BMW geht das mit einem K+DCAN-Kabel.",
+                    "On BMW that works with a K+DCAN cable.",
+                )
+            }
+            _ => return text,
+        };
+        text.push(' ');
+        text.push_str(&cable);
+        text
     }
 
     /// The family whose code texts fit the car. Empty for a car another
@@ -194,15 +276,11 @@ impl Worker {
             return;
         }
         if !self.elm.is_can() {
-            finished(
-                self,
-                0,
-                0,
-                false,
-                w(
-                    "Das Auto spricht kein CAN. UDS gibt es erst bei CAN-Autos, bei älteren VW und Audi gehen die Steuergeräte über das KKL-Kabel.",
-                    "This car does not speak CAN. UDS only exists on CAN cars; on older VW and Audi the control units go through the KKL cable.",
-                ),
+            let note = self.no_can_text(family);
+            // Not a failure: there is nothing on this car the scan could ask.
+            self.emit(
+                "uds_scan_finished",
+                json!({ "present": 0, "withFaults": 0, "cancelled": false, "note": note, "impossible": true }),
             );
             return;
         }
@@ -260,6 +338,11 @@ impl Worker {
             // A list of the brand begins with its own units.
             let at = if family.is_empty() { 0 } else { list.len() };
             list.splice(at..at, first);
+            for unit in self.units_of_this_model(family) {
+                if !list.iter().any(|d| d.request == unit.request) {
+                    list.push(unit);
+                }
+            }
             self.leave_out(&mut list, family);
             if let Some(own) = self.car_family.as_deref() {
                 name_swept_units(&mut list, own);
@@ -323,6 +406,8 @@ impl Worker {
         // Units the adapter could not ask, and why.
         let mut not_asked = 0;
         let mut refusal = String::new();
+        // The VINs the units tell, each with the name of its unit.
+        let mut told = Vec::new();
         for (index, def) in list.iter().enumerate() {
             if self.cancelled() {
                 break;
@@ -373,6 +458,7 @@ impl Worker {
             };
             present += 1;
             self.found_units.push(unit_ids(&ecu.definition));
+            told.extend(unit_vin(ecu));
             // Old entries alone (a BMW keeps hundreds) are no fault.
             if ecu
                 .dtcs
@@ -384,6 +470,7 @@ impl Worker {
             self.emit("uds_ecu_result", json!({ "row": uds_row(ecu, bus) }));
         }
         self.back_to_high_speed();
+        self.take_unit_vin(&told);
         // Nothing found and the adapter to blame: "no unit answered" would
         // put it on the car (issue 137).
         if present == 0 {

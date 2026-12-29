@@ -68,7 +68,7 @@ Windows、Linux、macOS、Android で使えるオープンソースの車両診�
 
 ### 車を知っている
 - 接続すると、Caruspex は VIN を読み取り、どの車かを教えます。メーカー、モデル、世代、年式です。
-- 573 ブランド、8,800 を超えるモデル世代のカタログで、1980 年から現在まで、すでに存在しないブランドも含みます。
+- 583 ブランド、8,800 を超えるモデル世代のカタログで、1980 年から現在まで、すでに存在しないブランドも含みます。
 - 世代ごとに、どの診断コネクターか、どこにあるか、どのプロトコルか、そして OBD-II、KKL ケーブル、メーカー専用ツールのどれで使えるかが分かります。
 - 任意の VIN を確認する VIN チェッカー：メーカー、国、年式、チェックディジット、モデルコード。
 - ガレージは VIN でどの車も見分け、点検の履歴とオドメーターの読み取り値を保存します。
@@ -577,10 +577,14 @@ OBD のモード 04 は、故障メモリー、フリーズフレーム、レデ
 <a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
 <a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
 <a href="https://github.com/iceyy-y"><img src="https://github.com/iceyy-y.png?size=96" width="48" height="48" alt="iceyy-y" title="iceyy-y"></a>
+<a href="https://github.com/mhdwasi"><img src="https://github.com/mhdwasi.png?size=96" width="48" height="48" alt="mhdwasi" title="mhdwasi"></a>
+<a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
+<a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
+<a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
 
-修正につながった、実際の車やパソコンからの報告： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
+修正につながった、実際の車やパソコンからの報告： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

@@ -26,6 +26,7 @@ import { useXrayUnits } from "./xray/useXrayUnits";
 import { useXrayScene } from "./xray/useXrayScene";
 import { useOwnModel } from "./xray/useOwnModel";
 import { useXrayLive } from "./xray/useXrayLive";
+import { unreadText } from "../lib/unitFaults";
 import { useXrayTour } from "./xray/useXrayTour";
 import { useXrayLabels } from "./xray/useXrayLabels";
 import { useXrayEntries } from "./xray/useXrayEntries";
@@ -43,6 +44,7 @@ export default function XrayPage() {
   const vin = useSession((s) => s.vin);
   const carId = useSession((s) => s.carId);
   const faults = useSession((s) => s.faults);
+  const haveFaults = useSession((s) => s.haveFaults);
   const udsEcus = useSession((s) => s.udsEcus);
   const j1939Units = useSession((s) => s.j1939Units);
   const protocol = useSession((s) => s.protocol);
@@ -59,7 +61,7 @@ export default function XrayPage() {
     useXrayCar({ connected, identity, vin });
 
   // --- Control units and the zones of the faults ---------------------------------------
-  const { scanning, kline, scanQueue, ecuInputs, zoneFindings, zones } = useXrayUnits({ connected, protocol, faults, udsEcus, j1939Units, pendingPacket });
+  const { scanning, kline, scanQueue, ecuInputs, unread, zoneFindings, zones } = useXrayUnits({ connected, protocol, faults, udsEcus, j1939Units, pendingPacket });
 
   // --- Layout ----------------------------------------------------------------------------
   const turbo = (anatomy?.powertrain ?? 0) === Powertrain.Diesel || zones.includes(CarZone.Turbo);
@@ -241,7 +243,7 @@ export default function XrayPage() {
             />
           ) : null}
 
-          {tour !== null ? <XrayTour tour={tour} step={step} steps={steps} connected={connected} setTour={setTour} endTour={endTour} /> : null}
+          {tour !== null ? <XrayTour tour={tour} step={step} steps={steps} connected={connected} haveFaults={haveFaults} unread={unreadText(unread)} setTour={setTour} endTour={endTour} /> : null}
         </div>
 
         <div className="xray-side">

@@ -7,6 +7,7 @@ import { language, translator } from "../i18n";
 import { onApp, createStore } from "../lib/store";
 import { navStore } from "../shell/nav";
 import { session, settingsStore, type SessionState } from "./session";
+import { recognised, waits } from "./steps";
 
 const tr = translator("caruspex::Problem");
 
@@ -41,7 +42,7 @@ let lastLink = "";
 
 // The last connection: when it is lost, the session has forgotten it before
 // anybody can report that.
-let before: Pick<SessionState, "route" | "adapter" | "protocol" | "identity" | "vin"> = session.get();
+let before: Pick<SessionState, "route" | "adapter" | "protocol" | "identity" | "vin" | "unitVin"> = session.get();
 
 // The chip of each cable by its port, and the cable the K-line was asked
 // over last. Only the chip gets into a report, never the port's name.
@@ -96,16 +97,21 @@ export function problemInput(problem: Problem, words: string, contact: string): 
     brand: car?.known ? car.brand : "",
     model: car?.known ? car.title : "",
     year: car?.known ? car.year : 0,
-    vin: s.vin,
+    vin: s.vin || (s.unitVin?.vin ?? ""),
+    recognised: now.connected || s === before ? recognised(s) : "",
+    waits: waits(),
+    values: now.supportedPids.length,
+    units: now.udsEcus.length,
   };
 }
 
 // Whether a report says nothing about the problem apart from what the user
 // writes: no error, no adapter, no exchanges. Then only a sentence of the
-// user helps (issue 356).
+// user helps (issue 356). Pages and buttons alone are no help.
 export function saysNothing(text: string): boolean {
   const report = JSON.parse(text) as Record<string, unknown>;
-  return !["error", "link", "adapter", "found", "details", "trace"].some((key) => key in report);
+  if (["error", "link", "adapter", "found", "details", "running", "waits"].some((key) => key in report)) return false;
+  return ![report.trace ?? []].flat().some((line) => !/^([\d.]+ =|~) /.test(String(line)));
 }
 
 // Nobody is asked anything on the road: not on the page for driving, and
@@ -213,7 +219,7 @@ export function startProblems(): () => void {
   const stops = [
     session.subscribe(() => {
       const s = session.get();
-      if (s.connected) before = { route: s.route, adapter: s.adapter, protocol: s.protocol, identity: s.identity, vin: s.vin };
+      if (s.connected) before = { route: s.route, adapter: s.adapter, protocol: s.protocol, identity: s.identity, vin: s.vin, unitVin: s.unitVin };
     }),
     on("live_values", ({ rows }) => {
       for (const row of rows) if (row.pid === 0x0d && row.value > 0) movedAt = Date.now();

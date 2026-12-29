@@ -398,7 +398,7 @@ function CarLivePage() {
       const values = toOffer(own, pack.values);
       if (values.length === 0) continue;
       out.push({ kind: "head", key: -1, label: pack.title, rows: values });
-      // The opendbc packs only listen: say that the bus may not reach the socket.
+      // Packs that only listen: say why their values may stay empty.
       if (pack.listen && pack.description) out.push({ kind: "note", key: -1, label: pack.description });
       if (pack.unconfirmed) out.push({ kind: "note", key: -1, label: pack.unconfirmed });
       if (values.some((v) => v.alarm)) {
@@ -424,6 +424,13 @@ function CarLivePage() {
           removable: true,
           tooltip: `${r.header}  ${r.request}`.trim() || undefined,
         });
+        for (const u of r.unclear ?? []) {
+          out.push({
+            kind: "note",
+            key: -1,
+            label: `${r.name}: ${tr("%1 passt auf mehrere Werte. Gelesen wird: %2. Nicht gelesen: %3. Schreib in die Formel einen Namen, den nur ein Wert hat.", u.reference, u.used, u.others.join(", "))}`,
+          });
+        }
       }
     }
     return out;
@@ -442,7 +449,7 @@ function CarLivePage() {
     });
   }, [supported, items]);
 
-  useBackendEvent("custom_imported", ({ rows: imported, errors }) => {
+  useBackendEvent("custom_imported", ({ rows: imported, errors, unclear }) => {
     if (imported.length > 0) {
       setChecked((prev) => {
         const next = new Set(prev);
@@ -456,7 +463,8 @@ function CarLivePage() {
     }
     let text = tr.n("%n Wert(e) geladen.", imported.length);
     if (errors.length > 0) text += ` ${tr.n("%n Zeile(n) übersprungen: %1", errors.length, errors.slice(0, 3).join("; "))}`;
-    toast(text, errors.length === 0 ? "success" : "warning", 7000);
+    if (unclear) text += ` ${tr("Eine Formel ist nicht eindeutig, siehe Hinweis in der Liste.")}`;
+    toast(text, errors.length === 0 && !unclear ? "success" : "warning", 7000);
   });
 
   useBackendEvent("live_values", ({ rows }) => {

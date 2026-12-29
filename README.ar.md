@@ -70,7 +70,7 @@
 
 ### يعرف السيارة
 - بعد الاتصال يقرأ Caruspex رقم VIN ويخبرك أي سيارة هي: الماركة والطراز والجيل وسنة الطراز.
-- كتالوج يضم أكثر من 8800 جيل من الطرازات لـ 573 ماركة، من 1980 حتى اليوم، بما فيها ماركات لم تعد موجودة.
+- كتالوج يضم أكثر من 8800 جيل من الطرازات لـ 583 ماركة، من 1980 حتى اليوم، بما فيها ماركات لم تعد موجودة.
 - لكل جيل: أي موصّل تشخيص، وأين يقع، وأي بروتوكول، وهل يعمل OBD-II أو كابل KKL أم أدوات الشركة المصنّعة وحدها.
 - فاحص VIN لأي رقم VIN: المصنّع والبلد وسنة الطراز ورقم التحقق ورمز الطراز.
 - كراج يتعرّف على كل سيارة من رقم VIN ويحتفظ بسجل فحوصاتها وقراءات عدّاد المسافة.
@@ -579,10 +579,14 @@ python tools/gen_vehicles.py
 <a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
 <a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
 <a href="https://github.com/iceyy-y"><img src="https://github.com/iceyy-y.png?size=96" width="48" height="48" alt="iceyy-y" title="iceyy-y"></a>
+<a href="https://github.com/mhdwasi"><img src="https://github.com/mhdwasi.png?size=96" width="48" height="48" alt="mhdwasi" title="mhdwasi"></a>
+<a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
+<a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
+<a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
 
-بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
+بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

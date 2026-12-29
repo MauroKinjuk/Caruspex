@@ -11,11 +11,12 @@ use caruspex_link::timing::sleep_ms;
 use caruspex_net::{KLineKind, Tp20, open_j2534_kline};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{
-    Ecu, KLineProtocol, MeasuringValue, VagDiagnosis, VagKLine, VagTp20, no_basic_setting,
-    second_round_baud,
+    Ecu, KLineProtocol, Kwp1281Fault, MeasuringValue, VagDiagnosis, VagKLine, VagTp20,
+    no_basic_setting, second_round_baud,
 };
 use serde_json::json;
 
+use super::faults::not_read;
 use super::{J2534_DEVICE_PREFIX, TP20_DEVICE, Worker};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -53,6 +54,15 @@ fn only_reads_text() -> String {
     l(
         "Über ein KKL-Kabel am Android-Handy liest Caruspex vorerst nur. Löschen, Stellgliedtest und Grundeinstellung gehen am PC oder Mac.",
         "Over a KKL cable on an Android phone Caruspex only reads for now. Clearing, the output test and basic settings work on a PC or Mac.",
+    )
+    .to_string()
+}
+
+/// Why a scan ended in the middle.
+fn cable_gone() -> String {
+    l(
+        "Die Verbindung zum Adapter ist weg.",
+        "The connection to the adapter is gone.",
     )
     .to_string()
 }
@@ -434,6 +444,10 @@ impl Worker {
                     silent.extend(second_round_baud(ecu).map(|baud| (ecu, baud)));
                 }
             }
+            // The rest was never asked: "none reports a fault" would be wrong.
+            if probe.lost() {
+                return (present, with_faults, cable_gone());
+            }
         }
         // With the ignition off or a wrong cable a second round would only
         // cost time. By now the unit has rested while the others were asked.
@@ -455,6 +469,9 @@ impl Worker {
             {
                 present += 1;
                 with_faults += i32::from(faulty);
+            }
+            if probe.lost() {
+                return (present, with_faults, cable_gone());
             }
         }
         (present, with_faults, String::new())
@@ -491,7 +508,9 @@ impl Worker {
             row.present = false;
             // A unit that answered is fitted, and so are engine and ABS in
             // every car (issue 133): then the reason, not a guess.
-            row.note = if probe.heard() || matches!(ecu, Ecu::Engine | Ecu::Abs) {
+            row.note = if probe.lost() {
+                cable_gone()
+            } else if probe.heard() || matches!(ecu, Ecu::Engine | Ecu::Abs) {
                 error.lines().next().unwrap_or_default().to_string()
             } else {
                 w(
@@ -517,22 +536,8 @@ impl Worker {
 
         match probe.read_faults() {
             Ok(faults) => {
+                row.faults = fault_rows(&faults);
                 row.faults_read = true;
-                for f in &faults {
-                    row.faults.push(FaultRow {
-                        code: format!("{:05}", f.code),
-                        kind: if f.sporadic {
-                            w("sporadisch", "intermittent")
-                        } else {
-                            w("gespeichert", "stored")
-                        },
-                        text: f.text.clone(),
-                        throttle_related: false,
-                        stored: !f.sporadic,
-                        permanent: false,
-                        ..FaultRow::default()
-                    });
-                }
                 row.note = if row.faults.is_empty() {
                     w("kein Eintrag", "no entries")
                 } else {
@@ -544,6 +549,7 @@ impl Worker {
                 // try.
                 if clear_attempts > 0 && !faults.is_empty() {
                     let mut cleared = false;
+                    let mut left = None;
                     let mut attempt = 1;
                     while attempt <= clear_attempts && !cleared {
                         self.emit(
@@ -560,11 +566,24 @@ impl Worker {
                             continue;
                         }
                         sleep_ms(400);
-                        if probe.read_faults().is_ok_and(|rest| rest.is_empty()) {
-                            cleared = true;
-                        }
+                        let rest = probe.read_faults();
+                        cleared = rest.as_ref().is_ok_and(|rest| rest.is_empty());
+                        left = Some(rest);
                         attempt += 1;
                     }
+                    // What is in the memory now, not what was before.
+                    let unread = match left {
+                        Some(Ok(rest)) => {
+                            row.faults = fault_rows(&rest);
+                            None
+                        }
+                        Some(Err(error)) => {
+                            row.faults.clear();
+                            row.faults_read = false;
+                            Some(not_read(&error))
+                        }
+                        None => None,
+                    };
                     if cleared {
                         row.faults.clear();
                         row.note = w("gelöscht", "cleared");
@@ -572,6 +591,12 @@ impl Worker {
                             "clear_progress",
                             json!({ "line": args(&w("   %1: leer", "   %1: empty"), &[&row.name]) }),
                         );
+                    } else if let Some(note) = unread {
+                        self.emit(
+                            "clear_progress",
+                            json!({ "line": format!("   {}: {note}", row.name) }),
+                        );
+                        row.note = note;
                     } else {
                         row.note = args(
                             &w(
@@ -661,6 +686,25 @@ impl Worker {
             None => {}
         }
     }
+}
+
+fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<FaultRow> {
+    faults
+        .iter()
+        .map(|f| FaultRow {
+            code: format!("{:05}", f.code),
+            kind: if f.sporadic {
+                w("sporadisch", "intermittent")
+            } else {
+                w("gespeichert", "stored")
+            },
+            text: f.text.clone(),
+            throttle_related: false,
+            stored: !f.sporadic,
+            permanent: false,
+            ..FaultRow::default()
+        })
+        .collect()
 }
 
 #[cfg(test)]

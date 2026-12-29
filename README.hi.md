@@ -68,7 +68,7 @@ Caruspex दिखाता है कि उसे क्या मिला, �
 
 ### गाड़ी को जानता है
 - जुड़ने के बाद Caruspex VIN पढ़ता है और बताता है कि यह कौन-सी गाड़ी है: मेक, मॉडल, पीढ़ी, मॉडल वर्ष।
-- 573 ब्रांड की 8,800 से ज़्यादा मॉडल पीढ़ियों का कैटलॉग, 1980 से आज तक, उन ब्रांड समेत जो अब नहीं रहे।
+- 583 ब्रांड की 8,800 से ज़्यादा मॉडल पीढ़ियों का कैटलॉग, 1980 से आज तक, उन ब्रांड समेत जो अब नहीं रहे।
 - हर पीढ़ी के लिए: कौन-सा डायग्नोस्टिक कनेक्टर, वह कहाँ है, कौन-सा प्रोटोकॉल, और क्या OBD-II, KKL केबल या सिर्फ़ निर्माता के अपने टूल काम करेंगे।
 - किसी भी VIN के लिए VIN चेकर: निर्माता, देश, मॉडल वर्ष, चेक डिजिट, मॉडल कोड।
 - एक गैराज जो हर गाड़ी को उसके VIN से पहचानता है और उसकी जाँचों व ओडोमीटर रीडिंग का इतिहास रखता है।
@@ -577,10 +577,14 @@ OBD मोड 04 फ़ॉल्ट मेमोरी, फ़्रीज़ �
 <a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
 <a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
 <a href="https://github.com/iceyy-y"><img src="https://github.com/iceyy-y.png?size=96" width="48" height="48" alt="iceyy-y" title="iceyy-y"></a>
+<a href="https://github.com/mhdwasi"><img src="https://github.com/mhdwasi.png?size=96" width="48" height="48" alt="mhdwasi" title="mhdwasi"></a>
+<a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
+<a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
+<a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
 
-असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005), [janokary](https://github.com/janokary)
+असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary)
 <!-- /people -->
 
 <!-- legal -->

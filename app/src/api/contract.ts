@@ -96,6 +96,8 @@ export interface Commands {
   // text it only gets the speech output ready.
   speak: Cmd<{ language: string; text: string }, boolean>;
   stop_speaking: Cmd<void, void>;
+  // True when a store (F-Droid, the App Store) brings the updates.
+  from_store: Cmd<None, boolean>;
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
@@ -113,6 +115,10 @@ export interface Commands {
   // The problem report as it would be sent, cleaned. Sending takes only the
   // text of the last draft. waiting: no internet, it is sent later.
   problem_draft: Cmd<{ input: ProblemInput }, string>;
+  // The report in one short word, for an address that takes little.
+  problem_packed: Cmd<{ text: string }, string>;
+  // A page, a button or a step of the interface, for the history in the report.
+  note_step: Cmd<{ text: string }, void>;
   // Lines of the log window as they may go to the clipboard.
   log_to_copy: Cmd<{ text: string; vin: string }, string>;
   problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
@@ -491,7 +497,8 @@ export interface Events {
   // error: why no unit answered; empty when one did.
   scan_finished: { present: number; withFaults: number; cancelled: boolean; error?: string };
   clear_progress: { line: string };
-  clear_finished: { everythingGone: boolean; remaining: number };
+  // remaining: null when the memory could not be read back.
+  clear_finished: { everythingGone: boolean; remaining: number | null };
   kkl_test_step: { step: KklTestStep };
   kkl_test_finished: { report: KklTestReport };
   adaptation_result: { channel: number; value: number };
@@ -521,7 +528,7 @@ export interface Events {
   // set off the alarm.
   car_values_unit: { answer: "yes" | "silent" | "adapter" | "session" | "alarm"; read: number[]; missing: number[] };
   car_values_finished: { cancelled: boolean };
-  custom_imported: { rows: CustomRow[]; errors: string[] };
+  custom_imported: { rows: CustomRow[]; errors: string[]; unclear?: boolean };
   freeze_frames: { frames: FreezeFrameRow[] };
   uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };
   uds_left_out_result: { request: number; name: string; present: boolean };
@@ -529,7 +536,12 @@ export interface Events {
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
+  // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean };
+  // Before uds_scan_finished, when the car itself told no VIN: the one its
+  // control units tell and the unit it comes from. Two different ones are a
+  // conflict, then vin is empty.
+  unit_vin: { vin: string; unit: string; conflict: boolean };
   uds_clear_result: { name: string; ok: boolean; message: string };
   car_writes: CarWrites;
   // BMW on the K-line: index counts every address and protocol of the

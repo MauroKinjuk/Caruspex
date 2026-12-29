@@ -1,19 +1,26 @@
-<!-- en: e06fc3a5 -->
+<!-- en: f6cd7d37 -->
 # Zgłaszanie problemu
 
 ## Najprostszy sposób
 
 Naciśnij **Zgłoś problem** na pasku tytułu lub w ustawieniach. Caruspex tworzy raport na twoim urządzeniu i pokazuje ci
-**dokładny tekst**, zanim cokolwiek się z nim stanie. Możesz go potem skopiować, zapisać albo otworzyć na GitHubie. Sam raportu jeszcze
-nie wyśle, bo nie ma do tego serwera.
+**dokładny tekst**, zanim cokolwiek się z nim stanie. Dopisz zdanie, jeśli chcesz, a potem wybierz:
+
+| Sposób | Kto co widzi |
+|---|---|
+| **Zgłoś na GitHubie** | raport jest publiczny, z nazwą twojego konta |
+| **Wyślij e-mailem** | dostaję go tylko ja, z twoim adresem e-mail |
+
+Możesz go też skopiować albo zapisać. Caruspex nie potrafi jeszcze wysłać raportu anonimowo, bo nie ma do tego serwera. Długi raport jest dołączany w postaci spakowanej, jako jedno długie słowo na końcu. Jeśli nawet wtedy jest za długi, Caruspex go kopiuje i mówi, gdzie go wkleić.
 
 | W raporcie | Nigdy w raporcie |
 |---|---|
-| wersja, system, język, otwarta strona | sześć ostatnich cyfr VIN |
+| wersja, system, język | siedem ostatnich znaków VIN |
 | komunikat błędu | numery seryjne i numer immobilizera |
 | rodzaj adaptera i protokół | adresy i nazwa adaptera |
 | marka, model i rocznik auta | twoje notatki w garażu |
 | ostatnie zapytania do auta z odpowiedziami | twój folder domowy |
+| ostatnie strony i przyciski oraz to, co robił program | to, co wpisano gdziekolwiek indziej |
 
 ## Którą drogą
 

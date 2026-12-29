@@ -3,11 +3,11 @@
 use caruspex_data::dtc::{brand_family, brand_family_label, brand_for_codes, lookup_dtc};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
-    is_partial_list, leave_out_alarm_units, mark_saab_fault_lists,
+    is_partial_list, leave_out_alarm_units, mark_saab_fault_lists, units_of_model,
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
-use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
+use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey, units_heard};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::decode_vin;
@@ -238,7 +238,7 @@ fn command_uds(
         return fail(
             as_json,
             &format!(
-                "UDS needs a CAN connection; this car speaks {}.",
+                "UDS needs a CAN connection; this car speaks {}. That is not a fault: read, live and info work.",
                 elm.protocol_text()
             ),
             3,
@@ -256,6 +256,10 @@ fn command_uds(
     let seconds = (now_ms() - started) as f64 / 1000.0;
 
     let found = ecus.iter().filter(|e| e.present).count() as i32;
+    // The question did not get to these: they are not silent.
+    let not_asked: Vec<&UdsEcu> = ecus.iter().filter(|e| e.refused_by_adapter).collect();
+    // A connection lost on the way: what is above is not the whole car.
+    let code = if elm.link_lost() { 3 } else { 0 };
     let mut all = DtcCounts::default();
     for e in &ecus {
         all.add(&DtcCounts::of(&e.dtcs));
@@ -276,6 +280,9 @@ fn command_uds(
                 .field("request", &id_text(&e.definition, false))
                 .field("response", &id_text(&e.definition, true))
                 .field("present", &e.present);
+            if e.refused_by_adapter {
+                json.field("notAsked", &true);
+            }
             if e.present {
                 json.key("info")
                     .begin_object()
@@ -323,7 +330,7 @@ fn command_uds(
         }
         json.end_object();
         say(&json.text());
-        return 0;
+        return code;
     }
 
     for e in &ecus {
@@ -332,7 +339,13 @@ fn command_uds(
             e.definition.name,
             id_text(&e.definition, false),
             id_text(&e.definition, true),
-            if e.present { "present" } else { "no answer" }
+            if e.present {
+                "present"
+            } else if e.refused_by_adapter {
+                "could not be asked"
+            } else {
+                "no answer"
+            }
         ));
         if !e.present {
             continue;
@@ -381,6 +394,24 @@ fn command_uds(
     if all.total > 0 {
         say(&format!("All units: {}.\n", all.text()));
     }
+    let unread: Vec<&str> = ecus
+        .iter()
+        .filter(|e| e.present && !e.dtcs_read)
+        .map(|e| e.definition.name.as_str())
+        .collect();
+    if !unread.is_empty() {
+        say(&format!(
+            "Fault memory not read: {}. They can still have faults.\n",
+            unread.join(", ")
+        ));
+    }
+    if let Some(last) = not_asked.last() {
+        say(&format!(
+            "{} units could not be asked: {}\n",
+            not_asked.len(),
+            last.note
+        ));
+    }
     for d in left_out {
         say(&format!(
             "Not asked: {} ({}/{}), it can set off the alarm. Its faults are missing here; --ids {} asks it.\n",
@@ -390,7 +421,7 @@ fn command_uds(
             id_text(d, false)
         ));
     }
-    0
+    code
 }
 
 /// What to ask a car with this VIN (empty when it could not be read): the list
@@ -410,15 +441,17 @@ struct DefaultScan {
 fn default_scan(vin: &str) -> DefaultScan {
     let info = decode_vin(vin, 0);
     let badge = brand_family(brand_for_codes(&info.brand, &info.brand_candidates));
-    let built_by_another = catalog::match_vin(&info)
-        .generation
-        .is_some_and(|g| catalog::code_brand(g).is_empty());
+    let car = catalog::match_vin(&info).generation;
+    let built_by_another = car.is_some_and(|g| catalog::code_brand(g).is_empty());
     let family = if built_by_another {
         String::new()
     } else {
         badge.clone()
     };
     let mut list = ecu_definitions(&family);
+    if let Some(g) = car {
+        list.append(&mut units_of_model(&family, g.brand, g.model, g.generation));
+    }
     let by_brand = !list.is_empty();
     // Of some brands only a few units are known: ask the usual ones too.
     if !by_brand || is_partial_list(&family) {
@@ -469,6 +502,12 @@ pub(crate) fn uds(
         Obd2::new(elm).read_vin()
     };
     let mut scan = default_scan(&scan_vin(obd_vin, network_vin));
+    for unit in units_heard(elm) {
+        let known = |d: &EcuDefinition| d.request == unit.request;
+        if !scan.list.iter().any(known) && !scan.left_out.iter().any(known) {
+            scan.list.push(unit);
+        }
+    }
     // Over ENET the units that are there say so to one functional request:
     // the ones the list does not know are asked too.
     let mut found = Vec::new();
@@ -531,6 +570,15 @@ mod tests {
         assert_eq!(mg.left_out[0].request, 0x740);
         let picked = parse_uds_ids("740").unwrap();
         assert_eq!((picked[0].request, picked[0].response), (0x740, 0x748));
+
+        // Read on this Rogue only: asked there, not at another Nissan.
+        let aptiv = |vin: &str| default_scan(vin).list.iter().any(|d| d.request == 0x73D);
+        assert!(aptiv("5N1AT3AB0NC000001"));
+        assert!(!aptiv("5N1AT2MT0GC000001"));
+        // The same with the Renault 5 and a Clio.
+        let sounder = |vin: &str| default_scan(vin).list.iter().any(|d| d.request == 0x73F);
+        assert!(sounder("VYSP0100000000001"));
+        assert!(!sounder("VF1RFA00012345678"));
 
         let golf = default_scan("WVWZZZ1KZ6W000001");
         assert_eq!(golf.family, "VAG");
@@ -655,7 +703,7 @@ mod tests {
         let airbag = &list[list.len() - 2];
         assert_eq!((airbag.response, airbag.kind), (0x601, EcuKind::Airbag));
         assert!(airbag.name.contains("ACSM5"), "{}", airbag.name);
-        assert_eq!(list[list.len() - 1].name, "MRR");
+        assert_eq!(list[list.len() - 1].name, "MRR (i4)");
     }
 
     /// Issue 117: "1273 DTC" said nothing; failing, confirmed, pending and

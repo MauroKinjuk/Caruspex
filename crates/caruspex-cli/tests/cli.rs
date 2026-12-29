@@ -419,6 +419,63 @@ fn uds_demo_finds_its_six_units() {
     assert!(r.out.contains("6 of 6 control units answered, "));
 }
 
+const GAPS: &str = "tests/data/scan_gaps.json";
+
+/// Six units: one without faults, one with a fault, one silent when asked for
+/// its faults, one that refuses, one whose code arrives cut, one without
+/// faults. The three in the middle must not pass for units without faults.
+#[test]
+fn uds_names_the_units_whose_fault_memory_was_not_read() {
+    let r = run(&["uds", "--demo-pack", GAPS]);
+    assert_eq!(r.code, 0, "{}", r.err);
+    assert_eq!(
+        r.out.matches("No fault codes stored.").count(),
+        2,
+        "{}",
+        r.out
+    );
+    assert!(
+        r.out.contains(
+            "Fault memory not read: ABS, Airbag, Instruments. They can still have faults."
+        ),
+        "{}",
+        r.out
+    );
+}
+
+/// The cable comes off in the middle of the scan.
+#[test]
+fn uds_says_which_units_a_lost_cable_left_out() {
+    let mut pack: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(GAPS).unwrap()).unwrap();
+    pack["events"] = serde_json::json!([{"at_request": 14, "cable_off": true}]);
+    let file = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("scan_cable_off.json");
+    std::fs::write(&file, pack.to_string()).unwrap();
+    let r = run(&["uds", "--demo-pack", file.to_str().unwrap()]);
+    assert_eq!(r.code, 3, "{}", r.out);
+    assert!(
+        r.out.contains("Climate (744/74C): could not be asked"),
+        "{}",
+        r.out
+    );
+    assert!(!r.out.contains("no answer"), "{}", r.out);
+    assert!(
+        r.out
+            .contains("units could not be asked: The connection to the adapter is gone."),
+        "{}",
+        r.out
+    );
+}
+
+/// A car of an unknown brand that talks with 29 bit: the usual six ids are 11
+/// bit, and the two units that take part in OBD are asked all the same.
+#[test]
+fn uds_asks_the_units_of_an_unknown_29_bit_car() {
+    let r = run(&["uds", "--demo-pack", "can29-two-units", "--json"]);
+    let v: serde_json::Value = serde_json::from_str(&r.out).unwrap();
+    assert_eq!(v["asked"], 6 + 2, "{}", r.out);
+}
+
 #[test]
 fn uds_ids_are_parsed_like_before() {
     let r = run(&["uds", "--demo", "--ids", "760,b12,18DA28F1,0x737"]);
@@ -568,6 +625,31 @@ fn custom_csv_import_reports_what_it_skipped() {
     ]);
     assert!(missing.out.starts_with("Cannot open "));
     assert_eq!(missing.code, 1);
+
+    // A formula that fits two values: read as before, and said.
+    std::fs::write(
+        &file,
+        "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+         Cluster odometer,Cluster,221011,INT32(A:B:C:D),0,1000000,km,720\n\
+         ABS odometer,ABS odo,221011,INT16(A:B)*10,0,655350,km,760\n\
+         By address,BA,,[221011],0,1000000,km,\n",
+    )
+    .unwrap();
+    let j = run(&[
+        "custom",
+        "--demo",
+        "--json",
+        "--csv",
+        file.to_str().unwrap(),
+    ]);
+    let v: serde_json::Value = serde_json::from_str(&j.out).unwrap();
+    assert_eq!((j.code, &v["read"]), (0, &serde_json::json!(3)));
+    let said = v["unclearReferences"].as_array().unwrap();
+    assert_eq!(said.len(), 1);
+    assert_eq!(
+        said[0],
+        "By address: [221011] fits several values. It reads \"Cluster odometer\", not \"ABS odometer\"."
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -1047,4 +1129,71 @@ fn without_can_nothing_goes_over_can() {
         assert_eq!(r.code, 1);
         assert!(r.out.contains("--no-can does not go together"), "{}", r.out);
     }
+}
+
+// ---------------------------------------------------------------------------
+// A problem report somebody sent
+// ---------------------------------------------------------------------------
+
+/// The way of a report: the raw log, the report, an issue on GitHub, and back
+/// into a recording that shows the same fault codes.
+#[test]
+fn a_report_from_an_issue_plays_like_the_car() {
+    use caruspex_record::{Known, ProblemReport, RecordedDirection, Trace};
+    let mut trace = Trace::new();
+    let mut command = String::new();
+    let mut answer = String::new();
+    for event in caruspex_record::load_recording(DEMO_REC).unwrap().events {
+        let data = String::from_utf8_lossy(&event.data).into_owned();
+        match event.direction {
+            RecordedDirection::Tx => command = data.trim().to_string(),
+            RecordedDirection::Rx => answer.push_str(&data),
+            RecordedDirection::Note => {}
+        }
+        if answer.ends_with('>') {
+            let lines: Vec<&str> = answer.split(['\r', '>']).map(str::trim).collect();
+            let lines = lines.iter().filter(|l| !l.is_empty() && **l != command);
+            let lines: String = lines.map(|l| format!("{l} | ")).collect();
+            trace.log(
+                (event.t * 1000.0) as u32,
+                &format!("  > {command}   ->   {lines}"),
+            );
+            answer.clear();
+        }
+    }
+    let report = ProblemReport {
+        kind: "manual".into(),
+        waits: "read all: car for 43 s".into(),
+        trace: trace.history(&Known::default()),
+        ..ProblemReport::default()
+    };
+    let packed = caruspex_record::pack_report(&report.body(&Known::default()));
+    let dir = std::env::temp_dir().join(format!("caruspex-read-report-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = |name: &str| dir.join(name).display().to_string();
+    let (issue, case) = (path("issue.txt"), path("case.jsonl"));
+    std::fs::write(
+        &issue,
+        format!("What I was doing:\n\n```text\n{packed}\n```\n"),
+    )
+    .unwrap();
+
+    let words = run(&["read-report", &issue]);
+    assert_eq!(words.code, 0, "{}", words.out);
+    assert!(
+        words.out.contains("read all: car for 43 s"),
+        "{}",
+        words.out
+    );
+    let written = run(&["read-report", &issue, "-o", &case]);
+    assert_eq!(written.code, 0, "{}", written.out);
+    // A second time only with --force, and never over the report.
+    assert_eq!(run(&["read-report", &issue, "-o", &case]).code, 2);
+    assert_eq!(
+        run(&["read-report", &issue, "-o", &issue, "--force"]).code,
+        2
+    );
+    let read = run(&["read", "--replay", &case]);
+    assert!(read.out.contains("P0171"), "{}", read.out);
+    std::fs::remove_dir_all(&dir).unwrap();
 }

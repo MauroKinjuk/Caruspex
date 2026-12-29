@@ -104,6 +104,8 @@ export const appHandlers: PartialHandlers = {
   set_system_bars: () => undefined,
   speak: () => false,
   stop_speaking: () => undefined,
+  // ?store in the address: like an app from F-Droid, without a word on updates.
+  from_store: () => new URLSearchParams(location.search).has("store"),
   // ?update=1 in the address shows the update button and dialog.
   check_for_update: () =>
     new URLSearchParams(location.search).has("update")
@@ -133,10 +135,10 @@ export const appHandlers: PartialHandlers = {
   problem_draft: ({ input }) => {
     const { vin: _vin, failed: _failed, details, ...rest } = input;
     const known = Object.entries(rest).filter(([, value]) => value !== "" && value !== 0);
-    const trace = ["  > ATRV   ->   12.4V | ", "  > 0100   ->   SEARCHING... | UNABLE TO CONNECT | "];
+    const trace = ["1.20 = connect (serial)", "1.31 > ATRV -> 12.4V", "3.90 > 01 00 -> SEARCHING... | UNABLE TO CONNECT"];
     const report = {
       format: "caruspex-report",
-      version: 1,
+      version: 2,
       app: "0.9.0",
       system: "browser",
       ...Object.fromEntries(known),
@@ -146,6 +148,8 @@ export const appHandlers: PartialHandlers = {
     };
     return JSON.stringify(report, null, 2);
   },
+  note_step: () => undefined,
+  problem_packed: ({ text }) => `caruspex-report:1:${"x".repeat(Math.round(text.length / 4))}`,
   log_to_copy: ({ text }) => text,
   problem_send: async () => {
     await new Promise((r) => setTimeout(r, 600));

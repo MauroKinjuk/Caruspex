@@ -52,7 +52,8 @@
 //!
 //! Values the car broadcasts by itself have the request "CAN132" (CAN plus an
 //! 11-bit id) and a DBC signal as equation, "DBC:start|len@order+(factor,offset)"
-//! with an optional multiplexer " mN@s|l". They are listened for, not asked.
+//! with an optional multiplexer " mN@s|l" and optional names for single values
+//! " = 6:R 7:P". They are listened for, not asked.
 
 use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_data::pids::PidCategory;
@@ -63,14 +64,16 @@ use caruspex_link::guard::only_reads;
 mod csv;
 mod equation;
 mod reader;
+mod references;
 
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{
     EquationFault, EquationState, EquationValue, EquationValues, LookupTables, TorqueEquation,
 };
 pub use reader::{
-    CustomPidReader, CustomReading, UnitAnswer, equation_sources, read_custom, values_by_unit,
+    CustomPidReader, CustomReading, DirectAsk, UnitAnswer, read_custom, single_unit, values_by_unit,
 };
+pub use references::{Ambiguity, Sources, ambiguities, equation_sources};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
 /// and stay far below these ranges, so both can share one series map.
