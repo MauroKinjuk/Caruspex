@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Prywatność
 
 Caruspex działa na twoim urządzeniu. Nie ma konta, chmury ani śledzenia.

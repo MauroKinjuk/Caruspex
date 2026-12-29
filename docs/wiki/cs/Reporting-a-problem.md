@@ -1,4 +1,4 @@
-<!-- en: e06fc3a5 -->
+<!-- en: 44e9b707 -->
 # Hlášení problému
 
 ## Jednoduchá cesta
@@ -9,12 +9,12 @@ odeslat neumí, protože na to není server.
 
 | Ve zprávě je | Ve zprávě nikdy není |
 |---|---|
-| verze, systém, jazyk, otevřená stránka | posledních sedm znaků VIN |
+| verze, systém, jazyk | posledních sedm znaků VIN |
 | chybová hláška | sériová čísla a číslo imobilizéru |
 | druh adaptéru a protokol | adresy a název adaptéru |
 | značka, model a rok auta | vaše poznámky v garáži |
-| poslední stránky a tlačítka a co program právě dělal | co jste napsali kdekoli jinde |
 | poslední dotazy na auto s odpověďmi | vaše domovská složka |
+| poslední stránky a tlačítka a co program právě dělal | co jste napsali kdekoli jinde |
 
 ## Kterou cestou
 

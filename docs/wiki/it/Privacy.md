@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Privacy
 
 Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nessun tracciamento.

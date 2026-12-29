@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Privacidade
 
 O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento.

@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Gizlilik
 
 Caruspex cihazınızda çalışır. Hesap, bulut ve izleme yoktur.

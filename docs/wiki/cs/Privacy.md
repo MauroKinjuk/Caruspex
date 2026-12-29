@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Soukromí
 
 Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádné sledování.

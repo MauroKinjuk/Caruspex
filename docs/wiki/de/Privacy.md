@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Datenschutz
 
 Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tracking.

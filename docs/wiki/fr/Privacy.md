@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Confidentialité
 
 Caruspex travaille sur votre appareil. Pas de compte, pas de cloud et pas de pistage.

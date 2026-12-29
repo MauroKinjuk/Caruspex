@@ -1,4 +1,4 @@
-<!-- en: 16e719f9 -->
+<!-- en: 961726f1 -->
 # Rapports et enregistrements
 
 ## Rapport de diagnostic

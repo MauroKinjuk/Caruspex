@@ -1,4 +1,4 @@
-<!-- en: e06fc3a5 -->
+<!-- en: 44e9b707 -->
 # Melaporkan masalah
 
 ## Cara mudah
@@ -9,12 +9,12 @@ sendiri, karena belum ada server untuk itu.
 
 | Ada di laporan | Tidak pernah ada di laporan |
 |---|---|
-| versi, sistem, bahasa, halaman yang terbuka | tujuh karakter terakhir VIN |
+| versi, sistem, bahasa | tujuh karakter terakhir VIN |
 | pesan kesalahan | nomor seri dan nomor immobiliser |
 | jenis adaptor dan protokolnya | alamat dan nama adaptor |
 | merek, model, dan tahun mobil | catatanmu di garasi |
-| halaman dan tombol terakhir, dan apa yang sedang dilakukan program | yang kamu ketik di tempat lain |
 | permintaan terakhir ke mobil beserta jawabannya | folder pribadimu |
+| halaman dan tombol terakhir, dan apa yang sedang dilakukan program | yang kamu ketik di tempat lain |
 
 ## Lewat mana
 
