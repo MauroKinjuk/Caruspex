@@ -22,7 +22,8 @@ Builds:
     sudo:
       - apt-get update
       - apt-get install -y build-essential nodejs npm rustup
-    output: app/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+    output: 
+      app/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
     build:
       - export NDK_HOME=$$NDK$$
       - bash tools/android_release.sh --build-cli

@@ -44,8 +44,7 @@ run lint "$app"
 # The form fdroiddata wants; its own CI refuses any other.
 cp "metadata/$app.yml" /tmp/before.yml
 run rewritemeta "$app"
-diff -u /tmp/before.yml "metadata/$app.yml" || echo "::warning::fdroid rewritemeta wants another form, see above."
-cp "metadata/$app.yml" "/work/$app.rewritten.yml"
+diff -u /tmp/before.yml "metadata/$app.yml" || { echo "::error::fdroid rewritemeta wants another form, see above."; exit 1; }
 
 run fetchsrclibs "$app:$code" --verbose
 (unset CI && run build --verbose --test --refresh-scanner --on-server --no-tarball "$app:$code")
