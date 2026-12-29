@@ -1,4 +1,4 @@
-<!-- en: e06fc3a5 -->
+<!-- en: 44e9b707 -->
 # Sorun bildirme
 
 ## Kolay yol
@@ -9,11 +9,12 @@ açabilirsiniz. Bunun için bir sunucu olmadığından raporu henüz kendisi gö
 
 | Raporda olan | Raporda asla olmayan |
 |---|---|
-| sürüm, sistem, dil, açık sayfa | VIN'in son altı hanesi |
+| sürüm, sistem, dil | VIN'in son yedi hanesi |
 | hata mesajı | seri numaraları ve immobilizer numarası |
 | adaptör türü ve protokol | adresler ve adaptörün adı |
 | aracın markası, modeli ve yılı | garajdaki notlarınız |
 | araca gönderilen son istekler ve yanıtları | ana klasörünüz |
+| son sayfalar ve düğmeler ile programın o sırada ne yaptığı | başka bir yere yazdıklarınız |
 
 ## Hangi yol
 

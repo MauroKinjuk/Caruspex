@@ -145,7 +145,9 @@ describe("a report the user starts", () => {
     expect(saysNothing(JSON.stringify(empty))).toBe(true);
     // None of these is about the problem.
     expect(saysNothing(JSON.stringify({ ...empty, connected: "no", bluetooth: "allowed, on", words: "It hangs" }))).toBe(true);
-    for (const key of ["error", "link", "adapter", "found", "details", "trace"]) expect(saysNothing(JSON.stringify({ ...empty, [key]: "x" })), key).toBe(false);
+    for (const key of ["error", "link", "adapter", "found", "details", "waits", "trace"]) expect(saysNothing(JSON.stringify({ ...empty, [key]: "x" })), key).toBe(false);
+    expect(saysNothing(JSON.stringify({ ...empty, trace: ["1.20 = page: scan", "1.30 = pressed: Problem melden"] }))).toBe(true);
+    expect(saysNothing(JSON.stringify({ ...empty, trace: ["1.20 = page: scan", "2.00 > ATZ -> "] }))).toBe(false);
   });
 });
 

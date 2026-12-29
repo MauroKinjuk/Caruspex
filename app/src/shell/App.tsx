@@ -15,6 +15,7 @@ import { setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
 import { reportAction, reportProblem, startProblems } from "../state/problem";
+import { startSteps } from "../state/steps";
 import { startAi } from "../state/aiAlong";
 import { openSetup, setupStore } from "../state/setup";
 import { SetupAssistant } from "./SetupAssistant";
@@ -129,6 +130,7 @@ export function App({ startPage }: { startPage: string | null }) {
 
   // Failures and crashes: the hint, the window to report them, the queue.
   useEffect(startProblems, []);
+  useEffect(startSteps, []);
   useEffect(startAi, []);
   const reportOpen = useStore(navStore, (s) => s.reportOpen);
 
