@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # سطر الأوامر
 
 تفعل `caruspex_cli` دون نافذة ما يفعله التطبيق بنافذة: للسكربتات والخوادم ولمن يحبون الطرفية. تأتي مع برنامج تثبيت
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # سجّل جلسة وأعد تشغيلها لاحقاً
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# بلاغ عن مشكلة، أو نص Issue يحتوي على بلاغ
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # شاحنة
 caruspex_cli j1939 --port COM5

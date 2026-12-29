@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Kommandozeile
 
 `caruspex_cli` erledigt ohne Fenster, was die App mit Fenster tut: für Skripte, Server und Leute, die gern im Terminal
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Eine Sitzung aufzeichnen und später abspielen
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Ein Problembericht oder der Text eines Issues mit einem darin
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Ein Lastwagen
 caruspex_cli j1939 --port COM5

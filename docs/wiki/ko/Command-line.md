@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # 명령줄
 
 `caruspex_cli`는 앱이 창으로 하는 일을 창 없이 해요: 스크립트, 서버, 터미널을 좋아하는 분을 위한 도구예요. Windows 설치 프로그램에 함께 들어 있고, Windows, Linux, macOS용 별도 압축 파일로도 받을 수 있어요.
@@ -43,6 +43,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # 세션을 기록하고 나중에 재생
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# 문제 보고서, 또는 보고서가 들어 있는 이슈의 본문
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # 트럭
 caruspex_cli j1939 --port COM5

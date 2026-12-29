@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # कमांड लाइन
 
 ऐप जो काम विंडो के साथ करता है, `caruspex_cli` वह बिना विंडो के करता है: स्क्रिप्ट, सर्वर और टर्मिनल पसंद करने वालों के लिए।
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # सत्र रिकॉर्ड करें और बाद में दोबारा चलाएँ
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# समस्या रिपोर्ट, या ऐसे issue का टेक्स्ट जिसमें वह हो
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # ट्रक
 caruspex_cli j1939 --port COM5

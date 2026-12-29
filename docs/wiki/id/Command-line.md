@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Baris perintah
 
 `caruspex_cli` melakukan tanpa jendela apa yang dilakukan aplikasi dengan jendela: untuk skrip, server, dan orang yang suka terminal. Ia
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Rekam sebuah sesi dan putar lagi nanti
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Laporan masalah, atau teks issue yang memuatnya
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Truk
 caruspex_cli j1939 --port COM5

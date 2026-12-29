@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Komut satırı
 
 `caruspex_cli`, uygulamanın pencereyle yaptığını pencere olmadan yapar: betikler, sunucular ve terminali sevenler için.
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Bir oturumu kaydedin ve sonra oynatın
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Bir sorun raporu veya içinde rapor bulunan bir issue metni
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Bir kamyon
 caruspex_cli j1939 --port COM5

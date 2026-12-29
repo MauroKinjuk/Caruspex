@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Příkazový řádek
 
 `caruspex_cli` dělá bez okna to, co aplikace dělá s oknem: pro skripty, servery a lidi, kteří mají rádi terminál. Je
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Nahrát relaci a později ji přehrát
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Hlášení problému nebo text issue, ve kterém je
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Nákladní vůz
 caruspex_cli j1939 --port COM5

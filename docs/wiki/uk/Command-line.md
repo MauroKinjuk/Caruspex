@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Командний рядок
 
 `caruspex_cli` робить без вікна те, що застосунок робить із вікном: для скриптів, серверів і тих, кому подобається термінал.
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Записати сеанс і відтворити його пізніше
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Звіт про проблему або текст звернення, у якому він є
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Вантажівка
 caruspex_cli j1939 --port COM5

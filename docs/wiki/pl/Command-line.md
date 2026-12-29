@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Wiersz poleceń
 
 `caruspex_cli` robi bez okna to, co aplikacja z oknem: dla skryptów, serwerów i osób, które lubią terminal. Jest
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Nagraj sesję i odtwórz ją później
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Raport o problemie albo tekst zgłoszenia, które go zawiera
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Ciężarówka
 caruspex_cli j1939 --port COM5

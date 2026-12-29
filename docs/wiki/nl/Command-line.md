@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Opdrachtregel
 
 `caruspex_cli` doet zonder venster wat de app met venster doet: voor scripts, servers en mensen die graag in een terminal
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Neem een sessie op en speel die later af
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Een probleemrapport, of de tekst van een issue waar er een in staat
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Een vrachtwagen
 caruspex_cli j1939 --port COM5

@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # コマンドライン
 
 `caruspex_cli` は、アプリがウィンドウでできることをウィンドウなしで行います。スクリプトやサーバー、ターミナル派の人向けです。Windows インストーラーに同梱され、Windows、Linux、macOS 向けの単体アーカイブもあります。
@@ -43,6 +43,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # セッションを記録して、あとで再生
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# 問題報告、またはそれを含む issue の本文
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # トラック
 caruspex_cli j1939 --port COM5

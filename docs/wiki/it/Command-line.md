@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # Riga di comando
 
 `caruspex_cli` fa senza finestra quello che l'app fa con una finestra: per script, server e chi ama il terminale. Arriva con
@@ -44,6 +44,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # Registra una sessione e riproducila più tardi
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# Una segnalazione di un problema, o il testo di una issue che la contiene
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # Un camion
 caruspex_cli j1939 --port COM5

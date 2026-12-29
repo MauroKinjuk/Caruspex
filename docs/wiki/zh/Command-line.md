@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: 1965ccc4 -->
 # 命令行
 
 `caruspex_cli` 不开窗口就能完成应用在窗口里做的事：适合脚本、服务器和喜欢用终端的人。它随 Windows 安装程序一起提供，也有面向 Windows、Linux 和 macOS 的独立压缩包。
@@ -43,6 +43,10 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 # 记录一次会话，以后回放
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
+
+# 问题报告，或包含问题报告的 issue 正文
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
 
 # 卡车
 caruspex_cli j1939 --port COM5
