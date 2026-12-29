@@ -14,11 +14,11 @@ use std::path::{Path, PathBuf};
 
 use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_record::{
-    CustomPid, TorqueEquation, USER_KEY_BASE, parse_torque_csv, write_torque_csv,
+    CustomPid, TorqueEquation, USER_KEY_BASE, ambiguities, parse_torque_csv, write_torque_csv,
 };
 
 use crate::garage::keep_damaged;
-use crate::rows::CustomRow;
+use crate::rows::{CustomRow, UnclearRow};
 use crate::settings;
 
 pub(crate) const FILE_NAME: &str = "custom_pids.csv";
@@ -129,9 +129,25 @@ pub(crate) fn remove(pids: &mut Vec<CustomPid>, key: i32) -> bool {
     pids.len() != before
 }
 
+fn unclear(equation: &str, all: &[CustomPid]) -> Vec<UnclearRow> {
+    let name = |i: usize| all[i].name.clone();
+    ambiguities(equation, all)
+        .into_iter()
+        .map(|a| UnclearRow {
+            reference: a.reference,
+            used: name(a.used),
+            others: a.others.into_iter().map(name).collect(),
+        })
+        .collect()
+}
+
 /// Converts custom PIDs to UI rows, marking any unit that may trigger the
-/// vehicle's alarm.
-pub(crate) fn to_rows(pids: &[CustomPid], car_family: Option<&str>) -> Vec<CustomRow> {
+/// vehicle's alarm, and the formulas that are not clear in the whole list.
+pub(crate) fn to_rows(
+    pids: &[CustomPid],
+    all: &[CustomPid],
+    car_family: Option<&str>,
+) -> Vec<CustomRow> {
     let alarm = alarm_units(car_family.unwrap_or_default());
     pids.iter()
         .map(|p| CustomRow {
@@ -148,6 +164,7 @@ pub(crate) fn to_rows(pids: &[CustomPid], car_family: Option<&str>) -> Vec<Custo
             alarm: p.asks_one_of(&alarm),
             range: (p.max_value > p.min_value).then_some([p.min_value, p.max_value]),
             over_time: TorqueEquation::new(&p.equation).uses_state(),
+            unclear: unclear(&p.equation, all),
         })
         .collect()
 }

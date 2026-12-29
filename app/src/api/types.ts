@@ -160,6 +160,8 @@ export interface CustomRow {
   range?: readonly [number, number];
   // Its equation goes on from reading to reading: a total, a mean.
   overTime?: boolean;
+  // References in its equation that fit several different values.
+  unclear?: readonly { reference: string; used: string; others: readonly string[] }[];
 }
 
 // analysis::Level: 0 good, 1 info, 2 warning, 3 critical.

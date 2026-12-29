@@ -625,6 +625,31 @@ fn custom_csv_import_reports_what_it_skipped() {
     ]);
     assert!(missing.out.starts_with("Cannot open "));
     assert_eq!(missing.code, 1);
+
+    // A formula that fits two values: read as before, and said.
+    std::fs::write(
+        &file,
+        "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+         Cluster odometer,Cluster,221011,INT32(A:B:C:D),0,1000000,km,720\n\
+         ABS odometer,ABS odo,221011,INT16(A:B)*10,0,655350,km,760\n\
+         By address,BA,,[221011],0,1000000,km,\n",
+    )
+    .unwrap();
+    let j = run(&[
+        "custom",
+        "--demo",
+        "--json",
+        "--csv",
+        file.to_str().unwrap(),
+    ]);
+    let v: serde_json::Value = serde_json::from_str(&j.out).unwrap();
+    assert_eq!((j.code, &v["read"]), (0, &serde_json::json!(3)));
+    let said = v["unclearReferences"].as_array().unwrap();
+    assert_eq!(said.len(), 1);
+    assert_eq!(
+        said[0],
+        "By address: [221011] fits several values. It reads \"Cluster odometer\", not \"ABS odometer\"."
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 
