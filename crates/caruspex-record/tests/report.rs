@@ -929,7 +929,7 @@ fn another_answer_ends_a_round() {
         trace.log(n * 1_000, &format!("  > 010C   ->   {answer} | "));
     }
     let lines = trace.history(&Known::default());
-    assert_eq!(lines[1], "5.00 ~ previous 1 lines repeated 5 times");
+    assert_eq!(lines[1], "5.00 ~ previous line repeated 5 times");
     assert_eq!(lines[2], "6.00 > 01 0C -> NO DATA");
     assert_eq!(lines.len(), 5, "{lines:?}");
 }
@@ -959,13 +959,24 @@ fn the_start_of_a_connection_stays_and_the_memory_is_bounded() {
 }
 
 #[test]
+fn one_line_left_out_is_a_line() {
+    let mut trace = Trace::new();
+    for n in 0..361 {
+        trace.log(n, &format!("  > 22{n:04X}   ->   NO DATA | "));
+    }
+    let lines = trace.history(&Known::default());
+    assert_eq!(lines[60], "~ 1 line left out");
+    assert_eq!(lines.len(), 361);
+}
+
+#[test]
 fn a_report_that_is_too_long_keeps_how_it_began() {
     let mut report = full_report();
     report.trace = (0..2_000)
         .map(|n| format!("{n}.00 > 22 F1 90 -> {}", "0".repeat(60)))
         .collect();
     let body = report.body(&Known::default());
-    assert!(body.len() <= 64 * 1024, "{}", body.len());
+    assert!(body.len() <= REPORT_BYTES, "{}", body.len());
     let json: serde_json::Value = serde_json::from_str(&body).unwrap();
     let trace = json["trace"].as_array().unwrap();
     assert!(trace[0].as_str().unwrap().starts_with("0.00 "));

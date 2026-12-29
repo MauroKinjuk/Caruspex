@@ -551,6 +551,7 @@ pub fn run() {
             problem::problem_draft,
             problem::log_to_copy,
             problem::note_step,
+            problem::problem_packed,
             problem::problem_send,
             problem::problem_retry,
             problem::problem_reports,

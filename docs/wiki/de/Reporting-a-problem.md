@@ -1,11 +1,17 @@
-<!-- en: 44e9b707 -->
+<!-- en: f6cd7d37 -->
 # Problem melden
 
 ## Der einfache Weg
 
 Drück in der Titelleiste oder in den Einstellungen auf **Problem melden**. Caruspex erstellt einen Bericht auf deinem Gerät
-und zeigt dir den **genauen Text**, bevor irgendetwas damit passiert. Dann kannst du ihn kopieren, speichern oder auf GitHub
-öffnen. Selbst verschicken kann Caruspex den Bericht noch nicht, weil es dafür keinen Server gibt.
+und zeigt dir den **genauen Text**, bevor irgendetwas damit passiert. Schreib einen Satz dazu, wenn du magst, und wähl dann:
+
+| Weg | Wer was sieht |
+|---|---|
+| **Auf GitHub melden** | der Bericht ist öffentlich, mit dem Namen deines Kontos |
+| **Per E-Mail schicken** | nur ich bekomme ihn, mit deiner Mailadresse |
+
+Du kannst ihn auch kopieren oder speichern. Anonym verschicken kann Caruspex einen Bericht noch nicht, weil es dafür keinen Server gibt. Ein langer Bericht geht gepackt mit, als ein langes Wort am Ende. Ist er selbst dafür zu lang, kopiert Caruspex ihn und sagt, wo du ihn einfügst.
 
 | Steht im Bericht | Steht nie im Bericht |
 |---|---|

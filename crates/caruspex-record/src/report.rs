@@ -8,17 +8,20 @@
 //! through here (the crash report uses [`clean_text`] of it), so there is
 //! one place to look at and to test.
 
+mod packed;
 mod text;
 mod trace;
 
+pub use packed::{pack_report, unpack_report};
 pub(crate) use text::private_places;
 pub use text::{Known, clean_text, holds_known};
 pub use trace::{LogView, Trace, clean_shown};
 
 use crate::json_writer::JsonWriter;
 
-/// The largest report, in bytes; the receiver takes no more.
-pub const REPORT_BYTES: usize = 64 * 1024;
+/// The largest report, in bytes. An issue on GitHub takes 65536 characters,
+/// with a few words around it; the receiver takes 64 KB.
+pub const REPORT_BYTES: usize = 60 * 1024;
 /// The format of [`ProblemReport::body`], for whoever reads it. 2: `trace`
 /// has times, messages and steps ([`Trace::history`]), and `running`,
 /// `waits`, `recognised`, `vin`, `values`, `units` and `rawLog` are new.

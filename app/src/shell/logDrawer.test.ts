@@ -2,7 +2,8 @@
 // through the backend too, and the button copies what is on screen.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const { call } = vi.hoisted(() => ({ call: vi.fn() }));
+const { call, toast } = vi.hoisted(() => ({ call: vi.fn(), toast: vi.fn() }));
+vi.mock("../components/Toast", async (original) => ({ ...(await original<typeof import("../components/Toast")>()), toast }));
 vi.mock("../api", async (original) => ({ ...(await original<typeof import("../api")>()), call }));
 
 import { appendLog, clearLog, logStore, session } from "../state/session";
@@ -34,5 +35,14 @@ describe("the log window", () => {
     await copyLog();
     session.set({ unitVin: null });
     expect(call).toHaveBeenLastCalledWith("log_to_copy", { text: lines.join("\n"), vin: "ZFA26300009123456" });
+  });
+
+  it("copies nothing when the lines could not be cleaned, and says what else helps", async () => {
+    call.mockImplementation((name: string) => (name === "log_to_copy" ? Promise.reject(new Error("no")) : Promise.resolve("Ready")));
+    const writeText = vi.fn(() => Promise.resolve());
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    await copyLog("WAUZZZ8Z01N000417");
+    expect(writeText).not.toHaveBeenCalled();
+    expect(toast).toHaveBeenLastCalledWith(expect.stringContaining("Problem melden"), "warning", 12000);
   });
 });
