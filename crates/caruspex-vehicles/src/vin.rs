@@ -1313,6 +1313,8 @@ const YEAR_RULES: &[(&str, Year)] = &[
     // Hyundai and Kia.
     ("TMA", In(2008, 2099)),
     ("U5Y U6Y", In(2006, 2099)),
+    // The plant in Mexico opened in 2016.
+    ("3KP", In(2016, 2099)),
     // Honda. The HR-V from Mexico for Europe has a 0 as check digit. Until
     // about 1998 cars for Europe have a 0 at position 10. Numbers from Japan
     // reach back to 1990 because those for the USA already had the year: L to
@@ -1795,7 +1797,20 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
             .extend([base + 30, base].into_iter().filter(possible));
     }
     // The table of the models knows when they were built.
-    let found = name_brand(&mut info);
+    let mut found = name_brand(&mut info);
+    // Plants in North America keep a digit at position 7 in cars for other
+    // markets, 269 of 959 in the register of Pudahuel, Chile. A year the model
+    // was not built in, but 30 years later it was, is one of those.
+    let first_cycle = position_7 && info.model_years == [base] && base + 30 <= max_year;
+    if first_cycle && !found.fits() {
+        info.model_years = vec![base + 30];
+        let later = name_brand(&mut info);
+        if later.fits() {
+            found = later;
+        } else {
+            info.model_years = vec![base];
+        }
+    }
     let settled = info.model_years.len() > 1 && found.year > 0;
     if settled {
         info.model_years = vec![found.year];

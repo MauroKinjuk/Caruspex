@@ -2105,11 +2105,16 @@ fn cars_of_asia_and_mexico_are_named() {
     ] {
         assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
     }
+    // Cars for export keep a digit at position 7 after 2010. An old car with a
+    // digit there stays an old one.
+    assert_eq!(decode_vin("3N6BD33A5HK000001").model_year, 2017);
+    assert_eq!(decode_vin("3KPA24AB0KE000001").model_year, 2019);
+    assert_eq!(decode_vin("1FMDU34X8PU000001").model_year, 1993);
     // One code for several models: all of them are offered. Rows that are not
     // sure are left out: the FJ Cruiser shares its code with the 4Runner.
     for vin in [
         "LVVDB11B0KD000001",
-        "LSJA24U90LS000001",
+        "LSJA24U60LS000001",
         "LZWADAGA0LB000001",
     ] {
         assert!(models_of(vin).1, "{vin}");
