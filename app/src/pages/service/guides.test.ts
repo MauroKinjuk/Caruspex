@@ -21,7 +21,7 @@ test("every entry names a car of the catalogue, and years it was built in", () =
 
 test("every entry names its source, the document of a maker or of NHTSA", () => {
   const makers =
-    /(^|\.)(nhtsa\.gov|seat\.com|seat\.co\.uk|vauxhall\.co\.uk|fordservicecontent\.com|renault\.com|dacia\.com|peugeot\.com|citroen\.com|nissan-cdn\.net|nissanusa\.com|mazda\.com|mazdausa\.com|hyundai\.com|kia\.com|honda\.com|mitsubishi-motors\.ca|mopar\.com|chevrolet\.com|gm\.com|fiat\.com|mercedes-benz\.com|mbusa\.com|mgmotor\.eu)$/;
+    /(^|\.)(nhtsa\.gov|volkswagen\.com\.ar|seat\.com|seat\.co\.uk|vauxhall\.co\.uk|fordservicecontent\.com|renault\.com|dacia\.com|peugeot\.com|citroen\.com|nissan-cdn\.net|nissanusa\.com|mazda\.com|mazdausa\.com|hyundai\.com|kia\.com|honda\.com|mitsubishi-motors\.ca|mopar\.com|chevrolet\.com|gm\.com|fiat\.com|mercedes-benz\.com|mbusa\.com|mgmotor\.eu)$/;
   for (const e of all) {
     expect(e.sources.length).toBeGreaterThan(0);
     for (const url of e.sources) expect(new URL(url).hostname).toMatch(makers);
@@ -91,4 +91,14 @@ test("the search finds brand, model and year in any order", () => {
 test("years read as ranges", () => {
   expect(yearsText([2016, 2017, 2019, 2021])).toBe("2016-2017, 2019, 2021");
   expect(yearsText([2018])).toBe("2018");
+});
+
+
+test("Gol Trend can be found under its Argentine name and uses the documented steps for its year", () => {
+  const car = { brand: "Volkswagen", model: "Gol", generation: "G5 to G8", year: 2015 };
+  expect(searchEntries(GUIDES, "gol trend").map((guide) => guide.years[0])).toEqual([2015, 2016]);
+  expect(entriesFor(GUIDES, car)[0]?.entry.way.steps.at(-1)).toEqual(["release"]);
+  const modern = entriesFor(GUIDES, { ...car, year: 2021 })[0];
+  expect(modern?.fit).toBe("sure");
+  expect(modern?.entry.way.steps.at(-1)).toEqual(["press-within", "0.0/SET", 10]);
 });

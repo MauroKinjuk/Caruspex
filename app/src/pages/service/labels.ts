@@ -61,6 +61,7 @@ export function stepText(step: Step): string {
     case "pull": return tr("Den Rückstellknopf am Kombiinstrument ziehen, nicht drücken. Eine Servicemeldung erscheint.");
     case "pull-again": return tr("Innerhalb von 5 Sekunden noch einmal ziehen, bis Strecke und Tage bis zum nächsten Ölwechsel erscheinen.");
     case "hold": return tr("Drücken und halten: %1", nameText(step[1]));
+    case "press-within": return tr("Innerhalb von etwa %2 s erneut drücken: %1", nameText(step[1]), step[2]);
     case "within": return tr("Innerhalb von 20 Sekunden kurz drücken: %1", nameText(step[1]));
     case "menu": return tr("Im Menü öffnen: %1", nameText(step[1]));
     case "or-menu": return tr("Gibt es das in deinem Auto nicht: %1", nameText(step[1]));
@@ -106,6 +107,7 @@ export function marketText(market: Market): string {
     case "europe": return tr("Europa");
     case "usa": return tr("USA");
     case "canada": return tr("Kanada");
+    case "argentina": return tr("Argentinien");
     case "north-america": return tr("Nordamerika");
     case "world": return tr("international");
   }

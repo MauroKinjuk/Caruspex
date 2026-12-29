@@ -13,7 +13,7 @@
 // Names of buttons and menus stand here as printed in the English source. A
 // name with "@" is a description and gets translated (labels.ts).
 
-export type Market = "europe" | "usa" | "canada" | "north-america" | "world";
+export type Market = "europe" | "usa" | "canada" | "north-america" | "argentina" | "world";
 export type Resets = "service" | "oil" | "inspection" | "either" | "both";
 
 export type Step =
@@ -45,7 +45,7 @@ export type Step =
       "hold" | "within" | "menu" | "or-menu" | "confirm" | "message" | "questions" | "press" | "go-to" | "hold-few" | "oil-again" | "choose",
       string,
     ]
-  | readonly ["hold-sec" | "hold-min" | "hold-again", string, number]
+  | readonly ["hold-sec" | "hold-min" | "hold-again" | "press-within", string, number]
   | readonly ["gas", number, number];
 
 export type NoteId = "fixed" | "battery" | "retry" | "due" | "audi" | "workshop" | "flexible";
@@ -61,6 +61,7 @@ export interface Way {
 export interface CarOfSource {
   brand: string;
   model: string;
+  modelAlias?: string;
   // Name of the generation in the vehicle catalogue.
   generation: string;
   years: readonly number[];
@@ -373,7 +374,39 @@ const HRV = ["https://owners.honda.com/utility/download?path=%2Fstatic%2Fpdfs%2F
 const vwFour = (model: string, generation: string, years: readonly number[], sources: readonly string[], basic = true): Row[] =>
   [vwPremiumOil, vwPremiumInspection, ...(basic ? [vwBasicOil, vwBasicInspection] : [])].map((way) => [model, generation, years, way, sources]);
 
+const VW_ARG = "https://www.volkswagen.com.ar/idhub/content/dam/onehub_pkw/importers/ar/";
+const golManual = (year: number, page: number, folder = String(year)) =>
+  `${VW_ARG}tengo-un-volkswagen/manuales/manuales/${folder}/Manual%20Gol%20${year}.pdf#page=${page}`;
+
 export const GUIDES: readonly MenuGuide[] = [
+  {
+    brand: "Volkswagen",
+    model: "Gol",
+    modelAlias: "Gol Trend",
+    generation: "G5 to G8",
+    years: [2015],
+    market: "argentina",
+    sources: [golManual(2015, 23)],
+    way: { resets: "service", steps: [["off"], ["hold", "@trip"], ["keep-on"], ["hold-sec", "@trip", 10], ["release"]] },
+  },
+  {
+    brand: "Volkswagen",
+    model: "Gol",
+    modelAlias: "Gol Trend",
+    generation: "G5 to G8",
+    years: span(2016, 2022),
+    market: "argentina",
+    sources: [
+      golManual(2016, 19),
+      golManual(2017, 58, "2017-"),
+      golManual(2018, 58),
+      golManual(2019, 26),
+      golManual(2020, 23),
+      `${VW_ARG}postventa/manuales-garantias-cuidados/241121/Manual%20Gol%202021.pdf#page=22`,
+      `${VW_ARG}postventa/manuales-garantias-cuidados/2022/Manual-Gol-2022.pdf#page=23`,
+    ],
+    way: { resets: "service", steps: [["off"], ["hold", "0.0/SET"], ["keep-on"], ["release"], ["press-within", "0.0/SET", 10]] },
+  },
   ...cars("Volkswagen", "usa", [
     ["Golf", "V", [2008, 2009], vwClock, VW(10168280)],
     ["Jetta", "V", [2009], vwClock, VW(10168281)],

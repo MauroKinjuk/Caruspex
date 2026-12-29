@@ -17,7 +17,7 @@ const BRANDS = [...new Set([...GUIDES, ...WORKSHOP_ONLY].map((g) => g.brand))].s
 // More than this is not an answer but a list to scroll through.
 const MOST = 24;
 
-const carName = (e: CarOfSource) => `${e.brand} ${e.model} (${e.generation})`;
+const carName = (e: CarOfSource) => `${e.brand} ${e.modelAlias ?? e.model} (${e.generation})`;
 
 function Sources({ entry }: { entry: CarOfSource }) {
   return (
