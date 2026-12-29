@@ -2247,6 +2247,39 @@ pub(crate) fn restore_geometry(
     }
 }
 
+/// Keep the frameless window inside the space macOS leaves for apps.
+#[cfg(target_os = "macos")]
+pub(crate) fn fit_to_work_area(window: &WebviewWindow, cli: &crate::cli::Cli) {
+    if cli.size.is_some() || cli.window_pos.is_some() || window.is_maximized().unwrap_or(false) {
+        return;
+    }
+    let (Ok(Some(monitor)), Ok(position), Ok(size)) = (
+        window.current_monitor(),
+        window.outer_position(),
+        window.outer_size(),
+    ) else {
+        return;
+    };
+    let area = monitor.work_area();
+    let width = size.width.min(area.size.width);
+    let height = size.height.min(area.size.height);
+    let x = position.x.clamp(
+        area.position.x,
+        area.position.x + (area.size.width - width) as i32,
+    );
+    let y = position.y.clamp(
+        area.position.y,
+        area.position.y + (area.size.height - height) as i32,
+    );
+    let resized = size.width != width || size.height != height;
+    if resized {
+        let _ = window.set_size(PhysicalSize::new(width, height));
+    }
+    if resized || position.x != x || position.y != y {
+        let _ = window.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
 pub(crate) fn save_geometry(window: &Window) {
     let app = window.app_handle();
     let Some(state) = app.try_state::<AppState>() else {

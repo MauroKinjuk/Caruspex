@@ -1,12 +1,36 @@
 /* The report preview: the document as a white sheet on the window's canvas,
    in both themes, because that is how it prints. */
 
+.modal-backdrop:has(> .report-preview) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.modal.report-preview {
+  width: min(1180px, 100%);
+  height: min(800px, 100%);
+  min-width: min(420px, 100%);
+  min-height: min(260px, 100%);
+  max-width: 100%;
+  resize: both;
+}
+
+.report-preview > .modal-body {
+  display: flex;
+  min-height: 0;
+}
+
+.report-preview > .modal-head,
+.report-preview > .modal-foot {
+  flex-shrink: 0;
+}
+
 .report-sheet {
+  flex: 1;
   display: flex;
   justify-content: center;
   padding: 6px 0;
-  height: min(72vh, 900px);
-  min-height: 320px;
+  min-width: 0;
+  min-height: 0;
 }
 
 .report-frame {
