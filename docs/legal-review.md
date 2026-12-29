@@ -129,6 +129,8 @@ macOS, Android). This is a technical review against the licence texts and source
    Chevrolets from Korea and Nissans from Mexico sold there. Same interface, same way: only patterns and counts.
    **Ninth round (2026-12-29).** The same register for cars from Asia and Mexico, checked against the registers
    of the rounds before. Rows the registers do not agree on were left out.
+   **Tenth round (2026-12-29).** The same registers for the model years of cars that plants in North America
+   build for other markets, and for eight more codes of the register of Pudahuel.
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;

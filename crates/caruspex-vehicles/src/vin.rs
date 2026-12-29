@@ -1178,10 +1178,11 @@ const HEAVY_MAKERS: &[&str] = &[
 /// Spain and the NHTSA complaints name others under them (Silence S01, Livan
 /// X3 Pro, buses of Yutong, the MV-1). Of Buick only the Century is there for
 /// 1982 to 1990. Of the plants of Khazar and Saipa in Iran and of the one in
-/// Ukraine behind Y9C no source names all the models.
+/// Ukraine behind Y9C no source names all the models. Of Polaris there is only
+/// the Slingshot, but the codes are on quads and motorcycles.
 #[rustfmt::skip]
 const FEW_MODELS_KNOWN: &[&str] =
-    &["UCY", "LLV", "LZY", "57W", "1G4", "2G4", "5GA", "NVA", "NAS", "Y9C"];
+    &["UCY", "LLV", "LZY", "57W", "1G4", "2G4", "5GA", "NVA", "NAS", "Y9C", "4XA", "5VP", "3NS", "3BP"];
 
 /// Does this maker code stand for motorcycles only?
 pub(crate) fn is_motorcycle_maker(wmi: &str) -> bool {
@@ -1318,6 +1319,23 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("U5Y U6Y", In(2006, 2099)),
     // The plant in Mexico opened in 2016.
     ("3KP", In(2016, 2099)),
+    // Plants in North America keep a digit at position 7 in cars for other
+    // markets after 2010. The NHTSA complaints have one of 40,845 cars with
+    // these codes from before 2001 (Volkswagen: none of 2,598 from before
+    // 1998), so a letter at position 10 is the later year.
+    (
+        "19X 1HGC[PRSTVY] 1HGRW 2HGF[ABCEG] 2HKR[MSW] 2HKYF 3CZR 5FNY 5FPYK 5J6 5KB",
+        In(2001, 2099),
+    ),
+    ("3VV", In(2001, 2099)),
+    ("3VW???9M 3VW???1C", In(1998, 2099)),
+    ("3VW???16", In(2010, 2099)),
+    // Pickups and Corsas from Mexico, counted in Pudahuel, Chile.
+    ("3N6?D2", In(1993, 2022)),
+    ("3N6?D3", In(2014, 2099)),
+    ("3G1S", In(1994, 2099)),
+    // Indian motorcycles since the brand belongs to Polaris.
+    ("56K", In(2013, 2099)),
     // Honda. The HR-V from Mexico for Europe has a 0 as check digit. Until
     // about 1998 cars for Europe have a 0 at position 10. Numbers from Japan
     // reach back to 1990 because those for the USA already had the year: L to
@@ -1727,7 +1745,13 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         // vehicles keep a digit or a letter there in both cycles.
         && !is_motorcycle_maker(&info.wmi)
         && !HEAVY_MAKERS.contains(&info.wmi.as_str())
-        && !matches!(year_rule, Some(In(..) | Guess(..)));
+        && !matches!(year_rule, Some(In(..) | Guess(..)))
+        // A digit there with a maker code that is not known: mostly trailers
+        // and motorhomes (2,019 of 2,277 in the NHTSA complaints are from the
+        // second cycle). Both years stay open.
+        && !(info.north_america
+            && is_digit(vb[6])
+            && wmi.is_none_or(|w| w.year_rule == UNK));
     match year_rule {
         Some(Always | In(..) | IfBuilt(..) | Letter) => rule = STD,
         Some(Guess(..)) => rule = UNK,
