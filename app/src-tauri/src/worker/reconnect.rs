@@ -10,6 +10,7 @@ use caruspex_i18n::l;
 use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
 use serde_json::json;
 
+use super::missed::Missed;
 use super::{Job, Worker};
 use crate::rows::ConnectRoute;
 use crate::texts::args;
@@ -282,6 +283,8 @@ pub(super) struct CarQuiet {
     quiet_started: Option<Instant>,
     /// Which of the probed values is next.
     pub(super) next: usize,
+    /// What it does not deliver although it answers.
+    pub(super) missed: Missed,
 }
 
 impl Worker {
@@ -296,6 +299,7 @@ impl Worker {
     pub(super) fn reset_car_quiet_for_measurement(&mut self) {
         self.car_quiet.answered = false;
         self.car_quiet.quiet_since = None;
+        self.car_quiet.missed.start_over();
     }
 
     /// After a tick of the live loop that asked the car for values. `rows`

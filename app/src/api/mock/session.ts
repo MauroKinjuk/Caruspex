@@ -489,6 +489,7 @@ export const sessionHandlers: PartialHandlers = {
         freezeRows: frames[0]?.values ?? [],
       });
       emit("freeze_frames", { frames });
+      emit("car_pids", { pids: SUPPORTED_PIDS });
       for (const pid of [0x05, 0x2f, 0x42, 0xa6]) {
         const row = readLive(pid);
         if (row) emit("live_values", { rows: [row] });

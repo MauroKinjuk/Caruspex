@@ -42,9 +42,12 @@ function ofPid(p: PidInfo): BoardValue {
   };
 }
 
-export function useBoardValues(withPacks: boolean): { values: Map<string, BoardValue>; ready: boolean } {
+/** `forCar`: the ids of the packs made for the connected car. Not the ones
+ *  that only listen, whose values rarely reach the socket. */
+export function useBoardValues(withPacks: boolean): { values: Map<string, BoardValue>; ready: boolean; forCar: ReadonlySet<string> } {
   const [table, setTable] = useState<PidInfo[] | null>(null);
   const [packs, setPacks] = useState<PidPackInfo[] | null>(null);
+  const [forCar, setForCar] = useState<ReadonlySet<string>>(new Set());
   const generationId = useSession((s) => s.identity?.generation?.id ?? null);
   const year = useSession((s) => s.identity?.year ?? 0);
 
@@ -62,7 +65,12 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
     if (!withPacks) return;
     let gone = false;
     const own = generationId === null ? Promise.resolve(NO_PACKS) : call("obdb_packs", { generationId, year }).catch(() => NO_PACKS);
-    void Promise.all([call("pid_packs").catch(() => NO_PACKS), own]).then((lists) => !gone && setPacks(lists.flat()));
+    const made = call("packs_for_car", { generationId }).catch((): string[] => []);
+    void Promise.all([call("pid_packs").catch(() => NO_PACKS), own, made]).then(([all, car, ids]) => {
+      if (gone) return;
+      setPacks([...all, ...car]);
+      setForCar(new Set([...ids, ...car.filter((p) => !p.listen).map((p) => p.id)]));
+    });
     return () => void (gone = true);
   }, [withPacks, generationId, year]);
 
@@ -88,5 +96,5 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
     return map;
   }, [table, packs, imported, own]);
 
-  return { values, ready: table !== null && (!withPacks || packs !== null) };
+  return { values, ready: table !== null && (!withPacks || packs !== null), forCar };
 }
