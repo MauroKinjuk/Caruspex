@@ -21,8 +21,8 @@ const ABSENT: i32 = USER_KEY_BASE + 3;
 const UNKNOWN: i32 = USER_KEY_BASE + 4;
 /// The engine does not know this one.
 const UNKNOWN_ENGINE: i32 = USER_KEY_BASE + 5;
-/// From here on more of the body computer.
-const BODY: i32 = USER_KEY_BASE + 10;
+/// From here on more of the engine.
+const MORE: i32 = USER_KEY_BASE + 10;
 const RPM: i32 = 0x0C;
 
 const ENGINE: &str = "DA10F1";
@@ -77,6 +77,7 @@ impl Transport for Doblo {
             (ENGINE, _) if silent => "NO DATA",
             ("DA10F1", "2218E4") => "6218E43C",
             ("DA10F1", "2218E2") => "6218E250",
+            ("DA10F1", l) if l.starts_with("2218F") => &format!("62{}50", &l[2..6]),
             ("DA40F1", "221004") => "6210047B",
             ("DA10F1" | "DA40F1" | "DA99F1", _) => "NO DATA",
             (_, "0100") => "4100983B0011",
@@ -155,7 +156,7 @@ fn car(silence: Duration, pace: Pace) -> Car {
         pid(UNKNOWN, "40", "221999"),
         pid(UNKNOWN_ENGINE, "10", "221998"),
     ];
-    pids.extend((0..12).map(|i| pid(BODY + i, "40", "221004")));
+    pids.extend((0..9).map(|i| pid(MORE + i, "10", &format!("2218F{i}"))));
     *worker.user_pids.lock().unwrap() = pids;
     let sent = Sent::default();
     let silence = Arc::new(AtomicU64::new(silence.as_millis() as u64));
@@ -432,19 +433,18 @@ fn values_of_a_silent_engine_stay_on_the_page_of_all_values() {
     }
 }
 
-/// So many values over a slow adapter that the engine speaks again before a
-/// round is over: the last one comes, the first one still says nothing.
+/// So many values of the engine over a slow adapter that it speaks again before
+/// a round is over: the last one comes, that the first one does not says nothing.
 #[test]
 fn a_long_round_takes_no_value_of_a_silent_engine_off() {
     let mut car = car(SILENCE, SLOW);
     let mut custom = vec![BOOST];
-    custom.extend((0..12).map(|i| BODY + i));
-    custom.push(OIL);
+    custom.extend((0..9).map(|i| MORE + i));
     car.measure(&[RPM], &custom);
     let events = car.run_events(ms(120_000));
     assert!(Collect::named(&events, "live_missing").is_empty());
     let rows = Collect::live_rows(&events);
-    assert!(values(&rows, OIL) > 3);
+    assert!(values(&rows, MORE + 8) > 3);
     assert_eq!(values(&rows, BOOST), 0);
 }
 
