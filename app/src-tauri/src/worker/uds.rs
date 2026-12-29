@@ -7,7 +7,7 @@ use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
-    name_swept_units, wide_ecu_sweep, wide_unit,
+    name_swept_units, units_of_model, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_protocols::{
@@ -140,6 +140,19 @@ impl Worker {
             Some((of, model)) if of == vin.trim() => model,
             _ => "",
         }
+    }
+
+    /// The units of a list that only the connected model is asked for. What
+    /// the owner says the car is counts before what the VIN tells.
+    pub(super) fn units_of_this_model(&mut self, family: &str) -> Vec<EcuDefinition> {
+        if self.car_family.is_none() {
+            self.read_car_vin();
+        }
+        let picked = model_of(self.picked_for(&self.car_vin));
+        let car = picked.or_else(|| match_vin(&decode_vin(&self.car_vin, 0)).generation);
+        car.map_or_else(Vec::new, |g| {
+            units_of_model(family, g.brand, g.model, g.generation)
+        })
     }
 
     /// Why there is no scan of the units on a car without CAN, what works all
@@ -291,6 +304,11 @@ impl Worker {
             // A list of the brand begins with its own units.
             let at = if family.is_empty() { 0 } else { list.len() };
             list.splice(at..at, first);
+            for unit in self.units_of_this_model(family) {
+                if !list.iter().any(|d| d.request == unit.request) {
+                    list.push(unit);
+                }
+            }
             self.leave_out(&mut list, family);
             if let Some(own) = self.car_family.as_deref() {
                 name_swept_units(&mut list, own);
