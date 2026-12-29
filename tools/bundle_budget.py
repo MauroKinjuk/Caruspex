@@ -42,8 +42,9 @@ LAZY_DEMO = ("a chunk of the demo build", 1200 * KB, 320 * KB)
 # switch. Core texts such as the fault code descriptions do not belong here,
 # the backend translates them. 253 KB (68 KB gzip) for hi on 25 December 2026,
 # after the pages of 0.33; its letters take three bytes each, and only the one
-# chosen language is ever loaded.
-LANGUAGE = ("a language catalog", 280 * KB, 76 * KB)
+# chosen language is ever loaded. 232 KB (76 KB gzip) for ru on 29 December
+# 2026, with the page of all values.
+LANGUAGE = ("a language catalog", 280 * KB, 80 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
