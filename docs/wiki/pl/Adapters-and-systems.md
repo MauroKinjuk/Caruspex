@@ -1,4 +1,4 @@
-<!-- en: 4b3bccf8 -->
+<!-- en: 9e3b9051 -->
 # Adaptery i systemy
 
 ## Co gdzie działa
@@ -63,8 +63,8 @@ Bluetooth LE jest w obu nowych adapterach wyłączony i wymaga więcej kroków:
 3. Przy łączeniu twoje urządzenie pyta o te sześć cyfr. Bez nich adapter nie odpowiada. WiCAN PRO przyjmuje nowe urządzenie
    tylko przez pięć minut po włączeniu Bluetooth lub naciśnięciu jego przycisku.
 
-Na iPhonie i na komputerze ta wersja Caruspex czeka na te cyfry tylko kilka sekund. Jeśli adapter tam milczy, użyj Wi-Fi.
-Te kroki pochodzą z [instrukcji producenta](https://docs.meatpi.com/). Nie sprawdziłem tego z prawdziwym WiCAN.
+Na iPhonie i na komputerze Caruspex czeka na te cyfry do 30 sekund. Te kroki pochodzą z
+[instrukcji producenta](https://docs.meatpi.com/). Nie sprawdziłem tego z prawdziwym WiCAN.
 
 ## Znane ograniczenia
 

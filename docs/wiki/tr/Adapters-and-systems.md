@@ -1,4 +1,4 @@
-<!-- en: 4b3bccf8 -->
+<!-- en: 9e3b9051 -->
 # Adaptörler ve sistemler
 
 ## Ne nerede çalışır
@@ -64,8 +64,8 @@ Bluetooth LE ikisinde de yeniyken kapalıdır ve birkaç adım daha gerektirir:
 3. Bağlanırken cihazınız bu altı haneyi sorar. Onlar olmadan adaptör cevap vermez. WiCAN PRO yeni bir cihazı yalnızca
    Bluetooth açıldıktan veya düğmesine basıldıktan sonraki beş dakika içinde kabul eder.
 
-iPhone'da ve bilgisayarda Caruspex'in bu sürümü bu haneleri yalnızca birkaç saniye bekler. Adaptör orada sessiz kalırsa Wi-Fi
-kullanın. Adımlar [üreticinin kılavuzundan](https://docs.meatpi.com/) alınmıştır. Bunu gerçek bir WiCAN ile denemedim.
+iPhone'da ve bilgisayarda Caruspex bu haneleri 30 saniyeye kadar bekler. Adımlar
+[üreticinin kılavuzundan](https://docs.meatpi.com/) alınmıştır. Bunu gerçek bir WiCAN ile denemedim.
 
 ## Bilinen sınırlar
 

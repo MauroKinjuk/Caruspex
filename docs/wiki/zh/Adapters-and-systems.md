@@ -1,4 +1,4 @@
-<!-- en: 4b3bccf8 -->
+<!-- en: 9e3b9051 -->
 # 适配器与系统
 
 ## 哪个能在哪里用
@@ -59,7 +59,7 @@ SLCAN、GVRET 和 candleLight 适配棒一开始只监听。Caruspex 采用它�
 2. 在 WiCAN PRO 上，还要在那里添加 OBD 芯片与蓝牙之间的连接。
 3. 连接时，你的设备会要求输入这六位数字。没有它们，适配器不会应答。WiCAN PRO 只在蓝牙打开或按下它的按钮后的五分钟内接受新设备。
 
-在 iPhone 和电脑上，这个版本的 Caruspex 只等待这几位数字几秒钟。如果适配器在那里没有反应，请改用 WLAN。这些步骤来自[厂商的手册](https://docs.meatpi.com/)。我没有用真实的 WiCAN 试过。
+在 iPhone 和电脑上，Caruspex 最多等待 30 秒来接收这几位数字。这些步骤来自[厂商的手册](https://docs.meatpi.com/)。我没有用真实的 WiCAN 试过。
 
 ## 已知限制
 

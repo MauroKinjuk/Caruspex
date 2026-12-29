@@ -1,4 +1,4 @@
-<!-- en: 4b3bccf8 -->
+<!-- en: 9e3b9051 -->
 # Adaptor dan sistem
 
 ## Apa yang jalan di mana
@@ -59,7 +59,7 @@ Bluetooth LE mati pada keduanya saat masih baru, dan butuh langkah lebih banyak:
 2. Pada WiCAN PRO, tambahkan juga di sana koneksi antara chip OBD dan Bluetooth.
 3. Saat kamu menyambungkan, perangkatmu meminta keenam angka itu. Tanpa angka itu adaptor tidak menjawab. WiCAN PRO hanya menerima perangkat baru selama lima menit setelah Bluetooth dinyalakan atau tombolnya ditekan.
 
-Di iPhone dan di komputer, versi Caruspex ini hanya menunggu angka tersebut beberapa detik. Kalau adaptor diam di sana, pakai Wi-Fi. Langkah-langkahnya berasal dari [manual pembuatnya](https://docs.meatpi.com/). Saya belum mencobanya dengan WiCAN asli.
+Di iPhone dan di komputer, Caruspex menunggu angka tersebut hingga 30 detik. Langkah-langkahnya berasal dari [manual pembuatnya](https://docs.meatpi.com/). Saya belum mencobanya dengan WiCAN asli.
 
 ## Batasan yang diketahui
 

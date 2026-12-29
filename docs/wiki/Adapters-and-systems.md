@@ -62,9 +62,8 @@ Bluetooth LE is switched off on both when they are new, and it needs more steps:
 3. When you connect, your device asks for the six digits. Without them the adapter does not answer. A WiCAN PRO takes a new
    device only for five minutes after Bluetooth was switched on or its button was pressed.
 
-On an iPhone and on a computer this version of Caruspex waits only a few seconds for these digits. If the adapter stays
-silent there, use Wi-Fi. The steps come from the [manual of the maker](https://docs.meatpi.com/). I have not tried it with a
-real WiCAN.
+On an iPhone and on a computer Caruspex waits up to 30 seconds for these digits. The steps come from the
+[manual of the maker](https://docs.meatpi.com/). I have not tried it with a real WiCAN.
 
 ## Known limits
 

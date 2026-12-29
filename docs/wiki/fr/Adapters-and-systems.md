@@ -1,4 +1,4 @@
-<!-- en: 4b3bccf8 -->
+<!-- en: 9e3b9051 -->
 # Adaptateurs et systèmes
 
 ## Ce qui marche où
@@ -63,9 +63,8 @@ Le Bluetooth LE est désactivé sur les deux quand ils sont neufs, et il demande
 3. À la connexion, votre appareil demande les six chiffres. Sans eux, l'adaptateur ne répond pas. Un WiCAN PRO n'accepte un
    nouvel appareil que pendant les cinq minutes qui suivent l'activation du Bluetooth ou l'appui sur son bouton.
 
-Sur un iPhone et sur un ordinateur, cette version de Caruspex n'attend ces chiffres que quelques secondes. Si l'adaptateur y
-reste muet, utilisez le Wi-Fi. Les étapes viennent de la [notice du fabricant](https://docs.meatpi.com/). Je ne l'ai pas essayé
-avec un vrai WiCAN.
+Sur un iPhone et sur un ordinateur, Caruspex attend ces chiffres jusqu'à 30 secondes. Les étapes viennent de la
+[notice du fabricant](https://docs.meatpi.com/). Je ne l'ai pas essayé avec un vrai WiCAN.
 
 ## Limites connues
 

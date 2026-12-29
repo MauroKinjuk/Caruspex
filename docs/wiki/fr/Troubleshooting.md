@@ -1,4 +1,4 @@
-<!-- en: 5ab9b336 -->
+<!-- en: de5d4a3d -->
 # Dépannage
 
 Essayez d'abord la [voiture de démo](Demo-car.md). Si elle marche, Caruspex va bien et le problème se situe entre l'ordinateur et la voiture.
@@ -23,6 +23,8 @@ Essayez d'abord la [voiture de démo](Demo-car.md). Si elle marche, Caruspex va 
 
 - Les adaptateurs Bluetooth LE ne s'appairent pas dans le système, on les cherche seulement dans Caruspex. L'OBDLink CX et le
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) demandent un appairage à la connexion.
+- L'adaptateur se connecte mais ne répond pas : fermez les autres applications OBD. Sur Android, supprimez l'appairage, rebranchez l'adaptateur et
+  appairez-le à nouveau.
 - Les adaptateurs classiques s'appairent d'abord dans le système, le code PIN est en général `1234` ou `0000`.
 - Un adaptateur ne parle qu'à un seul appareil. Désactivez le Bluetooth sur le téléphone qui l'utilisait avant.
 - iPhone : associez d'abord l'OBDLink MX+ dans les réglages de l'iPhone, il lui faut la version de TestFlight. Les autres adaptateurs Bluetooth classique, comme l'OBDLink LX, ne peuvent pas fonctionner, voir [Téléphones et tablettes](Phones-and-tablets.md#iphone-and-ipad).

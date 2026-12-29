@@ -1,4 +1,4 @@
-<!-- en: 5ab9b336 -->
+<!-- en: de5d4a3d -->
 # Solução de problemas
 
 Primeiro experimente o [carro de demonstração](Demo-car.md). Se ele funcionar, o Caruspex está bem e o problema está entre o
@@ -25,6 +25,8 @@ computador e o carro.
 
 - Adaptadores Bluetooth LE não são pareados no sistema, apenas procurados no Caruspex. O OBDLink CX e o
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) pedem pareamento quando você conecta.
+- O adaptador conecta mas não responde: feche outros aplicativos OBD. No Android, remova o pareamento, conecte o adaptador de novo e
+  faça o pareamento outra vez.
 - Adaptadores clássicos são pareados primeiro no sistema; o PIN geralmente é `1234` ou `0000`.
 - Um adaptador só conversa com um aparelho. Desligue o Bluetooth do celular que o usou antes.
 - iPhone: pareie primeiro o OBDLink MX+ nos ajustes do iPhone, ele precisa da versão do TestFlight. Outros adaptadores com Bluetooth clássico, como o OBDLink LX, não têm como funcionar, veja
