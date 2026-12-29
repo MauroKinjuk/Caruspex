@@ -21,7 +21,7 @@ test("every entry names a car of the catalogue, and years it was built in", () =
 
 test("every entry names its source, the document of a maker or of NHTSA", () => {
   const makers =
-    /(^|\.)(nhtsa\.gov|volkswagen\.com\.ar|seat\.com|seat\.co\.uk|vauxhall\.co\.uk|fordservicecontent\.com|renault\.com|dacia\.com|peugeot\.com|citroen\.com|nissan-cdn\.net|nissanusa\.com|mazda\.com|mazdausa\.com|hyundai\.com|kia\.com|honda\.com|mitsubishi-motors\.ca|mopar\.com|chevrolet\.com|gm\.com|fiat\.com|mercedes-benz\.com|mbusa\.com|mgmotor\.eu)$/;
+    /(^|\.)(nhtsa\.gov|volkswagen\.com\.ar|vw\.com\.br|seat\.com|seat\.co\.uk|vauxhall\.co\.uk|fordservicecontent\.com|renault\.com|dacia\.com|peugeot\.com|citroen\.com|nissan-cdn\.net|nissanusa\.com|mazda\.com|mazdausa\.com|hyundai\.com|kia\.com|honda\.com|mitsubishi-motors\.ca|mopar\.com|chevrolet\.com|gm\.com|fiat\.com|mercedes-benz\.com|mbusa\.com|mgmotor\.eu)$/;
   for (const e of all) {
     expect(e.sources.length).toBeGreaterThan(0);
     for (const url of e.sources) expect(new URL(url).hostname).toMatch(makers);
@@ -94,11 +94,14 @@ test("years read as ranges", () => {
 });
 
 
-test("Gol Trend can be found under its Argentine name and uses the documented steps for its year", () => {
+test("Gol Trend search and matching respect the manual's market and year", () => {
   const car = { brand: "Volkswagen", model: "Gol", generation: "G5 to G8", year: 2015 };
-  expect(searchEntries(GUIDES, "gol trend").map((guide) => guide.years[0])).toEqual([2015, 2016]);
-  expect(entriesFor(GUIDES, car)[0]?.entry.way.steps.at(-1)).toEqual(["release"]);
-  const modern = entriesFor(GUIDES, { ...car, year: 2021 })[0];
-  expect(modern?.fit).toBe("sure");
-  expect(modern?.entry.way.steps.at(-1)).toEqual(["press-within", "0.0/SET", 10]);
+  expect(searchEntries(GUIDES, "gol trend 2021").map((guide) => guide.market)).toEqual(["argentina", "brazil"]);
+  const older = entriesFor(GUIDES, car);
+  expect(older[0]?.entry.market).toBe("argentina");
+  expect(older[0]?.entry.way.steps.at(-1)).toEqual(["release"]);
+  expect(older.find((guide) => guide.entry.market === "brazil")?.fit).toBe("near");
+  const modern = entriesFor(GUIDES, { ...car, year: 2021 });
+  expect(modern.map(({ entry, fit }) => [entry.market, fit])).toEqual([["argentina", "sure"], ["brazil", "sure"]]);
+  for (const { entry } of modern) expect(entry.way.steps.at(-1)).toEqual(["press-within", "0.0/SET", 10]);
 });

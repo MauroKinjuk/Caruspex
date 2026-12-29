@@ -108,6 +108,7 @@ export function marketText(market: Market): string {
     case "usa": return tr("USA");
     case "canada": return tr("Kanada");
     case "argentina": return tr("Argentinien");
+    case "brazil": return tr("Brasilien");
     case "north-america": return tr("Nordamerika");
     case "world": return tr("international");
   }

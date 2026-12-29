@@ -2614,5 +2614,29 @@
    "id": "Tekan %1 lagi dalam waktu sekitar %2 detik.",
    "he": "לחצו שוב על %1 בתוך כ־%2 שניות."
   }
+ },
+ {
+  "context": "caruspex::ServicePage",
+  "de": "Brasilien",
+  "en": "Brazil",
+  "tr": {
+   "es": "Brasil",
+   "fr": "Brésil",
+   "pt": "Brasil",
+   "it": "Brasile",
+   "nl": "Brazilië",
+   "pl": "Brazylia",
+   "cs": "Brazílie",
+   "ru": "Бразилия",
+   "uk": "Бразилія",
+   "tr": "Brezilya",
+   "ar": "البرازيل",
+   "zh": "巴西",
+   "ja": "ブラジル",
+   "ko": "브라질",
+   "hi": "ब्राज़ील",
+   "id": "Brasil",
+   "he": "ברזיל"
+  }
  }
 ]

@@ -13,7 +13,7 @@
 // Names of buttons and menus stand here as printed in the English source. A
 // name with "@" is a description and gets translated (labels.ts).
 
-export type Market = "europe" | "usa" | "canada" | "north-america" | "argentina" | "world";
+export type Market = "europe" | "usa" | "canada" | "north-america" | "argentina" | "brazil" | "world";
 export type Resets = "service" | "oil" | "inspection" | "either" | "both";
 
 export type Step =
@@ -378,6 +378,12 @@ const VW_ARG = "https://www.volkswagen.com.ar/idhub/content/dam/onehub_pkw/impor
 const golManual = (year: number, page: number, folder = String(year)) =>
   `${VW_ARG}tengo-un-volkswagen/manuales/manuales/${folder}/Manual%20Gol%20${year}.pdf#page=${page}`;
 
+const VW_BR_GOL = "https://www.vw.com.br/idhub/content/dam/onehub_pkw/importers/br/literatura-de-bordo/manual-gol/";
+const vwGolSet: Way = {
+  resets: "service",
+  steps: [["off"], ["hold", "0.0/SET"], ["keep-on"], ["release"], ["press-within", "0.0/SET", 10]],
+};
+
 export const GUIDES: readonly MenuGuide[] = [
   {
     brand: "Volkswagen",
@@ -405,7 +411,25 @@ export const GUIDES: readonly MenuGuide[] = [
       `${VW_ARG}postventa/manuales-garantias-cuidados/241121/Manual%20Gol%202021.pdf#page=22`,
       `${VW_ARG}postventa/manuales-garantias-cuidados/2022/Manual-Gol-2022.pdf#page=23`,
     ],
-    way: { resets: "service", steps: [["off"], ["hold", "0.0/SET"], ["keep-on"], ["release"], ["press-within", "0.0/SET", 10]] },
+    way: vwGolSet,
+  },
+  {
+    brand: "Volkswagen",
+    model: "Gol",
+    modelAlias: "Gol Trend",
+    generation: "G5 to G8",
+    years: span(2017, 2023),
+    market: "brazil",
+    sources: [
+      `${VW_BR_GOL}my-2017_174-5b1-gol-66.pdf#page=20`,
+      `${VW_BR_GOL}my-2018_181-5b1-gol-66.pdf#page=51`,
+      `${VW_BR_GOL}MY%202019_D191.5B1.GOL.66.pdf#page=25`,
+      `${VW_BR_GOL}MY%202020_20A.5B1.GOL.66.pdf#page=29`,
+      `${VW_BR_GOL}GOL_MY%202021_21A.5B1.GOL.66.pdf#page=27`,
+      `${VW_BR_GOL}_22C.5B1.GOL_66_Manual%20de%20instru%C3%A7%C3%B5es_Gol.pdf#page=26`,
+      `${VW_BR_GOL}23A.5B1.GOL_66_Manual%20de%20Instru%C3%A7%C3%B5es_Gol.pdf#page=26`,
+    ],
+    way: vwGolSet,
   },
   ...cars("Volkswagen", "usa", [
     ["Golf", "V", [2008, 2009], vwClock, VW(10168280)],
