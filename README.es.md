@@ -71,7 +71,7 @@ forzar en cada ejecución con `--language fr` y similares. Cómo se hacen y se r
 
 ### Conoce el coche
 - Tras conectar, Caruspex lee el VIN y te dice qué coche es: marca, modelo, generación, año del modelo.
-- Un catálogo de más de 8800 generaciones de modelos de 573 marcas, de 1980 a hoy, incluidas marcas que ya no existen.
+- Un catálogo de más de 8800 generaciones de modelos de 583 marcas, de 1980 a hoy, incluidas marcas que ya no existen.
 - Para cada generación: qué conector de diagnóstico, dónde está, qué protocolo y si funcionará OBD-II, un cable KKL o solo las herramientas del propio fabricante.
 - Un verificador de VIN para cualquier VIN: fabricante, país, año del modelo, dígito de control, código del modelo.
 - Un garaje que reconoce cada coche por su VIN y guarda el historial de sus revisiones y lecturas del cuentakilómetros.
