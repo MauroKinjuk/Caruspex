@@ -6,6 +6,7 @@
 import { call } from "../api";
 import type { ProblemInput } from "../api";
 import { saysNothing } from "../state/problem";
+import { copyText } from "./clipboard";
 import { ISSUE_LIMIT, ISSUE_PAGE, MAIL, MAIL_LIMIT, openIssue } from "./issue";
 
 interface Report {
@@ -86,17 +87,8 @@ export function problemMail(draft: Draft, copied = true, limit = MAIL_LIMIT): Le
 export async function carry(to: "github" | "mail", draft: Draft): Promise<"whole" | "copied" | "not copied"> {
   const write = to === "github" ? problemIssue : problemMail;
   const { url, whole } = write(draft);
-  const open = (address: string) => (to === "github" ? openIssue(address, !whole) : call("open_url", { url: address }));
-  if (whole) {
-    await open(url);
-    return "whole";
-  }
-  try {
-    await navigator.clipboard.writeText(draft.text);
-  } catch {
-    await open(write(draft, false).url);
-    return "not copied";
-  }
-  await open(url);
-  return "copied";
+  const copied = !whole && (await copyText(draft.text));
+  const address = whole || copied ? url : write(draft, false).url;
+  await (to === "github" ? openIssue(address, !whole) : call("open_url", { url: address }));
+  return whole ? "whole" : copied ? "copied" : "not copied";
 }

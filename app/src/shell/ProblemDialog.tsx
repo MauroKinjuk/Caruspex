@@ -8,6 +8,7 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Chip, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
+import { copyText } from "../lib/clipboard";
 import { MAIL } from "../lib/issue";
 import { carry, makeDraft, needsWords, type Draft } from "../lib/reportText";
 import { useStore } from "../lib/store";
@@ -18,6 +19,7 @@ import { PasteNote, SecurityLink } from "./ShareRecording";
 const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
+const tu = translator("caruspex::Usability");
 
 // A sentence to tap stands on a line of its own; the second tap takes it out.
 export function toggleLine(words: string, line: string): string {
@@ -91,12 +93,8 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   };
   const copy = async () => {
     if (text === null) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(tr("Kopiert."), "success");
-    } catch (e) {
-      toast(String(e), "warning");
-    }
+    if (await copyText(text)) toast(tr("Kopiert."), "success");
+    else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning");
   };
   const save = async () => {
     if (text === null) return;

@@ -1150,5 +1150,29 @@
    "id": "Gagal menyalin. Tekan \"Salin teks\" di sini, lalu tempelkan laporannya di sana.",
    "he": "ההעתקה לא הצליחה. נא ללחוץ כאן על \"העתק טקסט\" ולהדביק שם את הדוח."
   }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Das Kopieren ging nicht. Mit „Problem melden“ kannst du die letzten Zeilen speichern oder schicken.",
+  "en": "Copying did not work. With \"Report a problem\" you can save or send the last lines.",
+  "tr": {
+   "es": "No se pudo copiar. Con «Informar de un problema» puedes guardar o enviar las últimas líneas.",
+   "fr": "La copie n'a pas fonctionné. Avec « Signaler un problème », tu peux enregistrer ou envoyer les dernières lignes.",
+   "pt": "Não foi possível copiar. Com \"Comunicar um problema\" podes guardar ou enviar as últimas linhas.",
+   "it": "La copia non è riuscita. Con \"Segnala un problema\" puoi salvare o inviare le ultime righe.",
+   "nl": "Kopiëren is niet gelukt. Met \"Probleem melden\" kun je de laatste regels opslaan of versturen.",
+   "pl": "Kopiowanie się nie udało. Przez „Zgłoś problem” możesz zapisać lub wysłać ostatnie wiersze.",
+   "cs": "Kopírování se nepovedlo. Přes „Nahlásit problém“ můžeš poslední řádky uložit nebo poslat.",
+   "ru": "Скопировать не удалось. Через «Сообщить о проблеме» можно сохранить или отправить последние строки.",
+   "uk": "Скопіювати не вдалося. Через «Повідомити про проблему» можна зберегти або надіслати останні рядки.",
+   "tr": "Kopyalanamadı. \"Sorun bildir\" ile son satırları kaydedebilir veya gönderebilirsin.",
+   "ar": "تعذّر النسخ. يمكنك عبر «الإبلاغ عن مشكلة» حفظ الأسطر الأخيرة أو إرسالها.",
+   "zh": "复制失败。可以通过“报告问题”保存或发送最近的几行。",
+   "ja": "コピーできませんでした。「問題を報告」から直近の行を保存または送信できます。",
+   "ko": "복사하지 못했습니다. \"문제 신고\"로 마지막 줄들을 저장하거나 보낼 수 있습니다.",
+   "hi": "कॉपी नहीं हो सका। \"समस्या बताएँ\" से आप आख़िरी पंक्तियाँ सहेज या भेज सकते हैं।",
+   "id": "Gagal menyalin. Lewat \"Laporkan masalah\" kamu bisa menyimpan atau mengirim baris terakhir.",
+   "he": "ההעתקה לא הצליחה. דרך \"דווח על בעיה\" אפשר לשמור או לשלוח את השורות האחרונות."
+  }
  }
 ]
