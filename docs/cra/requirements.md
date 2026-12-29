@@ -1,6 +1,6 @@
 # Essential requirements: how Caruspex meets them
 
-Status: 28 December 2026, Caruspex 0.36. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
+Status: 29 December 2026, Caruspex 0.37. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
 2024/2847) to the code and the processes of Caruspex. Caruspex is currently outside the scope of the CRA
 ([scope.md](scope.md)); the table shows what is in place and what a manufacturer would still have to add.
 Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason in
@@ -131,4 +131,6 @@ the garage page tells about a damaged file, and typed commands and imported list
 window tells about a damaged settings file, a single BMW unit on the K-line is cleared only when the last scan
 found it, only the same user can open the pipe of the J2534 bridge, and every window that leads to a public issue
 links to the private form for vulnerabilities. With 0.36: the Linux app no longer contains the D-Bus library with
-RUSTSEC-2026-0724.
+RUSTSEC-2026-0724. With 0.37: a Bluetooth device with an unknown name is used only after a yes
+and only when it answers like an adapter, and the log in the window and on the command line shows a shortened VIN and
+no serial numbers.
