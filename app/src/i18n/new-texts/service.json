@@ -2566,5 +2566,77 @@
    "id": "Hanya untuk mesin dengan pemantauan oli, tidak di semua negara.",
    "he": "רק למנועים עם ניטור שמן, לא בכל מדינה."
   }
+ },
+ {
+  "context": "caruspex::ServicePage",
+  "de": "Argentinien",
+  "en": "Argentina",
+  "tr": {
+   "es": "Argentina",
+   "fr": "Argentine",
+   "pt": "Argentina",
+   "it": "Argentina",
+   "nl": "Argentinië",
+   "pl": "Argentyna",
+   "cs": "Argentina",
+   "ru": "Аргентина",
+   "uk": "Аргентина",
+   "tr": "Arjantin",
+   "ar": "الأرجنتين",
+   "zh": "阿根廷",
+   "ja": "アルゼンチン",
+   "ko": "아르헨티나",
+   "hi": "अर्जेंटीना",
+   "id": "Argentina",
+   "he": "ארגנטינה"
+  }
+ },
+ {
+  "context": "caruspex::ServicePage",
+  "de": "Innerhalb von etwa %2 s erneut drücken: %1",
+  "en": "Press %1 again within about %2 seconds.",
+  "tr": {
+   "es": "Vuelve a pulsar %1 antes de que pasen unos %2 segundos.",
+   "fr": "Appuyez de nouveau sur %1 dans les %2 secondes environ.",
+   "pt": "Pressione %1 novamente dentro de cerca de %2 segundos.",
+   "it": "Premi di nuovo %1 entro circa %2 secondi.",
+   "nl": "Druk binnen ongeveer %2 seconden opnieuw op %1.",
+   "pl": "Naciśnij ponownie %1 w ciągu około %2 sekund.",
+   "cs": "Do přibližně %2 sekund znovu stiskněte %1.",
+   "ru": "Снова нажмите %1 в течение примерно %2 секунд.",
+   "uk": "Знову натисніть %1 протягом приблизно %2 секунд.",
+   "tr": "Yaklaşık %2 saniye içinde %1 düğmesine tekrar basın.",
+   "ar": "اضغط على %1 مرة أخرى خلال نحو %2 ثوانٍ.",
+   "zh": "在约 %2 秒内再次按下 %1。",
+   "ja": "約 %2 秒以内に %1 をもう一度押します。",
+   "ko": "약 %2초 이내에 %1을(를) 다시 누르세요.",
+   "hi": "लगभग %2 सेकंड के भीतर %1 फिर से दबाएँ।",
+   "id": "Tekan %1 lagi dalam waktu sekitar %2 detik.",
+   "he": "לחצו שוב על %1 בתוך כ־%2 שניות."
+  }
+ },
+ {
+  "context": "caruspex::ServicePage",
+  "de": "Brasilien",
+  "en": "Brazil",
+  "tr": {
+   "es": "Brasil",
+   "fr": "Brésil",
+   "pt": "Brasil",
+   "it": "Brasile",
+   "nl": "Brazilië",
+   "pl": "Brazylia",
+   "cs": "Brazílie",
+   "ru": "Бразилия",
+   "uk": "Бразилія",
+   "tr": "Brezilya",
+   "ar": "البرازيل",
+   "zh": "巴西",
+   "ja": "ブラジル",
+   "ko": "브라질",
+   "hi": "ब्राज़ील",
+   "id": "Brasil",
+   "he": "ברזיל"
+  }
  }
 ]
