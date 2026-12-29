@@ -50,6 +50,7 @@ export function Modal({
   onClose,
   small,
   wide,
+  className,
 }: {
   title: ReactNode;
   icon?: IconName;
@@ -58,6 +59,7 @@ export function Modal({
   onClose: () => void;
   small?: boolean;
   wide?: boolean;
+  className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -91,7 +93,7 @@ export function Modal({
     <div className="modal-backdrop" onMouseDown={onClose}>
       <div
         ref={box}
-        className={`modal${small ? " small" : ""}`}
+        className={`modal${small ? " small" : ""}${className ? ` ${className}` : ""}`}
         style={wide ? { width: "min(1180px, 100%)" } : undefined}
         role="dialog"
         aria-modal

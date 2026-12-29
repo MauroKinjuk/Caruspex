@@ -465,6 +465,8 @@ pub fn run() {
             })?;
             #[cfg(desktop)]
             commands::restore_geometry(&window, &config_dir, &values, &cli);
+            #[cfg(target_os = "macos")]
+            commands::fit_to_work_area(&window, &cli);
             #[cfg(mobile)]
             let _ = window;
             Ok(())
