@@ -35,6 +35,19 @@ pub(super) fn check_readiness(c: &mut Ctx) {
             open.push(m.monitor);
         }
     }
+    // Without a single self-test there is nothing that could be complete.
+    if supported == 0 {
+        c.skip(
+            "readiness",
+            format("Bereitschaftstests", "Readiness monitors", &[]),
+            format(
+                "Das Steuergerät meldet keine Bereitschaftstests.",
+                "The control unit reports no readiness monitors.",
+                &[],
+            ),
+        );
+        return;
+    }
     let diesel = c.diesel() || diesel_monitors;
 
     if open.is_empty() {

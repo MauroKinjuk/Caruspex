@@ -1233,13 +1233,13 @@ impl Worker {
     }
 
     pub(super) fn stop_recording(&mut self) {
-        let (exchanges, path) = active_recording(&self.elm)
-            .map(|h| (h.exchanges(), h.path().to_string()))
+        let (exchanges, path, error) = active_recording(&self.elm)
+            .map(|h| (h.exchanges(), h.path().to_string(), h.error().to_string()))
             .unwrap_or_default();
         stop_recording(&mut self.elm);
         self.emit(
             "recording_state",
-            json!({ "active": false, "path": path, "exchanges": exchanges, "error": "" }),
+            json!({ "active": false, "path": path, "exchanges": exchanges, "error": error }),
         );
     }
 

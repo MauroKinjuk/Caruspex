@@ -3186,6 +3186,24 @@ fn interp_takes_points_in_any_order_and_falling_values() {
     assert_eq!(interp(inverted, &[255], &none), Ok(Some(0.0)));
 }
 
+/// A root of a negative number is no number. Looked up in a table it ended
+/// the whole program.
+#[test]
+fn interp_refuses_an_input_that_is_no_number() {
+    let _lang = german();
+    for curve in [
+        "INTERP((0-A)^0.5:0=0:1=1)",
+        "INTERP((0-A)^0.5:0=0:B=1)",
+        "INTERP((0-A)^0.5:'fuel_level')",
+    ] {
+        let equation = TorqueEquation::new(curve);
+        assert!(equation.ok(), "{curve}: {}", equation.error());
+        let value =
+            equation.value_with_tables(&[4, 9], &NoOtherValues, None, 0, 0.0, &interp_tables());
+        assert!(value.is_err(), "{curve}: {value:?}");
+    }
+}
+
 #[test]
 fn interp_works_with_signed_and_fractional_values() {
     let _lang = german();
