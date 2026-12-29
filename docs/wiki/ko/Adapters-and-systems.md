@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 4b3bccf8 -->
 # 어댑터와 시스템
 
 ## 어디서 무엇이 되나요
@@ -63,7 +63,8 @@ iPhone과 컴퓨터에서는 이 버전의 Caruspex가 이 숫자를 몇 초만 
 
 ## 알려진 한계
 
-- **iPhone에서 OBDLink MX+와 LX**: 불가능해요. 클래식 블루투스를 쓰는데, Apple은 승인한 제조사에만 열어 줘요.
+- **iPhone에서 OBDLink MX+**: TestFlight 버전에서만 되고, 실제 제품으로는 아직 시험하지 않았어요. [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)을 참고하세요.
+- **iPhone에서 OBDLink LX**: 불가능해요. 클래식 블루투스를 쓰는데, Apple은 승인한 어댑터에만 열어 줘요.
 - **K+DCAN**: K 라인 모드만 되고 D-CAN은 안 돼요.
 - **CAN FD**: SocketCAN, J2534, candleLight를 통해서만 돼요.
 - **candleLight, GVRET, Wi-Fi ENET**: 모의 장치로만 시험했고 실제 장치로는 시험하지 않았어요.

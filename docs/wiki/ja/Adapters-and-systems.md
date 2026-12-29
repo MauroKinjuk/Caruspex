@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 4b3bccf8 -->
 # アダプターと対応システム
 
 ## どこで何が使えるか
@@ -63,7 +63,8 @@ iPhone とパソコンでは、このバージョンの Caruspex はこの数字
 
 ## 分かっている制限
 
-- **iPhone の OBDLink MX+ と LX**：使えません。クラシック Bluetooth を使いますが、Apple はこれを認定メーカーにしか開放していません。
+- **iPhone の OBDLink MX+**：TestFlight 版だけで使えます。実物ではまだ試していません。[スマートフォンとタブレット](Phones-and-tablets.md#iphone-and-ipad)を参照してください。
+- **iPhone の OBDLink LX**：使えません。クラシック Bluetooth を使いますが、Apple はこれを認定アダプターにしか開放していません。
 - **K+DCAN**：K-line モードのみで、D-CAN は非対応です。
 - **CAN FD**：SocketCAN、J2534、candleLight 経由のみです。
 - **candleLight、GVRET、Wi-Fi 経由の ENET**：模擬デバイスでしか試しておらず、実物では試していません。

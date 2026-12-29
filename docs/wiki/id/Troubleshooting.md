@@ -1,4 +1,4 @@
-<!-- en: 1a3ec0ab -->
+<!-- en: 5ab9b336 -->
 # Pemecahan masalah
 
 Coba [mobil demo](Demo-car.md) dulu. Kalau jalan, Caruspex baik-baik saja dan masalahnya ada di antara komputer dan mobil.
@@ -26,7 +26,7 @@ Coba [mobil demo](Demo-car.md) dulu. Kalau jalan, Caruspex baik-baik saja dan ma
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) meminta pairing saat kamu menyambungkan.
 - Adaptor klasik dipasangkan dulu di sistem, PIN biasanya `1234` atau `0000`.
 - Satu adaptor hanya berbicara dengan satu perangkat. Matikan Bluetooth di ponsel yang memakainya sebelumnya.
-- iPhone: Bluetooth klasik, dan dengan itu OBDLink MX+ dan LX, tidak bisa jalan, lihat
+- iPhone: pasangkan dulu OBDLink MX+ di pengaturan iPhone, adaptor ini perlu versi dari TestFlight. Adaptor lain dengan Bluetooth klasik, seperti OBDLink LX, tidak bisa jalan, lihat
   [Ponsel dan tablet](Phones-and-tablets.md#iphone-and-ipad).
 
 ### Wi-Fi

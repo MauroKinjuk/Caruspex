@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 4b3bccf8 -->
 # Adapter und Systeme
 
 ## Was wo geht
@@ -70,8 +70,8 @@ WiCAN habe ich es nicht ausprobiert.
 
 ## Bekannte Grenzen
 
-- **OBDLink MX+ und LX am iPhone**: nicht möglich. Sie nutzen klassisches Bluetooth, das Apple nur zugelassenen Herstellern
-  öffnet.
+- **OBDLink MX+ am iPhone**: nur mit der Version aus TestFlight und noch nicht mit einem echten ausprobiert, siehe [Handys und Tablets](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink LX am iPhone**: nicht möglich. Er nutzt klassisches Bluetooth, das Apple nur für zugelassene Adapter öffnet.
 - **K+DCAN**: nur der K-Line-Modus, nicht D-CAN.
 - **CAN FD**: nur über SocketCAN, J2534 und candleLight.
 - **candleLight, GVRET und ENET über WLAN**: nur mit nachgebauten Geräten geprüft, nicht mit echten.

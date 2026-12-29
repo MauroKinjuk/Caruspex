@@ -25,7 +25,7 @@ Try the [demo car](Demo-car.md) first. If it works, Caruspex is fine and the pro
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) ask for pairing when you connect.
 - Classic adapters are paired in the system first, the PIN is usually `1234` or `0000`.
 - An adapter only talks to one device. Switch off Bluetooth on the phone that used it before.
-- iPhone: classic Bluetooth, and with it the OBDLink MX+ and LX, cannot work, see
+- iPhone: pair the OBDLink MX+ in the iPhone settings first, it needs the version from TestFlight. Other adapters with classic Bluetooth, like the OBDLink LX, cannot work, see
   [Phones and tablets](Phones-and-tablets.md#iphone-and-ipad).
 
 ### Wi-Fi

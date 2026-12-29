@@ -1,4 +1,4 @@
-<!-- en: 1a3ec0ab -->
+<!-- en: 5ab9b336 -->
 # Řešení potíží
 
 Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádku a problém je mezi počítačem a autem.
@@ -26,7 +26,7 @@ Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádk
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) požádají o párování při připojení.
 - Klasické adaptéry se nejdřív spárují v systému, PIN bývá `1234` nebo `0000`.
 - Adaptér mluví jen s jedním zařízením. Vypněte Bluetooth na telefonu, který ho používal předtím.
-- iPhone: klasický Bluetooth, a s ním OBDLink MX+ a LX, fungovat nemůže, viz
+- iPhone: OBDLink MX+ nejdřív spárujte v nastavení iPhonu, potřebuje verzi z TestFlightu. Jiné adaptéry s klasickým Bluetooth, například OBDLink LX, fungovat nemohou, viz
   [Telefony a tablety](Phones-and-tablets.md#iphone-and-ipad).
 
 ### Wi-Fi
