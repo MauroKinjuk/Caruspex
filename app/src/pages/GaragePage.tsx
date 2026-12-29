@@ -132,7 +132,7 @@ export default function GaragePage() {
   const meta: string[] = [];
   if (car) {
     if (car.description) meta.push(car.description);
-    meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
+    meta.push(car.vin && car.vinUnit ? tr("VIN %1, gelesen aus: %2", car.vin, car.vinUnit) : car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
     if (cannotConfirmAutomatically(car)) meta.push(tr("wird nicht von selbst erkannt"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
   }

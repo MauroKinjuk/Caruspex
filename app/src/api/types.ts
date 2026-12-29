@@ -729,6 +729,9 @@ export interface GarageCar {
   // Where vin came from: "obd" or an OBD source when the car reported it,
   // "manual" when the owner typed it. A manual VIN is not used to recognise the car.
   vinSource?: string;
+  // The control unit that told this VIN because the engine tells none. It can
+  // come from another car, so such a VIN counts like a typed one ("manual").
+  vinUnit?: string;
   name: string;
   description: string;
   bodyStyle: number;
