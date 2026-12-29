@@ -594,3 +594,53 @@ fn a_manufacturer_code_is_read_without_the_meaning_of_one_brand() {
         assert_ne!(faults[0].text, lookup_dtc("P1127", brand).text, "{brand}");
     }
 }
+
+/// A car that answers 0100 with an empty list and still has values, as a
+/// Renault Sandero of 2010 does on the K-line.
+fn car_without_a_list() -> (Elm327, Script) {
+    script_rig_with("4", |car| {
+        car.protocol_reply = "410000000000".into();
+        for (cmd, answer) in [
+            ("010C", "410C0C80"),
+            ("0105", "410548"),
+            ("0111", "411120"),
+            ("012F", "7F0112"),
+        ] {
+            car.set(cmd, reply(&[answer], &[answer]));
+        }
+    })
+}
+
+#[test]
+fn a_car_with_an_empty_list_has_the_values_that_answer() {
+    let (mut elm, car) = car_without_a_list();
+    for _ in 0..3 {
+        let pids: Vec<i32> = Obd2::new(&mut elm).supported_pids().into_iter().collect();
+        assert_eq!(pids, [0x05, 0x0C, 0x11]);
+    }
+    // Tried once per connection.
+    let car = car.lock().unwrap();
+    assert_eq!(car.count("010C"), 1, "{:?}", car.obd_sent);
+    assert_eq!(car.count("012F"), 1, "{:?}", car.obd_sent);
+}
+
+#[test]
+fn an_empty_list_without_any_value_costs_three_questions() {
+    let (mut elm, car) = script_rig_with("4", |car| car.protocol_reply = "410000000000".into());
+    car.lock().unwrap().obd_sent.clear();
+    assert!(Obd2::new(&mut elm).supported_pids().is_empty());
+    assert_eq!(car.lock().unwrap().obd_sent, ["010C", "0105", "010D"]);
+}
+
+/// Half a try must not be taken for all the car has.
+#[test]
+fn a_try_that_was_cut_short_is_not_remembered() {
+    let (mut elm, car) = car_without_a_list();
+    let coolant = car.lock().unwrap().replies["0105"].clone();
+    car.lock()
+        .unwrap()
+        .set("0105", reply(&["BUS ERROR"], &["BUS ERROR"]));
+    assert!(Obd2::new(&mut elm).supported_pids().is_empty());
+    car.lock().unwrap().replies.insert("0105".into(), coolant);
+    assert_eq!(Obd2::new(&mut elm).supported_pids().len(), 3);
+}

@@ -462,7 +462,7 @@ Date: 2026-12-24. Facts only: an address, a port, the number of a Bluetooth serv
 
 | Source | Terms | Used for |
 |---|---|---|
-| [WiCAN documentation](https://docs.meatpi.com/) of the maker | Public, facts only | WiCAN: Bluetooth LE service FEE0 and its name, Wi-Fi 192.168.80.1:3333 |
+| [WiCAN documentation](https://docs.meatpi.com/) of the maker | Public, facts only | WiCAN: Bluetooth LE service FEE0, its name and that it wants a passkey, Wi-Fi 192.168.80.1:3333 |
 | [ESP32RET](https://github.com/collin80/ESP32RET) (8865547d17) | MIT | Macchina A0: ELM327 on port 1000, GVRET on 23 |
 | [gocan](https://github.com/roffe/gocan) (e0a004e6a9) | MIT | OBDX Pro: 192.168.4.1:23 |
 | [Page of the first OBDLink WiFi](https://www.scantool.net/obdlink-wifi-scan-tool/) | Public, facts only | 169.254.1.10:23 |

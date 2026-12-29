@@ -18,5 +18,17 @@
 "u1016": "Po připojení vytvořit diagnostickou zprávu (PDF, nebo HTML u .html) a skončit",
 "u1017": "Připojit BMW nebo Mini přes kabel ENET podle jeho adresy, nebo auto pro vyhledání",
 "u1018": "--report potřebuje připojení: --demo, --port, --tcp, --enet, --bluetooth nebo --replay",
-"u1031": "Řídicí jednotka BMW %1 (odpovídá, název neznámý)"
+"u1031": "Řídicí jednotka BMW %1 (odpovídá, název neznámý)",
+"u1019": "Rozhraní CAN",
+"u1020": "Pro zařízení, která dodávají surové zprávy CAN: J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik a mnoho dalších, s 64bitovým ovladačem výrobce), klíčenky SLCAN (CANable, USBtin, CANUSB) a v Linuxu SocketCAN. Auta s OBD přes CAN jezdí rychlostí 500 kbit/s.",
+"u1021": "jen 32bitový ovladač",
+"u1022": "Nenalezeno žádné rozhraní CAN. Je ovladač nainstalovaný a zařízení připojené?",
+"u1023": "Připojování přes rozhraní CAN %1 ...",
+"u1024": "Adaptér SLCAN nalezen na %1",
+"u1025": "Rozhraní CAN otevřeno: %1",
+"u1026": "Připojit rozhraní CAN: j2534:<ovladač.dll>, slcan:COM5 nebo socketcan:can0, s @250000 pro přenosovou rychlost",
+"u1027": "K dispozici je nová verze: %1",
+"u1028": "Při spuštění hledat novou verzi (ptá se jen GitHubu, nic jiného)",
+"u1029": "Verze %1 je venku",
+"u1030": "Otevře stránku se stažením a seznamem změn"
 }

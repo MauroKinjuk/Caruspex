@@ -546,7 +546,7 @@ export function usedCarHtml(row: UsedCarRow, when: Date, model: ModelKnowledge |
   if (row.warmUps >= 0) since.push(uc("%1 Warmläufe", localeNumber(row.warmUps, 0)));
   if (row.minutesSinceClear >= 0) since.push(uc("%1 h Betrieb", localeNumber(row.minutesSinceClear / 60, 0)));
   fact(uc("Seit dem letzten Löschen"), since.join(", "));
-  if (row.readinessTotal >= 0) fact(tr("Bereitschaftstests"), uc("%1 von %2 abgeschlossen", row.readinessComplete, row.readinessTotal));
+  if (row.readinessTotal > 0) fact(tr("Bereitschaftstests"), uc("%1 von %2 abgeschlossen", row.readinessComplete, row.readinessTotal));
   const truck = row.truck;
   if (truck) {
     if (truck.engineHours >= 0) fact(tc("Motorbetriebsstunden"), `${localeNumber(truck.engineHours, 0)} h`);
