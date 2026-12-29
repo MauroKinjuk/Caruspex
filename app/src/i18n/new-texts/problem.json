@@ -289,30 +289,6 @@
  },
  {
   "context": "caruspex::Problem",
-  "de": "Auf GitHub ist die Meldung öffentlich und braucht ein Konto.",
-  "en": "On GitHub the report is public and needs an account.",
-  "tr": {
-   "es": "En GitHub el informe es público y hace falta una cuenta.",
-   "fr": "Sur GitHub, le rapport est public et il faut un compte.",
-   "pt": "No GitHub o relatório é público e é preciso ter conta.",
-   "it": "Su GitHub la segnalazione è pubblica e serve un account.",
-   "nl": "Op GitHub is de melding openbaar en heb je een account nodig.",
-   "pl": "Na GitHubie zgłoszenie jest publiczne i wymaga konta.",
-   "cs": "Na GitHubu je hlášení veřejné a je potřeba účet.",
-   "ru": "На GitHub сообщение видно всем и нужна учётная запись.",
-   "uk": "На GitHub повідомлення бачать усі й потрібен обліковий запис.",
-   "tr": "GitHub'da bildirim herkese açıktır ve hesap gerekir.",
-   "ar": "على GitHub يكون البلاغ علنيًا ويحتاج إلى حساب.",
-   "zh": "在 GitHub 上，报告是公开的，并且需要账号。",
-   "ja": "GitHub では報告は公開され、アカウントが必要です。",
-   "ko": "GitHub에서는 신고가 공개되며 계정이 필요합니다.",
-   "hi": "GitHub पर रिपोर्ट सबको दिखती है और खाता चाहिए।",
-   "id": "Di GitHub laporan bersifat publik dan perlu akun.",
-   "he": "ב-GitHub הדוח הוא ציבורי וצריך חשבון."
-  }
- },
- {
-  "context": "caruspex::Problem",
   "de": "Was wird gesendet?",
   "en": "What is sent?",
   "tr": {
@@ -1053,6 +1029,102 @@
    "hi": "खोलते समय टेक्स्ट कॉपी भी हो जाता है। अगर वह GitHub पर न दिखे, तो उसे वहाँ चिपकाया जा सकता है।",
    "id": "Saat dibuka, teksnya juga disalin. Jika tidak muncul di GitHub, teks itu bisa ditempel di sana.",
    "he": "בעת הפתיחה הטקסט גם מועתק. אם הוא חסר ב-GitHub, אפשר להדביק אותו שם."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Öffentlich, und dein GitHub-Name steht dabei. Du brauchst ein Konto.",
+  "en": "Public, with your GitHub name next to it. You need an account.",
+  "tr": {
+   "es": "Público, con tu nombre de GitHub al lado. Necesitas una cuenta.",
+   "fr": "Public, avec ton nom GitHub à côté. Il te faut un compte.",
+   "pt": "Público, com o teu nome do GitHub ao lado. Precisas de uma conta.",
+   "it": "Pubblico, con accanto il tuo nome GitHub. Ti serve un account.",
+   "nl": "Openbaar, met je GitHub-naam erbij. Je hebt een account nodig.",
+   "pl": "Publicznie, z twoją nazwą z GitHuba. Potrzebujesz konta.",
+   "cs": "Veřejné, s tvým jménem z GitHubu. Potřebuješ účet.",
+   "ru": "Видно всем, рядом будет ваше имя на GitHub. Нужна учётная запись.",
+   "uk": "Видно всім, поруч буде ваше ім'я на GitHub. Потрібен обліковий запис.",
+   "tr": "Herkese açık, yanında GitHub adın yazar. Bir hesap gerekir.",
+   "ar": "علني، ويظهر معه اسمك على GitHub. تحتاج إلى حساب.",
+   "zh": "公开，并会显示你的 GitHub 用户名。需要一个账号。",
+   "ja": "公開され、あなたの GitHub 名が表示されます。アカウントが必要です。",
+   "ko": "공개되며 GitHub 이름이 함께 표시됩니다. 계정이 필요합니다.",
+   "hi": "सार्वजनिक, साथ में आपका GitHub नाम दिखता है। खाता चाहिए।",
+   "id": "Publik, dengan nama GitHub-mu di sampingnya. Kamu perlu akun.",
+   "he": "ציבורי, ושם המשתמש שלך ב-GitHub מופיע לידו. צריך חשבון."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Nicht öffentlich, geht an %1. Deine Mailadresse steht dabei.",
+  "en": "Not public, goes to %1. Your mail address is with it.",
+  "tr": {
+   "es": "No es público, va a %1. Tu dirección de correo aparece en él.",
+   "fr": "Non public, envoyé à %1. Ton adresse e-mail y figure.",
+   "pt": "Não é público, vai para %1. O teu endereço de e-mail aparece nele.",
+   "it": "Non pubblico, va a %1. Il tuo indirizzo e-mail è visibile lì.",
+   "nl": "Niet openbaar, gaat naar %1. Je mailadres staat erbij.",
+   "pl": "Niepubliczne, trafia na %1. Widać przy tym twój adres e-mail.",
+   "cs": "Neveřejné, jde na %1. Je u toho tvoje e-mailová adresa.",
+   "ru": "Не публично, уходит на %1. Ваш адрес почты будет виден.",
+   "uk": "Не публічно, іде на %1. Вашу адресу пошти буде видно.",
+   "tr": "Herkese açık değil, %1 adresine gider. E-posta adresin görünür.",
+   "ar": "غير علني، يُرسل إلى %1. ويظهر معه عنوان بريدك.",
+   "zh": "不公开，发送到 %1。会附带你的邮箱地址。",
+   "ja": "公開されず、%1 に届きます。あなたのメールアドレスが含まれます。",
+   "ko": "공개되지 않고 %1(으)로 갑니다. 내 메일 주소가 함께 표시됩니다.",
+   "hi": "सार्वजनिक नहीं, %1 पर जाता है। साथ में आपका ईमेल पता होता है।",
+   "id": "Tidak publik, dikirim ke %1. Alamat emailmu terlihat di sana.",
+   "he": "לא ציבורי, נשלח אל %1. כתובת הדוא\"ל שלך מופיעה בו."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Der ganze Bericht ist kopiert. Bitte füge ihn auf GitHub ein.",
+  "en": "The whole report is copied. Please paste it on GitHub.",
+  "tr": {
+   "es": "El informe completo está copiado. Pégalo en GitHub.",
+   "fr": "Le rapport complet est copié. Colle-le sur GitHub.",
+   "pt": "O relatório completo está copiado. Cola-o no GitHub.",
+   "it": "L'intero rapporto è copiato. Incollalo su GitHub.",
+   "nl": "Het hele rapport is gekopieerd. Plak het op GitHub.",
+   "pl": "Cały raport jest skopiowany. Wklej go na GitHubie.",
+   "cs": "Celá zpráva je zkopírovaná. Vlož ji na GitHub.",
+   "ru": "Весь отчёт скопирован. Вставьте его на GitHub.",
+   "uk": "Увесь звіт скопійовано. Вставте його на GitHub.",
+   "tr": "Raporun tamamı kopyalandı. Lütfen GitHub'a yapıştır.",
+   "ar": "نُسخ التقرير كاملًا. الصقه في GitHub من فضلك.",
+   "zh": "完整报告已复制。请粘贴到 GitHub。",
+   "ja": "レポート全体をコピーしました。GitHub に貼り付けてください。",
+   "ko": "보고서 전체를 복사했습니다. GitHub에 붙여 넣어 주세요.",
+   "hi": "पूरी रिपोर्ट कॉपी हो गई है। कृपया इसे GitHub पर चिपकाएँ।",
+   "id": "Seluruh laporan sudah disalin. Tempelkan di GitHub.",
+   "he": "כל הדוח הועתק. נא להדביק אותו ב-GitHub."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "E-Mail",
+  "en": "E-mail",
+  "tr": {
+   "es": "Correo",
+   "fr": "E-mail",
+   "pt": "E-mail",
+   "it": "E-mail",
+   "nl": "E-mail",
+   "pl": "E-mail",
+   "cs": "E-mail",
+   "ru": "Почта",
+   "uk": "Пошта",
+   "tr": "E-posta",
+   "ar": "البريد الإلكتروني",
+   "zh": "电子邮件",
+   "ja": "メール",
+   "ko": "이메일",
+   "hi": "ईमेल",
+   "id": "Email",
+   "he": "דוא\"ל"
   }
  }
 ]

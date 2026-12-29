@@ -1,11 +1,17 @@
-<!-- en: 44e9b707 -->
+<!-- en: f6cd7d37 -->
 # Segnalare un problema
 
 ## Il modo facile
 
 Premi **Segnala un problema** nella barra del titolo o nelle impostazioni. Caruspex crea un rapporto sul tuo dispositivo e ti
-mostra il **testo esatto** prima che gli succeda qualcosa. Poi puoi copiarlo, salvarlo o aprirlo su GitHub. Non può ancora
-inviare il rapporto da solo, perché non c'è un server che lo riceva.
+mostra il **testo esatto** prima che gli succeda qualcosa. Aggiungi una frase, se vuoi, poi scegli:
+
+| Via | Chi vede cosa |
+|---|---|
+| **Segnala su GitHub** | il rapporto è pubblico, con il nome del tuo account |
+| **Invia per e-mail** | lo ricevo solo io, con il tuo indirizzo e-mail |
+
+Puoi anche copiarlo o salvarlo. Caruspex non può ancora inviare un rapporto in forma anonima, perché non c'è un server che lo riceva. Un rapporto lungo viene allegato compresso, come una sola lunga parola alla fine. Se è troppo lungo anche così, Caruspex lo copia e dice dove incollarlo.
 
 | Nel rapporto | Mai nel rapporto |
 |---|---|

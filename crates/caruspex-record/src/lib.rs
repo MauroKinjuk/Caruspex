@@ -50,7 +50,7 @@ pub use recording::{
 };
 pub use report::{
     Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_shown, clean_text,
-    holds_known,
+    holds_known, pack_report, unpack_report,
 };
 pub use session::ExtendedSessions;
 pub use share::{SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording};
