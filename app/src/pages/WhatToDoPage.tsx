@@ -14,6 +14,7 @@ import { copyText } from "../lib/clipboard";
 import { emitApp } from "../lib/store";
 import { navigate } from "../shell/nav";
 import { useAdvice, workshopNote, type Observations } from "../state/advice";
+import { useNewConnection } from "../lib/hooks";
 import { useProMode, useSession } from "../state/session";
 import "./WhatToDoPage.css";
 
@@ -130,6 +131,7 @@ export default function WhatToDoPage() {
   const connected = useSession((s) => s.connected);
   const busy = useSession((s) => s.busy);
   const [observations, setObservations] = useState<Observations>({ milFlashing: false, redWarningLamp: false });
+  useNewConnection(() => setObservations({ milFlashing: false, redWarningLamp: false }));
   const report = useAdvice(observations);
   const tone = reportTone(report);
 
