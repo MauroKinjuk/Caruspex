@@ -2092,6 +2092,65 @@ fn cars_of_south_america_are_named() {
     }
 }
 
+/// Cars built in China, India, Thailand, Japan, Korea, Indonesia and Mexico for
+/// markets outside of Europe.
+#[test]
+fn cars_of_asia_and_mexico_are_named() {
+    let _g = lock();
+    for (vin, want) in [
+        ("LSGSA52M0DY000001", "Chevrolet Sail II"),
+        ("LSGHD52H0KD000001", "Chevrolet Sail III"),
+        ("LZWCCAGA0E6000001", "Chevrolet N300 I"),
+        ("MA6CD6CD0JT000001", "Chevrolet Beat M300"),
+        ("LSJW74U90LZ000001", "MG ZS II"),
+        ("LSJZ14U60KS000001", "MG MG3 I"),
+        ("MALA851C0HM000001", "Hyundai i10 IA"),
+        ("MALB251C0NM000001", "Hyundai i10 AC3"),
+        ("MF3PB81D0RJ000001", "Hyundai Creta SU2"),
+        ("KNCSJX76AK7000001", "Kia Bongo PU"),
+        ("3KPA24AB0KE000001", "Kia Rio YB"),
+        ("MZBFC812BMN000001", "Kia Sonet QY"),
+        ("MMBJJKL10JH000001", "Mitsubishi L200 KL"),
+        ("3N6BD33B0JK000001", "Nissan Navara D23"),
+        ("3N1EB31S0XK000001", "Nissan Tsuru B13"),
+        ("3N8CP5HE0JL000001", "Nissan Kicks P15"),
+        ("MA3WB52S0JA000001", "Suzuki Baleno EW"),
+        ("MBHZC63S0NG000001", "Suzuki Swift AZ"),
+        ("MA3FC31S0CA000001", "Suzuki Alto GF"),
+        ("TSMYD21S0HM000001", "Suzuki Vitara LY"),
+        ("MR2B29F30J1000001", "Toyota Yaris XP150"),
+        ("JTMZD8EV0HJ000001", "Toyota RAV4 XA40"),
+        ("LS4ASJ2E0JJ000001", "Changan CX70 I"),
+        ("KNMC4C2H07P000001", "Renault Samsung SM3 I"),
+        ("KNMA4C2B02P000001", "Renault Samsung SM5 I"),
+        ("KNMAT2MT0GP000001", "Nissan Rogue T32"),
+        ("LVZZU3P90NA000001", "DFSK Fengon 500 I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // Cars for export keep a digit at position 7 after 2010. An old car with a
+    // digit there stays an old one.
+    assert_eq!(decode_vin("3N6BD33A5HK000001", 2026).model_year, 2017);
+    assert_eq!(decode_vin("3KPA24AB0KE000001", 2026).model_year, 2019);
+    assert_eq!(decode_vin("1FMDU34X8PU000001", 2026).model_year, 1993);
+    assert_eq!(
+        decode_vin(&with_check_digit("1N6HD16S0SC000001"), 2026).model_year,
+        1995
+    );
+    // The catalog knows too few cars of Saipa to take the only one for it.
+    assert_eq!(models_of("NAS000000P0000001").0, "");
+    // One code for several models: all of them are offered. Rows that are not
+    // sure are left out: the FJ Cruiser shares its code with the 4Runner.
+    for vin in [
+        "LVVDB11B0KD000001",
+        "LSJA24U60LS000001",
+        "LZWADAGA0LB000001",
+    ] {
+        assert!(models_of(vin).1, "{vin}");
+    }
+    assert_ne!(models_of("JTEBU4JR0E5000001").0, "Toyota 4Runner N280");
+}
+
 /// Codes that stayed over several generations, or went to another model.
 #[test]
 fn a_code_kept_for_years_does_not_name_the_wrong_car() {
