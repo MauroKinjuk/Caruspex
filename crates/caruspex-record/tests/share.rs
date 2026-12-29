@@ -514,3 +514,27 @@ fn a_vin_in_another_answer_is_found_too() {
     assert!(after[0].contains("5A 5A 5A 31 4B 5A 36"), "{after:?}");
     assert!(!after[0].contains("32 33 34"), "{after:?}");
 }
+
+#[test]
+fn a_truck_message_does_not_keep_serial_number_and_adapter_name_in() {
+    let _lang = language(Language::English);
+    let (after, hidden) = answers_after(&[
+        ("AT@2", "JAKOBS-ADAPTER"),
+        (
+            "ATMA",
+            "18EBFF00015756575A5A5A31\r18EBFF00024B5A3657313233\r18EBFF00033435362AFFFFFF",
+        ),
+        ("22F18C", "62F18C41424331323334"),
+        ("010C", "410C1AF8"),
+    ]);
+    assert_eq!(
+        after,
+        [
+            "00000000000000",
+            "18EBFF00015756575A5A5A31\r18EBFF00024B5A3630303030\r18EBFF00033030302AFFFFFF",
+            "62F18C30303030303030",
+            "410C1AF8",
+        ]
+    );
+    assert_eq!(hidden, 2);
+}
