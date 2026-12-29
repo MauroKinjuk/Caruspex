@@ -35,6 +35,8 @@ article, are from open data:
 - Gekentekende voertuigen, RDW, Netherlands, and Wikidata, CC0 1.0
 - vehicle registers of Malaysia (data.gov.my, CC BY 4.0) and of single
   regions of Colombia (datos.gov.co, CC BY-SA 4.0)
+- vehicle permits (permisos de circulación) of the municipality of Pudahuel,
+  Chile (datos.gob.cl), CC BY
 - vPIC and the complaints and recalls of NHTSA, and the fuel economy data of
   the EPA, USA, works of the US government
 

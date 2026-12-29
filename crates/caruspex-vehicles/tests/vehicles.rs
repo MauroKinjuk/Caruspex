@@ -626,6 +626,12 @@ fn common_cars_are_found_under_their_usual_names() {
             "Volkswagen Constellation I (since 2005)",
         ),
         ("vw delivery 2020", "Volkswagen Delivery II (since 2018)"),
+        ("jmc boarding 2010", "JMC Baodian I (1993 to 2020)"),
+        ("jmc vigus work", "JMC Yuhu I (since 2012)"),
+        (
+            "joyear x3 2021",
+            "Dongfeng Forthing Jingyi X3 I (2014 to 2022)",
+        ),
     ] {
         let found = search_catalog(query, 5);
         let first = found.first().map(|g| catalog::display_name(g));
@@ -2253,6 +2259,30 @@ fn cars_sold_elsewhere_are_found_after_those_sold_here() {
 
 /// What nobody documents is not promised: a Crown of 2005 has a socket, but
 /// Japan only asked for the standard readout from October 2008.
+/// Ukraine asked for Euro 4 from 2014 on. Before that nobody documents the
+/// socket of these cars, except where the engine met the class earlier.
+#[test]
+fn ukrainian_cars_promise_the_socket_only_where_it_is_documented() {
+    for (brand, model, year, assumed) in [
+        ("Bogdan", "2110", 2010, true),
+        ("Bogdan", "2110", 2014, false),
+        ("Bogdan", "2310", 2012, true),
+        ("ZAZ", "Sens", 2010, true),
+        ("ZAZ", "Sens", 2015, false),
+        ("ZAZ", "Lanos", 2005, true),
+        ("ZAZ", "Lanos", 2009, false),
+        ("ZAZ", "Vida", 2012, false),
+        ("ZAZ", "Forza", 2011, false),
+    ] {
+        let car = catalog::find_generation(brand, model, year).unwrap();
+        assert_eq!(
+            catalog::socket_assumed(car, year),
+            assumed,
+            "{brand} {model} {year}"
+        );
+    }
+}
+
 #[test]
 fn an_assumed_socket_promises_no_full_diagnosis() {
     let _guard = lock();
