@@ -1177,8 +1177,11 @@ const HEAVY_MAKERS: &[&str] = &[
 /// Codes of makers of which the catalog knows few models: the registers of
 /// Spain and the NHTSA complaints name others under them (Silence S01, Livan
 /// X3 Pro, buses of Yutong, the MV-1). Of Buick only the Century is there for
-/// 1982 to 1990.
-const FEW_MODELS_KNOWN: &[&str] = &["UCY", "LLV", "LZY", "57W", "1G4", "2G4", "5GA"];
+/// 1982 to 1990. Of the plants of Khazar and Saipa in Iran and of the one in
+/// Ukraine behind Y9C no source names all the models.
+#[rustfmt::skip]
+const FEW_MODELS_KNOWN: &[&str] =
+    &["UCY", "LLV", "LZY", "57W", "1G4", "2G4", "5GA", "NVA", "NAS", "Y9C"];
 
 /// Does this maker code stand for motorcycles only?
 pub(crate) fn is_motorcycle_maker(wmi: &str) -> bool {
