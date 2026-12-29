@@ -1,4 +1,4 @@
-<!-- en: e06fc3a5 -->
+<!-- en: 44e9b707 -->
 # Comunicando um problema
 
 ## O jeito fácil
@@ -9,11 +9,12 @@ consegue enviar o relatório sozinho, porque não há um servidor para isso.
 
 | No relatório | Nunca no relatório |
 |---|---|
-| versão, sistema, idioma, página aberta | os últimos seis dígitos do VIN |
+| versão, sistema, idioma | os últimos sete caracteres do VIN |
 | a mensagem de erro | números de série e o número do imobilizador |
 | tipo de adaptador e o protocolo | endereços e o nome do adaptador |
 | marca, modelo e ano do carro | suas notas na garagem |
 | os últimos pedidos ao carro com as respostas | sua pasta pessoal |
+| as últimas páginas e botões, e o que o programa estava fazendo | o que você digitou em qualquer outro lugar |
 
 ## Qual caminho
 

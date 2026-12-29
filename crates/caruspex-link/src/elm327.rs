@@ -2419,7 +2419,13 @@ impl Elm327 {
         }
 
         for cmd in ["E0", "L0", "S0", "H0"] {
-            self.at(cmd, DEFAULT_SEND_TIMEOUT_MS);
+            let reply = self.at(cmd, DEFAULT_SEND_TIMEOUT_MS);
+            // It answered the reset and then fell silent (lost its power, or
+            // hung): waiting for every setting and the first request would
+            // take most of a minute.
+            if self.silent && !self.answers(2, 1500) {
+                return Err(reply.message);
+            }
         }
         // ATAT1 is the power-on default; set it anyway, since the adapter may
         // come out of an earlier session with different timing. Adapters older

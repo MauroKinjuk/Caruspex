@@ -38,7 +38,7 @@ Hingga Android 11, sistem hanya membiarkan aplikasi menemukan adaptor Bluetooth 
 
 ## Laporan masalah hanya kalau kamu mau
 
-Kalau ada yang tidak berfungsi atau Caruspex crash, **Laporkan masalah** membuat laporan di komputermu: versi, sistem, bahasa, halaman yang terbuka, kesalahan, jenis adaptor dan apakah terhubung, berapa unit kontrol dan kode yang ditemukan, protokol, merek, model, dan tahun mobil, serta permintaan terakhir ke mobil beserta jawabannya. Enam karakter terakhir VIN, nomor seri, nomor imobiliser, alamat, nama adaptor, catatan garasimu, dan folder rumahmu dibuang. **Apa yang dikirim?** menunjukkan persis teks itu. Kamu bisa menyalinnya, menyimpannya, atau melaporkannya di GitHub, tempat laporan itu bersifat publik. Di Android, iPhone, dan Mac, laporan juga menyebutkan apakah Caruspex boleh memakai Bluetooth. Kamu juga bisa mengirimnya lewat email; proyek lalu melihat alamat emailmu.
+Kalau ada yang tidak berfungsi atau Caruspex crash, **Laporkan masalah** membuat laporan di komputermu: versi, sistem, bahasa, halaman yang terbuka, kesalahan, jenis adaptor dan apakah terhubung, berapa unit kontrol dan kode yang ditemukan, protokol, merek, model, dan tahun mobil, serta permintaan terakhir ke mobil beserta jawabannya. Laporan juga menyebutkan, dengan waktunya, halaman yang kamu buka, tombol yang kamu tekan, dan apa yang sedang dikerjakan program, tetapi tidak pernah apa yang kamu ketik. Tujuh karakter terakhir VIN, nomor seri, nomor imobiliser, alamat, nama adaptor, catatan garasimu, dan folder rumahmu dibuang. **Apa yang dikirim?** menunjukkan persis teks itu. Kamu bisa menyalinnya, menyimpannya, atau melaporkannya di GitHub, tempat laporan itu bersifat publik. Di Android, iPhone, dan Mac, laporan juga menyebutkan apakah Caruspex boleh memakai Bluetooth. Kamu juga bisa mengirimnya lewat email; proyek lalu melihat alamat emailmu.
 
 Caruspex belum bisa mengirim laporan sendiri, karena servernya belum ada. Setelah ada, jendela itu juga menampilkan **Kirim secara anonim**. Sebelum itu, halaman ini akan menyebutkan siapa yang mengelola server, di mana letaknya, dan berapa lama laporan disimpan.
 
@@ -56,9 +56,9 @@ Aplikasi bisa meminjamkan koneksinya ke server ini, tetapi hanya kalau kamu meny
 
 Rekaman dari mobil sungguhan membantu membuat Caruspex lebih baik untuk lebih banyak mobil. **Bagikan rekaman** menyiapkan salinan dan menunjukkan dengan tepat apa yang tetap dan apa yang dibuang:
 
-- **Dibuang**: digit terakhir VIN (di seluruh file), nama port dan alamat Bluetooth atau jaringan adaptor, serta jam perekaman.
+- **Dibuang**: digit terakhir VIN (di seluruh file), nama port dan alamat Bluetooth atau jaringan adaptor, serta jam perekaman, nomor seri dan kode bengkel, serta nomor imobiliser dan adaptor.
 - **Tidak pernah ada di rekaman**: lokasimu dan data pengguna.
-- **Tetap**: permintaan dan jawaban, jenis adaptor, protokol, dan tanggal. Jawaban bisa berisi nomor seri unit kontrol.
+- **Tetap**: permintaan dan jawaban, jenis adaptor, protokol, dan tanggal. Jika pabrikan menyimpan nomor seri di tempatnya sendiri, nomor itu masih bisa ada di jawaban.
 
 File tetap di komputermu sampai kamu sendiri menyimpannya dan melampirkannya ke issue GitHub. Tidak ada yang diunggah otomatis.
 

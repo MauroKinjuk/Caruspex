@@ -38,7 +38,7 @@ Up to Android 11 the system lets an app find Bluetooth LE adapters only with the
 
 ## Problem reports only on request
 
-If something does not work or Caruspex crashes, **Report a problem** makes a report on your computer: version, system, language, the open page, the error, the kind of adapter and whether it is connected, how many control units and codes were found, the protocol, make, model and year of the car, and the last requests to the car with their answers. Cut out are the last six digits of the VIN, serial numbers, the immobiliser number, addresses, the name of the adapter, your garage notes and your home folder. **What is sent?** shows the exact text. You can copy it, save it or report it on GitHub, where it is public. On Android, the iPhone and the Mac it also says whether Caruspex may use Bluetooth. You can send it by mail as well; the project then sees your mail address.
+If something does not work or Caruspex crashes, **Report a problem** makes a report on your computer: version, system, language, the open page, the error, the kind of adapter and whether it is connected, how many control units and codes were found, the protocol, make, model and year of the car, and the last requests to the car with their answers. It also says which pages you opened, which buttons you pressed and what the program was doing, with times, but never what you typed. Cut out are the last seven characters of the VIN, serial numbers, the immobiliser number, addresses, the name of the adapter, your garage notes and your home folder. **What is sent?** shows the exact text. You can copy it, save it or report it on GitHub, where it is public. On Android, the iPhone and the Mac it also says whether Caruspex may use Bluetooth. You can send it by mail as well; the project then sees your mail address.
 
 Caruspex cannot send reports itself yet, because there is no server for them. Once there is one, the window also shows **Send anonymously**. Before that, this page will name who runs the server, where it stands and how long reports are kept.
 
@@ -56,9 +56,9 @@ The app can lend its connection to this server, but only if you switch on **AI r
 
 Recordings of real cars help to make Caruspex better for more cars. **Share recording** prepares a copy and shows you exactly what stays and what goes:
 
-- **Removed**: the last digits of the VIN (everywhere in the file), the port name and the Bluetooth or network address of the adapter, the time of day.
+- **Removed**: the last digits of the VIN (everywhere in the file), the port name and the Bluetooth or network address of the adapter, the time of day, serial numbers and workshop codes, the numbers of the immobiliser and the adapter.
 - **Never in a recording**: your location and user data.
-- **Stays**: the requests and answers, the adapter type, the protocol and the date. The answers can contain serial numbers of control units.
+- **Stays**: the requests and answers, the adapter type, the protocol and the date. Where a maker keeps a serial number in a place of its own, it can still be in an answer.
 
 The file stays on your computer until you save it and attach it to a GitHub issue yourself. Nothing is uploaded automatically.
 

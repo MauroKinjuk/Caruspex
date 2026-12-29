@@ -68,7 +68,7 @@ wymusić dla jednego uruchomienia przez `--language fr` i tak dalej. Jak powstaj
 
 ### Zna samochód
 - Po połączeniu Caruspex odczytuje VIN i mówi, jaki to samochód: marka, model, generacja, rok produkcji.
-- Katalog ponad 8800 generacji modeli z 573 marek, od 1980 roku do dziś, także marek, które już nie istnieją.
+- Katalog ponad 8800 generacji modeli z 583 marek, od 1980 roku do dziś, także marek, które już nie istnieją.
 - Dla każdej generacji: które złącze diagnostyczne, gdzie się znajduje, jaki protokół i czy zadziała OBD-II, kabel KKL, czy tylko własne narzędzia producenta.
 - Sprawdzanie VIN dla dowolnego numeru: producent, kraj, rok produkcji, cyfra kontrolna, kod modelu.
 - Garaż, który rozpoznaje każdy samochód po VIN i przechowuje historię jego kontroli i odczytów przebiegu.

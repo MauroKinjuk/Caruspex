@@ -1266,7 +1266,7 @@ export interface VehicleRecalls {
   day: string;
   // Country whose recalls speak for the car's own market.
   market: string;
-  // Those of the own market first, each newest first.
+  // Those of the own market first, in each part the urgent ones first, then the newest.
   recalls: VehicleRecall[];
 }
 
@@ -1578,6 +1578,12 @@ export interface ProblemInput {
   model: string;
   year: number;
   vin: string;
+  // Whether the car was recognised and what a page waits for, in English.
+  recognised: string;
+  waits: string;
+  // How many values the car offers and how many control units answered.
+  values: number;
+  units: number;
 }
 
 export interface ProblemReports {
@@ -1614,6 +1620,8 @@ export interface SharePreview {
   // Every VIN found, as it now reads, the last hiddenDigits characters 0.
   vins: string[];
   vinPlaces: number;
+  // Answers with a serial number, a workshop code or an id that were blanked.
+  idsHidden: number;
   hiddenDigits: number;
   // The port, Bluetooth or network name was removed.
   transportRemoved: boolean;

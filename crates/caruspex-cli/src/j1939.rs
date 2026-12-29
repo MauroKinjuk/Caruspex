@@ -15,7 +15,7 @@ use caruspex_record::JsonWriter;
 
 use crate::args::Options;
 use crate::commands::fail;
-use crate::out::{ljust, say, say_err};
+use crate::out::{ljust, say, verbose_log};
 
 /// How long the first listen lasts.
 const LISTEN_MS: u64 = 1500;
@@ -98,14 +98,7 @@ fn open(opt: &Options) -> Result<(Box<dyn FrameLink>, Header), String> {
     };
     let mut elm = Elm327::new();
     if opt.verbose {
-        let as_json = opt.json;
-        elm.set_log(Box::new(move |m: &str| {
-            if as_json {
-                say_err(&format!("{m}\n"));
-            } else {
-                say(&format!("{m}\n"));
-            }
-        }));
+        elm.set_log(Box::new(verbose_log(opt.include_vin, opt.json)));
     }
     elm.connect_j1939(transport, &rates(opt))?;
     let header = vec![

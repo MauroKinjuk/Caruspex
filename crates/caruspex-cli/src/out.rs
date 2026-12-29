@@ -2,6 +2,9 @@
 //! is not an error worth dying for), and C-style padding by bytes.
 
 use std::io::Write;
+use std::sync::{Mutex, PoisonError};
+
+use caruspex_record::LogView;
 
 pub(crate) fn say(text: &str) {
     let _ = std::io::stdout().write_all(text.as_bytes());
@@ -9,6 +12,23 @@ pub(crate) fn say(text: &str) {
 
 pub(crate) fn say_err(text: &str) {
     let _ = std::io::stderr().write_all(text.as_bytes());
+}
+
+/// Prints the lines of -v. People post them, so they come without VIN and
+/// serial numbers, like in the window; `raw` is --include-vin. With `aside`
+/// they go to stderr, so JSON and CSV on stdout stay parseable.
+pub(crate) fn verbose_log(raw: bool, aside: bool) -> impl Fn(&str) + Send + Sync + 'static {
+    let view = Mutex::new(LogView::default());
+    move |line: &str| {
+        let line = match raw {
+            true => format!("{line}\n"),
+            false => {
+                let mut view = view.lock().unwrap_or_else(PoisonError::into_inner);
+                format!("{}\n", view.line(line))
+            }
+        };
+        if aside { say_err(&line) } else { say(&line) }
+    }
 }
 
 pub(crate) fn flush() {

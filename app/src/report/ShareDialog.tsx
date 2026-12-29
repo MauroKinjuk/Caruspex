@@ -8,11 +8,13 @@ import { toast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { translator } from "../i18n";
 import { encodeQr, qrPath } from "../lib/qr";
+import { shareText, type ShareFacts } from "./share";
 import "./ShareDialog.css";
 
 const tu = translator("caruspex::Usability");
 
-export function ShareDialog({ text, onClose }: { text: string; onClose: () => void }) {
+export function ShareDialog({ facts, onClose }: { facts: ShareFacts; onClose: () => void }) {
+  const text = shareText(facts);
   const code = useMemo(() => encodeQr(text, "M"), [text]);
   const quiet = 4;
   const side = code.size + quiet * 2;

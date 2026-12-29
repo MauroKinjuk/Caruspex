@@ -1,4 +1,4 @@
-<!-- en: e06fc3a5 -->
+<!-- en: 44e9b707 -->
 # Een probleem melden
 
 ## De makkelijke manier
@@ -9,11 +9,12 @@ niet zelf versturen, omdat daar geen server voor is.
 
 | Wel in het rapport | Nooit in het rapport |
 |---|---|
-| versie, systeem, taal, geopende pagina | de laatste zes cijfers van het VIN |
+| versie, systeem, taal | de laatste zeven tekens van het VIN |
 | de foutmelding | serienummers en het startonderbrekernummer |
 | soort adapter en het protocol | adressen en de naam van de adapter |
 | merk, model en bouwjaar van de auto | je notities in de garage |
 | de laatste verzoeken aan de auto met hun antwoorden | je persoonlijke map |
+| de laatste pagina's en knoppen, en wat het programma aan het doen was | wat je ergens anders hebt getypt |
 
 ## Welke weg
 

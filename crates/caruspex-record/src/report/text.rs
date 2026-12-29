@@ -440,6 +440,16 @@ pub fn holds_known(text: &str, known: &Known<'_>) -> bool {
     text.marks.iter().any(|&m| m != Mark::Keep)
 }
 
+/// Which characters of one line [`clean_text`] takes out. For a text without
+/// control characters, which it drops, so the places would not fit.
+pub(crate) fn private_places(line: &str, known: &Known<'_>) -> Vec<bool> {
+    let marked = marked(line, known);
+    if marked.chars.len() != line.chars().count() {
+        return vec![true; line.chars().count()];
+    }
+    marked.marks.iter().map(|&m| m != Mark::Keep).collect()
+}
+
 /// The text without VINs, serial numbers, bytes of the traffic, addresses,
 /// folders of users and everything in `known`.
 pub fn clean_text(text: &str, known: &Known<'_>) -> String {
@@ -456,6 +466,10 @@ pub fn clean_text(text: &str, known: &Known<'_>) -> String {
 }
 
 fn clean_once(text: &str, known: &Known<'_>) -> String {
+    marked(text, known).finish()
+}
+
+fn marked(text: &str, known: &Known<'_>) -> Text {
     let mut text = Text::new(text);
     text.mark_replaced();
     let words = text.runs(|c| c.is_ascii_alphanumeric());
@@ -465,5 +479,5 @@ fn clean_once(text: &str, known: &Known<'_>) -> String {
     mark_words(&mut text, &words);
     mark_bytes(&mut text, &words);
     mark_places(&mut text, &words);
-    text.finish()
+    text
 }

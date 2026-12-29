@@ -45,6 +45,7 @@ mod kkl;
 pub(crate) mod kkl_test;
 mod link;
 mod live;
+mod missed;
 mod own_values;
 mod reconnect;
 mod truck;
@@ -92,6 +93,9 @@ pub trait Sink: Send + Sync + 'static {
     /// the live loop, one for every request.
     fn hold_lines(&self, _on: bool) {}
     fn send_lines(&self) {}
+    /// A job begins or is done, for the problem report: when something
+    /// hangs, it says what and for how long.
+    fn work(&self, _name: &'static str, _begins: bool) {}
 }
 
 pub enum Job {
@@ -583,6 +587,61 @@ pub struct Worker {
 }
 
 impl Job {
+    /// What the problem report calls it. None: too small to be worth a line,
+    /// or it says itself what it does.
+    fn name(&self) -> Option<&'static str> {
+        Some(match self {
+            Job::OpenSerial { device, .. } if device.is_empty() => "connect (search all ports)",
+            Job::OpenSerial { .. } => "connect (serial)",
+            Job::OpenTcp { .. } => "connect (tcp)",
+            Job::OpenEnet { .. } => "connect (enet)",
+            Job::OpenCan { .. } => "connect (can)",
+            Job::OpenBle { id, .. } if id.is_empty() => "connect (search Bluetooth)",
+            Job::OpenBle { .. } => "connect (Bluetooth)",
+            Job::OpenRemembered { .. } => "connect (the way of last time)",
+            Job::OpenDemo | Job::OpenReplay { .. } | Job::OpenTransport { .. } => {
+                "connect (demo or recording)"
+            }
+            Job::Close => "disconnect",
+            Job::ScanBle { .. } => "look for Bluetooth devices",
+            Job::ReadFaults => "read faults",
+            Job::ClearFaults => "clear faults",
+            Job::ReadDetails => "read vehicle data",
+            Job::StartLive(_) => "start live values",
+            Job::StartTiming(_) => "start time measurement",
+            Job::StopLive => "stop live values",
+            Job::SendRaw(_) => "command typed by hand",
+            Job::ReadMonitors => "read monitor tests",
+            Job::ReadLifetime => "read lifetime values",
+            Job::CheckRepairs(_) => "check repairs",
+            Job::HealthCheck(_) => "health check",
+            Job::UsedCarCheck(_) => "used car check",
+            Job::PickedModel { .. } => "model chosen by hand",
+            Job::ProbeAdapter => "check the adapter",
+            Job::BruteForceClear(_) => "clear faults again and again",
+            Job::ReadCustom(_) | Job::ReadCarValues(_) => "read own values",
+            Job::StartCustomPoll(_) => "start own values",
+            Job::DetectFuelSource { .. } => "look for the fuel level",
+            Job::ScanUds(_) => "scan control units",
+            Job::AskLeftOutUnit(_) => "ask a unit left out",
+            Job::ClearUdsEcu { .. } => "clear one control unit",
+            Job::OpenKkl { .. } => "open a unit on the K-line",
+            Job::CloseKkl => "close the K-line",
+            Job::StartBasicSetting(_) => "basic setting",
+            Job::WatchGroup(_) => "watch a group",
+            Job::ScanAllEcus { .. } => "scan the K-line",
+            Job::ReadAdaptation(_) => "read an adaptation",
+            Job::ActuatorTest => "actuator test",
+            Job::KklCableCheck(_) => "check the KKL cable",
+            Job::KklFirstTest(_) => "first KKL test",
+            Job::ScanBmw { .. } => "scan BMW units",
+            Job::ClearBmwUnit { .. } => "clear one BMW unit",
+            Job::WritePrepare(_) | Job::WriteUndo(_) => "prepare a change",
+            Job::WriteConfirm(_) => "write a change",
+            _ => return None,
+        })
+    }
+
     /// One job that reads values for up to minutes while the user watches.
     #[cfg(any(mobile, test))]
     fn measures_long(&self) -> bool {
@@ -967,6 +1026,10 @@ impl Worker {
         // A scan page waits for the end of its scan; after a panic that
         // end has to come from here.
         let finished = scan_finished_event(&job);
+        let name = job.name();
+        if let Some(name) = name {
+            self.sink.work(name, true);
+        }
         let ran = self.guarded(|worker| {
             if job.opens_something() || matches!(job, Job::Close | Job::Shutdown) {
                 worker.forget_reconnect();
@@ -975,6 +1038,9 @@ impl Worker {
             worker.carry_out(job);
             worker.check_link();
         });
+        if let Some(name) = name {
+            self.sink.work(name, false);
+        }
         if !ran && let Some((event, payload)) = finished {
             self.sink.emit(event, payload);
         }

@@ -8,7 +8,8 @@ switches the sending on.
 | Part | Where |
 |---|---|
 | What a report holds, and the only place that cleans it | `crates/caruspex-record/src/report.rs` |
-| The last exchanges with the car, in a small ring in memory | `Trace` there, filled in `app/src-tauri/src/problem.rs` |
+| What happened last, in a small ring in memory | `Trace` there (`report/trace.rs`), filled in `app/src-tauri/src/problem.rs` |
+| Pages, buttons and what "read everything" waits for | `app/src/state/steps.ts` |
 | Making, sending and listing reports | `app/src-tauri/src/problem.rs` |
 | What waits for the internet, and the numbers of sent reports | `app/src-tauri/src/problem/queue.rs` |
 | The request itself | `app/src-tauri/src/problem/send.rs`, on iOS `url_session.rs` |
@@ -42,13 +43,61 @@ Rules that must stay true:
 - A mail shows the address of the sender, and the window says so next to the button. Windows takes about 2000
   characters for a new mail; a longer report is copied and pasted by the user.
 - The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
-  (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay. The log file and the reply
-  to a command typed by hand hold everything.
+  (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay on the screen; a copy
+  loses them too (`clean_shown`). The log file and the reply to a command typed by hand hold everything, and the file
+  says so in its first line.
+- Of a VIN the first ten characters may stay where the user sees them: maker, model and year (`VIN_KEEP`). A shared
+  recording (`share.rs`) also loses serial numbers, workshop codes, fingerprints and the numbers of the immobiliser and
+  the adapter. `crates/caruspex-record/tests/private.rs` sends made-up cars through every way out.
+- `caruspex_cli -v` cleans its log like the window; `--include-vin` shows everything. **Share report** (the QR code and its
+  text) never has the whole VIN, the inspection report on paper and as a PDF does. An issue about a KKL test never has it.
+- A shortened VIN names no car: the garage neither adds nor changes one for it (`isShortVin` in `app/src/lib/vin.ts`),
+  for example when a shared recording is played back.
 - On a phone the GitHub app catches the address of a new issue. It knows no issue forms and takes over only `title` and
   `body`, so a test report goes there under the headings of the form (issue 485, `app/src/lib/issue.ts`). The label of
   the form does not come along. The text is copied as well, and the window says so.
 - Wherever the way leads to a public issue (this window, a crash, sharing a recording) stands the link to the private
   page for security holes. An anonymous report has no such choice: nobody could ask back.
+
+## Reading a report
+
+A report is JSON with `"format": "caruspex-report"` and a `version`. Version 2 is the one described here; version 1 had
+only exchanges in `trace`, without times. New fields may come without a new number, so ignore what you do not know. A
+field that says nothing is left out.
+
+| Field | What it says |
+|---|---|
+| `running` | the job the program was at, and for how long. Empty when it was idle |
+| `waits` | what the interface waited for, for example "read all: car for 43 s" |
+| `recognised` | whether the car was recognised, and if not, how far that got |
+| `vin` | maker, model and year, the rest are asterisks |
+| `values`, `units` | how many values the car offers, how many control units answered |
+| `rawLog` | "off": the user turned the raw log off, so there are no exchanges |
+| `trace` | what happened, oldest first |
+
+Every line of `trace` begins with the seconds since the start of the program:
+
+```text
+12.40 = page: connect
+13.02 = pressed: Verbinden
+13.05 = connect (serial)
+13.31 > ATZ -> ELM327 v1.5
+14.90 > 01 00 -> SEARCHING... | UNABLE TO CONNECT
+15.00 # The car does not answer
+15.01 = connect (serial) done, 2.0 s
+```
+
+`=` is a step: a page, a button (with its German text from the code, whatever the language), a job of the worker and how
+long it took. `#` is a message of the program, `~` says that the lines before came again or that some are left out. The
+rest are exchanges. A button that shows a name of the user is only "a button with other text".
+
+Start with `running` and `waits`: when something hangs, they say where. "read all gives up on this step" in the history
+means that no answer came at all, a step that ends as "failed" without it got one and had nothing to show. Then look at
+the last `=` without a "done".
+
+The ring holds 300 lines or 32 KB. The first 60 lines of a connection stay besides, because they explain most of what goes
+wrong later. Live values ask the same again and again: up to 16 lines that come three times in a row take the room of one
+round.
 
 ## What it was in the end
 

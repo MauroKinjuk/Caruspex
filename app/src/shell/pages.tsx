@@ -74,6 +74,7 @@ const ServicePage = onOpening(() => import("../pages/ServicePage"));
 const SettingsPage = onOpening(() => import("../pages/SettingsPage"));
 const TunePage = onOpening(() => import("../pages/TunePage"));
 const UsedCarPage = onOpening(() => import("../pages/UsedCarPage"));
+const ValuesPage = onOpening(() => import("../pages/ValuesPage"));
 const VehiclesPage = onOpening(() => import("../pages/VehiclesPage"));
 const WhatToDoPage = onOpening(() => import("../pages/WhatToDoPage"));
 
@@ -92,6 +93,7 @@ export type PageId =
   | "monitor"
   | "service"
   | "live"
+  | "values"
   | "board"
   | "drive"
   | "trip"
@@ -144,6 +146,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "faults", icon: "alert", label: () => t(MW, "Fehlerspeicher"), component: FaultsPage },
   { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayPage },
   { id: "live", icon: "activity", label: () => t(MW, "Live-Werte"), section: () => t(MW, "Messen"), component: LivePage, pro: true },
+  { id: "values", icon: "list", label: () => t("caruspex::ValuesPage", "Alle Werte"), component: ValuesPage, onDemand: true },
   { id: "board", icon: "gauge", label: () => t("caruspex::BoardPage", "Anzeigetafeln"), component: BoardPage, onDemand: true },
   { id: "drive", icon: "steering", label: () => t(US, "Fahrmodus"), component: DrivePage, onDemand: true },
   { id: "trip", icon: "fuel", label: () => t(MW, "Bordcomputer"), component: TripPage, pro: true },

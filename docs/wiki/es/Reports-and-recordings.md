@@ -1,4 +1,4 @@
-<!-- en: 16e719f9 -->
+<!-- en: 961726f1 -->
 # Informes y grabaciones
 
 ## Informe de diagnóstico
@@ -8,7 +8,7 @@ El informe pone sobre el papel el vehículo, el chequeo de salud, las averías, 
 - En la app: desde el garaje mientras el coche está conectado, o al final de una revisión. En un ordenador es un PDF, en un móvil una
   página HTML que cualquier navegador puede mostrar e imprimir.
 - Desde una terminal: `caruspex_cli report --port COM5 report.pdf`
-- Un código QR puede pasar una versión corta a otro móvil.
+- Un código QR puede pasar una versión corta a otro móvil. Del VIN solo muestra marca, modelo y año.
 
 El informe contiene el VIN, porque el taller lo necesita. Revísalo antes de pasárselo a alguien.
 
@@ -27,7 +27,7 @@ Una grabación contiene todos los comandos y todas las respuestas de una sesión
 
 | Se quita de la copia | Se queda en ella |
 |---|---|
-| las últimas cifras del VIN, el puerto y la dirección del adaptador, la hora del día | peticiones y respuestas, tipo de adaptador, protocolo, fecha |
+| las últimas cifras del VIN, el puerto y la dirección del adaptador, la hora del día, números de serie y códigos de taller | peticiones y respuestas, tipo de adaptador, protocolo, fecha |
 
 Una grabación se puede reproducir en la página **Conectar** o con `--replay <file>`, en la app y en la línea de comandos.
 

@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use caruspex_record::{Known, LogView, ProblemReport, Trace};
+use caruspex_record::{Known, LogView, ProblemReport, Trace, clean_shown, plain_port};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use tauri::{AppHandle, Manager, State};
@@ -38,6 +38,8 @@ struct Failure {
 pub struct Problems {
     /// The newest exchanges, whatever they were for.
     trace: Mutex<Trace>,
+    /// The job the worker is at, and since when.
+    running: Mutex<Option<(&'static str, Instant)>>,
     /// The exchanges up to the last failure, set aside before the next
     /// attempt pushes them out.
     failure: Mutex<Failure>,
@@ -76,6 +78,7 @@ impl Problems {
     pub fn new(dir: PathBuf) -> Self {
         Self {
             trace: Mutex::new(Trace::new()),
+            running: Mutex::new(None),
             failure: Mutex::new(Failure::default()),
             draft: Mutex::new(String::new()),
             queue: Queue::new(dir),
@@ -89,12 +92,54 @@ impl Problems {
 
     /// Every job for the worker comes by here.
     pub fn on_job(&self, job: &Job) {
-        if job.opens_something()
-            && let Ok(mut services) = self.services.lock()
-        {
-            services.clear();
+        if job.opens_something() {
+            if let Ok(mut services) = self.services.lock() {
+                services.clear();
+            }
+            if let Ok(mut trace) = self.trace.lock() {
+                trace.begin();
+            }
         }
-        let names = names_of(job);
+        self.note_names(names_of(job));
+    }
+
+    /// The worker begins a job or is done with it.
+    pub fn on_work(&self, name: &'static str, begins: bool) {
+        let Ok(mut running) = self.running.lock() else {
+            return;
+        };
+        let before = running.take();
+        let text = match (begins, before) {
+            (true, _) => {
+                *running = Some((name, Instant::now()));
+                name.to_string()
+            }
+            (false, Some((_, since))) => {
+                format!("{name} done, {:.1} s", since.elapsed().as_secs_f64())
+            }
+            (false, None) => format!("{name} done"),
+        };
+        drop(running);
+        self.step(&text);
+    }
+
+    /// The interface says what the user or it began.
+    pub fn step(&self, text: &str) {
+        if let Ok(mut trace) = self.trace.lock() {
+            trace.step(now_ms(), text);
+        }
+    }
+
+    fn running(&self) -> String {
+        match self.running.lock().as_deref() {
+            Ok(Some((name, since))) => {
+                format!("{name}, {:.1} s", since.elapsed().as_secs_f64())
+            }
+            _ => String::new(),
+        }
+    }
+
+    fn note_names(&self, names: Vec<String>) {
         if names.is_empty() {
             return;
         }
@@ -120,7 +165,7 @@ impl Problems {
         match event {
             "log_line" => {
                 if let (Some(line), Ok(mut trace)) = (payload["line"].as_str(), self.trace.lock()) {
-                    trace.push(line);
+                    trace.log(now_ms(), line);
                 }
             }
             "ble_services" => {
@@ -130,7 +175,18 @@ impl Problems {
                     text.clone_into(&mut services);
                 }
             }
-            "failed" => self.set_aside(),
+            "names_met" => {
+                let names = payload.as_array().into_iter().flatten();
+                let names = names.filter_map(|n| n.as_str().map(str::to_string));
+                self.note_names(names.collect());
+            }
+            "failed" => {
+                if let (Some(error), Ok(mut trace)) = (payload["error"].as_str(), self.trace.lock())
+                {
+                    trace.log(now_ms(), &format!("failed: {error}"));
+                }
+                self.set_aside();
+            }
             "closed" if payload["lost"].is_string() => self.set_aside(),
             "uds_scan_finished" | "scan_finished" | "bmw_scan_finished"
                 if payload["present"] == 0 && payload["cancelled"] != true =>
@@ -157,18 +213,18 @@ impl Problems {
         failure.at = Some(Instant::now());
     }
 
-    fn exchanges(&self, failed: bool, known: &Known<'_>) -> Vec<String> {
-        let clean = |trace: &Trace| trace.clean(known);
-        if !failed
-            && let Ok(trace) = self.trace.lock()
-            && !trace.is_empty()
-        {
-            return clean(&trace);
+    /// What happened up to now, and before it the way to the last failure if
+    /// that is what the report is about, or if nothing was said since.
+    fn history(&self, failed: bool, known: &Known<'_>) -> Vec<String> {
+        let (Ok(trace), Ok(failure)) = (self.trace.lock(), self.failure.lock()) else {
+            return Vec::new();
+        };
+        let mut lines = Vec::new();
+        if failed || trace.is_empty() {
+            lines = failure.trace.history(known);
         }
-        self.failure
-            .lock()
-            .map(|failure| clean(&failure.trace))
-            .unwrap_or_default()
+        lines.extend(trace.history(known));
+        lines
     }
 
     /// The folder of the reports.
@@ -274,6 +330,11 @@ impl Problems {
     }
 }
 
+/// Milliseconds since the program started; enough for 49 days.
+fn now_ms() -> u32 {
+    (crate::worker::app_seconds() * 1000.0) as u32
+}
+
 fn now() -> u64 {
     u64::try_from(jiff::Timestamp::now().as_second()).unwrap_or_default()
 }
@@ -313,8 +374,12 @@ pub(crate) struct ProblemInput {
     brand: String,
     model: String,
     year: i32,
-    /// Of the connected car, only to cut it out.
+    /// Of the connected car, to cut it out. Maker, model and year stay.
     vin: String,
+    recognised: String,
+    waits: String,
+    values: i32,
+    units: i32,
 }
 
 /// So many names of adapters and files are kept.
@@ -331,6 +396,18 @@ fn names_of(job: &Job) -> Vec<String> {
         }
         Job::OpenBle { id, name, .. } => vec![id.clone(), name.clone()],
         Job::OpenTcp { host, .. } | Job::OpenEnet { host } => vec![host.clone()],
+        // "slcan:/dev/cu.usbmodem1234"
+        Job::OpenCan { spec } => {
+            let (_, device) = spec.split_once(':').unwrap_or(("", spec));
+            vec![device.to_string()]
+        }
+        Job::OpenSerial { device, .. }
+        | Job::OpenKkl { device, .. }
+        | Job::ScanAllEcus { device, .. }
+        | Job::ScanBmw { device, .. }
+        | Job::ClearBmwUnit { device, .. }
+        | Job::KklCableCheck(device)
+        | Job::KklFirstTest(device) => vec![device.clone()],
         // In one piece: a folder called "CAN" is no reason to cut that word
         // out of the whole report.
         Job::OpenReplay { path, .. } | Job::StartRecording(path) | Job::ImportCustomCsv(path) => {
@@ -340,20 +417,96 @@ fn names_of(job: &Job) -> Vec<String> {
     }
 }
 
+/// What the owner calls the car, unless it is only what the catalogue calls
+/// it: "Golf" must not be cut out of a report about a Golf.
+fn own_name(car: &crate::garage::GarageCar) -> Option<&str> {
+    let words = |text: &str| -> Vec<String> {
+        text.split(|c: char| !c.is_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .map(str::to_lowercase)
+            .collect()
+    };
+    let catalogue = words(&format!("{} {}", car.description, car.model));
+    words(&car.name)
+        .iter()
+        .any(|w| !catalogue.contains(w))
+        .then_some(car.name.as_str())
+}
+
 /// The names this computer knows that must not get into a report.
 fn names_in(cars: &[crate::garage::GarageCar], last_port: &str, tried: &[String]) -> Vec<String> {
     let mut names = vec![last_port.to_string()];
     names.extend_from_slice(tried);
     for car in cars {
         names.extend(car.note.lines().map(str::to_string));
+        names.extend(own_name(car).map(str::to_string));
         if let Some(way) = &car.connection {
             names.push(way.device.clone());
             names.push(way.name.clone());
         }
     }
     // A plain port says nothing about anybody and helps to understand.
-    names.retain(|n| n.trim().len() >= 3 && !n.starts_with("COM") && !n.starts_with("/dev/"));
+    names.retain(|n| n.trim().len() >= 3 && !plain_port(n));
     names
+}
+
+/// Everything this computer knows that must not leave it.
+struct Secrets {
+    vins: Vec<String>,
+    names: Vec<String>,
+    home: String,
+}
+
+impl Secrets {
+    /// `vin`: of the connected car, which need not be in the garage.
+    fn of(state: &AppState, vin: &str) -> Self {
+        let cars = crate::garage::load(&state.garage_path).unwrap_or_default();
+        let last_port = state
+            .settings
+            .lock()
+            .map(|s| s.last_port.clone())
+            .unwrap_or_default();
+        let tried = state.problems.tried.lock().map(|t| t.clone());
+        let mut vins: Vec<String> = cars.iter().map(|c| c.vin.clone()).collect();
+        vins.push(vin.to_string());
+        vins.retain(|v| !v.is_empty());
+        Self {
+            vins,
+            names: names_in(&cars, &last_port, &tried.unwrap_or_default()),
+            home: home(),
+        }
+    }
+
+    fn with<T>(&self, work: impl FnOnce(&Known<'_>) -> T) -> T {
+        let vins: Vec<&str> = self.vins.iter().map(String::as_str).collect();
+        let names: Vec<&str> = self.names.iter().map(String::as_str).collect();
+        work(&Known {
+            vins: &vins,
+            names: &names,
+            home: &self.home,
+        })
+    }
+}
+
+/// What the user opened or pressed, or what a page began, for the history in
+/// the report: the name of a page or a text of the program, nothing typed.
+#[tauri::command]
+pub(crate) fn note_step(state: State<'_, AppState>, text: String) {
+    state.problems.step(&text);
+}
+
+/// Lines of the log window on their way to the clipboard: also without the
+/// names of adapters, which the window itself shows.
+#[tauri::command]
+pub(crate) async fn log_to_copy(app: AppHandle, text: String, vin: String) -> Result<String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        Secrets::of(&app.state::<AppState>(), &vin).with(|known| {
+            let lines: Vec<String> = text.lines().map(|l| clean_shown(l, known)).collect();
+            lines.join("\n")
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())
 }
 
 /// Makes the report and returns it exactly as it would be sent.
@@ -362,33 +515,17 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
         let wipes = *state.problems.wipes();
-        let cars = crate::garage::load(&state.garage_path).unwrap_or_default();
-        let last_port = state
-            .settings
-            .lock()
-            .map(|s| s.last_port.clone())
-            .unwrap_or_default();
-        let tried = state.problems.tried.lock().map(|t| t.clone());
-        let names = names_in(&cars, &last_port, &tried.unwrap_or_default());
-        let names: Vec<&str> = names.iter().map(String::as_str).collect();
-        let mut vins: Vec<&str> = cars.iter().map(|c| c.vin.as_str()).collect();
-        vins.push(&input.vin);
-        vins.retain(|v| !v.is_empty());
-        let home = home();
-        let known = Known {
-            vins: &vins,
-            names: &names,
-            home: &home,
-        };
+        let secrets = Secrets::of(&state, &input.vin);
         let problems = &state.problems;
         // What a repair was is about the car alone.
         let repair = input.kind == "repair";
         let unless_repair = |of: fn() -> String| if repair { String::new() } else { of() };
-        let body = ProblemReport {
+        let unless_repair_now = |text: String| if repair { String::new() } else { text };
+        let report = ProblemReport {
             trace: if repair {
                 Vec::new()
             } else {
-                problems.exchanges(input.failed, &known)
+                secrets.with(|known| problems.history(input.failed, known))
             },
             kind: input.kind,
             app: env!("CARGO_PKG_VERSION").to_string(),
@@ -412,10 +549,17 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
             brand: input.brand,
             model: input.model,
             year: input.year,
+            vin: unless_repair_now(input.vin.clone()),
+            recognised: input.recognised,
+            running: unless_repair_now(problems.running()),
+            waits: input.waits,
+            values: input.values,
+            units: input.units,
+            no_raw_log: !repair && state.settings.lock().is_ok_and(|s| !s.log_raw),
             details: input.details,
             contact: input.contact,
-        }
-        .body(&known);
+        };
+        let body = secrets.with(|known| report.body(known));
         problems.show(wipes, &body);
         Ok(body)
     })
@@ -522,8 +666,26 @@ mod tests {
         line(&p, raw);
         assert!(!p.for_window(raw).contains("3334"));
         assert_eq!(p.for_window("  > 03   ->   4300 | "), "  > 03 -> 4300");
-        let sent = p.exchanges(false, &Known::default());
-        assert_eq!(sent, [p.for_window(raw).trim_start()]);
+        let sent = p.history(false, &Known::default());
+        assert_eq!(sent.len(), 1);
+        assert!(
+            sent[0].ends_with(p.for_window(raw).trim_start()),
+            "{sent:?}"
+        );
+    }
+
+    #[test]
+    fn a_name_of_the_garage_goes_unless_it_is_the_model() {
+        let car = |name: &str| -> crate::garage::GarageCar {
+            let description = "VW Golf VI, 2009 to 2012";
+            serde_json::from_value(json!({ "name": name, "description": description })).unwrap()
+        };
+        assert_eq!(names_in(&[car("VW Golf VI")], "COM5", &[]), [""; 0]);
+        let port = "/dev/cu.usbserial-A50285BI";
+        assert_eq!(
+            names_in(&[car("Omas Golf")], port, &[]),
+            [port, "Omas Golf"]
+        );
     }
 
     #[test]
@@ -555,6 +717,13 @@ mod tests {
         );
         let file = clean(&format!("{}: damaged", path.display()));
         assert_eq!(file, "<removed>.rec: damaged");
+        // The adapter the search found by itself, and the port of a cable.
+        p.on_event("names_met", &json!(["id-2", "Omas OBD"]));
+        p.on_job(&Job::KklCableCheck("/dev/cu.usbserial-A50285BI".into()));
+        let tried = p.tried.lock().unwrap().clone();
+        for name in ["Omas OBD", "/dev/cu.usbserial-A50285BI"] {
+            assert!(names_in(&[], "", &tried).contains(&name.to_string()));
+        }
         // Only the newest ones are kept.
         for n in 0..100 {
             p.on_job(&Job::StartRecording(format!("file-{n}.rec")));
@@ -629,12 +798,13 @@ mod tests {
         p.on_event("closed", &json!({ "lost": "gone" }));
         line(&p, "  > 010C   ->   410C0FA0 | ");
         let known = Known::default();
-        let failed = p.exchanges(true, &known);
-        assert_eq!(failed.len(), 1);
-        assert!(failed[0].contains("01 00"), "{failed:?}");
-        let latest = p.exchanges(false, &known);
-        assert_eq!(latest.len(), 1);
-        assert!(latest[0].contains("01 0C"), "{latest:?}");
+        let failed = p.history(true, &known);
+        assert_eq!(failed.len(), 3, "{failed:?}");
+        assert!(failed[0].contains("> 01 00"), "{failed:?}");
+        assert!(failed[1].ends_with("# failed: no answer"), "{failed:?}");
+        let latest = p.history(false, &known);
+        assert_eq!(latest, failed[2..]);
+        assert!(latest[0].contains("> 01 0C"), "{latest:?}");
     }
 
     #[test]
@@ -643,9 +813,39 @@ mod tests {
         line(&p, "  > 0100   ->   NO DATA | ");
         p.on_event("closed", &json!({}));
         p.on_event("uds_scan_finished", &json!({ "present": 3 }));
-        assert!(p.exchanges(true, &Known::default()).is_empty());
+        assert!(p.failure.lock().unwrap().at.is_none());
         p.on_event("uds_scan_finished", &json!({ "present": 0 }));
-        assert_eq!(p.exchanges(true, &Known::default()).len(), 1);
+        assert!(p.failure.lock().unwrap().at.is_some());
+        assert_eq!(p.history(true, &Known::default()).len(), 1);
+    }
+
+    #[test]
+    fn a_job_that_hangs_is_named_with_its_time() {
+        let p = problems("hangs");
+        assert_eq!(p.running(), "");
+        p.step("read all: car");
+        p.on_work("read vehicle data", true);
+        assert!(p.running().starts_with("read vehicle data, 0."));
+        line(&p, "  > 0902   ->   NO DATA | ");
+        p.on_work("read vehicle data", false);
+        assert_eq!(p.running(), "");
+        let all = p.history(false, &Known::default());
+        let texts: Vec<&str> = all
+            .iter()
+            .filter_map(|l| Some(l.split_once(' ')?.1))
+            .collect();
+        assert_eq!(
+            texts[..3],
+            [
+                "= read all: car",
+                "= read vehicle data",
+                "> 09 02 -> NO DATA"
+            ]
+        );
+        assert!(
+            texts[3].starts_with("= read vehicle data done, 0."),
+            "{texts:?}"
+        );
     }
 
     #[test]

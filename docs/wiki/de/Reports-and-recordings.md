@@ -1,4 +1,4 @@
-<!-- en: 16e719f9 -->
+<!-- en: 961726f1 -->
 # Berichte und Mitschnitte
 
 ## Prüfbericht
@@ -9,7 +9,7 @@ oder die Werkstatt.
 - In der App: aus der Garage, während das Auto verbunden ist, oder am Ende einer Prüfung. Am Computer ist es ein PDF, am
   Handy eine HTML-Seite, die jeder Browser anzeigen und drucken kann.
 - Aus dem Terminal: `caruspex_cli report --port COM5 report.pdf`
-- Ein QR-Code kann eine Kurzfassung an ein anderes Handy übergeben.
+- Ein QR-Code kann eine Kurzfassung an ein anderes Handy übergeben. Von der Fahrgestellnummer zeigt sie nur Hersteller, Modell und Baujahr.
 
 Der Bericht enthält die Fahrgestellnummer, weil eine Werkstatt sie braucht. Schau ihn dir an, bevor du ihn weitergibst.
 
@@ -30,7 +30,7 @@ finden.
 
 | Aus der Kopie entfernt | Bleibt darin |
 |---|---|
-| die letzten Stellen der Fahrgestellnummer, Anschluss und Adresse des Adapters, die Uhrzeit | Anfragen und Antworten, Adaptertyp, Protokoll, Datum |
+| die letzten Stellen der Fahrgestellnummer, Anschluss und Adresse des Adapters, die Uhrzeit, Seriennummern und Werkstattcodes | Anfragen und Antworten, Adaptertyp, Protokoll, Datum |
 
 Ein Mitschnitt lässt sich auf der Seite **Verbinden** oder mit `--replay <file>` abspielen, in der App und in der
 Kommandozeile.

@@ -133,10 +133,10 @@ export const appHandlers: PartialHandlers = {
   problem_draft: ({ input }) => {
     const { vin: _vin, failed: _failed, details, ...rest } = input;
     const known = Object.entries(rest).filter(([, value]) => value !== "" && value !== 0);
-    const trace = ["  > ATRV   ->   12.4V | ", "  > 0100   ->   SEARCHING... | UNABLE TO CONNECT | "];
+    const trace = ["1.20 = connect (serial)", "1.31 > ATRV -> 12.4V", "3.90 > 01 00 -> SEARCHING... | UNABLE TO CONNECT"];
     const report = {
       format: "caruspex-report",
-      version: 1,
+      version: 2,
       app: "0.9.0",
       system: "browser",
       ...Object.fromEntries(known),
@@ -146,6 +146,8 @@ export const appHandlers: PartialHandlers = {
     };
     return JSON.stringify(report, null, 2);
   },
+  note_step: () => undefined,
+  log_to_copy: ({ text }) => text,
   problem_send: async () => {
     await new Promise((r) => setTimeout(r, 600));
     sentReports.unshift({ number: "K7M4-2QX9", when: Math.floor(Date.now() / 1000), title: "The adapter does not answer." });

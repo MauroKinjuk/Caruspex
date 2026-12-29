@@ -38,7 +38,7 @@ Fino ad Android 11 il sistema permette a un'app di trovare adattatori Bluetooth 
 
 ## Segnalazioni di problemi solo su richiesta
 
-Se qualcosa non funziona o Caruspex si blocca, **Segnala un problema** crea un rapporto sul tuo computer: versione, sistema, lingua, la pagina aperta, l'errore, il tipo di adattatore e se è collegato, quante centraline e quanti codici sono stati trovati, il protocollo, marca, modello e anno dell'auto e le ultime richieste all'auto con le risposte. Vengono tagliati via le ultime sei cifre del VIN, i numeri di serie, il numero dell'immobilizzatore, gli indirizzi, il nome dell'adattatore, le tue note del garage e la tua cartella utente. **Che cosa viene inviato?** mostra il testo esatto. Puoi copiarlo, salvarlo o segnalarlo su GitHub, dove è pubblico. Su Android, iPhone e Mac indica anche se Caruspex può usare il Bluetooth. Puoi anche inviarlo per e-mail; in quel caso il progetto vede il tuo indirizzo e-mail.
+Se qualcosa non funziona o Caruspex si blocca, **Segnala un problema** crea un rapporto sul tuo computer: versione, sistema, lingua, la pagina aperta, l'errore, il tipo di adattatore e se è collegato, quante centraline e quanti codici sono stati trovati, il protocollo, marca, modello e anno dell'auto e le ultime richieste all'auto con le risposte. Dice anche quali pagine hai aperto, quali pulsanti hai premuto e che cosa stava facendo il programma, con i tempi, ma mai che cosa hai scritto. Vengono tagliati via gli ultimi sette caratteri del VIN, i numeri di serie, il numero dell'immobilizzatore, gli indirizzi, il nome dell'adattatore, le tue note del garage e la tua cartella utente. **Che cosa viene inviato?** mostra il testo esatto. Puoi copiarlo, salvarlo o segnalarlo su GitHub, dove è pubblico. Su Android, iPhone e Mac indica anche se Caruspex può usare il Bluetooth. Puoi anche inviarlo per e-mail; in quel caso il progetto vede il tuo indirizzo e-mail.
 
 Caruspex non può ancora inviare rapporti da solo, perché non c'è ancora un server per riceverli. Quando ci sarà, la finestra mostrerà anche **Invia in forma anonima**. Prima di allora questa pagina dirà chi gestisce il server, dove si trova e per quanto tempo si conservano i rapporti.
 
@@ -56,9 +56,9 @@ L'app può prestare la sua connessione a questo server, ma solo se attivi **L'IA
 
 Le registrazioni di auto vere aiutano a rendere Caruspex migliore per più auto. **Condividi registrazione** prepara una copia e ti mostra esattamente cosa resta e cosa sparisce:
 
-- **Rimosso**: le ultime cifre del VIN (ovunque nel file), il nome della porta e l'indirizzo Bluetooth o di rete dell'adattatore, l'ora del giorno.
+- **Rimosso**: le ultime cifre del VIN (ovunque nel file), il nome della porta e l'indirizzo Bluetooth o di rete dell'adattatore, l'ora del giorno, i numeri di serie e i codici officina, i numeri dell'immobilizzatore e dell'adattatore.
 - **Mai in una registrazione**: la tua posizione e i dati utente.
-- **Resta**: le richieste e le risposte, il tipo di adattatore, il protocollo e la data. Le risposte possono contenere numeri di serie delle centraline.
+- **Resta**: le richieste e le risposte, il tipo di adattatore, il protocollo e la data. Se un costruttore tiene un numero di serie in un posto tutto suo, può ancora comparire in una risposta.
 
 Il file resta sul tuo computer finché non lo salvi e lo alleghi tu stesso a una segnalazione su GitHub. Niente viene caricato automaticamente.
 
