@@ -46,8 +46,9 @@ Rules that must stay true:
 - A report never arrives cut off without a word. GitHub takes about 8000 characters in an address and Windows about 2000
   for a new mail. A longer report goes along packed (`pack_report`: deflate and base64url, one word that begins with
   `caruspex-report:1:`), with a readable summary and the last lines before it. If even that is too long, it is copied,
-  and the issue or the mail has a place to paste it (`app/src/lib/reportText.ts`). 60 KB are the most, so a pasted
-  report fits into one issue.
+  and the issue or the mail has a place to paste it (`app/src/lib/reportText.ts`). The packed text is made with the
+  report, because WebKit copies only right after a press; if copying fails, the way opens all the same and asks for it.
+  60 KB are the most, so a pasted report fits into one issue.
 - The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
   (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay on the screen; a copy
   loses them too (`clean_shown`). The log file and the reply to a command typed by hand hold everything, and the file

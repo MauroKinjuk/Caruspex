@@ -1126,5 +1126,29 @@
    "id": "Email",
    "he": "דוא\"ל"
   }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Das Kopieren ging nicht. Bitte drück hier auf „Text kopieren“ und füge den Bericht dort ein.",
+  "en": "Copying did not work. Please press \"Copy text\" here and paste the report there.",
+  "tr": {
+   "es": "No se pudo copiar. Pulsa aquí «Copiar texto» y pega allí el informe.",
+   "fr": "La copie n'a pas fonctionné. Appuie ici sur « Copier le texte » et colle le rapport là-bas.",
+   "pt": "Não foi possível copiar. Carrega aqui em \"Copiar texto\" e cola lá o relatório.",
+   "it": "La copia non è riuscita. Premi qui \"Copia il testo\" e incolla lì il rapporto.",
+   "nl": "Kopiëren is niet gelukt. Druk hier op \"Tekst kopiëren\" en plak het rapport daar.",
+   "pl": "Kopiowanie się nie udało. Naciśnij tutaj „Kopiuj tekst” i wklej tam raport.",
+   "cs": "Kopírování se nepovedlo. Stiskni tady „Kopírovat text“ a vlož tam zprávu.",
+   "ru": "Скопировать не удалось. Нажмите здесь «Скопировать текст» и вставьте отчёт там.",
+   "uk": "Скопіювати не вдалося. Натисніть тут «Скопіювати текст» і вставте звіт там.",
+   "tr": "Kopyalanamadı. Lütfen burada \"Metni kopyala\" düğmesine bas ve raporu oraya yapıştır.",
+   "ar": "تعذّر النسخ. اضغط هنا على «نسخ النص» والصق التقرير هناك.",
+   "zh": "复制失败。请在这里按“复制文本”，然后将报告粘贴到那边。",
+   "ja": "コピーできませんでした。ここで「テキストをコピー」を押し、レポートを貼り付けてください。",
+   "ko": "복사하지 못했습니다. 여기서 \"텍스트 복사\"를 누르고 보고서를 그곳에 붙여 넣어 주세요.",
+   "hi": "कॉपी नहीं हो सका। कृपया यहाँ \"टेक्स्ट कॉपी करें\" दबाएँ और रिपोर्ट वहाँ चिपकाएँ।",
+   "id": "Gagal menyalin. Tekan \"Salin teks\" di sini, lalu tempelkan laporannya di sana.",
+   "he": "ההעתקה לא הצליחה. נא ללחוץ כאן על \"העתק טקסט\" ולהדביק שם את הדוח."
+  }
  }
 ]
