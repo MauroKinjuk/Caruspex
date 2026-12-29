@@ -2110,6 +2110,7 @@ fn cars_of_asia_and_mexico_are_named() {
     assert_eq!(decode_vin("3N6BD33A5HK000001", 2026).model_year, 2017);
     assert_eq!(decode_vin("3KPA24AB0KE000001", 2026).model_year, 2019);
     assert_eq!(decode_vin("1FMDU34X8PU000001", 2026).model_year, 1993);
+    assert_eq!(decode_vin(&with_check_digit("1N6HD16S0SC000001"), 2026).model_year, 1995);
     // The catalog knows too few cars of Saipa to take the only one for it.
     assert_eq!(models_of("NAS000000P0000001").0, "");
     // One code for several models: all of them are offered. Rows that are not

@@ -1801,11 +1801,12 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
     }
     // The table of the models knows when they were built.
     let mut found = name_brand(&mut info);
-    // Plants in North America keep a digit at position 7 in cars for other
-    // markets, 269 of 959 in the register of Pudahuel, Chile. A year the model
-    // was not built in, but 30 years later it was, is one of those.
+    // Plants in Mexico keep a digit at position 7 in cars for other markets
+    // after 2010 (194 in the register of Pudahuel, Chile). A year the model was
+    // not built in, but 30 years later it was, is one of those. Not so for the
+    // plants in the USA: there it is an old model the table does not have.
     let first_cycle = position_7 && info.model_years == [base] && base + 30 <= max_year;
-    if first_cycle && !found.fits() {
+    if first_cycle && info.wmi.starts_with('3') && !found.fits() {
         info.model_years = vec![base + 30];
         let later = name_brand(&mut info);
         if later.fits() {

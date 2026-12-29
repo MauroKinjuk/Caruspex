@@ -779,7 +779,7 @@ Share of generations with data; empty where the question does not apply.
 | Tofaş | 6 | 1971 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Togg | 2 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Tommykaira | 1 | 1996 to 2000 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Toyota | 377 | 1955 to today | 38% | 15% | 1% | 43% | 100% | 100% | 21% | 195.1 |
+| Toyota | 377 | 1955 to today | 39% | 15% | 1% | 43% | 100% | 100% | 21% | 195.1 |
 | Trabant | 2 | 1964 to 1991 | 0% | 62% | 0% |  |  |  |  | 0.0 |
 | Tramontana | 1 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Trekka | 1 | 1966 to 1972 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -11918,7 +11918,7 @@ Share of generations with data; empty where the question does not apply.
 | Avanza F600 | 2003 to 2011 | no | no | no | no | yes | yes | no |
 | Avanza F650 | 2011 to 2023 | no | no | no | partly | yes | yes | no |
 | Avanza W100 | from 2021 | no | no | no | yes | yes | yes | no |
-| Rush J200 | 2006 to 2017 | no | no | no | no | yes | yes | no |
+| Rush J200 | 2006 to 2017 | yes | no | no | no | yes | yes | no |
 | Rush F800 | from 2017 | yes | no | no | no | yes | yes | no |
 | Cami J100 | 1999 to 2006 | no | no | no | no |  | yes | no |
 | Calya B400 | from 2016 | no | no | no | no | yes | yes | no |
