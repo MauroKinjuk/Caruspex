@@ -240,7 +240,7 @@
 "u988": "Recopilando valores, faltan %1 s",
 "u989": "Hecho",
 "u990": "Conecta primero.",
-"u991": "Este coche no habla CAN. UDS solo existe en coches con CAN; en los VW y Audi más antiguos las unidades de control van por el cable KKL.",
+"u991": "No es un fallo: este coche no habla CAN, usa la línea más antigua. Funcionan los fallos del motor, los valores en vivo y la disponibilidad para la inspección. Caruspex no puede leer aquí las demás unidades de control, como airbag y ABS.",
 "u992": "Memoria de averías de %1 borrada.",
 "u993": "El borrado de %1 no funcionó: %2",
 "u994": "No se puede abrir la grabación: %1",

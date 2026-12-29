@@ -1,5 +1,6 @@
 // From the results of the core to the rows the interface shows.
 use caruspex_analysis::common::TrafficLight;
+use caruspex_data::pids::monitor_name;
 use caruspex_i18n::l;
 use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{Fault, LiveValue, MonitorResult, VehicleStatus};
@@ -75,7 +76,7 @@ pub(super) fn status_row(st: &VehicleStatus) -> StatusRow {
         valid: st.valid,
         mil: st.mil_on,
         fault_count: st.fault_count,
-        monitor_names: st.readiness.iter().map(|i| i.name.clone()).collect(),
+        monitor_names: st.readiness.iter().map(|i| monitor_name(&i.name)).collect(),
         monitor_ready: st.readiness.iter().map(|i| i.ready).collect(),
     }
 }
@@ -115,7 +116,8 @@ pub(super) fn monitor_rows(results: &[MonitorResult]) -> Vec<MonitorRow> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use caruspex_protocols::obd2::EmissionClass;
+    use caruspex_i18n::{Language, with_language};
+    use caruspex_protocols::obd2::{EmissionClass, ReadinessItem};
 
     #[test]
     fn a_fault_of_an_ordinary_car_reaches_the_window_as_before() {
@@ -137,5 +139,29 @@ mod tests {
         assert_eq!(row["fullCode"], "P2002-64");
         assert_eq!(row["emissionClass"], "A");
         assert!(!row["emissionText"].as_str().unwrap().is_empty());
+    }
+
+    #[test]
+    fn status_row_localizes_readiness_names_for_the_report() {
+        let status = VehicleStatus {
+            readiness: vec![
+                ReadinessItem {
+                    name: "Verbrennungsaussetzer".into(),
+                    ready: true,
+                },
+                ReadinessItem {
+                    name: "Lambdasondenheizung".into(),
+                    ready: false,
+                },
+            ],
+            ..VehicleStatus::default()
+        };
+
+        let row = with_language(Language::Spanish, || status_row(&status));
+        assert_eq!(
+            row.monitor_names,
+            ["Fallo de encendido", "Calefactor del sensor de oxígeno"]
+        );
+        assert_eq!(row.monitor_ready, [true, false]);
     }
 }

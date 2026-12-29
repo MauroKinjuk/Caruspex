@@ -73,7 +73,7 @@
 "c3071": "Turboşarj devri",
 "c3072": "Turboşarj, wastegate aktüatörü ve vakum hortumları",
 "c3073": "Türkiye",
-"c3074": "ELM327 üzerinden UDS için CAN gerekir; bu araç başka bir protokol konuşuyor.",
+"c3074": "Bu yalnızca CAN kullanan araçlarda çalışır. Bu araç daha eski hattı kullanıyor, bu bir arıza değil.",
 "c3075": "ABD",
 "c3076": "Ukrayna",
 "c3077": "Yakıt deposu vakumu boşaltılamıyor",

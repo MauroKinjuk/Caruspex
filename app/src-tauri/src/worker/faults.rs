@@ -7,6 +7,7 @@ use caruspex_analysis::drive_cycle_guide::{
 use caruspex_analysis::readiness::readiness_from_status;
 use caruspex_analysis::repair::test_of_code;
 use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::pids::monitor_name;
 use caruspex_i18n::l;
 use caruspex_link::elm327::DEFAULT_SEND_TIMEOUT_MS;
 use caruspex_link::timing::sleep_ms;
@@ -123,7 +124,7 @@ impl Worker {
             self.with_obd(|o| o.read_readiness_this_cycle(st))
                 .into_iter()
                 .map(|m| CycleMonitorRow {
-                    name: m.name,
+                    name: monitor_name(&m.name),
                     enabled: m.enabled,
                     complete: m.complete,
                 })

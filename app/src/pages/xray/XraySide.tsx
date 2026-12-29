@@ -6,6 +6,7 @@ import { BodyType } from "../../api";
 import { Icon } from "../../components/Icon";
 import { Button, Card, Select, type Option } from "../../components/ui";
 import { localeNumber, t, translator } from "../../i18n";
+import { unreadUnits } from "../../lib/unitFaults";
 import { navigate } from "../../shell/nav";
 import { useSession, type SessionState } from "../../state/session";
 import { HEAVY_KINDS, heavySpec, type HeavyKind } from "../../xray/heavy";
@@ -204,6 +205,7 @@ export function XrayEcuCard({
   udsEcus: SessionState["udsEcus"];
 }) {
   const leftOut = useSession((s) => s.udsLeftOut);
+  const unread = unreadUnits(udsEcus);
   return (
     <Card className="xray-ecus" title={t("caruspex::MainWindow", "Alle Steuergeräte")} icon="cpu">
       {scanning ? (
@@ -221,7 +223,7 @@ export function XrayEcuCard({
             >
               <span className="xray-ecu-dot" data-faulty={e.faulty || undefined} />
               <span className="xray-ecu-name">{e.name}</span>
-              <span className="hint">{e.faulty ? tr("Fehler") : e.asking ? tr("fragt ...") : busName(e.bus)}</span>
+              <span className="hint">{e.faulty ? tr("Fehler") : e.asking ? tr("fragt ...") : unread.includes(e.name) ? t("caruspex::DashboardPage", "Fehler nicht lesbar") : busName(e.bus)}</span>
             </button>
           ))}
         </div>
