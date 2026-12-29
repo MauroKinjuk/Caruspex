@@ -371,8 +371,8 @@
  },
  {
   "id": "c3074",
-  "de": "UDS geht über den ELM327 nur auf CAN; dieses Auto spricht ein anderes Protokoll.",
-  "en": "UDS through the ELM327 needs CAN; this car speaks another protocol."
+  "de": "Das geht nur bei Autos mit CAN. Dieses Auto spricht die ältere Leitung, das ist kein Fehler.",
+  "en": "This only works on cars with CAN. This car uses the older line, which is not a fault."
  },
  {
   "id": "c3075",

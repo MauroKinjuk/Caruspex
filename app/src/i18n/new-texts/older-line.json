@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::Worker",
+  "de": "Bei VW, Audi, Seat und Skoda geht das mit einem KKL-Kabel.",
+  "en": "On VW, Audi, Seat and Skoda that works with a KKL cable.",
+  "tr": {
+   "es": "En VW, Audi, Seat y Skoda funciona con un cable KKL.",
+   "fr": "Sur VW, Audi, Seat et Skoda, cela fonctionne avec un câble KKL.",
+   "pt": "Em VW, Audi, Seat e Skoda funciona com um cabo KKL.",
+   "it": "Su VW, Audi, Seat e Skoda funziona con un cavo KKL.",
+   "nl": "Bij VW, Audi, Seat en Skoda werkt dat met een KKL-kabel.",
+   "pl": "W VW, Audi, Seacie i Skodzie działa to z kablem KKL.",
+   "cs": "U VW, Audi, Seat a Škoda to funguje s kabelem KKL.",
+   "ru": "На VW, Audi, Seat и Skoda это работает с кабелем KKL.",
+   "uk": "На VW, Audi, Seat і Skoda це працює з кабелем KKL.",
+   "tr": "VW, Audi, Seat ve Skoda'da bu bir KKL kablosuyla olur.",
+   "ar": "في سيارات VW وAudi وSeat وSkoda يعمل ذلك بكابل KKL.",
+   "zh": "在 VW、Audi、Seat 和 Skoda 上，使用 KKL 线即可读取。",
+   "ja": "VW、Audi、Seat、Skoda では KKL ケーブルで読み取れます。",
+   "ko": "VW, Audi, Seat, Skoda에서는 KKL 케이블로 됩니다.",
+   "hi": "VW, Audi, Seat और Skoda में यह KKL केबल से हो जाता है।",
+   "id": "Pada VW, Audi, Seat, dan Skoda ini bisa dengan kabel KKL.",
+   "he": "ב-VW, Audi, Seat ו-Skoda זה עובד עם כבל KKL."
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "Bei BMW geht das mit einem K+DCAN-Kabel.",
+  "en": "On BMW that works with a K+DCAN cable.",
+  "tr": {
+   "es": "En BMW funciona con un cable K+DCAN.",
+   "fr": "Sur BMW, cela fonctionne avec un câble K+DCAN.",
+   "pt": "Em BMW funciona com um cabo K+DCAN.",
+   "it": "Su BMW funziona con un cavo K+DCAN.",
+   "nl": "Bij BMW werkt dat met een K+DCAN-kabel.",
+   "pl": "W BMW działa to z kablem K+DCAN.",
+   "cs": "U BMW to funguje s kabelem K+DCAN.",
+   "ru": "На BMW это работает с кабелем K+DCAN.",
+   "uk": "На BMW це працює з кабелем K+DCAN.",
+   "tr": "BMW'de bu bir K+DCAN kablosuyla olur.",
+   "ar": "في سيارات BMW يعمل ذلك بكابل K+DCAN.",
+   "zh": "在 BMW 上，使用 K+DCAN 线即可读取。",
+   "ja": "BMW では K+DCAN ケーブルで読み取れます。",
+   "ko": "BMW에서는 K+DCAN 케이블로 됩니다.",
+   "hi": "BMW में यह K+DCAN केबल से हो जाता है।",
+   "id": "Pada BMW ini bisa dengan kabel K+DCAN.",
+   "he": "ב-BMW זה עובד עם כבל K+DCAN."
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Bei diesem Auto nicht möglich",
+  "en": "Not possible with this car",
+  "tr": {
+   "es": "No es posible con este coche",
+   "fr": "Impossible avec cette voiture",
+   "pt": "Não é possível com este carro",
+   "it": "Non possibile con questa auto",
+   "nl": "Bij deze auto niet mogelijk",
+   "pl": "W tym aucie niemożliwe",
+   "cs": "U tohoto auta to není možné",
+   "ru": "На этом автомобиле невозможно",
+   "uk": "На цьому автомобілі неможливо",
+   "tr": "Bu araçta mümkün değil",
+   "ar": "غير ممكن مع هذه السيارة",
+   "zh": "这辆车不支持",
+   "ja": "この車ではできません",
+   "ko": "이 차에서는 불가능합니다",
+   "hi": "इस कार में संभव नहीं",
+   "id": "Tidak bisa pada mobil ini",
+   "he": "לא אפשרי ברכב הזה"
+  }
+ }
+]

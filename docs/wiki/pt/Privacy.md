@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Privacidade
 
 O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento.
@@ -32,7 +32,7 @@ O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento
 | Arquivo | Contém |
 |---|---|
 | Relatório de teste | sem VIN e sem placa |
-| Relato de problema | o VIN sem os últimos seis dígitos, sem números de série, sem endereços |
+| Relato de problema | o VIN sem os últimos sete caracteres, sem números de série, sem endereços, mais as páginas e os botões usados |
 | Gravação compartilhada | o VIN sem os últimos dígitos, sem a hora do dia |
 | Relatório de diagnóstico, backup da garagem, arquivo de registro | **o VIN completo** |
 

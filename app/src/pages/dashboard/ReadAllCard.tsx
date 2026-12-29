@@ -20,6 +20,7 @@ const MARK = {
   waiting: { icon: "clock", tone: "var(--text-faint)" },
   done: { icon: "check-circle", tone: "var(--good)" },
   failed: { icon: "info", tone: "var(--warn)" },
+  impossible: { icon: "info", tone: "var(--text-faint)" },
   stopped: { icon: "info", tone: "var(--text-faint)" },
 } as const;
 
@@ -32,7 +33,7 @@ function Step({ state, title, page, children }: { state: StepState; title: strin
       </span>
       <div className="read-all-texts">
         <div className="read-all-title">{title}</div>
-        <div className="subtle">{state === "waiting" ? tr("Kommt noch") : state === "stopped" ? te("Abgebrochen.") : null}</div>
+        <div className="subtle">{state === "waiting" ? tr("Kommt noch") : state === "stopped" ? te("Abgebrochen.") : state === "impossible" ? tr("Bei diesem Auto nicht möglich") : null}</div>
         {children}
       </div>
       {open ? (
@@ -82,7 +83,9 @@ function UnitsStep({ state }: { state: StepState }) {
   if (state === "running" && unit) text = te("Frage %1 (%2 von %3)", unit.name, unit.index + 1, unit.total);
   else if (state === "done") {
     text = te("%1 Steuergeräte gefunden, %2 davon mit Fehlern.", units.length, units.filter(hasFaults).length);
-  } else if (state === "failed") {
+    if (note) text += ` ${note}`;
+  } else if (state === "impossible") text = note;
+  else if (state === "failed") {
     text =
       note ||
       te("Kein Steuergerät hat geantwortet. Manche Autos lassen über die Buchse nur das Motorsteuergerät antworten, dann hilft nur die Werkstatt.");

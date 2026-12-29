@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Datenschutz
 
 Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tracking.
@@ -32,7 +32,7 @@ Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tr
 | Datei | Enthält |
 |---|---|
 | Testbericht | keine Fahrgestellnummer und kein Kennzeichen |
-| Problembericht | die Fahrgestellnummer ohne ihre letzten sechs Stellen, keine Seriennummern, keine Adressen |
+| Problembericht | die Fahrgestellnummer ohne ihre letzten sieben Stellen, keine Seriennummern, keine Adressen, dazu die Seiten und Knöpfe, die du benutzt hast |
 | Geteilter Mitschnitt | die Fahrgestellnummer ohne ihre letzten Stellen, keine Uhrzeit |
 | Prüfbericht, Sicherung der Garage, Protokolldatei | **die vollständige Fahrgestellnummer** |
 

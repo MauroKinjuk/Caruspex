@@ -8,6 +8,7 @@ import { confirm } from "../components/Modal";
 import { Button, EmptyState, Page, PageHeader, Progress } from "../components/ui";
 import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { unreadText } from "../lib/unitFaults";
 import { noteCable } from "../state/problem";
 import { useSettings } from "../state/session";
 import { kklOnlyReads } from "../lib/platform";
@@ -137,11 +138,9 @@ export default function ScanPage() {
       setStatus(error);
       return;
     }
-    const silent = [...unread.current.values()];
-    if (silent.length > 0) {
-      setStatus(
-        `${tr("Fertig. %1 Steuergeräte gefunden, %2 davon mit Einträgen im Speicher.", present, withFaults)} ${te("Fehlerspeicher nicht lesbar")}: ${silent.join(", ")}.`,
-      );
+    const silent = unreadText([...unread.current.values()]);
+    if (silent) {
+      setStatus(`${tr("Fertig. %1 Steuergeräte gefunden, %2 davon mit Einträgen im Speicher.", present, withFaults)} ${silent}`);
       return;
     }
     setStatus(
@@ -224,7 +223,7 @@ export default function ScanPage() {
       if (row.identification) lines.push(`   ${tr("Kennung: %1", row.identification)}`);
       if (row.faults.length === 0) {
         // The note says why when the unit has no readable fault memory.
-        lines.push(`   ${row.note || tr("kein Eintrag im Fehlerspeicher")}`);
+        lines.push(`   ${row.note || (row.faultsRead ? tr("kein Eintrag im Fehlerspeicher") : te("Fehlerspeicher nicht lesbar"))}`);
       } else {
         for (const fault of row.faults) {
           lines.push(`   ${fault.code}  [${fault.kind}]  ${fault.text}`);

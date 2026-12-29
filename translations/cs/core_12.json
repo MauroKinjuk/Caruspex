@@ -73,7 +73,7 @@
 "c3071": "Otáčky turbodmychadla",
 "c3072": "Turbodmychadlo, ovladač wastegate a podtlakové hadice",
 "c3073": "Turecko",
-"c3074": "UDS přes ELM327 funguje jen na CAN, toto auto používá jiný protokol.",
+"c3074": "Funguje to jen u aut s CAN. Toto auto používá starší linku, není to závada.",
 "c3075": "USA",
 "c3076": "Ukrajina",
 "c3077": "Podtlak v palivové nádrži se nedá odvětrat",

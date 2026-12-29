@@ -160,6 +160,10 @@ impl KLineStream {
 }
 
 impl ByteStream for KLineStream {
+    fn lost(&mut self) -> bool {
+        self.port.lost()
+    }
+
     fn write_byte(&mut self, value: u8) -> bool {
         self.port.write(&[value])
     }

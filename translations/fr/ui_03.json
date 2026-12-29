@@ -240,7 +240,7 @@
 "u988": "Collecte des valeurs, %1 s restantes",
 "u989": "Terminé",
 "u990": "Connectez d'abord.",
-"u991": "Cette voiture ne parle pas CAN. UDS n'existe que sur les voitures CAN ; sur les anciennes VW et Audi, les calculateurs passent par le câble KKL.",
+"u991": "Ce n'est pas un défaut : cette voiture ne parle pas CAN, elle utilise l'ancienne ligne. Les défauts du moteur, les valeurs en direct et la disponibilité pour le contrôle fonctionnent. Caruspex ne peut pas lire ici les autres calculateurs, comme l'airbag et l'ABS.",
 "u992": "Mémoire de défauts de %1 effacée.",
 "u993": "L'effacement de %1 n'a pas fonctionné : %2",
 "u994": "L'enregistrement ne peut pas être ouvert : %1",

@@ -14,7 +14,7 @@ import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type 
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { noKklCable } from "../lib/platform";
-import { isActive, unitName } from "../lib/unitFaults";
+import { isActive, unitName, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { cableNote } from "../state/kLine";
@@ -228,6 +228,9 @@ export default function EcuPage() {
       );
       setEmptyText(text);
     }
+    // "0 with faults" must not speak for a unit that kept its memory to itself.
+    const unread = unreadText(unreadUnits([...found.current.values()]));
+    if (unread) text += ` ${unread}`;
     // The count alone would read as if every unit had been asked.
     if (notAsked) text += ` ${tr("Nicht gefragte Steuergeräte: %1. %2", notAsked, reason ?? "")}`;
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
@@ -241,7 +244,7 @@ export default function EcuPage() {
     }
     found.current.clear();
     setStatus(text);
-    toast(text, withFaults > 0 ? "warning" : "success");
+    toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
   });
 
   useBackendEvent("uds_left_out_result", ({ request, name, present }) => {

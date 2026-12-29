@@ -240,7 +240,7 @@
 "u988": "Mengumpulkan nilai, sisa %1 s",
 "u989": "Selesai",
 "u990": "Sambungkan dulu.",
-"u991": "Mobil ini tidak berbicara CAN. UDS hanya ada pada mobil CAN; pada VW dan Audi yang lebih tua, unit kontrol lewat kabel KKL.",
+"u991": "Ini bukan kerusakan: mobil ini tidak memakai CAN, melainkan jalur yang lebih lama. Kesalahan mesin, nilai langsung, dan kesiapan uji dapat dibaca. Unit kontrol lain seperti airbag dan ABS tidak dapat dibaca Caruspex di sini.",
 "u992": "Memori kesalahan %1 dihapus.",
 "u993": "Menghapus %1 tidak berhasil: %2",
 "u994": "Rekaman tidak bisa dibuka: %1",

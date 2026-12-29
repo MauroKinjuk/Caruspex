@@ -444,8 +444,8 @@ impl<'a> CustomPidReader<'a> {
         }
         if legacy_default_header(legacy_protocol(elm)).is_none() || !is_legacy_header(&pid.header) {
             return Err(l(
-                "UDS geht über den ELM327 nur auf CAN; dieses Auto spricht ein anderes Protokoll.",
-                "UDS through the ELM327 needs CAN; this car speaks another protocol.",
+                "Das geht nur bei Autos mit CAN. Dieses Auto spricht die ältere Leitung, das ist kein Fehler.",
+                "This only works on cars with CAN. This car uses the older line, which is not a fault.",
             )
             .to_string());
         }

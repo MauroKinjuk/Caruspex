@@ -113,6 +113,8 @@ export interface Commands {
   // The problem report as it would be sent, cleaned. Sending takes only the
   // text of the last draft. waiting: no internet, it is sent later.
   problem_draft: Cmd<{ input: ProblemInput }, string>;
+  // A page, a button or a step of the interface, for the history in the report.
+  note_step: Cmd<{ text: string }, void>;
   // Lines of the log window as they may go to the clipboard.
   log_to_copy: Cmd<{ text: string; vin: string }, string>;
   problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
@@ -529,7 +531,8 @@ export interface Events {
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
+  // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean };
   uds_clear_result: { name: string; ok: boolean; message: string };
   car_writes: CarWrites;
   // BMW on the K-line: index counts every address and protocol of the

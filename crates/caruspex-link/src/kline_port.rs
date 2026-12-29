@@ -46,6 +46,10 @@ pub trait KLinePort: Send {
     fn change_baud(&mut self, baud: u32) -> bool;
     fn baud(&self) -> u32;
     fn set_parity(&mut self, parity: LineParity) -> bool;
+    /// The cable is known to be gone.
+    fn lost(&self) -> bool {
+        false
+    }
     /// The port switches a whole pattern by its own clock, because single
     /// calls would take too long to be on time.
     fn clocks_breaks(&self) -> bool {
@@ -83,6 +87,9 @@ impl KLinePort for Serial {
     }
     fn set_parity(&mut self, parity: LineParity) -> bool {
         Serial::set_parity(self, parity)
+    }
+    fn lost(&self) -> bool {
+        Serial::lost(self)
     }
 }
 

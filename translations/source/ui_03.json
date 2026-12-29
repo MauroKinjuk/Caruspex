@@ -1692,8 +1692,8 @@
  {
   "id": "u991",
   "context": "caruspex::Worker",
-  "de": "Das Auto spricht kein CAN. UDS gibt es erst bei CAN-Autos, bei älteren VW und Audi gehen die Steuergeräte über das KKL-Kabel.",
-  "en": "This car does not speak CAN. UDS only exists on CAN cars; on older VW and Audi the control units go through the KKL cable.",
+  "de": "Das ist kein Fehler: Dieses Auto spricht nicht CAN, sondern die ältere Leitung. Motorfehler, Live-Werte und Prüfbereitschaft gehen. Die übrigen Steuergeräte wie Airbag und ABS kann Caruspex hier nicht lesen.",
+  "en": "This is not a fault: this car does not speak CAN but uses the older line. Engine faults, live values and readiness work. Caruspex cannot read the other control units here, such as airbag and ABS.",
   "plural": false
  },
  {

@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Privasi
 
 Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada pelacakan.
@@ -30,7 +30,7 @@ Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada 
 | Berkas | Isinya |
 |---|---|
 | Laporan uji | tanpa VIN dan tanpa nomor polisi |
-| Laporan masalah | VIN tanpa enam digit terakhir, tanpa nomor seri, tanpa alamat |
+| Laporan masalah | VIN tanpa tujuh karakter terakhir, tanpa nomor seri, tanpa alamat, ditambah halaman dan tombol yang kamu pakai |
 | Rekaman yang dibagikan | VIN tanpa digit terakhirnya, tanpa jam |
 | Laporan diagnosis, cadangan garasi, berkas log | **VIN lengkap** |
 

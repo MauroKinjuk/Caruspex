@@ -73,7 +73,7 @@
 "c3071": "Velocidad del turbocompresor",
 "c3072": "Turbocompresor, actuador de la wastegate y manguitos de vacío",
 "c3073": "Turquía",
-"c3074": "UDS a través del ELM327 necesita CAN; este coche habla otro protocolo.",
+"c3074": "Esto solo funciona en coches con CAN. Este coche usa la línea más antigua, no es un fallo.",
 "c3075": "EE. UU.",
 "c3076": "Ucrania",
 "c3077": "No se puede purgar el vacío del depósito de combustible",

@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Confidentialité
 
 Caruspex travaille sur votre appareil. Pas de compte, pas de cloud et pas de pistage.
@@ -31,7 +31,7 @@ Caruspex travaille sur votre appareil. Pas de compte, pas de cloud et pas de pis
 | Fichier | Contient |
 |---|---|
 | Rapport d'essai | ni VIN ni plaque d'immatriculation |
-| Rapport de problème | le VIN sans ses six derniers chiffres, pas de numéros de série, pas d'adresses |
+| Rapport de problème | le VIN sans ses sept derniers caractères, pas de numéros de série, pas d'adresses, avec les pages et boutons utilisés |
 | Enregistrement partagé | le VIN sans ses derniers chiffres, pas d'heure |
 | Rapport de diagnostic, sauvegarde du garage, fichier journal | **le VIN complet** |
 

@@ -240,7 +240,7 @@
 "u988": "Coletando valores, faltam %1 s",
 "u989": "Concluído",
 "u990": "Conecte primeiro.",
-"u991": "Este carro não fala CAN. O UDS só existe em carros com CAN; em VW e Audi mais antigos, as centrais passam pelo cabo KKL.",
+"u991": "Isto não é uma avaria: este carro não fala CAN, usa a linha mais antiga. As falhas do motor, os valores em tempo real e a prontidão para a inspeção funcionam. O Caruspex não consegue ler aqui as outras centrais, como airbag e ABS.",
 "u992": "Memória de falhas de %1 apagada.",
 "u993": "Apagar %1 não funcionou: %2",
 "u994": "Não foi possível abrir a gravação: %1",
