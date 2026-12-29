@@ -27,10 +27,10 @@ mkdir -p metadata build logs tmp unsigned srclibs .android .gradle
 cp "/work/$app.yml" metadata/
 echo 'sdk_path: /opt/android-sdk' > config.yml
 chmod 0600 config.yml
-# The categories are a list in fdroiddata, lint knows none without it.
-mkdir -p config
-curl -fsSL --retry 3 -o config/categories.yml \
-  https://gitlab.com/fdroid/fdroiddata/-/raw/master/config/categories.yml
+# lint checks the recipe against the lists of fdroiddata, the categories for one.
+git clone --depth 1 --filter=blob:none --sparse https://gitlab.com/fdroid/fdroiddata.git /tmp/fdroiddata
+git -C /tmp/fdroiddata sparse-checkout set config
+cp -R /tmp/fdroiddata/config .
 chown -R vagrant "$home_vagrant"
 
 run() {
