@@ -929,7 +929,7 @@ fn another_answer_ends_a_round() {
         trace.log(n * 1_000, &format!("  > 010C   ->   {answer} | "));
     }
     let lines = trace.history(&Known::default());
-    assert_eq!(lines[1], "5.00 ~ previous 1 lines repeated 5 times");
+    assert_eq!(lines[1], "5.00 ~ previous line repeated 5 times");
     assert_eq!(lines[2], "6.00 > 01 0C -> NO DATA");
     assert_eq!(lines.len(), 5, "{lines:?}");
 }
@@ -956,6 +956,17 @@ fn the_start_of_a_connection_stays_and_the_memory_is_bounded() {
     );
     assert!(lines.len() <= 361, "{}", lines.len());
     assert!(lines.last().unwrap().contains("> 22 13 87"), "{lines:?}");
+}
+
+#[test]
+fn one_line_left_out_is_a_line() {
+    let mut trace = Trace::new();
+    for n in 0..361 {
+        trace.log(n, &format!("  > 22{n:04X}   ->   NO DATA | "));
+    }
+    let lines = trace.history(&Known::default());
+    assert_eq!(lines[60], "~ 1 line left out");
+    assert_eq!(lines.len(), 361);
 }
 
 #[test]

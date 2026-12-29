@@ -229,13 +229,17 @@ impl Trace {
         let mut out = Vec::with_capacity(self.head.len() + self.lines.len() + 1);
         for (n, (entry, line)) in self.cleaned(known).into_iter().enumerate() {
             if n == self.head.len() && self.left_out > 0 {
-                out.push(format!("~ {} lines left out", self.left_out));
+                let lines = if self.left_out == 1 { "line" } else { "lines" };
+                out.push(format!("~ {} {lines} left out", self.left_out));
             }
             let seconds = f64::from(entry.ms) / 1000.0;
             out.push(match entry.kind {
                 Kind::Exchange => format!("{seconds:.2} {line}"),
                 Kind::Message => format!("{seconds:.2} # {line}"),
                 Kind::Step => format!("{seconds:.2} = {line}"),
+                Kind::Again(1, times) => {
+                    format!("{seconds:.2} ~ previous line repeated {times} times")
+                }
                 Kind::Again(lines, times) => {
                     format!("{seconds:.2} ~ previous {lines} lines repeated {times} times")
                 }
