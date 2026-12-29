@@ -1,4 +1,4 @@
-<!-- en: e06fc3a5 -->
+<!-- en: 44e9b707 -->
 # Segnalare un problema
 
 ## Il modo facile
@@ -9,11 +9,12 @@ inviare il rapporto da solo, perché non c'è un server che lo riceva.
 
 | Nel rapporto | Mai nel rapporto |
 |---|---|
-| versione, sistema, lingua, pagina aperta | le ultime sei cifre del VIN |
+| versione, sistema, lingua | le ultimi sette caratteri del VIN |
 | il messaggio di errore | numeri di serie e numero dell'immobilizer |
 | tipo di adattatore e protocollo | indirizzi e nome dell'adattatore |
 | marca, modello e anno dell'auto | le tue note nel garage |
 | le ultime richieste all'auto con le risposte | la tua cartella personale |
+| le ultime pagine e i pulsanti, e cosa stava facendo il programma | quello che hai scritto altrove |
 
 ## Quale strada
 

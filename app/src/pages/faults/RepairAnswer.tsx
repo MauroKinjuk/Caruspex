@@ -204,6 +204,10 @@ export function repairInput(repair: GarageRepair, vin: string): ProblemInput {
     model: repair.model ?? "",
     year: repair.year ?? 0,
     vin,
+    recognised: "",
+    waits: "",
+    values: 0,
+    units: 0,
   };
 }
 
