@@ -1979,6 +1979,55 @@ fn gm_trucks_take_the_generation_of_their_year() {
     }
 }
 
+/// Renaults from Colombia, Brazil, Argentina and Russia (issue 485), and the
+/// first Mégane, Scénic and Logan from Europe.
+#[test]
+fn renaults_of_all_plants_are_named() {
+    let _g = lock();
+    for vin in [
+        "9FBZZZZZ0AM000001",
+        "8A1ZZZZZ08L000001",
+        "93YZZZZZ0KJ000001",
+    ] {
+        let m = catalog::match_vin(&decode_vin(vin, 2026));
+        assert_eq!(m.brand, "Renault", "{vin}");
+        assert!(m.generation.is_none(), "{vin}");
+    }
+    for (vin, want) in [
+        // The first nine characters and the year of the car in issue 485.
+        ("9FBBSRALSAM000001", "Renault Sandero I"),
+        ("9FBHSRA90KM000001", "Renault Duster I"),
+        ("9FBLSRAH09M000001", "Renault Logan I"),
+        ("93YRBB000NJ000001", "Renault Kwid I"),
+        ("93Y9SR5A0KJ000001", "Renault Oroch I"),
+        ("93YBB01106J000001", "Renault Clio II"),
+        ("8A1BB8H107L000001", "Renault Clio II"),
+        ("X7LLSRB1000000001", "Renault Logan I"),
+        ("X7LBSRB1000000001", "Renault Sandero I"),
+        ("X7LHSRH8000000001", "Renault Duster I"),
+        ("X7L4SRAV000000001", "Renault Logan II"),
+        ("UU1LSDAH000000001", "Dacia Logan I"),
+        ("UU14SDA4000000001", "Dacia Logan II"),
+        ("VF1LA0B0000000001", "Renault Mégane I"),
+        ("VF1JA0B0000000001", "Renault Scénic I"),
+        ("VF1B5610000000001", "Renault Laguna I"),
+        ("VF1L5310000000001", "Renault 19 I"),
+        ("1GT401EL0RU000001", "GMC Sierra EV I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // Sold as Logan in Europe and as Symbol in South America.
+    assert_eq!(
+        models_of("9FB4SR9V0NM000001"),
+        ("Logan|Symbol".to_string(), true)
+    );
+    // The register calls the saloon from Brazil Clio, others call it Symbol.
+    assert_eq!(
+        models_of("93YLB01106J000001"),
+        ("Clio|Symbol".to_string(), true)
+    );
+}
+
 /// Codes that stayed over several generations, or went to another model.
 #[test]
 fn a_code_kept_for_years_does_not_name_the_wrong_car() {

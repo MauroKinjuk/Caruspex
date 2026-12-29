@@ -865,6 +865,8 @@ static WMI: &[WmiEntry] = &[
 
     // --- South America, Africa, Australia: other makers -----------------
     w("8A1", "Renault Argentina", "Renault", STD, NO_CODE, NO_COUNTRY),
+    // 54 cars of the register of Pudahuel, Chile, all of them Renault.
+    w("9FB", "Renault Colombia (SOFASA)", "Renault", STD, NO_CODE, NO_COUNTRY),
     w("6MM", "Mitsubishi Motors Australia", "Mitsubishi", UNK, NO_CODE, NO_COUNTRY),
 ];
 
