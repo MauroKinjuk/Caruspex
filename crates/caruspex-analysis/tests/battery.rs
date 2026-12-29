@@ -196,3 +196,26 @@ fn overall_verdict_and_missing_steps() {
         assert!(!s.instruction.en.contains('\u{2014}'));
     }
 }
+
+#[test]
+fn battery_result_localizes_numbers_and_joined_sentences() {
+    use caruspex_i18n::{Language, with_language};
+
+    with_language(Language::Spanish, || {
+        let input = BatteryInput {
+            resting_volts: Some(12.65),
+            ..Default::default()
+        };
+        let report = evaluate_battery(&input);
+        let resting = step(&report, "resting").unwrap();
+        assert_eq!(resting.title.text(), "Batería totalmente cargada");
+        assert!(
+            resting
+                .explanation
+                .text()
+                .contains("Tensión en reposo: 12,65 V.")
+        );
+        assert!(resting.explanation.text().contains("100 % de carga."));
+        assert!(report.summary.text().contains("Faltan 3 de los 4 pasos."));
+    });
+}
