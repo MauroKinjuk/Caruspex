@@ -200,6 +200,14 @@ pub(crate) async fn stop_speaking() {
     let _ = tauri::async_runtime::spawn_blocking(crate::android::stop_speaking).await;
 }
 
+/// A store brings the updates: no question about them and no settings.
+#[tauri::command]
+pub(crate) async fn from_store() -> bool {
+    tauri::async_runtime::spawn_blocking(update::from_store)
+        .await
+        .unwrap_or(false)
+}
+
 #[tauri::command]
 pub(crate) async fn check_for_update(state: State<'_, AppState>) -> Result<Value> {
     let allowed = state
@@ -208,7 +216,8 @@ pub(crate) async fn check_for_update(state: State<'_, AppState>) -> Result<Value
         .map(|s| s.check_updates && s.update_choice_made)
         .unwrap_or(false)
         && state.cli.allows_update_check();
-    if !allowed {
+    // The answer may be from before, when the app came from the release page.
+    if !allowed || from_store().await {
         return Ok(Value::Null);
     }
     let found = tauri::async_runtime::spawn_blocking(|| update::check(env!("CARGO_PKG_VERSION")))
