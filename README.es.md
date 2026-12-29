@@ -10,9 +10,12 @@
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-lightgrey)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Diagnóstico de vehículos de código abierto para Windows, Linux, macOS y Android, escrito en Rust con una interfaz Tauri 2.
-Un cable o adaptador, una aplicación: leer y borrar códigos de avería, ver datos de sensores en vivo,
-comprobar la disponibilidad para las emisiones y hablar con las unidades de control de VW/Audi a nivel de byte por un cable K-Line.
+Diagnóstico vehicular gratuito y de código abierto para todas las marcas de coche, compatible con Windows, Linux, macOS y Android.
+Conecta un adaptador ELM327 barato o una interfaz similar y podrás leer y borrar códigos de avería, consultar datos en vivo,
+comprobar la preparación para las emisiones y el estado de la batería, e interpretar cada código en un lenguaje claro para saber
+si puedes seguir conduciendo. Además del OBD-II estándar, Caruspex se comunica con todas las unidades de control mediante UDS,
+con BMW mediante ENET, con los vehículos actuales mediante DoIP, escucha el bus CAN de Tesla, consulta el estado de las baterías
+eléctricas y accede a las unidades de control de VW/Audi byte a byte mediante un cable K-Line KKL.
 
 ![Resumen con indicadores en vivo](docs/screenshot-overview.png)
 
@@ -72,6 +75,8 @@ forzar en cada ejecución con `--language fr` y similares. Cómo se hacen y se r
 - Para cada generación: qué conector de diagnóstico, dónde está, qué protocolo y si funcionará OBD-II, un cable KKL o solo las herramientas del propio fabricante.
 - Un verificador de VIN para cualquier VIN: fabricante, país, año del modelo, dígito de control, código del modelo.
 - Un garaje que reconoce cada coche por su VIN y guarda el historial de sus revisiones y lecturas del cuentakilómetros.
+- Pruebas de componentes (modo 06) a lo largo del tiempo: el garaje indica si una medición se acerca a su límite mucho antes de que se encienda el testigo.
+- Escaneos de todas las unidades de control guardados por coche, con comparación entre dos escaneos: códigos nuevos o desaparecidos, software distinto o una unidad cambiada.
 
 ![Vehículos](docs/screenshot-vehicles.png)
 
@@ -119,19 +124,23 @@ forzar en cada ejecución con `--language fr` y similares. Cómo se hacen y se r
 ![Coches y motos del catálogo en la vista de rayos X](docs/xray-cars.png)
 
 ### Valores en vivo
-- Todos los valores del modo 01 de SAE J1979 hasta el PID C4: 145 PID con más de 300 lecturas, agrupadas y con búsqueda.
+- Todos los valores del modo 01 de SAE J1979 hasta el PID C4: 145 PID con más de 300 lecturas, agrupados y con búsqueda. Además, 15 para la batería de vehículos eléctricos hasta el PID D2: potencia de carga, tensiones y temperaturas de las celdas, energía, límites, energía certificada y autonomía.
 - Cuentakilómetros, marcha, temperatura del aceite, consumo de combustible, par, presión del turbo, temperaturas de escape, filtro de partículas, AdBlue, NOx y batería híbrida, en la medida en que el coche los comunique.
 - Gráfico continuo y grabación en CSV.
+- Lectura mínima, media y máxima de cada valor, además de límites de aviso propios con mensaje en todas las páginas y, opcionalmente, un tono.
+- Mientras se muestran los valores, el programa puede consultar los códigos pendientes cada 30 segundos y notificar un código nuevo al instante, a menudo antes de que se encienda el testigo del motor. Esta opción está desactivada hasta que se habilita.
 
 ![Valores en vivo](docs/screenshot-live.png)
 
 ### Medir
 - Ordenador de a bordo: consumo en vivo y medio, coste, CO2, distancia y una puntuación de estilo de conducción suave, incluso para coches sin ordenador de a bordo propio.
+- Comparar recorridos: superpone dos trayectos guardados por revoluciones, velocidad o carga, por ejemplo antes y después de una reparación, y muestra primero las diferencias relevantes.
 - Rendimiento: de 0 a 100 km/h, de 80 a 120, cuarto de milla y distancia de frenado a partir de la señal de velocidad (solo en vías cerradas).
 - Batería y alternador: tensión en reposo, caída en el arranque, tensión de carga con y sin carga, guiado en cuatro pasos.
 
 ### Inspección
 - Monitores de disponibilidad en palabras sencillas, datos de congelación, VIN.
+- Disponibilidad también para la conducción actual (PID 41): indica qué autocomprobaciones han terminado durante el trayecto actual, cuáles siguen en curso y cuáles ha deshabilitado el coche esta vez (por ejemplo, por frío o poco combustible), junto al estado desde el último borrado. Para cada prueba pendiente explica cómo conducir hasta completarla, empezando por las necesarias en arranque en frío.
 - Supervisión de componentes del modo 06 con valor y límites, recuento de fallos de encendido por cilindro.
 - Nombres de unidades de control, ID de calibración y sumas de verificación del modo 09, por unidad de control.
 - Terminal ELM327 en bruto.
@@ -151,18 +160,17 @@ Caruspex averigua por sí mismo qué está conectado y qué habla el coche.
 | ELM327 por USB, Bluetooth, Bluetooth LE, Wi-Fi | ELM327 barato, Vgate, vLinker, Veepeak | puerto serie, emparejado o BLE directo, TCP |
 | Chips STN | OBDLink SX, EX, MX+, CX | como ELM327, con tiempos más rápidos |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, VAS 5054A en modo J2534 | el controlador de 64 bits del fabricante, CAN con ISO-TP a cargo de Caruspex |
-| SLCAN / Lawicel | CANable, USBtin, CANUSB | puerto serie, encontrado por la búsqueda automática de puertos |
+| SLCAN / Lawicel | CANable, USBtin, CANUSB | puerto serie, encontrado por la búsqueda automática de puertos; las placas que también ofrecen Wi-Fi se pueden usar desde el teléfono |
 | candleLight (Windows, macOS) | CANable, CANtact | directamente por USB, sin instalar controlador |
 | GVRET | Macchina M2 y A0, ESP32RET | puerto serie o Wi-Fi, este último también en el móvil |
 | SocketCAN (Linux) | PEAK PCAN-USB, Kvaser, CANable con candleLight, placas CAN para Raspberry Pi | can0 y compañía |
 | Cable KKL (VAG 409.1) | cables FTDI o CP2102 | K-Line, KWP1281 y KWP2000 |
-| Cable ENET | BMW y Mini desde la serie F | HSFZ sobre Ethernet |
+| Cable ENET o adaptador Wi-Fi | BMW y Mini desde la serie F | HSFZ sobre Ethernet, o mediante la propia red Wi-Fi del adaptador, también desde el teléfono |
 | Cable DoIP | muchos coches desde 2016 aproximadamente | ISO 13400 sobre Ethernet |
 
-En todos ellos funcionan las mismas funciones: OBD-II y OBD sobre UDS, todas las unidades de control sobre UDS, direccionamiento
-BMW, escucha de valores de difusión (Tesla), grabación y reproducción.
-
-candleLight, GVRET y CAN por Wi-Fi solo se han probado hasta ahora con dispositivos simulados, no con reales.
+En todas ellas funcionan las mismas funciones: OBD-II y OBD sobre UDS, todas las unidades de control sobre UDS, direccionamiento
+BMW, escucha de valores de difusión (Tesla), grabación y reproducción. candleLight, GVRET y CAN y ENET por Wi-Fi solo
+se han probado hasta ahora con dispositivos simulados, no con hardware real.
 
 ![Conectar](docs/screenshot-connect.png)
 
@@ -178,7 +186,7 @@ candleLight, GVRET y CAN por Wi-Fi solo se han probado hasta ahora con dispositi
 ### VW y Audi con un cable KKL (KWP1281 y KWP2000)
 - Adaptación de la mariposa: el ajuste básico real en el bloque de medición 060 o 098 (solo por KWP1281; por KWP2000 y TP 2.0 está bloqueado por ahora, porque no hay un método seguro documentado).
 - Escaneo de todas las unidades de control, incluidos ABS, airbag, cuadro de instrumentos y confort, con un informe imprimible.
-- Canales de adaptación y pruebas de salidas, de solo lectura a propósito.
+- Canales de adaptación, deliberadamente de solo lectura, y pruebas de actuadores (mueven piezas reales y solo se inician después de que confirmes).
 
 ### Valores del fabricante y personalizados
 - Baterías de coches eléctricos: estado de salud, carga, tensiones de celdas con dispersión, temperaturas, para Hyundai Kona e Ioniq, Kia e-Niro, Renault Zoe, Nissan Leaf y Tesla Model 3 e Y (escuchando el bus CAN); cada valor con una fuente documentada.
@@ -199,8 +207,10 @@ candleLight, GVRET y CAN por Wi-Fi solo se han probado hasta ahora con dispositi
 - Conexión paso a paso con una búsqueda automática por todos los puertos y, si falla, una breve lista de comprobación para ese tipo de conexión (controlador, emparejamiento, contacto, velocidad de bits, adaptadores clónicos) con lo que Caruspex ya ha averiguado.
 - Modo principiante y profesional: los principiantes ven las páginas del día a día; las herramientas de taller (KKL, adaptación, comandos en bruto, direcciones) aparecen en el modo profesional.
 - 19 idiomas; los ajustes se aplican al instante.
-- Te avisa cuando hay una versión nueva: al arrancar pregunta a GitHub por la última versión y nada más (ningún dato
-  sobre ti ni sobre el coche); se puede desactivar en los ajustes.
+- Se actualiza por sí sola: al arrancar consulta a GitHub la versión más reciente y no envía ningún dato sobre ti ni sobre el coche.
+  Una versión nueva se descarga desde las versiones de GitHub y solo se instala si su firma coincide con una de las dos
+  claves incorporadas en la aplicación; después, Caruspex se reinicia. Primero solicita confirmación, salvo que
+  esté activada la opción "Instalar actualizaciones automáticamente". Ambas opciones se pueden desactivar en los ajustes.
 
 ## Vehículos compatibles
 
@@ -433,7 +443,7 @@ cargo test --workspace
 Unas 1260 pruebas se ejecutan en pocos minutos, todas sin coche. Cubren el analizador de respuestas ELM327, la decodificación
 de códigos de avería, la conversión de PID, los perfiles de vehículo y el decodificador de VIN, los servicios OBD-II y UDS contra el coche de demostración,
 sesiones completas de KWP1281 y KWP2000 contra unidades de control simuladas, ENET (HSFZ) y DoIP contra pasarelas falsas,
-SLCAN y la ruta J2534 contra un controlador falso, grabaciones y reproducción, y el análisis (chequeo de salud, prueba de batería,
+SLCAN, GVRET, candleLight y la ruta J2534 contra dispositivos y controladores simulados, grabaciones y reproducción, y el análisis (chequeo de salud, prueba de batería,
 ordenador de a bordo, cronómetro de rendimiento). Las pruebas de la línea de comandos ejecutan el `caruspex_cli` compilado y comparan su salida con
 los archivos de referencia de `crates/caruspex-cli/tests/golden/`, que contienen lo que imprimía la versión anterior en C++ con los mismos
 comandos, de modo que cualquier diferencia con la herramienta antigua queda a la vista.
@@ -501,17 +511,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Testigo de avería, disponibilidad y códigos de avería, con el significado para la marca cuando el VIN la delata |
 | `vin` | VIN, lo que dice (fabricante, país, año del modelo, dígito de control) y el coche correspondiente del catálogo |
 | `freeze` | Todos los datos de congelación, uno por avería almacenada |
+| `lifetime` | Distancia, combustible y tiempo de funcionamiento del motor desde que el coche salió de fábrica, según la información que los vehículos nuevos de la UE deben proporcionar desde 2021. Sin confirmar: el formato de la respuesta solo se ha comprobado con un coche |
 | `health` | Chequeo de salud: averías, disponibilidad, modo 06 y una serie en vivo (`--seconds N`, 15 por defecto) |
 | `probe` | Prueba del adaptador: qué es realmente el ELM327, qué comandos conoce, tiempos de ida y vuelta |
 | `uds` | UDS por CAN: identificación y memoria de averías de todas las unidades de control (`--ids A,B,...` para tus propias direcciones) |
 | `custom` | Valores del fabricante y personalizados de un paquete integrado (`--pack NAME`) o de un CSV de Torque (`--csv FILE`), una vez |
+| `log` | Valores en vivo en CSV, línea a línea en un archivo o por la salida estándar (`--pids 0C,0D`, `--every MS`, `--seconds N`), con el mismo uso reducido de memoria después de un minuto y de un día |
+| `pids` | Los valores en vivo que ofrece el coche (modo 01) en CSV, o en JSON con `--json`. El CSV no incluye el VIN |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Valores en vivo, VIN y primeros datos de congelación, borrado, todo por unidad de control, puertos serie, autoprueba del cable KKL |
 | `enet`, `interfaces` | Busca coches BMW y Mini y coches DoIP en la red; lista las interfaces CAN de este ordenador (controladores J2534, SocketCAN) |
+| `mcp` | Servidor MCP: programas de IA como Claude Desktop, Claude Code, VS Code o Cursor pueden consultar el coche mediante Caruspex; consulta [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Versión del programa, la lista completa de comandos y opciones |
 
-`--json` imprime `read`, `vin`, `health`, `probe`, `freeze`, `uds` y `custom` como JSON para scripts, `--record FILE`
-guarda toda la sesión con el adaptador para `--replay`, `--fast-timing` pone el adaptador en un
-modo de tiempos adaptativos agresivos, `-v` registra cada comando del adaptador (en stderr junto con `--json`). `caruspex_cli help` lista todo.
+`--json` imprime como JSON para scripts `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` y `custom`. `--record FILE`
+guarda toda la sesión con el adaptador para `--replay`; `--fast-timing` activa un ajuste temporal adaptativo más agresivo;
+`--no-can` evita el modo CAN en un Toyota 4Runner de 2003 o 2004 (incluso intentarlo podría alterar la estabilidad);
+`-v` registra cada comando del adaptador (por stderr junto con `--json`). `caruspex_cli help` muestra todo.
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -529,7 +544,9 @@ crates/caruspex-vehicles/   Decodificador de VIN y catálogo de vehículos (marc
 crates/caruspex-data/       Códigos de avería, PID, direcciones de unidades de control, asignación de código a componente
 crates/caruspex-link/       Vías hacia el adaptador (serie, TCP, Bluetooth LE), controlador ELM327, comprobación del adaptador
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 y KWP1281 (K-Line, byte a byte)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
+crates/caruspex-local/      Canal local por el que la aplicación comparte su conexión con el servidor MCP de caruspex_cli
+crates/caruspex-mcp/        Servidor MCP para programas de IA (caruspex_cli mcp)
 crates/caruspex-record/     Grabaciones y reproducción, valores personalizados (CSV de Torque, paquetes de PID), escritor de JSON
 crates/caruspex-analysis/   Chequeo de salud, guía del ciclo de conducción, ordenador de a bordo, cronómetro de rendimiento, prueba de batería
 crates/caruspex-demo/       El coche de demostración integrado: un ELM327 con unidades de control simuladas

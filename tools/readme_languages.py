@@ -36,6 +36,8 @@
 
 The texts of 2 to 9 are in tools/readme_blocks.json, one entry per language.
 The English README.md is the reference, the other files are translations of it.
+When a localized entry is missing, the generator falls back to the matching
+English entry instead of omitting or failing the README section.
 """
 
 from __future__ import annotations
@@ -143,10 +145,34 @@ def people_text(text: str) -> str:
     return text.replace("{code}", faces + "\n\n" + names).replace("{reports}", reports)
 
 
+def merge_fallback(reference: dict, translated: dict) -> dict:
+    """Use each available translation and fall back to the English block."""
+    result = dict(reference)
+    for key, value in translated.items():
+        if isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key] = merge_fallback(result[key], value)
+        else:
+            result[key] = value
+    return result
+
+
+def missing_paths(reference: dict, translated: dict, prefix: str = "") -> list[str]:
+    """List missing nested translation keys without descending into values."""
+    missing = []
+    for key, value in reference.items():
+        path = f"{prefix}.{key}" if prefix else key
+        if key not in translated:
+            missing.append(path)
+        elif isinstance(value, dict) and isinstance(translated[key], dict):
+            missing.extend(missing_paths(value, translated[key], path))
+    return missing
+
+
 def main() -> int:
     check = "--check" in sys.argv
     blocks = json.load(open(os.path.join(ROOT, "tools", "readme_blocks.json"), encoding="utf-8"))
     stale = []
+    fallbacks = []
     for code, _ in LANGUAGES:
         path = os.path.join(ROOT, file_of(code))
         if not os.path.exists(path):
@@ -159,7 +185,10 @@ def main() -> int:
             # Right below the first heading.
             first, _, rest = text.partition("\n")
             new = first + "\n\n" + bar + rest
-        texts = blocks[code]
+        missing = missing_paths(blocks["en"], blocks.get(code, {}))
+        if missing:
+            fallbacks.append(f"{code}: " + ", ".join(missing))
+        texts = merge_fallback(blocks["en"], blocks.get(code, {}))
         if chr(0x2014) in str(texts) or chr(0x2013) in str(texts):
             raise SystemExit(f"tools/readme_blocks.json ({code}) contains a long dash")
         start = texts["start"].replace("{site}", SITE_URL.format(code=code))
@@ -187,6 +216,8 @@ def main() -> int:
     if check and stale:
         print("Language bar out of date in: " + ", ".join(stale) + ". Run tools/readme_languages.py.")
         return 1
+    if fallbacks:
+        print("English fallback used in: " + "; ".join(fallbacks))
     print(("checked " if check else "updated ") + str(len(stale) if not check else 0) + " file(s)")
     return 0
 
