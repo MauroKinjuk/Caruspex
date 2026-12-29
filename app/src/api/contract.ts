@@ -466,10 +466,15 @@ export interface Events {
   // disconnect (state/liveRun.ts).
   // run: the number of the start or stop this is about, 0 without one.
   live_state: { running: boolean; run: number };
+  // Values of the live loop the car does not deliver although it answers:
+  // PIDs, and keys of manufacturer and own values. Said once per start.
+  live_missing: { keys: number[] };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   vehicle_identified: VehicleIdentifiedEvent;
   fuel_source_detected: FuelSourceDetectedEvent;
   supported_pids: { pids: number[] };
+  // The same list as soon as it is known, also right after connecting.
+  car_pids: { pids: number[] };
   // Standard PIDs the car lacks and an own value stands in for.
   stand_ins: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive

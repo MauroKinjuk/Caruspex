@@ -71,7 +71,7 @@ forced per run with `--language fr` and so on. How translations are made and che
 
 ### Knows the car
 - After connecting, Caruspex reads the VIN and tells you which car it is: make, model, generation, model year.
-- A catalog of more than 8,800 model generations from 573 brands, 1980 to today, including brands that no longer exist.
+- A catalog of more than 8,800 model generations from 583 brands, 1980 to today, including brands that no longer exist.
 - For every generation: which diagnostic connector, where it sits, which protocol, and whether OBD-II, a KKL cable or only the maker's own tools will work.
 - A VIN checker for any VIN: manufacturer, country, model year, check digit, model code.
 - A garage that recognises every car by its VIN and keeps the history of its checks and odometer readings.
