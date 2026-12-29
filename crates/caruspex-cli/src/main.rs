@@ -378,6 +378,9 @@ fn run(argv: &[String]) -> i32 {
                 } else {
                     Vec::new()
                 };
+                for line in commands::unclear_references(&pids) {
+                    say_err(&format!("{line}\n"));
+                }
                 custom = Some((pids, title, warnings, left_out));
             }
             Err((error, warnings)) => {

@@ -528,7 +528,7 @@ export interface Events {
   // set off the alarm.
   car_values_unit: { answer: "yes" | "silent" | "adapter" | "session" | "alarm"; read: number[]; missing: number[] };
   car_values_finished: { cancelled: boolean };
-  custom_imported: { rows: CustomRow[]; errors: string[] };
+  custom_imported: { rows: CustomRow[]; errors: string[]; unclear?: boolean };
   freeze_frames: { frames: FreezeFrameRow[] };
   uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };
   uds_left_out_result: { request: number; name: string; present: boolean };

@@ -1563,7 +1563,7 @@ pub(crate) fn user_custom_pids(
     state
         .user_pids
         .lock()
-        .map(|list| crate::custom_pids::to_rows(&list, family.as_deref()))
+        .map(|list| crate::custom_pids::to_rows(&list, &list, family.as_deref()))
         .unwrap_or_default()
 }
 
