@@ -29,7 +29,7 @@ import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
 import { UpdateDialog } from "./UpdateDialog";
-import { ProblemHost } from "./ProblemDialog";
+import { ProblemHost } from "./ProblemHost";
 import { TestReportHost } from "./TestReportHost";
 import { VehicleIdPromptHost } from "../pages/garage/dialogs";
 

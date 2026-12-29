@@ -1,0 +1,57 @@
+[
+ {
+  "id": "c-forester12-1",
+  "de": "Subaru Forester 2.5 (2012), Automatikgetriebe (Mithören am CAN-Bus)",
+  "en": "Subaru Forester 2.5 (2012), automatic gearbox (listening on the CAN bus)"
+ },
+ {
+  "id": "c-forester12-2",
+  "de": "Eingelegter Gang",
+  "en": "Gear engaged"
+ },
+ {
+  "id": "c-forester12-3",
+  "de": "Stellung des Wählhebels",
+  "en": "Selector lever position"
+ },
+ {
+  "id": "c-forester12-4",
+  "de": "Wählhebel",
+  "en": "Lever"
+ },
+ {
+  "id": "c-forester12-5",
+  "de": "Klimakompressor eingeschaltet",
+  "en": "Air conditioning compressor on"
+ },
+ {
+  "id": "c-forester12-6",
+  "de": "Klima",
+  "en": "A/C"
+ },
+ {
+  "id": "c-forester12-7",
+  "de": "Heckscheibenheizung eingeschaltet",
+  "en": "Rear window heating on"
+ },
+ {
+  "id": "c-forester12-8",
+  "de": "Heckscheibe",
+  "en": "Rear heat"
+ },
+ {
+  "id": "c-forester12-9",
+  "de": "Lüftungsgebläse eingeschaltet",
+  "en": "Cabin blower on"
+ },
+ {
+  "id": "c-forester12-10",
+  "de": "Gebläse",
+  "en": "Blower"
+ },
+ {
+  "id": "c-forester12-11",
+  "de": "Diese Werte sendet das Auto von selbst, Caruspex hört nur mit. Sie wurden an der OBD-Buchse eines einzigen Autos aufgezeichnet; bleiben sie leer, sendet deines sie nicht.",
+  "en": "The car sends these values by itself, Caruspex only listens. They were recorded at the OBD socket of a single car; if they stay empty, yours does not send them."
+ }
+]

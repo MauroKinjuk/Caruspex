@@ -2,6 +2,7 @@
 //! service 21 and 22, and the values that are listened for.
 
 use std::collections::{BTreeMap, HashMap};
+use std::time::Duration;
 
 use super::csv::parse_request_hex;
 use super::equation::{
@@ -11,7 +12,8 @@ use super::equation::{
 use caruspex_i18n::l;
 use caruspex_link::{Elm327, ElmStatus};
 use caruspex_net::can_signals::{
-    CanSignal, decode_can_signal, parse_can_signals, parse_monitor_request,
+    CanSignal, can_signal_text, decode_can_signal, is_multiplexed, parse_can_signals,
+    parse_monitor_request,
 };
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
@@ -333,6 +335,26 @@ pub struct CustomPidReader<'a> {
     lookup_tables: LookupTables,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
+    /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
+    direct: Vec<DirectAsk>,
+}
+
+/// One question to a single unit on 29-bit CAN, and the time that had passed
+/// since the last request to all units when it went out and when it was over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DirectAsk {
+    /// The request id of the unit, such as 18DA10F1.
+    pub unit: u32,
+    /// Any answer, a refusal as well.
+    pub answered: bool,
+    pub sent: Option<Duration>,
+    pub over: Option<Duration>,
+}
+
+/// The unit on 29-bit CAN that a value asks alone.
+pub fn single_unit(pid: &CustomPid) -> Option<u32> {
+    let id = u32::from_str_radix(&pid.header, 16).ok()?;
+    (id & 0x1FFF_00FF == 0x18DA_00F1).then_some(id)
 }
 
 /// The values in groups that ask one control unit each, in the order the
@@ -384,7 +406,13 @@ impl<'a> CustomPidReader<'a> {
             baro_asked: false,
             lookup_tables: LookupTables::new(),
             unit: None,
+            direct: Vec::new(),
         }
+    }
+
+    /// The questions to single units on 29-bit CAN so far.
+    pub fn take_direct(&mut self) -> Vec<DirectAsk> {
+        std::mem::take(&mut self.direct)
     }
 
     /// Gives the reader the named tables of the car, which
@@ -576,7 +604,16 @@ impl<'a> CustomPidReader<'a> {
             self.unit = self.unit.map(|_| UnitAnswer::AdapterRefused);
             return Err(error);
         }
+        let sent = self.uds.elm().since_broadcast();
         let response = self.uds.request(&request, REQUEST_TIMEOUT_MS);
+        if let Some(unit) = single_unit(pid) {
+            self.direct.push(DirectAsk {
+                unit,
+                answered: response.is_ok() || self.uds.refused().is_some(),
+                sent,
+                over: self.uds.elm().since_broadcast(),
+            });
+        }
         if self.unit.is_some_and(|u| u != UnitAnswer::Answered) {
             // No value yet: is it there at all? One short question decides,
             // so that a unit this car does not have costs no more time.
@@ -689,6 +726,9 @@ impl<'a> CustomPidReader<'a> {
                     return Ok(Decoded::NoValue);
                 }
                 out.value = v;
+                if let Some(name) = can_signal_text(&pid.equation, v) {
+                    out.text = name.to_string();
+                }
                 return Ok(Decoded::Value);
             }
         }
@@ -772,7 +812,7 @@ impl<'a> CustomPidReader<'a> {
         }
         let mut out = LiveValue::default();
         if let Some(id) = parse_monitor_request(&pid.request) {
-            let multiplexed = pid.equation.contains(" m") || pid.equation.contains(")m");
+            let multiplexed = is_multiplexed(&pid.equation);
             let frames = self.listen(id, multiplexed);
             return match self.decode_monitored(pid, &frames, &mut out)? {
                 Decoded::Value => Ok(out),
@@ -914,12 +954,7 @@ impl<'a> CustomPidReader<'a> {
                 continue;
             }
             let multiplexed = pids.iter().any(|other| {
-                parse_monitor_request(&other.request) == Some(id)
-                    && other
-                        .equation
-                        .as_bytes()
-                        .get(4..)
-                        .is_some_and(|rest| rest.contains(&b'm'))
+                parse_monitor_request(&other.request) == Some(id) && is_multiplexed(&other.equation)
             });
             let frames = self.listen(id, multiplexed);
             heard.insert(id, frames);

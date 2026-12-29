@@ -19,7 +19,7 @@ use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_i18n::{Language, set_language};
 use caruspex_link::Elm327;
 use caruspex_net::can_signals::{
-    decode_can_signal, parse_can_signal, parse_can_signals, parse_monitor_request,
+    can_signal_text, decode_can_signal, parse_can_signal, parse_can_signals, parse_monitor_request,
 };
 use caruspex_protocols::Obd2;
 use caruspex_record::{
@@ -1509,7 +1509,7 @@ fn opendbc_packs_listen_for_their_cars() {
     let _lang = german();
     let listening: Vec<&str> = pack_names()
         .into_iter()
-        .filter(|n| pack_listens(n))
+        .filter(|n| pack_listens(n) && *n != "subaru-forester-2012")
         .collect();
     assert!(listening.len() >= 12, "{listening:?}");
     for id in &listening {
@@ -1526,7 +1526,7 @@ fn opendbc_packs_listen_for_their_cars() {
             assert!(p.source.contains("opendbc") && p.source.contains("MIT"));
         }
     }
-    // The packs of data/pids do not listen and name no cars.
+    // The Tesla pack is offered to everyone.
     assert!(!pack_listens("tesla-model3-y"));
     assert!(listen_pack_cars("tesla-model3-y").is_empty());
 
@@ -1618,6 +1618,65 @@ fn opendbc_packs_listen_for_their_cars() {
     let x = value("opendbc-tesla-model-x-hw4", "Speed");
     assert_eq!(x.request, "CAN257");
     assert!(approx(decode(&x, &[0, 0x60, 0x6D, 0, 0, 0, 0, 0]), 100.0));
+}
+
+/// The Forester of 2012, whose frames were recorded at the OBD socket.
+#[test]
+fn the_forester_pack_listens_and_names_its_gears() {
+    let _lang = german();
+    let id = "subaru-forester-2012";
+    assert!(pack_listens(id));
+    assert_eq!(listen_packs_for("Subaru", "Forester", 2012), [id]);
+    assert!(listen_packs_for("Subaru", "Forester", 2011).is_empty());
+    assert!(listen_packs_for("Subaru", "Forester", 2013).is_empty());
+    assert!(listen_packs_for("Subaru", "Legacy", 2012).is_empty());
+
+    let values = pack_values_en(id);
+    // The value and what it is called; None when the car has none to tell.
+    let read = |short_en: &str, frame: [u8; 8]| {
+        let pid = &values.iter().find(|v| v.short_en == short_en).unwrap().pid;
+        let signals = parse_can_signals(&pid.equation).unwrap();
+        let value = decode_can_signal(&signals[0], &frame).unwrap();
+        (!pid.no_value.covers(value)).then(|| (value, can_signal_text(&pid.equation, value)))
+    };
+    // Changing from the first into the second gear: the first is still in.
+    assert_eq!(
+        read("Gear", [0, 0x21, 0, 0, 0, 0, 0, 0]),
+        Some((1.0, Some("1")))
+    );
+    assert_eq!(
+        read("Gear", [0, 0x88, 0, 0, 0, 0, 0, 0]),
+        Some((8.0, Some("P")))
+    );
+    assert_eq!(
+        read("Lever", [0, 0, 7, 0, 0, 0, 0, 0]),
+        Some((7.0, Some("P")))
+    );
+    assert_eq!(
+        read("Lever", [0, 0, 8, 0, 0, 0, 0, 0]),
+        Some((8.0, Some("M")))
+    );
+    // The low half of the first byte are flags; left is positive.
+    assert_eq!(
+        read("Steering", [0xAE, 0x24, 0, 0, 0, 0, 0, 0]),
+        Some((586.0, None))
+    );
+    assert_eq!(
+        read("Steering", [0x8E, 0xDB, 0, 0, 0, 0, 0, 0]),
+        Some((-584.0, None))
+    );
+    // Not turned since the engine was started.
+    assert_eq!(read("Steering", [0x0C, 0x80, 0, 0, 0, 0, 0, 0]), None);
+    assert_eq!(read("A/C", [0, 0, 0, 0, 0, 0, 0, 0x04]), Some((1.0, None)));
+    assert_eq!(read("A/C", [0, 0, 0, 0, 0, 0, 0, 0xFB]), Some((0.0, None)));
+    assert_eq!(
+        read("Rear heat", [0, 0, 0, 0x01, 0, 0, 0, 0]),
+        Some((1.0, None))
+    );
+    assert_eq!(
+        read("Blower", [0, 0, 0, 0, 0, 0, 0x01, 0]),
+        Some((1.0, None))
+    );
 }
 
 /// The used car check and the battery page read our own packs by themselves,
@@ -3184,6 +3243,24 @@ fn interp_takes_points_in_any_order_and_falling_values() {
     assert!((v - 50.0).abs() < 0.5, "{v}");
     assert_eq!(interp(inverted, &[0], &none), Ok(Some(100.0)));
     assert_eq!(interp(inverted, &[255], &none), Ok(Some(0.0)));
+}
+
+/// A root of a negative number is no number. Looked up in a table it ended
+/// the whole program.
+#[test]
+fn interp_refuses_an_input_that_is_no_number() {
+    let _lang = german();
+    for curve in [
+        "INTERP((0-A)^0.5:0=0:1=1)",
+        "INTERP((0-A)^0.5:0=0:B=1)",
+        "INTERP((0-A)^0.5:'fuel_level')",
+    ] {
+        let equation = TorqueEquation::new(curve);
+        assert!(equation.ok(), "{curve}: {}", equation.error());
+        let value =
+            equation.value_with_tables(&[4, 9], &NoOtherValues, None, 0, 0.0, &interp_tables());
+        assert!(value.is_err(), "{curve}: {value:?}");
+    }
 }
 
 #[test]

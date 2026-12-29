@@ -34,6 +34,7 @@ Give --pack NAME or --csv FILE. Built-in packs:
   renault-kangoo-ze  (Renault Kangoo Z.E. (2011 to 2021))
   renault-zoe-ph1  (Renault Zoe phase 1 (2013 to 2019))
   stellantis-ecmp  (Opel Mokka-e and Corsa-e, Peugeot e-208 and e-2008, Citroën ë-C4, DS 3 E-Tense)
+  subaru-forester-2012  (Subaru Forester 2.5 (2012), automatic gearbox (listening on the CAN bus))
   subaru-solterra-cells  (Subaru Solterra (2022 to 2024), battery cells)
   subaru-solterra-more  (Subaru Solterra, more values)
   subaru-solterra  (Subaru Solterra, states)

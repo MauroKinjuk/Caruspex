@@ -1,11 +1,17 @@
-<!-- en: 44e9b707 -->
+<!-- en: f6cd7d37 -->
 # Een probleem melden
 
 ## De makkelijke manier
 
 Druk in de titelbalk of in de instellingen op **Probleem melden**. Caruspex maakt op je apparaat een rapport en toont je de
-**exacte tekst** voordat er iets mee gebeurt. Daarna kun je hem kopiëren, opslaan of op GitHub openen. Het kan het rapport nog
-niet zelf versturen, omdat daar geen server voor is.
+**exacte tekst** voordat er iets mee gebeurt. Voeg een zin toe als je wilt en kies dan:
+
+| Weg | Wie ziet wat |
+|---|---|
+| **Melden op GitHub** | het rapport is openbaar, met de naam van je account |
+| **Per e-mail sturen** | alleen ik krijg het, met je e-mailadres |
+
+Je kunt het ook kopiëren of opslaan. Caruspex kan een rapport nog niet anoniem versturen, omdat daar geen server voor is. Een lang rapport gaat ingepakt mee, als één lang woord aan het eind. Is het zelfs daarvoor te lang, dan kopieert Caruspex het en zegt waar je het plakt.
 
 | Wel in het rapport | Nooit in het rapport |
 |---|---|

@@ -9,7 +9,7 @@ import { Button, Card, Page, PageHeader, Spinner, cx } from "../components/ui";
 import { t, translator } from "../i18n";
 import { noKklCable, usePhoneLayout } from "../lib/platform";
 import { emitApp } from "../lib/store";
-import { ReportButton } from "../shell/ProblemDialog";
+import { ReportButton } from "../shell/ProblemHost";
 import { useProMode } from "../state/session";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";

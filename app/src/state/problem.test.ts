@@ -22,7 +22,7 @@ const toasts: unknown[][] = [];
 vi.mock("../components/Toast", () => ({ toast: (...args: unknown[]) => toasts.push(args) }));
 
 import { navStore } from "../shell/nav";
-import { problemIssueUrl } from "../shell/ProblemDialog";
+import { problemIssue } from "../lib/reportText";
 import { driving, noteCable, noteChips, noticeFailure, problemInput, problemKey, problemStore, saysNothing, startProblems } from "./problem";
 import { session, settingsStore } from "./session";
 
@@ -186,12 +186,13 @@ describe("the report", () => {
     expect(problemInput({ kind: "manual", error: "" }, "", "").adapter).toBe("");
   });
 
-  it("fits into the address of a new issue, start and end kept", () => {
+  it("fits into the address of a new issue, or is left to be pasted", () => {
     const text = JSON.stringify({ kind: "connect", error: "No answer from <address>\nmore", trace: ["x".repeat(60_000), "the last line"] }, null, 2);
-    const url = problemIssueUrl(text);
+    const { url, whole } = problemIssue({ text, packed: "x".repeat(9000) });
+    expect(whole).toBe(false);
     expect(url.length).toBeLessThan(8000);
     const query = new URL(url).searchParams;
     expect(query.get("title")).toBe("Problem: No answer from <address>");
-    expect(query.get("body")).toContain("the last line");
+    expect(query.get("body")).toContain("[Please paste the report here");
   });
 });

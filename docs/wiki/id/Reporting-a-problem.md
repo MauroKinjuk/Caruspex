@@ -1,11 +1,17 @@
-<!-- en: 44e9b707 -->
+<!-- en: f6cd7d37 -->
 # Melaporkan masalah
 
 ## Cara mudah
 
 Tekan **Laporkan masalah** di bilah judul atau di pengaturan. Caruspex membuat laporan di perangkatmu dan menampilkan
-**teks persisnya** sebelum apa pun terjadi padanya. Lalu kamu bisa menyalinnya, menyimpannya, atau membukanya di GitHub. Laporan belum bisa dikirim
-sendiri, karena belum ada server untuk itu.
+**teks persisnya** sebelum apa pun terjadi padanya. Tambahkan satu kalimat kalau mau, lalu pilih:
+
+| Cara | Siapa melihat apa |
+|---|---|
+| **Laporkan di GitHub** | laporannya publik, dengan nama akunmu |
+| **Kirim lewat email** | hanya aku yang menerimanya, dengan alamat emailmu |
+
+Kamu juga bisa menyalin atau menyimpannya. Caruspex belum bisa mengirim laporan secara anonim, karena belum ada server untuk itu. Laporan yang panjang disertakan dalam bentuk terkompresi, sebagai satu kata panjang di akhir. Kalau masih terlalu panjang, Caruspex menyalinnya dan memberi tahu di mana menempelkannya.
 
 | Ada di laporan | Tidak pernah ada di laporan |
 |---|---|

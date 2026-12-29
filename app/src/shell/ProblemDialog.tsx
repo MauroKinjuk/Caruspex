@@ -1,92 +1,25 @@
-// "Report a problem": one window, one button. The report is ready when it
-// opens; the only question is optional. "What is sent" shows the text of the
-// backend, and exactly that text is sent, copied, saved or put on GitHub.
+// "Report a problem": the report is ready when the window opens, and the only
+// question is optional. The text of the backend stands there, and exactly
+// that text is sent, copied, saved, put on GitHub or into a mail. Loaded when
+// it opens (ProblemHost).
 import { useEffect, useRef, useState } from "react";
-import { call, type ProblemReports } from "../api";
+import { call } from "../api";
 import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Chip, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
-import { ISSUE_LIMIT, ISSUE_PAGE, MAIL_LIMIT, openIssue } from "../lib/issue";
+import { copyText } from "../lib/clipboard";
+import { MAIL } from "../lib/issue";
+import { carry, makeDraft, needsWords, type Draft } from "../lib/reportText";
 import { useStore } from "../lib/store";
-import { shortDateTime } from "../pages/garage/shared";
-import { closeProblem, crashTitle, problemInput, problemStore, reportProblem, saysNothing, type Problem } from "../state/problem";
+import { closeProblem, crashTitle, problemInput, problemStore, saysNothing, type Problem } from "../state/problem";
 import { applySettings, settingsStore, useSettings } from "../state/session";
 import { PasteNote, SecurityLink } from "./ShareRecording";
 
 const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
-
-const MAIL = "dev@senseiissei.dev";
-
-// What of `chars` fits into `most` characters of an address.
-function fitting(chars: string[], most: number): string[] {
-  let used = 0;
-  const end = chars.findIndex((c) => (used += encodeURIComponent(c).length) > most);
-  return end < 0 ? chars : chars.slice(0, end);
-}
-
-// The start says what it is about, the end has the last exchanges.
-function shortened(text: string, most: number): string {
-  if (encodeURIComponent(text).length <= most) return text;
-  const chars = Array.from(text);
-  const start = fitting(chars, most * 0.4);
-  const end = fitting(chars.reverse(), most * 0.55).reverse();
-  return `${start.join("")}\n...\n${end.join("")}`;
-}
-
-// The title comes from the cleaned report too: the error on screen may name a
-// port or an address.
-function reportTitle(text: string): string {
-  const { kind, error = "" } = JSON.parse(text) as { kind?: string; error?: string };
-  const first = Array.from(error.split("\n")[0]!).slice(0, 80).join("");
-  return `${kind === "crash" ? "Crash" : "Problem"}: ${first}`.replace(/: $/, "");
-}
-
-// What the user wrote, out of the cleaned report as well.
-function reportWords(text: string): string {
-  return (JSON.parse(text) as { words?: string }).words ?? "";
-}
-
-// A report that says nothing by itself does not leave without a sentence.
-export function needsWords(text: string): boolean {
-  return saysNothing(text) && !reportWords(text).trim();
-}
-
-export function problemIssueUrl(text: string): string {
-  const make = (words: string, report: string) => {
-    const body = ["What I was doing:", words, "", "Report, cleaned by Caruspex:", "", "```json", report, "```"].join("\n");
-    return `${ISSUE_PAGE}?title=${encodeURIComponent(reportTitle(text))}&body=${encodeURIComponent(body)}`;
-  };
-  const words = shortened(reportWords(text), ISSUE_LIMIT / 3);
-  return make(words, shortened(text, ISSUE_LIMIT - make(words, "").length));
-}
-
-// A mail with the whole report, or, when that is too long, one with a place
-// to paste it.
-export function problemMail(text: string, limit = MAIL_LIMIT): { url: string; whole: boolean } {
-  const make = (words: string, report: string) => {
-    const body = `What I was doing:\n${words}\n\nReport, cleaned by Caruspex:\n\n${report}\n`.replace(/\n/g, "\r\n");
-    return `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${reportTitle(text)}`)}&body=${encodeURIComponent(body)}`;
-  };
-  const url = make(reportWords(text), text);
-  return url.length <= limit ? { url, whole: true } : { url: make("", "[Please paste the report here]"), whole: false };
-}
-
-// The small button at an error message.
-export function ReportButton({ error, kind = "error", failed, cable }: { error: string; kind?: string; failed?: boolean; cable?: () => Problem["cable"] }) {
-  return (
-    <Button small variant="ghost" icon="message" className="report-button" onClick={() => reportProblem({ kind, error, failed, cable: cable?.() })}>
-      {tr("Problem melden")}
-    </Button>
-  );
-}
-
-export function ProblemHost() {
-  const open = useStore(problemStore, (s) => s.open);
-  return open ? <ProblemDialog problem={open} /> : null;
-}
+const tu = translator("caruspex::Usability");
 
 // A sentence to tap stands on a line of its own; the second tap takes it out.
 export function toggleLine(words: string, line: string): string {
@@ -97,14 +30,15 @@ export function toggleLine(words: string, line: string): string {
 
 type Sent = { state: "sent" | "waiting" | "busy" | "refused"; number: string };
 
-function ProblemDialog({ problem }: { problem: Problem }) {
+export default function ProblemDialog({ problem }: { problem: Problem }) {
   const receiver = useStore(problemStore, (s) => s.receiver);
   const [words, setWords] = useState("");
   const [answer, setAnswer] = useState(false);
   const [contact, setContact] = useState("");
   // The report for what is typed now; null while it is made anew, so nothing
   // can be sent that is not on screen.
-  const [text, setText] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const text = draft?.text ?? null;
   const [shown, setShown] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
@@ -123,13 +57,13 @@ function ProblemDialog({ problem }: { problem: Problem }) {
   const first = useRef(true);
   useEffect(() => {
     let current = true;
-    setText(null);
+    setDraft(null);
     const make = () =>
-      void call("problem_draft", { input: problemInput(problem, words, mail) })
-        .then((report) => {
+      void makeDraft(problemInput(problem, words, mail))
+        .then((made) => {
           if (!current) return;
-          setText(report);
-          setShown(report);
+          setDraft(made);
+          setShown(made.text);
         })
         .catch((e: unknown) => toast(String(e), "warning"));
     const timer = setTimeout(make, first.current ? 0 : 250);
@@ -159,12 +93,8 @@ function ProblemDialog({ problem }: { problem: Problem }) {
   };
   const copy = async () => {
     if (text === null) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(tr("Kopiert."), "success");
-    } catch (e) {
-      toast(String(e), "warning");
-    }
+    if (await copyText(text)) toast(tr("Kopiert."), "success");
+    else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning");
   };
   const save = async () => {
     if (text === null) return;
@@ -176,23 +106,15 @@ function ProblemDialog({ problem }: { problem: Problem }) {
     });
     if (where) toast(ts("Gespeichert: %1", where), "success");
   };
-  const github = () => {
-    if (text !== null) void openIssue(problemIssueUrl(text)).catch((e: unknown) => toast(String(e), "warning"));
-  };
-
-  const email = async () => {
-    if (text === null) return;
-    const { url, whole } = problemMail(text);
-    if (!whole) {
-      try {
-        await navigator.clipboard.writeText(text);
-        toast(tr("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
-      } catch (e) {
-        toast(String(e), "warning");
-        return;
-      }
+  const take = async (to: "github" | "mail") => {
+    if (draft === null) return;
+    try {
+      const how = await carry(to, draft);
+      if (how === "not copied") toast(tr("Das Kopieren ging nicht. Bitte drück hier auf „Text kopieren“ und füge den Bericht dort ein."), "warning", 12000);
+      else if (how === "copied") toast(to === "github" ? tr("Der ganze Bericht ist kopiert. Bitte füge ihn auf GitHub ein.") : tr("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
+    } catch (e) {
+      toast(String(e), "warning");
     }
-    void call("open_url", { url }).catch((e: unknown) => toast(String(e), "warning"));
   };
 
   if (sent && sent.state !== "refused") return <Thanks sent={sent} />;
@@ -204,13 +126,10 @@ function ProblemDialog({ problem }: { problem: Problem }) {
       onClose={closeProblem}
       footer={
         <div className="problem-foot">
-          <Button variant="ghost" disabled={!ready} onClick={() => void copy()}>
-            {tr("Text kopieren")}
+          <Button variant={receiver ? "ghost" : undefined} disabled={!ready} onClick={whenItSays(() => void take("mail"))}>
+            {tr("Per E-Mail schicken")}
           </Button>
-          <Button variant="ghost" icon="download" disabled={!ready} onClick={() => void save()}>
-            {ts("Datei speichern")}
-          </Button>
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(github)}>
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => void take("github"))}>
             {tc("Auf GitHub melden")}
           </Button>
           {receiver ? (
@@ -261,20 +180,32 @@ function ProblemDialog({ problem }: { problem: Problem }) {
             "Im Bericht steht nicht, wer du bist: kein Name, kein Kennzeichen, von der Fahrgestellnummer nur Hersteller, Modell und Baujahr. Drin sind der Fehler, das System und ob Bluetooth erlaubt ist, die Art von Adapter und Auto, die letzten Anfragen ans Auto und die letzten Seiten und Knöpfe.",
           )}
         </p>
-        {receiver ? (
-          <p className="muted small">{tr("Beim Senden sieht der Server deine IP-Adresse, wie jede Website. In die Meldung kommt sie nicht.")}</p>
-        ) : (
-          <p className="muted small">{tr("Auf GitHub ist die Meldung öffentlich und braucht ein Konto.")}</p>
-        )}
-        <p className="muted small">{tr("Per E-Mail ist die Meldung nicht anonym: Deine Mailadresse steht dann dabei.")}</p>
-        <button type="button" className="problem-link" disabled={!ready} onClick={whenItSays(() => void email())}>
-          {tr("Per E-Mail schicken")}
-        </button>
-        <details className="problem-more">
+        <ul className="problem-ways muted small">
+          {receiver ? (
+            <li>
+              <strong>{tr("Anonym senden")}:</strong> {tr("Beim Senden sieht der Server deine IP-Adresse, wie jede Website. In die Meldung kommt sie nicht.")}
+            </li>
+          ) : null}
+          <li>
+            <strong>GitHub:</strong> {tr("Öffentlich, und dein GitHub-Name steht dabei. Du brauchst ein Konto.")}
+          </li>
+          <li>
+            <strong>{tr("E-Mail")}:</strong> {tr("Nicht öffentlich, geht an %1. Deine Mailadresse steht dabei.", MAIL)}
+          </li>
+        </ul>
+        <details className="problem-more" open>
           <summary>{tr("Was wird gesendet?")}</summary>
           <pre className="share-sample mono selectable ltr" aria-busy={text === null}>
             {shown}
           </pre>
+          <div className="row">
+            <Button small variant="ghost" disabled={!ready} onClick={() => void copy()}>
+              {tr("Text kopieren")}
+            </Button>
+            <Button small variant="ghost" icon="download" disabled={!ready} onClick={() => void save()}>
+              {ts("Datei speichern")}
+            </Button>
+          </div>
         </details>
         {receiver ? (
           <details className="problem-more" onToggle={(e) => setAnswer(e.currentTarget.open)}>
@@ -344,46 +275,5 @@ function Thanks({ sent }: { sent: Sent }) {
         ) : null}
       </div>
     </Modal>
-  );
-}
-
-// "My reports" in the settings: what waits and the numbers of what was sent.
-export function MyReports() {
-  const open = useStore(problemStore, (s) => s.open);
-  const [reports, setReports] = useState<ProblemReports | null>(null);
-  const load = () => void call("problem_reports").then(setReports).catch(() => undefined);
-  // Again after the window was closed.
-  useEffect(load, [open]);
-  if (!reports || reports.waiting.length + reports.sent.length === 0) return null;
-  const forget = (id: string) => void call("problem_forget", { id }).then(load);
-  const when = (seconds: number) => shortDateTime(new Date(seconds * 1000).toISOString());
-  return (
-    <div className="problem-list">
-      <h3 className="section-title">{tr("Meine Meldungen")}</h3>
-      <ul>
-        {reports.waiting.map((r) => (
-          <li key={r.id}>
-            <span className="muted">{when(r.when)}</span>
-            <span className="grow">{tr("Wird später gesendet")}</span>
-            <Button small variant="ghost" icon="trash" title={tr("Löschen")} onClick={() => forget(r.id)} />
-          </li>
-        ))}
-        {reports.sent.map((r) => (
-          <li key={`${r.number}${r.when}`}>
-            <span className="muted">{when(r.when)}</span>
-            <strong className="mono selectable ltr">{r.number}</strong>
-            <span className="grow problem-title">{r.title}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="row">
-        <span className="hint grow">{tr("Diese Liste liegt nur auf diesem Gerät.")}</span>
-        {reports.sent.length > 0 ? (
-          <Button small variant="ghost" onClick={() => forget("")}>
-            {tr("Liste leeren")}
-          </Button>
-        ) : null}
-      </div>
-    </div>
   );
 }

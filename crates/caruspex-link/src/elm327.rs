@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
 
@@ -913,6 +914,12 @@ pub struct Elm327 {
     connected: bool,
     /// The header set last is only safe on CAN ([`crate::guard`]).
     can_header: bool,
+    /// Requests go to every control unit (the OBD broadcast address), not to
+    /// one of them; and when the last such request went out.
+    to_all: bool,
+    asked_all: Option<Instant>,
+    /// The clock for it, see [`Elm327::set_clock`].
+    clock: fn() -> Instant,
     /// What the adapter does with the bytes of a request, as far as it said
     /// so.
     frames: Frames,
@@ -1038,6 +1045,9 @@ impl Elm327 {
             headers: false,
             connected: false,
             can_header: false,
+            to_all: true,
+            asked_all: None,
+            clock: Instant::now,
             frames: Frames::Formatted,
             caf0_unknown: false,
             unfinished_write: false,
@@ -1510,6 +1520,19 @@ impl Elm327 {
         self.transport.as_ref().is_some_and(|t| t.is_demo_car())
     }
 
+    /// How long ago the last request to every control unit at once went out.
+    /// Some units answer no question of their own for seconds after one.
+    pub fn since_broadcast(&self) -> Option<Duration> {
+        self.asked_all
+            .map(|at| (self.clock)().saturating_duration_since(at))
+    }
+
+    /// Another clock for [`Elm327::since_broadcast`]: a test with a simulated
+    /// car sets the time itself.
+    pub fn set_clock(&mut self, clock: fn() -> Instant) {
+        self.clock = clock;
+    }
+
     /// [`Elm327::send`] without the check, for this module only.
     fn send_line(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
         let mut result = ElmResult::default();
@@ -1549,6 +1572,11 @@ impl Elm327 {
             .is_some_and(is_can_header)
         {
             self.can_header = true;
+        }
+        if let Some(header) = compact_upper(command).strip_prefix("ATSH") {
+            self.to_all = header.ends_with("DB33F1") || header.ends_with("7DF");
+        } else if self.to_all && asks_the_car(command) {
+            self.asked_all = Some((self.clock)());
         }
         t.flush_input();
         let mut line = command.as_bytes().to_vec();
@@ -1657,6 +1685,7 @@ impl Elm327 {
         }
         if sent == "ATH0" || sent == "ATZ" || sent == "ATD" || sent == "ATWS" {
             self.headers = false;
+            self.to_all |= sent != "ATH0";
             // Without an answer nobody knows whether the reset happened.
             if !result.lines.is_empty() {
                 self.can_header = false;

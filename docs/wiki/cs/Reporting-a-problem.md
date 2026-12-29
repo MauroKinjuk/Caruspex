@@ -1,11 +1,17 @@
-<!-- en: 44e9b707 -->
+<!-- en: f6cd7d37 -->
 # Hlášení problému
 
 ## Jednoduchá cesta
 
 Stiskněte **Nahlásit problém** v záhlaví okna nebo v nastavení. Caruspex vytvoří zprávu ve vašem zařízení a ukáže vám
-**přesný text**, než se s ním cokoli stane. Potom ho můžete zkopírovat, uložit nebo otevřít na GitHubu. Sám ho zatím
-odeslat neumí, protože na to není server.
+**přesný text**, než se s ním cokoli stane. Pokud chcete, připište větu a pak zvolte:
+
+| Cesta | Kdo co vidí |
+|---|---|
+| **Nahlásit na GitHubu** | zpráva je veřejná, se jménem vašeho účtu |
+| **Poslat e-mailem** | dostanu ji jen já, s vaší e-mailovou adresou |
+
+Můžete ji také zkopírovat nebo uložit. Anonymně zatím Caruspex zprávu odeslat neumí, protože na to není server. Dlouhá zpráva se přiloží zabalená, jako jedno dlouhé slovo na konci. Pokud je i tak příliš dlouhá, Caruspex ji zkopíruje a řekne, kam ji vložit.
 
 | Ve zprávě je | Ve zprávě nikdy není |
 |---|---|

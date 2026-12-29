@@ -273,9 +273,19 @@ pub(crate) fn pid_packs() -> Value {
     )
 }
 
-/// Said with every listening pack: the values only come if the bus they are
-/// sent on reaches the OBD socket.
-pub(crate) fn listen_note() -> &'static str {
+/// Said with every listening pack. Those of opendbc only bring values if the
+/// bus they are sent on reaches the OBD socket; the others were heard there,
+/// on one car.
+pub(crate) fn listen_note(pack: &str) -> &'static str {
+    if !pack.starts_with("opendbc-") {
+        return l(
+            "Diese Werte sendet das Auto von selbst, Caruspex hört nur mit. Sie wurden an der \
+             OBD-Buchse eines einzigen Autos aufgezeichnet; bleiben sie leer, sendet deines \
+             sie nicht.",
+            "The car sends these values by itself, Caruspex only listens. They were recorded at \
+             the OBD socket of a single car; if they stay empty, yours does not send them.",
+        );
+    }
     l(
         "Diese Werte sendet das Auto von selbst, Caruspex hört nur mit. Viele dieser Busse \
          liegen hinter dem Gateway und sind an der OBD-Buchse nicht zu hören; bleiben die \
@@ -325,7 +335,7 @@ fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
             "id": id,
             "title": pack_title(id),
             "brand": brand,
-            "description": if listen { listen_note() } else { "" },
+            "description": if listen { listen_note(id) } else { "" },
             "values": values,
             "category": category as i32,
             "listen": listen,
@@ -978,6 +988,24 @@ mod tests {
         assert!(twins("hyundai kona", 2020) > 15);
         // Without a pack of our own nothing is hidden.
         assert_eq!(twins("suzuki swift", 2020), 0);
+    }
+
+    #[test]
+    fn a_pack_heard_at_the_socket_does_not_name_opendbc() {
+        let forester = catalog::all()
+            .iter()
+            .position(|g| g.brand == "Subaru" && g.model == "Forester" && g.year_from == 2008)
+            .unwrap();
+        let packs = obdb_packs(Some(forester), 2012);
+        let pack = packs
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["id"] == "subaru-forester-2012")
+            .unwrap();
+        assert_eq!(pack["listen"], true);
+        assert!(!pack["description"].as_str().unwrap().contains("opendbc"));
+        assert_eq!(pack["values"].as_array().unwrap().len(), 6);
     }
 
     #[test]

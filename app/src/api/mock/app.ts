@@ -147,6 +147,7 @@ export const appHandlers: PartialHandlers = {
     return JSON.stringify(report, null, 2);
   },
   note_step: () => undefined,
+  problem_packed: ({ text }) => `caruspex-report:1:${"x".repeat(Math.round(text.length / 4))}`,
   log_to_copy: ({ text }) => text,
   problem_send: async () => {
     await new Promise((r) => setTimeout(r, 600));
