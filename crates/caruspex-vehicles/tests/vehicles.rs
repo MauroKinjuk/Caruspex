@@ -2115,7 +2115,7 @@ fn cars_of_asia_and_mexico_are_named() {
         ("MR2B29F30J1000001", "Toyota Yaris XP150"),
         ("JTMZD8EV0HJ000001", "Toyota RAV4 XA40"),
         ("LS4ASJ2E0JJ000001", "Changan CX70 I"),
-        ("KNMC4B2G05P000001", "Renault Samsung SM3 I"),
+        ("KNMC4C2H07P000001", "Renault Samsung SM3 I"),
         ("KNMA4C2B02P000001", "Renault Samsung SM5 I"),
         ("KNMAT2MT0GP000001", "Nissan Rogue T32"),
         ("LVZZU3P90NA000001", "DFSK Fengon 500 I"),
@@ -2139,7 +2139,6 @@ fn cars_of_asia_and_mexico_are_named() {
         "LVVDB11B0KD000001",
         "LSJA24U60LS000001",
         "LZWADAGA0LB000001",
-        "KNMC4C2H0BP000001",
     ] {
         assert!(models_of(vin).1, "{vin}");
     }

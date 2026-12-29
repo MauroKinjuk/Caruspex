@@ -709,7 +709,7 @@ Share of generations with data; empty where the question does not apply.
 | Ravon | 3 | 2016 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Rayton Fissore | 1 | 1985 to 1998 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Renault | 103 | 1961 to today | 64% | 54% | 2% | 32% | 100% | 0% | 2% | 49.3 |
-| Renault Samsung | 13 | 1998 to today | 38% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Renault Samsung | 13 | 1998 to today | 23% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Reva | 1 | 2001 to 2012 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Rimac | 2 | 2013 to 2026 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Rising | 2 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
@@ -10589,10 +10589,10 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | SM3 I | 2002 to 2009 | yes | no | no | no | no | no | no |
-| SM3 II | 2009 to 2020 | yes | no | no | no | no | no | no |
+| SM3 II | 2009 to 2020 | no | no | no | no | no | no | no |
 | SM5 I | 1998 to 2005 | yes | no | no | no |  | no | no |
 | SM5 II | 2005 to 2010 | yes | no | no | no | no | no | no |
-| SM5 III | 2009 to 2019 | yes | no | no | no | no | no | no |
+| SM5 III | 2009 to 2019 | no | no | no | no | no | no | no |
 | SM7 I | 2004 to 2011 | no | no | no | no | no | no | no |
 | SM7 II | 2011 to 2019 | no | no | no | no | no | no | no |
 | SM6 I | 2016 to 2025 | no | no | no | no | no | no | no |
