@@ -1,4 +1,4 @@
-<!-- en: 5ab9b336 -->
+<!-- en: de5d4a3d -->
 # Risoluzione dei problemi
 
 Prova prima l'[auto demo](Demo-car.md). Se funziona, Caruspex è a posto e il problema è tra il computer e l'auto.
@@ -24,6 +24,8 @@ Prova prima l'[auto demo](Demo-car.md). Se funziona, Caruspex è a posto e il pr
 
 - Gli adattatori Bluetooth LE non si abbinano nel sistema, si cercano soltanto in Caruspex. L'OBDLink CX e il
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) chiedono l'abbinamento quando ti colleghi.
+- L'adattatore si collega ma non risponde: chiudi le altre app OBD. Su Android rimuovi l'abbinamento, inserisci di nuovo l'adattatore e
+  abbinalo un'altra volta.
 - Gli adattatori classici si abbinano prima nel sistema, il PIN di solito è `1234` o `0000`.
 - Un adattatore parla con un solo dispositivo. Spegni il Bluetooth sul telefono che lo usava prima.
 - iPhone: abbina prima l'OBDLink MX+ nelle impostazioni dell'iPhone, serve la versione di TestFlight. Altri adattatori con Bluetooth classico, come l'OBDLink LX, non possono funzionare, vedi

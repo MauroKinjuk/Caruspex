@@ -1,4 +1,4 @@
-<!-- en: 4b3bccf8 -->
+<!-- en: 9e3b9051 -->
 # Adaptadores e sistemas
 
 ## O que funciona onde
@@ -63,9 +63,8 @@ O Bluetooth LE vem desligado nos dois quando são novos, e exige mais passos:
 3. Ao conectar, seu aparelho pede os seis dígitos. Sem eles, o adaptador não responde. Um WiCAN PRO só aceita um aparelho novo
    por cinco minutos depois que o Bluetooth foi ligado ou o botão dele foi apertado.
 
-No iPhone e no computador, esta versão do Caruspex espera só alguns segundos por esses dígitos. Se o adaptador ficar em
-silêncio ali, use o Wi-Fi. Os passos vêm do [manual do fabricante](https://docs.meatpi.com/). Eu não testei com um WiCAN de
-verdade.
+No iPhone e no computador, o Caruspex espera até 30 segundos por esses dígitos. Os passos vêm do
+[manual do fabricante](https://docs.meatpi.com/). Eu não testei com um WiCAN de verdade.
 
 ## Limites conhecidos
 

@@ -1,4 +1,4 @@
-<!-- en: 4b3bccf8 -->
+<!-- en: 9e3b9051 -->
 # Adaptéry a systémy
 
 ## Co kde funguje
@@ -63,8 +63,8 @@ Bluetooth LE je u obou nových adaptérů vypnuté a vyžaduje víc kroků:
 3. Při připojení se vaše zařízení zeptá na těch šest číslic. Bez nich adaptér neodpoví. WiCAN PRO přijme nové zařízení jen po
    dobu pěti minut poté, co bylo zapnuto Bluetooth nebo stisknuto jeho tlačítko.
 
-Na iPhonu a na počítači čeká tato verze Caruspexu na tyto číslice jen několik sekund. Pokud tam adaptér mlčí, použijte Wi-Fi.
-Postup pochází z [návodu výrobce](https://docs.meatpi.com/). Se skutečným WiCAN jsem to nezkoušel.
+Na iPhonu a na počítači čeká Caruspex na tyto číslice až 30 sekund. Postup pochází z
+[návodu výrobce](https://docs.meatpi.com/). Se skutečným WiCAN jsem to nezkoušel.
 
 ## Známá omezení
 

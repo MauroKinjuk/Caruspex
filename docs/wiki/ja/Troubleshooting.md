@@ -1,4 +1,4 @@
-<!-- en: 5ab9b336 -->
+<!-- en: de5d4a3d -->
 # トラブルシューティング
 
 まず[デモカー](Demo-car.md)を試してください。動けば Caruspex は正常で、問題はコンピューターと車の間にあります。
@@ -22,6 +22,7 @@
 ### Bluetooth
 
 - Bluetooth LE アダプターはシステムでペアリングせず、Caruspex の中で検索するだけです。OBDLink CX と [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) は、接続時にペアリングを求めます。
+- アダプターは接続できるのに応答しない：ほかの OBD アプリを閉じてください。Android ではペアリングを解除し、アダプターを挿し直して、もう一度ペアリングしてください。
 - クラシックのアダプターは先にシステムでペアリングします。PIN はたいてい `1234` か `0000` です。
 - アダプターは 1 台の端末とだけ通信します。前に使ったスマートフォンの Bluetooth を切ってください。
 - iPhone：OBDLink MX+ は先に iPhone の設定でペアリングしてください。TestFlight 版が必要です。OBDLink LX など、クラシック Bluetooth のほかのアダプターは使えません。[スマートフォンとタブレット](Phones-and-tablets.md#iphone-and-ipad)を参照してください。

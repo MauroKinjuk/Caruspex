@@ -1,4 +1,4 @@
-<!-- en: 5ab9b336 -->
+<!-- en: de5d4a3d -->
 # Řešení potíží
 
 Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádku a problém je mezi počítačem a autem.
@@ -24,6 +24,8 @@ Nejdřív zkuste [demo auto](Demo-car.md). Když funguje, je Caruspex v pořádk
 
 - Adaptéry Bluetooth LE se v systému nepárují, jen se vyhledávají v Caruspexu. OBDLink CX a
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) požádají o párování při připojení.
+- Adaptér se připojí, ale neodpovídá: zavřete ostatní aplikace OBD. Na Androidu zrušte párování, adaptér znovu zasuňte a
+  spárujte ho ještě jednou.
 - Klasické adaptéry se nejdřív spárují v systému, PIN bývá `1234` nebo `0000`.
 - Adaptér mluví jen s jedním zařízením. Vypněte Bluetooth na telefonu, který ho používal předtím.
 - iPhone: OBDLink MX+ nejdřív spárujte v nastavení iPhonu, potřebuje verzi z TestFlightu. Jiné adaptéry s klasickým Bluetooth, například OBDLink LX, fungovat nemohou, viz

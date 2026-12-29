@@ -1,4 +1,4 @@
-<!-- en: 5ab9b336 -->
+<!-- en: de5d4a3d -->
 # Problemen oplossen
 
 Probeer eerst de [demo-auto](Demo-car.md). Werkt die, dan is er met Caruspex niets mis en zit het probleem tussen de computer en
@@ -26,6 +26,8 @@ de auto.
 
 - Bluetooth LE-adapters koppel je niet in het systeem, je zoekt ze alleen in Caruspex. De OBDLink CX en de
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) vragen om koppelen wanneer je verbinding maakt.
+- De adapter maakt verbinding maar antwoordt niet: sluit andere OBD-apps. Verwijder op Android de koppeling, steek de adapter
+  opnieuw in en koppel hem nog een keer.
 - Klassieke adapters koppel je eerst in het systeem, de pincode is meestal `1234` of `0000`.
 - Een adapter praat maar met één apparaat. Zet Bluetooth uit op de telefoon die hem eerder gebruikte.
 - iPhone: koppel de OBDLink MX+ eerst in de iPhone-instellingen, hij heeft de versie uit TestFlight nodig. Andere adapters met klassieke Bluetooth, zoals de OBDLink LX, kunnen niet werken, zie
