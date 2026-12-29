@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 4b3bccf8 -->
 # Adaptor dan sistem
 
 ## Apa yang jalan di mana
@@ -63,7 +63,8 @@ Di iPhone dan di komputer, versi Caruspex ini hanya menunggu angka tersebut bebe
 
 ## Batasan yang diketahui
 
-- **OBDLink MX+ dan LX di iPhone**: tidak bisa. Keduanya memakai Bluetooth klasik, yang oleh Apple hanya dibuka untuk pembuat yang disetujui.
+- **OBDLink MX+ di iPhone**: hanya dengan versi dari TestFlight dan belum dicoba dengan yang asli, lihat [Ponsel dan tablet](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink LX di iPhone**: tidak bisa. Adaptor ini memakai Bluetooth klasik, yang oleh Apple hanya dibuka untuk adaptor yang disetujui.
 - **K+DCAN**: hanya mode K-line, bukan D-CAN.
 - **CAN FD**: hanya lewat SocketCAN, J2534, dan candleLight.
 - **candleLight, GVRET, dan ENET lewat Wi-Fi**: hanya dicoba dengan perangkat simulasi, belum dengan yang asli.

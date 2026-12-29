@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 4b3bccf8 -->
 # Adaptadores e sistemas
 
 ## O que funciona onde
@@ -69,7 +69,8 @@ verdade.
 
 ## Limites conhecidos
 
-- **OBDLink MX+ e LX em um iPhone**: não é possível. Eles usam Bluetooth clássico, que a Apple só libera para fabricantes aprovados.
+- **OBDLink MX+ em um iPhone**: somente com a versão do TestFlight e ainda não testado com um de verdade, veja [Celulares e tablets](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink LX em um iPhone**: não é possível. Ele usa Bluetooth clássico, que a Apple só libera para adaptadores aprovados.
 - **K+DCAN**: somente o modo K-Line, não o D-CAN.
 - **CAN FD**: somente por SocketCAN, J2534 e candleLight.
 - **candleLight, GVRET e ENET por Wi-Fi**: testados só com aparelhos simulados, não com reais.

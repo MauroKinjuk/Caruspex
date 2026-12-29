@@ -1,4 +1,4 @@
-<!-- en: 1a3ec0ab -->
+<!-- en: 5ab9b336 -->
 # Solução de problemas
 
 Primeiro experimente o [carro de demonstração](Demo-car.md). Se ele funcionar, o Caruspex está bem e o problema está entre o
@@ -27,7 +27,7 @@ computador e o carro.
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) pedem pareamento quando você conecta.
 - Adaptadores clássicos são pareados primeiro no sistema; o PIN geralmente é `1234` ou `0000`.
 - Um adaptador só conversa com um aparelho. Desligue o Bluetooth do celular que o usou antes.
-- iPhone: o Bluetooth clássico, e com ele o OBDLink MX+ e LX, não tem como funcionar, veja
+- iPhone: pareie primeiro o OBDLink MX+ nos ajustes do iPhone, ele precisa da versão do TestFlight. Outros adaptadores com Bluetooth clássico, como o OBDLink LX, não têm como funcionar, veja
   [Celulares e tablets](Phones-and-tablets.md#iphone-and-ipad).
 
 ### Wi-Fi

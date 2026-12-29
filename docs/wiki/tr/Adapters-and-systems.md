@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 4b3bccf8 -->
 # Adaptörler ve sistemler
 
 ## Ne nerede çalışır
@@ -69,7 +69,8 @@ kullanın. Adımlar [üreticinin kılavuzundan](https://docs.meatpi.com/) alınm
 
 ## Bilinen sınırlar
 
-- **iPhone'da OBDLink MX+ ve LX**: mümkün değil. Klasik Bluetooth kullanırlar ve Apple bunu yalnızca onaylı üreticilere açar.
+- **iPhone'da OBDLink MX+**: yalnızca TestFlight sürümüyle ve gerçeğiyle henüz denenmedi, bkz. [Telefonlar ve tabletler](Phones-and-tablets.md#iphone-and-ipad).
+- **iPhone'da OBDLink LX**: mümkün değil. Klasik Bluetooth kullanır ve Apple bunu yalnızca onaylı adaptörlere açar.
 - **K+DCAN**: yalnızca K-hattı modu, D-CAN değil.
 - **CAN FD**: yalnızca SocketCAN, J2534 ve candleLight üzerinden.
 - **Wi-Fi üzerinden candleLight, GVRET ve ENET**: yalnızca simüle edilmiş cihazlarla denendi, gerçek cihazlarla denenmedi.

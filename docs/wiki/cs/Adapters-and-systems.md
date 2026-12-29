@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 4b3bccf8 -->
 # Adaptéry a systémy
 
 ## Co kde funguje
@@ -68,7 +68,8 @@ Postup pochází z [návodu výrobce](https://docs.meatpi.com/). Se skutečným 
 
 ## Známá omezení
 
-- **OBDLink MX+ a LX na iPhonu**: nejde to. Používají klasický Bluetooth, který Apple otevírá jen schváleným výrobcům.
+- **OBDLink MX+ na iPhonu**: jen s verzí z TestFlightu a se skutečným zatím nevyzkoušeno, viz [Telefony a tablety](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink LX na iPhonu**: nejde to. Používá klasický Bluetooth, který Apple otevírá jen schváleným adaptérům.
 - **K+DCAN**: jen režim K-linky, ne D-CAN.
 - **CAN FD**: jen přes SocketCAN, J2534 a candleLight.
 - **candleLight, GVRET a ENET přes Wi-Fi**: vyzkoušeno jen se simulovanými zařízeními, ne se skutečnými.
