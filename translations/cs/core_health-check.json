@@ -142,7 +142,7 @@
  "c-health-check-146": "-40 °C je nejnižší hodnota, kterou řídicí jednotka může hlásit. Téměř vždy je pak snímač nebo jeho kabel přerušený. Směs tím přestává být zcela správná.",
  "c-health-check-147": "Nechte zkontrolovat konektor a kabel snímače (často sedí ve snímači hmotnostního průtoku vzduchu).",
  "c-health-check-148": "Olej velmi horký",
- "c-health-check-149": "Motorový olej dosáhl {} °C. Norma je cca 90 až 120 °C, při ostřejší jízdě krátce více. Od cca 150 °C olej velmi rychle stárne a hůře mazá.",
+ "c-health-check-149": "Motorový olej dosáhl {} °C. Norma je cca 90 až 120 °C, při ostřejší jízdě krátce více. Od cca 150 °C olej velmi rychle stárne a hůře maže.",
  "c-health-check-150": "Zkontrolujte hladinu oleje a šetřete motor. Pokud to přetrvává, nechte zkontrolovat chlazení.",
  "c-health-check-151": "Katalyzátor velmi horký",
  "c-health-check-152": "Řídicí jednotka hlásí {} °C u katalyzátoru. Od cca 900 °C se může postupem času poškodit. Nejčastější příčinou jsou výpadky zapalování, kdy nespálené palivo hoří v katalyzátoru.",

@@ -27,7 +27,7 @@
  "c-battery-test-26": "Nechte akumulátor před zimou otestovat.",
  "c-battery-test-27": "Startovací napětí příliš nízké",
  "c-battery-test-28": "Při startování napětí kleslo na {}. Pod 9,6 V bývá akumulátor slabý. Je-li plně nabitý a přesto takto klesá, startér může odebírat příliš mnoho proudu nebo má kabel špatný kontakt.",
- "c-battery-test-29": "Nabijte akumulátor a nechte provést zátěžový test. Zkontrolujte dotážení a korozi svorek a kosterního kabelu.",
+ "c-battery-test-29": "Nabijte akumulátor a nechte provést zátěžový test. Zkontrolujte dotažení a korozi svorek a kostřicího kabelu.",
  "c-battery-test-30": "Akumulátor se při startování zhroutí",
  "c-battery-test-31": "Při startování napětí kleslo na {}. Takto nízko se některé řídicí jednotky už vypínají a další start se může nezdařit.",
  "c-battery-test-32": "Akumulátor brzy vyměňte nebo otestujte a vezměte startovací kabely.",
