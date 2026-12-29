@@ -438,6 +438,12 @@ pub fn run() {
                 .find(|w| w.label == "main")
                 .cloned()
                 .ok_or("main window missing in tauri.conf.json")?;
+            #[cfg(target_os = "macos")]
+            {
+                // Leave room around the main window on laptop displays.
+                config.width = config.width.min(1200.0);
+                config.height = config.height.min(720.0);
+            }
             if let Some((w, h)) = cli.size {
                 config.width = w;
                 config.height = h;
@@ -469,6 +475,8 @@ pub fn run() {
             })?;
             #[cfg(desktop)]
             commands::restore_geometry(&window, &config_dir, &values, &cli);
+            #[cfg(target_os = "macos")]
+            commands::fit_to_work_area(&window, &cli);
             #[cfg(mobile)]
             let _ = window;
             Ok(())

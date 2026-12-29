@@ -112,7 +112,7 @@ export function ReportPreview() {
 
   return (
     <Modal
-      wide
+      className="report-preview"
       title={title}
       icon="file"
       onClose={closeReport}
