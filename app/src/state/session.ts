@@ -248,7 +248,8 @@ export function setProMode(on: boolean): void {
 export async function applySettings(values: AppSettings): Promise<void> {
   const before = settingsStore.get().values;
   settingsStore.set({ values });
-  await call("save_settings", { values });
+  // They apply now, but would be gone after the next start.
+  await call("save_settings", { values }).catch(() => toast(t("caruspex::GaragePage", "Speichern hat nicht geklappt."), "error"));
   if (values.logToFile && values.logPath && (!before.logToFile || before.logPath !== values.logPath)) {
     appendLog(t(MW, "Protokoll wird zusätzlich nach %1 geschrieben.", values.logPath));
   }
@@ -312,7 +313,9 @@ export function setLink(link: Link, text: string): void {
 // page does not take its place in the garage.
 let fullCheck: { carId: string; score: number; codes: string; at: number } | null = null;
 
-const codesNow = () => session.get().faults.map((f) => f.code).sort().join();
+// Which codes the fault memory holds, to see whether a result still fits.
+export const codesOf = (faults: readonly { code: string }[]): string => faults.map((f) => f.code).sort().join();
+const codesNow = () => codesOf(session.get().faults);
 const activeCarId = (s = session.get()): string => s.carId || s.vin;
 
 function scoreForGarage(): number {

@@ -162,7 +162,7 @@ export default function GaragePage() {
             <Button icon="car" onClick={() => setAdding(true)}>
               {tr("Auto anlegen")}
             </Button>
-            <Button variant="ghost" icon="download" onClick={() => void exportGarage()}>
+            <Button variant="ghost" icon="download" disabled={locked} onClick={() => void exportGarage()}>
               {tr("Garage sichern")}
             </Button>
             <Button variant="ghost" icon="refresh" onClick={() => void importFile()}>
@@ -296,7 +296,7 @@ export default function GaragePage() {
             {tab === 1 ? <ServicesTab car={car} odometer={odometer} /> : null}
             {tab === 2 ? <TripsTab car={car} /> : null}
             {tab === 3 ? <FuelTab car={car} odometer={odometer} /> : null}
-            {tab === 4 ? <NoteTab car={car} /> : null}
+            {tab === 4 ? <NoteTab key={selectedKey} car={car} /> : null}
             {tab === 5 ? <ScansTab key={selectedKey} car={car} /> : null}
             {tab === 6 ? <LimitsTab car={car} /> : null}
           </Card>
