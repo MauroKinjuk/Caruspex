@@ -8,7 +8,7 @@ Press **Report a problem** in the title bar or in the settings. Caruspex makes a
 | Way | Who sees what |
 |---|---|
 | **Report on GitHub** | the report is public, with the name of your account |
-| **Send by mail** | only I get it, with your mail address |
+| **Send by email** | only I get it, with your mail address |
 
 You can also copy or save it. Caruspex cannot send a report anonymously yet, because there is no server for it. A long report
 goes along packed, as one long word at the end. If it is too long even for that, Caruspex copies it and says where to paste it.

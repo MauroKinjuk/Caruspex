@@ -1,11 +1,17 @@
-<!-- en: 44e9b707 -->
+<!-- en: f6cd7d37 -->
 # Comunicando um problema
 
 ## O jeito fácil
 
 Aperte **Comunicar um problema** na barra de título ou nas configurações. O Caruspex cria um relatório no seu aparelho e mostra o
-**texto exato** antes que qualquer coisa aconteça com ele. Depois você pode copiá-lo, salvá-lo ou abri-lo no GitHub. Ele ainda não
-consegue enviar o relatório sozinho, porque não há um servidor para isso.
+**texto exato** antes que qualquer coisa aconteça com ele. Acrescente uma frase, se quiser, e escolha:
+
+| Caminho | Quem vê o quê |
+|---|---|
+| **Relatar no GitHub** | o relatório é público, com o nome da sua conta |
+| **Enviar por e-mail** | só eu o recebo, com o seu endereço de e-mail |
+
+Você também pode copiá-lo ou salvá-lo. O Caruspex ainda não consegue enviar um relatório de forma anônima, porque não há um servidor para isso. Um relatório longo vai compactado, como uma única palavra longa no final. Se mesmo assim for longo demais, o Caruspex o copia e diz onde colá-lo.
 
 | No relatório | Nunca no relatório |
 |---|---|

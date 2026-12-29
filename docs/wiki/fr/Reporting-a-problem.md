@@ -1,9 +1,16 @@
-<!-- en: 44e9b707 -->
+<!-- en: f6cd7d37 -->
 # Signaler un problème
 
 ## La façon simple
 
-Appuyez sur **Signaler un problème** dans la barre de titre ou dans les réglages. Caruspex crée un rapport sur votre appareil et vous montre le **texte exact** avant qu'il se passe quoi que ce soit. Vous pouvez ensuite le copier, l'enregistrer ou l'ouvrir sur GitHub. Il ne peut pas encore envoyer le rapport tout seul, parce qu'il n'y a pas de serveur pour cela.
+Appuyez sur **Signaler un problème** dans la barre de titre ou dans les réglages. Caruspex crée un rapport sur votre appareil et vous montre le **texte exact** avant qu'il se passe quoi que ce soit. Ajoutez une phrase si vous voulez, puis choisissez :
+
+| Voie | Qui voit quoi |
+|---|---|
+| **Signaler sur GitHub** | le rapport est public, avec le nom de votre compte |
+| **Envoyer par e-mail** | je suis seul à le recevoir, avec votre adresse e-mail |
+
+Vous pouvez aussi le copier ou l'enregistrer. Caruspex ne peut pas encore envoyer un rapport de façon anonyme, parce qu'il n'y a pas de serveur pour cela. Un long rapport est joint sous forme compressée, comme un seul long mot à la fin. S'il est trop long même ainsi, Caruspex le copie et indique où le coller.
 
 | Dans le rapport | Jamais dans le rapport |
 |---|---|
