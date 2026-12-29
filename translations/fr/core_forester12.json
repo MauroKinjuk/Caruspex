@@ -1,0 +1,13 @@
+{
+ "c-forester12-1": "Subaru Forester 2.5 (2012), boîte automatique (écoute du bus CAN)",
+ "c-forester12-2": "Rapport engagé",
+ "c-forester12-3": "Position du levier de vitesses",
+ "c-forester12-4": "Levier",
+ "c-forester12-5": "Compresseur de climatisation en marche",
+ "c-forester12-6": "Clim",
+ "c-forester12-7": "Dégivrage de la lunette arrière en marche",
+ "c-forester12-8": "Lunette arrière",
+ "c-forester12-9": "Ventilateur d'habitacle en marche",
+ "c-forester12-10": "Ventilateur",
+ "c-forester12-11": "La voiture envoie ces valeurs d'elle-même, Caruspex ne fait qu'écouter. Elles ont été enregistrées à la prise OBD d'une seule voiture ; si elles restent vides, la tienne ne les envoie pas."
+}

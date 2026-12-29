@@ -66,6 +66,30 @@ fn a_car_without_obd_answers_but_with_bus_traffic_is_connected_for_listening() {
 }
 
 #[test]
+fn a_listened_value_comes_with_its_name() {
+    let _lang = language(Language::English);
+    let mut bus = tesla();
+    bus.frames
+        .insert(0x420, vec![vec![0, 0x88, 0, 0, 0, 0, 0, 0]]);
+    bus.frames
+        .insert(0x002, vec![vec![0x0C, 0x80, 0, 0, 0, 0, 0, 0]]);
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(bus), "6").expect("connects");
+    let pack = pack_pids("subaru-forester-2012");
+    let readings = CustomPidReader::new(&mut elm).read_all(&pack);
+    let of = |request: &str| {
+        let i = pack.iter().position(|p| p.request == request).unwrap();
+        &readings[i]
+    };
+    let gear = of("CAN420");
+    assert!(gear.ok && gear.value.value == 8.0);
+    assert_eq!(gear.value.text, "P");
+    // The wheel was not turned since the engine started.
+    assert!(of("CAN002").no_value);
+    assert!(!of("CAN422").ok);
+}
+
+#[test]
 fn broadcast_values_in_an_imported_csv() {
     let _lang = language(Language::German);
     let (pids, errors) = parse_torque_csv(

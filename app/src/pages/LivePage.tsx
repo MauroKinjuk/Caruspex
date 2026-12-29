@@ -398,7 +398,7 @@ function CarLivePage() {
       const values = toOffer(own, pack.values);
       if (values.length === 0) continue;
       out.push({ kind: "head", key: -1, label: pack.title, rows: values });
-      // The opendbc packs only listen: say that the bus may not reach the socket.
+      // Packs that only listen: say why their values may stay empty.
       if (pack.listen && pack.description) out.push({ kind: "note", key: -1, label: pack.description });
       if (pack.unconfirmed) out.push({ kind: "note", key: -1, label: pack.unconfirmed });
       if (values.some((v) => v.alarm)) {

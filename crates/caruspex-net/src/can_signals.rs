@@ -16,6 +16,8 @@
 //! DBC:16|16@1+(1,0) m0@0|8; DBC:0|8@1+(1,0) m1@0|8
 //!                                  the same value in several layouts, the
 //!                                  first one that fits the frame counts
+//! DBC:16|8@1+(1,0) = 6:R 7:P       what single values are called, for all
+//!                                  layouts (VAL_ in a DBC file)
 //! ```
 //!
 //! start|length@order sign (factor,offset); order 1 is Intel (little
@@ -138,22 +140,24 @@ fn whole_number(s: &[u8]) -> Option<f64> {
     std::str::from_utf8(s).ok()?.parse().ok()
 }
 
+fn not_a_signal(text: &str) -> String {
+    format!(
+        "{}{}",
+        l(
+            "Kein gültiges CAN-Signal (erwartet z.B. DBC:0|16@1+(0.01,0)): ",
+            "Not a valid CAN signal (expected e.g. DBC:0|16@1+(0.01,0)): "
+        ),
+        text
+    )
+}
+
 /// "DBC:..." as described above. `Err` with a reason in the active language.
 pub fn parse_can_signal(text: &str) -> Result<CanSignal, String> {
     let s: Vec<u8> = text
         .bytes()
         .filter(|c| !c.is_ascii_whitespace() && *c != 0x0B)
         .collect();
-    let fail = || {
-        format!(
-            "{}{}",
-            l(
-                "Kein gültiges CAN-Signal (erwartet z.B. DBC:0|16@1+(0.01,0)): ",
-                "Not a valid CAN signal (expected e.g. DBC:0|16@1+(0.01,0)): "
-            ),
-            text
-        )
-    };
+    let fail = || not_a_signal(text);
     if !s.starts_with(b"DBC:") {
         return Err(fail());
     }
@@ -224,9 +228,47 @@ fn parse_condition(text: &[u8]) -> Option<CanCondition> {
     })
 }
 
-/// The layouts of one value, separated by ";".
+/// The layouts of one value, separated by ";". The names behind them are
+/// checked, too; [`can_signal_text`] looks them up.
 pub fn parse_can_signals(text: &str) -> Result<Vec<CanSignal>, String> {
-    text.split(';').map(parse_can_signal).collect()
+    let (layouts, names) = split_names(text);
+    let named = |names: &str| {
+        let mut names = names.split_whitespace().peekable();
+        names.peek().is_some() && names.all(|n| name_of(n).is_some())
+    };
+    if !names.is_none_or(named) {
+        return Err(not_a_signal(text));
+    }
+    layouts.split(';').map(parse_can_signal).collect()
+}
+
+/// The layouts, and what follows the "=" if there is one.
+fn split_names(text: &str) -> (&str, Option<&str>) {
+    match text.split_once('=') {
+        Some((layouts, names)) => (layouts, Some(names)),
+        None => (text, None),
+    }
+}
+
+/// "7:P" -> (7, "P")
+fn name_of(entry: &str) -> Option<(i64, &str)> {
+    let (value, name) = entry.split_once(':')?;
+    let value = value.parse().ok()?;
+    (!name.is_empty()).then_some((value, name))
+}
+
+/// What a signal calls this value, if it has names and one for it.
+pub fn can_signal_text(signal: &str, value: f64) -> Option<&str> {
+    split_names(signal)
+        .1?
+        .split_whitespace()
+        .filter_map(name_of)
+        .find_map(|(v, name)| (v as f64 == value).then_some(name))
+}
+
+/// Whether a signal is only in some of the frames with its id.
+pub fn is_multiplexed(signal: &str) -> bool {
+    split_names(signal).0.contains('m')
 }
 
 /// "CAN132" -> 0x132. `None` if it is not "CAN" plus an 11-bit id in hex.
