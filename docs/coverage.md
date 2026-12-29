@@ -6,9 +6,9 @@ Written by `tools/coverage.py` from the files in the repo, do not edit by hand. 
 |---|---:|
 | Makes in the catalog (cars and vans) | 563 |
 | Models | 5,766 |
-| Generations | 8,529 |
-| Generations built in 2024 or later | 2,154 |
-| Model years (generation times build year, up to 2027) | 66,425 |
+| Generations | 8,531 |
+| Generations built in 2024 or later | 2,155 |
+| Model years (generation times build year, up to 2027) | 66,472 |
 | OBDb: cars with values | 649 |
 | OBDb: values | 199,050 |
 
@@ -18,13 +18,13 @@ Share of generations for which something is there. "Weighted" counts each genera
 
 | What | all generations | built from 2024 | weighted Europe | weighted USA | counts for |
 |---|---:|---:|---:|---:|---:|
-| Generation from the VIN | 45% | 42% | 99% | 100% | 6884 |
-| Dimensions | 18% | 27% | 90% | 44% | 8529 |
-| Engine codes | 1% | 0% | 17% | 3% | 7921 |
-| OBDb values | 23% | 22% | 75% | 93% | 5367 |
-| Control units | 53% | 46% | 97% | 100% | 4505 |
-| Maker codes | 53% | 42% | 76% | 100% | 5367 |
-| OBD socket | 14% | 13% | 65% | 57% | 5367 |
+| Generation from the VIN | 45% | 42% | 99% | 100% | 6886 |
+| Dimensions | 18% | 27% | 90% | 44% | 8531 |
+| Engine codes | 1% | 0% | 17% | 3% | 7923 |
+| OBDb values | 23% | 22% | 75% | 93% | 5371 |
+| Control units | 53% | 46% | 97% | 100% | 4507 |
+| Maker codes | 53% | 42% | 76% | 100% | 5371 |
+| OBD socket | 14% | 13% | 65% | 57% | 5371 |
 
 The catalog itself knows 99.2% of the counted cars in Europe and 99.2% in the USA (model years from 1990).
 
@@ -552,7 +552,7 @@ Share of generations with data; empty where the question does not apply.
 | Jetour | 13 | 2018 to today | 31% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Jetta | 6 | 2019 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Ji Yue | 2 | 2023 to 2024 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| JMC | 8 | 2010 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| JMC | 10 | 1993 to today | 10% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | JMEV | 3 | 2019 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Joylong | 2 | 2009 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | JPX | 1 | 1994 to 2001 | 0% | 0% | 0% |  |  |  |  | 0.0 |
@@ -787,7 +787,7 @@ Share of generations with data; empty where the question does not apply.
 | Tofaş | 6 | 1971 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Togg | 2 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Tommykaira | 1 | 1996 to 2000 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Toyota | 377 | 1955 to today | 39% | 15% | 1% | 43% | 100% | 100% | 21% | 195.1 |
+| Toyota | 377 | 1955 to today | 40% | 15% | 1% | 43% | 100% | 100% | 21% | 195.1 |
 | Trabant | 2 | 1964 to 1991 | 0% | 62% | 0% |  |  |  |  | 0.0 |
 | Tramontana | 1 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Trekka | 1 | 1966 to 1972 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -3830,13 +3830,13 @@ Share of generations with data; empty where the question does not apply.
 | Fengguang 370 I | 2016 to 2020 | no | no | no | no | no | no | no |
 | Fengguang S560 I | from 2017 | no | no | no | no | no | no | no |
 | Forthing Jingyi S50 I | from 2014 | no | no | no | no | no | no | no |
-| Forthing Jingyi X3 I | 2014 to 2019 | no | no | no | no | no | no | no |
+| Forthing Jingyi X3 I | 2014 to 2022 | no | no | no | no | no | no | no |
 | Forthing Jingyi X5 I | 2013 to 2016 | no | no | no | no | no | no | no |
 | Forthing Jingyi X5 II | from 2016 | no | no | no | no | no | no | no |
 | Forthing Jingyi X6 I | 2016 to 2017 | no | no | no | no | no | no | no |
 | Forthing Lingzhi I | from 2001 | no | no | no | no | no | no | no |
 | Forthing Lingzhi Plus I | from 2013 | no | no | no | no | no | no | no |
-| Forthing S500 I | 2015 to 2017 | no | no | no | no | no | no | no |
+| Forthing S500 I | 2015 to 2022 | no | no | no | no | no | no | no |
 | Forthing SX6 I | 2016 to 2023 | no | no | no | no | no | no | no |
 | Forthing T5 I | from 2018 | no | no | no | no | no | no | no |
 | Forthing T5 Evo I | from 2020 | no | no | no | no | no | no | no |
@@ -3954,8 +3954,8 @@ Share of generations with data; empty where the question does not apply.
 | Medallion I | 1987 to 1989 | yes | no | no |  |  |  |  |
 | Premier I | 1987 to 1992 | yes | no | no |  |  |  |  |
 | Summit I | 1989 to 1992 | yes | no | no |  |  |  |  |
-| Summit II | 1992 to 1996 | yes | no | no |  |  |  |  |
-| Summit Wagon I | 1992 to 1996 | no | no | no |  |  |  |  |
+| Summit II | 1992 to 1996 | yes | no | no | no |  | yes | no |
+| Summit Wagon I | 1992 to 1996 | no | no | no | no |  | yes | no |
 | Talon I | 1989 to 1994 | yes | no | no |  |  |  |  |
 | Talon II | 1994 to 1998 | yes | no | no | no |  | yes | no |
 | Vision I | 1992 to 1997 | yes | no | no | no |  | yes | no |
@@ -6832,14 +6832,16 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
-<details><summary>JMC (8)</summary>
+<details><summary>JMC (10)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Baodian I | from 2025 | no | no | no | no | no | no | no |
+| Baodian I | 1993 to 2020 | no | no | no | no | no | no | no |
+| Baodian II | 2020 to 2025 | no | no | no | no | no | no | no |
+| Baodian III | from 2025 | no | no | no | no | no | no | no |
 | E-Fushun I | from 2025 | no | no |  | no | no | no | no |
 | Teshun I | from 2017 | no | no | no | no | no | no | no |
-| Yuhu I | from 2012 | no | no | no | no | no | no | no |
+| Yuhu I | from 2012 | yes | no | no | no | no | no | no |
 | Yuhu II | from 2025 | no | no | no | no | no | no | no |
 | Yuhu 7 I | from 2017 | no | no | no | no | no | no | no |
 | Yusheng S330 I | 2016 to 2018 | no | no | no | no | no | no | no |
@@ -10588,7 +10590,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| SM3 I | 2002 to 2009 | yes | no | no | no | no | no | no |
+| SM3 I | 2002 to 2014 | yes | no | no | no | no | no | no |
 | SM3 II | 2009 to 2020 | no | no | no | no | no | no | no |
 | SM5 I | 1998 to 2005 | yes | no | no | no |  | no | no |
 | SM5 II | 2005 to 2010 | yes | no | no | no | no | no | no |
@@ -12066,10 +12068,10 @@ Share of generations with data; empty where the question does not apply.
 | Passo M700 | 2016 to 2023 | no | no | no | no | yes | yes | no |
 | Passo Sette M502 | 2008 to 2012 | no | no | no | no | yes | yes | no |
 | Duet M100 | 1998 to 2005 | no | no | no | no |  | yes | no |
-| Vios XP40 | 2002 to 2014 | no | no | no | partly | yes | yes | no |
-| Vios AC100 | from 2022 | no | no | no | partly | yes | yes | no |
-| Vios XP90 | 2005 to 2016 | no | no | no | partly | yes | yes | no |
-| Vios XP150 | from 2013 | no | no | no | partly | yes | yes | no |
+| Vios XP40 | 2002 to 2014 | yes | no | no | partly | yes | yes | no |
+| Vios AC100 | from 2022 | yes | no | no | partly | yes | yes | no |
+| Vios XP90 | 2005 to 2016 | yes | no | no | partly | yes | yes | no |
+| Vios XP150 | from 2013 | yes | no | no | partly | yes | yes | no |
 | Yaris XP150 | from 2013 | yes | no | no | yes | yes | yes | no |
 | Yaris Cross AC200 | from 2023 | no | no | no | yes | yes | yes | no |
 | Platz XP10 | 1999 to 2012 | no | no | no | no | yes | yes | no |
@@ -12753,7 +12755,7 @@ Share of generations with data; empty where the question does not apply.
 | Santana 2000 I | 1995 to 2004 | no | no | no |  |  |  |  |
 | ID. Tiguan I | from 2026 | no | no |  | no | yes | yes | no |
 | Transporter (South Africa) T3 | 1992 to 2002 | no | no | no |  |  |  |  |
-| Bora (Mexico) IV | 2005 to 2015 | no | no | no | no | yes | yes | no |
+| Bora (Mexico) IV | 2005 to 2015 | yes | no | no | no | yes | yes | no |
 | Golf (Brazil) IV | 1999 to 2014 | yes | no | no | no | yes | yes | no |
 | Polo (Brazil) IV | 2002 to 2014 | yes | no | no | no | yes | yes | no |
 | Polo Classic (Argentina) III | 1997 to 2009 | no | no | no | no | yes | yes | no |

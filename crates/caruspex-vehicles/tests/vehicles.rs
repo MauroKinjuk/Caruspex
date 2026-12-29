@@ -2156,6 +2156,54 @@ fn cars_of_asia_and_mexico_are_named() {
     assert_ne!(models_of("JTEBU4JR0E5000001").0, "Toyota 4Runner N280");
 }
 
+/// Cars from plants in North America for other markets: a digit at position 7
+/// although they were built after 2010.
+#[test]
+fn export_cars_from_north_america_are_not_30_years_too_old() {
+    let _g = lock();
+    for (vin, year, model) in [
+        ("1HGCR3600EA000001", 2014, "Honda Accord IX"),
+        ("19XFB2550DE000001", 2013, "Honda Civic IX"),
+        ("5FNYF4850BB000001", 2011, ""),
+        ("3VVHP65N0JM000001", 2018, "Volkswagen Tiguan II"),
+        ("3VWBB49M0DM000001", 2013, "Volkswagen Bora (Mexico) IV"),
+        ("3N6PD23S0DK000001", 2013, ""),
+        ("3N6AD33U0HK000001", 2017, "Nissan Navara D23"),
+        ("56KMTA000K3000001", 2019, ""),
+    ] {
+        let vin = with_check_digit(vin);
+        assert_eq!(decode_vin(&vin, 2026).model_years, [year], "{vin}");
+        if !model.is_empty() {
+            assert_eq!(models_of(&vin).0, model, "{vin}");
+        }
+    }
+    // The same makers before 2001, and a digit as the year.
+    for (vin, year) in [
+        ("1HGCG5640YA000001", 2000),
+        ("1HGCD5630TA000001", 1996),
+        ("5FNRL1860YB000001", 2000),
+        ("3VWSA29M0XM000001", 1999),
+        ("3VWCC21C0YM000001", 2000),
+        ("1HGCP26878A000001", 2008),
+    ] {
+        let vin = with_check_digit(vin);
+        assert_eq!(decode_vin(&vin, 2026).model_years, [year], "{vin}");
+    }
+    // A trailer: the rule for position 7 is one for cars.
+    let trailer = decode_vin(&with_check_digit("573FM3620G3000001"), 2026);
+    assert_eq!(trailer.model_years, [2016, 1986]);
+    // A quad: the only Polaris in the catalog is no guess for it.
+    let quad = with_check_digit("4XASXE950FB000001");
+    assert_eq!(models_of(&quad).0, "");
+    for (vin, want) in [
+        ("LEFADDE10P0000001", "JMC Yuhu I"),
+        ("JMYXTGK00KZ000001", "Mitsubishi Eclipse Cross GK"),
+        ("JTDBT923001000001", "Toyota Yaris XP90"),
+    ] {
+        assert_eq!(models_of(vin).0, want, "{vin}");
+    }
+}
+
 /// Codes that stayed over several generations, or went to another model.
 #[test]
 fn a_code_kept_for_years_does_not_name_the_wrong_car() {
