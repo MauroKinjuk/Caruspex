@@ -96,6 +96,8 @@ export interface Commands {
   // text it only gets the speech output ready.
   speak: Cmd<{ language: string; text: string }, boolean>;
   stop_speaking: Cmd<void, void>;
+  // True when a store (F-Droid, the App Store) brings the updates.
+  from_store: Cmd<None, boolean>;
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
