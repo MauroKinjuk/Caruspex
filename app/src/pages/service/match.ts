@@ -30,7 +30,8 @@ export const plain = (s: string) =>
 const same = (a: string, b: string) => plain(a) === plain(b);
 
 export function fitOf(entry: CarOfSource, car: Car): Fit | null {
-  if (!same(entry.brand, car.brand) || !same(entry.model, car.model) || !same(entry.generation, car.generation)) return null;
+  const modelMatches = same(entry.model, car.model) || same(entry.modelAlias ?? entry.model, car.model);
+  if (!same(entry.brand, car.brand) || !modelMatches || !same(entry.generation, car.generation)) return null;
   return entry.years.includes(car.year) ? "sure" : "near";
 }
 
@@ -80,7 +81,7 @@ export function searchEntries<T extends CarOfSource>(entries: readonly T[], text
   const words = plain(text).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
   return entries.filter((e) => {
-    const name = plain(`${e.brand} ${e.model} ${e.generation}`);
+    const name = plain(`${e.brand} ${e.modelAlias ?? e.model} ${e.generation}`);
     return words.every((w) => name.includes(w) || e.years.some((y) => String(y) === w));
   });
 }
