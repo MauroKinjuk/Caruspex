@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Gizlilik
 
 Caruspex cihazınızda çalışır. Hesap, bulut ve izleme yoktur.
@@ -32,7 +32,7 @@ Ayarlardaki **Depolama konumunu aç** klasörü gösterir, **Tüm verileri sil**
 | Dosya | İçerdiği |
 |---|---|
 | Test raporu | VIN ve plaka yok |
-| Sorun raporu | son altı hanesi olmadan VIN; seri numarası yok, adres yok |
+| Sorun raporu | son yedi hanesi olmadan VIN; seri numarası yok, adres yok; kullandığınız sayfalar ve düğmeler var |
 | Paylaşılan kayıt | son haneleri olmadan VIN, günün saati yok |
 | Teşhis raporu, garaj yedeği, günlük dosyası | **tam VIN** |
 

@@ -243,6 +243,9 @@ export async function applySettings(values: AppSettings): Promise<void> {
 
 // --- Log --------------------------------------------------------------------------------
 
+// Lines the log window keeps; a log file has all of them.
+const LOG_LINES = 2000;
+
 // total: lines added so far, clears: how often the log was emptied; with both
 // the log panel can tell which of `lines` are new and append only those.
 export const logStore = createStore<{ lines: string[]; total: number; clears: number }>({ lines: [], total: 0, clears: 0 });
@@ -267,7 +270,7 @@ function flushLog(): void {
   if (!add.length) return;
   logStore.set((s) => {
     const lines = s.lines.concat(add);
-    return { lines: lines.length > 5000 ? lines.slice(-5000) : lines, total: s.total + add.length };
+    return { lines: lines.length > LOG_LINES ? lines.slice(-LOG_LINES) : lines, total: s.total + add.length };
   });
 }
 

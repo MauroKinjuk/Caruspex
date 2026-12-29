@@ -265,9 +265,17 @@ fn nothing_private_is_in_a_report_or_in_the_log_window() {
         let (request, lines, secret) = exchange(&mut rng, &vin);
         let raw = format!("  > {request}   ->   {} | ", lines.join(" | "));
         trace.push("  > 010C   ->   410C1AF8 | ");
+        trace.log(1, &format!("{name}: {vin} does not answer"));
+        trace.step(2, &format!("open {name}"));
+        // Also as a round that comes again, whole and broken off.
+        for _ in 0..rng.below(5) {
+            trace.push(&raw);
+            trace.push("  > 03   ->   NO DATA | ");
+        }
         trace.push(&raw);
         trace.push(&format!("  > ATI   ->   {name} | "));
         let mut out = trace.clean(&known);
+        out.extend(trace.history(&known));
         out.push(window.line(&raw));
         let greeting = window.line(&format!("Verbinde mit {name} ..."));
         out.push(clean_shown(&format!("12:34:56  {greeting}"), &known));
