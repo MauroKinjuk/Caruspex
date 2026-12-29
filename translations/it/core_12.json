@@ -73,7 +73,7 @@
 "c3071": "Velocità del turbocompressore",
 "c3072": "Turbocompressore, attuatore della wastegate e tubi del vuoto",
 "c3073": "Turchia",
-"c3074": "UDS tramite ELM327 richiede CAN; questa auto parla un altro protocollo.",
+"c3074": "Funziona solo sulle auto con CAN. Questa auto usa la linea più vecchia, non è un guasto.",
 "c3075": "USA",
 "c3076": "Ucraina",
 "c3077": "Impossibile scaricare la depressione del serbatoio",

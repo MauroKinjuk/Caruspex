@@ -19,6 +19,10 @@ const OIL: i32 = USER_KEY_BASE + 1;
 const BATTERY: i32 = USER_KEY_BASE + 2;
 const ABSENT: i32 = USER_KEY_BASE + 3;
 const UNKNOWN: i32 = USER_KEY_BASE + 4;
+/// The engine does not know this one.
+const UNKNOWN_ENGINE: i32 = USER_KEY_BASE + 5;
+/// From here on more of the body computer.
+const BODY: i32 = USER_KEY_BASE + 10;
 const RPM: i32 = 0x0C;
 
 const ENGINE: &str = "DA10F1";
@@ -143,13 +147,16 @@ fn car(silence: Duration, pace: Pace) -> Car {
         equation: "A".into(),
         ..CustomPid::default()
     };
-    *worker.user_pids.lock().unwrap() = vec![
+    let mut pids = vec![
         pid(BOOST, "10", "2218E4"),
         pid(OIL, "10", "2218E2"),
         pid(BATTERY, "40", "221004"),
         pid(ABSENT, "99", "221234"),
         pid(UNKNOWN, "40", "221999"),
+        pid(UNKNOWN_ENGINE, "10", "221998"),
     ];
+    pids.extend((0..12).map(|i| pid(BODY + i, "40", "221004")));
+    *worker.user_pids.lock().unwrap() = pids;
     let sent = Sent::default();
     let silence = Arc::new(AtomicU64::new(silence.as_millis() as u64));
     worker.handle(Job::OpenTransport {
@@ -180,8 +187,17 @@ impl Car {
         self.worker.handle(Job::StartLive(pids.to_vec()));
         self.worker.handle(Job::StartCustomPoll(custom.to_vec()));
     }
-    /// The loop as the worker thread runs it.
     fn run(&mut self, time: Duration) -> Vec<Value> {
+        Collect::live_rows(&self.run_events(time))
+    }
+    /// The values the page is told to take off the screen.
+    fn missing(&mut self, time: Duration) -> Vec<Value> {
+        let said = Collect::named(&self.run_events(time), "live_missing");
+        let keys = said.iter().map(|e| e["keys"].as_array().unwrap().clone());
+        keys.flatten().collect()
+    }
+    /// The loop as the worker thread runs it.
+    fn run_events(&mut self, time: Duration) -> Vec<(String, Value)> {
         let end = clock::now() + time;
         while clock::now() < end {
             self.worker.run_due_timers();
@@ -189,7 +205,7 @@ impl Car {
             clock::set(Some(next.max(clock::now())));
         }
         self.worker.send_waiting();
-        Collect::live_rows(&self.sink.take())
+        self.sink.take()
     }
     /// When this went to that address since the last call of `forget_sent`.
     fn asked(&self, header: &str, request: &str) -> Vec<Instant> {
@@ -395,6 +411,62 @@ fn a_unit_wrongly_taken_for_silent_is_asked_as_always_again() {
     let asked = car.asked(ENGINE, "");
     assert!(first_after(&asked, look) < ms(500));
     assert!(longest_gap(&asked) < ms(500), "{:?}", longest_gap(&asked));
+}
+
+/// "All values" takes off what the car does not deliver after two rounds.
+/// The values of a silent engine it does deliver, when they are asked alone.
+#[test]
+fn values_of_a_silent_engine_stay_on_the_page_of_all_values() {
+    for pace in [USB, SLOW] {
+        for custom in [&[BOOST][..], &[BOOST, OIL, BATTERY]] {
+            let mut car = car(SILENCE, pace);
+            for pids in [&[RPM][..], &[], &[RPM]] {
+                car.measure(pids, custom);
+                let gone = car.missing(ms(70_000));
+                assert!(gone.is_empty(), "{gone:?} {pids:?} {custom:?}");
+            }
+            assert!(car.worker.silence.silent());
+            // No request to all just to find out: it would start the silence.
+            assert!(car.asked(ALL, "0100").is_empty());
+        }
+    }
+}
+
+/// So many values over a slow adapter that the engine speaks again before a
+/// round is over: the last one comes, the first one still says nothing.
+#[test]
+fn a_long_round_takes_no_value_of_a_silent_engine_off() {
+    let mut car = car(SILENCE, SLOW);
+    let mut custom = vec![BOOST];
+    custom.extend((0..12).map(|i| BODY + i));
+    custom.push(OIL);
+    car.measure(&[RPM], &custom);
+    let events = car.run_events(ms(120_000));
+    assert!(Collect::named(&events, "live_missing").is_empty());
+    let rows = Collect::live_rows(&events);
+    assert!(values(&rows, OIL) > 3);
+    assert_eq!(values(&rows, BOOST), 0);
+}
+
+#[test]
+fn what_the_car_does_not_have_is_still_taken_off() {
+    // One value the unit does not know, beside standard values and alone.
+    for pids in [&[RPM][..], &[]] {
+        let mut car = car(SILENCE, USB);
+        car.measure(pids, &[UNKNOWN, BATTERY]);
+        assert_eq!(car.missing(ms(4000)), [UNKNOWN]);
+    }
+    // One the silent engine does not know, once it speaks.
+    let mut car = car(SILENCE, USB);
+    car.measure(&[], &[BOOST, UNKNOWN_ENGINE]);
+    assert!(car.missing(ms(5000)).is_empty());
+    assert_eq!(car.missing(ms(60_000)), [UNKNOWN_ENGINE]);
+    // Nobody at that address: beside standard values it looks like a silent
+    // unit, alone it shows.
+    car.measure(&[RPM], &[ABSENT]);
+    assert!(car.missing(ms(60_000)).is_empty());
+    car.measure(&[], &[ABSENT]);
+    assert_eq!(car.missing(ms(60_000)), [ABSENT]);
 }
 
 /// Nobody at that address: read alone it says nothing about a silence.

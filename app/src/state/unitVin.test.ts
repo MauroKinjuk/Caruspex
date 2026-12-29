@@ -69,6 +69,15 @@ it("keeps the VIN the owner typed", async () => {
   expect(session.get().unitVin!.text).toMatch(/eine andere|a different|another/);
 });
 
+it("stores none out of a shared recording, whose last digits are gone", async () => {
+  const id = createManualCar("Van");
+  selectGarageCar(id);
+  emit("unit_vin", { ...told, vin: "ZFA26300000000000" });
+  await taken();
+  expect(findCar(id)!.vin).toBe("");
+  expect(findCar(id)!.vinUnit).toBeUndefined();
+});
+
 it("waits for the owner to choose the car, and creates none", async () => {
   emit("unit_vin", told);
   await taken();

@@ -1,4 +1,4 @@
-<!-- en: c3db0b85 -->
+<!-- en: fdae688e -->
 # Prywatność
 
 Caruspex działa na twoim urządzeniu. Nie ma konta, chmury ani śledzenia.
@@ -32,7 +32,7 @@ Caruspex działa na twoim urządzeniu. Nie ma konta, chmury ani śledzenia.
 | Plik | Zawiera |
 |---|---|
 | Raport z testu | bez VIN i numeru rejestracyjnego |
-| Raport o problemie | VIN bez sześciu ostatnich cyfr, bez numerów seryjnych, bez adresów |
+| Raport o problemie | VIN bez siedmiu ostatnich znaków, bez numerów seryjnych, bez adresów, za to z użytymi stronami i przyciskami |
 | Udostępnione nagranie | VIN bez ostatnich cyfr, bez godziny |
 | Raport diagnostyczny, kopia zapasowa garażu, plik dziennika | **pełny VIN** |
 

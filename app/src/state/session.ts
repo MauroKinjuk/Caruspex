@@ -256,6 +256,9 @@ export async function applySettings(values: AppSettings): Promise<void> {
 
 // --- Log --------------------------------------------------------------------------------
 
+// Lines the log window keeps; a log file has all of them.
+const LOG_LINES = 2000;
+
 // total: lines added so far, clears: how often the log was emptied; with both
 // the log panel can tell which of `lines` are new and append only those.
 export const logStore = createStore<{ lines: string[]; total: number; clears: number }>({ lines: [], total: 0, clears: 0 });
@@ -280,7 +283,7 @@ function flushLog(): void {
   if (!add.length) return;
   logStore.set((s) => {
     const lines = s.lines.concat(add);
-    return { lines: lines.length > 5000 ? lines.slice(-5000) : lines, total: s.total + add.length };
+    return { lines: lines.length > LOG_LINES ? lines.slice(-LOG_LINES) : lines, total: s.total + add.length };
   });
 }
 
@@ -429,7 +432,10 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
   const car = await identifyVin(vin, saved);
-  if (session.get().vin !== vin || (selectedId && session.get().carId !== selectedId)) return;
+  const { vin: now, carId } = session.get();
+  if (now !== vin) return;
+  // The owner chose another car of the garage meanwhile: its model counts.
+  if (selectedId && carId && carId !== selectedId) return onVin(vin, { selectedId: carId });
   session.set({ identity: car });
   void sayAlarmNotice(car.codeBrand || car.brand);
   // A worker-selected car already went through selectGarageCar. Looking it
@@ -738,7 +744,9 @@ export function startSession(): void {
     session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),
   );
   const offered = (car: number[], standIns: number[]) => (car.length > 0 ? [...new Set([...car, ...standIns])] : car);
-  on("supported_pids", ({ pids }) => session.set((s) => ({ carPids: pids, supportedPids: offered(pids, s.standIns) })));
+  for (const event of ["supported_pids", "car_pids"] as const) {
+    on(event, ({ pids }) => session.set((s) => ({ carPids: pids, supportedPids: offered(pids, s.standIns) })));
+  }
   on("stand_ins", ({ pids }) => session.set((s) => ({ standIns: pids, supportedPids: offered(s.carPids, pids) })));
 
   on("live_values", ({ rows }) => {

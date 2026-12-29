@@ -38,7 +38,7 @@ Do Androidu 11 systém dovolí aplikaci najít adaptéry Bluetooth LE jen s opr�
 
 ## Hlášení problémů jen na vyžádání
 
-Když něco nefunguje nebo Caruspex spadne, **Nahlásit problém** vytvoří zprávu ve vašem počítači: verze, systém, jazyk, otevřená stránka, chyba, druh adaptéru a zda je připojený, kolik řídicích jednotek a kódů bylo nalezeno, protokol, značka, model a rok auta a poslední dotazy na auto s odpověďmi. Vystřihne se posledních šest znaků VIN, sériová čísla, číslo imobilizéru, adresy, název adaptéru, vaše poznámky z garáže a domovská složka. **Co se odešle?** ukáže přesně tento text. Můžete ho zkopírovat, uložit nebo nahlásit na GitHubu, kde je veřejný. Na Androidu, iPhonu a Macu je v ní i to, zda Caruspex smí používat Bluetooth. Můžete ji poslat i e-mailem; projekt pak uvidí vaši e-mailovou adresu.
+Když něco nefunguje nebo Caruspex spadne, **Nahlásit problém** vytvoří zprávu ve vašem počítači: verze, systém, jazyk, otevřená stránka, chyba, druh adaptéru a zda je připojený, kolik řídicích jednotek a kódů bylo nalezeno, protokol, značka, model a rok auta a poslední dotazy na auto s odpověďmi. Je v ní také s časem, které stránky jste otevřeli, která tlačítka stiskli a co program právě dělal, ale nikdy to, co jste napsali. Vystřihne se posledních sedm znaků VIN, sériová čísla, číslo imobilizéru, adresy, název adaptéru, vaše poznámky z garáže a domovská složka. **Co se odešle?** ukáže přesně tento text. Můžete ho zkopírovat, uložit nebo nahlásit na GitHubu, kde je veřejný. Na Androidu, iPhonu a Macu je v ní i to, zda Caruspex smí používat Bluetooth. Můžete ji poslat i e-mailem; projekt pak uvidí vaši e-mailovou adresu.
 
 Sám Caruspex zprávy zatím odesílat neumí, protože pro ně ještě není server. Jakmile bude, objeví se v okně i **Odeslat anonymně**. Předtím tato stránka uvede, kdo server provozuje, kde stojí a jak dlouho se zprávy uchovávají.
 
@@ -56,9 +56,9 @@ Aplikace může tomuto serveru půjčit své připojení, ale jen když v nastav
 
 Záznamy ze skutečných aut pomáhají Caruspex vylepšit pro víc aut. **Sdílet záznam** připraví kopii a přesně ukáže, co zůstane a co zmizí:
 
-- **Odstraněno**: poslední číslice VIN (všude v souboru), název portu a adresa Bluetooth nebo síťová adresa adaptéru, denní čas.
+- **Odstraněno**: poslední číslice VIN (všude v souboru), název portu a adresa Bluetooth nebo síťová adresa adaptéru, denní čas, sériová čísla a kódy servisů, čísla imobilizéru a adaptéru.
 - **Nikdy v záznamu**: vaše poloha a uživatelská data.
-- **Zůstává**: dotazy a odpovědi, typ adaptéru, protokol a datum. Odpovědi mohou obsahovat sériová čísla řídicích jednotek.
+- **Zůstává**: dotazy a odpovědi, typ adaptéru, protokol a datum. Pokud výrobce ukládá sériové číslo na vlastní místo, může v odpovědi zůstat.
 
 Soubor zůstane ve vašem počítači, dokud ho sami neuložíte a nepřiložíte k hlášení na GitHubu. Nic se nenahrává automaticky.
 

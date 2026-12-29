@@ -73,7 +73,7 @@
 "c3071": "Turbotoerental",
 "c3072": "Turbo, wastegate-actuator en vacuümslangen",
 "c3073": "Turkije",
-"c3074": "UDS via de ELM327 heeft CAN nodig; deze auto spreekt een ander protocol.",
+"c3074": "Dit werkt alleen bij auto's met CAN. Deze auto gebruikt de oudere lijn, dat is geen storing.",
 "c3075": "VS",
 "c3076": "Oekraïne",
 "c3077": "Kan het vacuüm in de brandstoftank niet afbouwen",

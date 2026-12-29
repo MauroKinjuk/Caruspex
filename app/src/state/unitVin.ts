@@ -3,6 +3,7 @@
 import type { GarageCar } from "../api/types";
 import { toast } from "../components/Toast";
 import { translator } from "../i18n";
+import { isShortVin } from "../lib/vin";
 import { changeCar, findCar, garageStore, setManualVin } from "./garage";
 import { identifySaved, session, type UnitVin } from "./session";
 
@@ -26,6 +27,8 @@ function unitVinText({ vin, unit, conflict }: Told, garage?: Garage): string {
 // Returns why nothing was stored: the car it stands at already, or "other"
 // when this one has another VIN.
 function setUnitVin(id: string, vin: string, unit: string): GarageCar | "other" | null {
+  // The one of a shared recording names no car.
+  if (isShortVin(vin)) return null;
   const mine = findCar(id);
   if (!mine || mine.vin.toUpperCase() === vin) return null;
   if (mine.vin) return "other";

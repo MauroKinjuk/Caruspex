@@ -54,7 +54,7 @@ Der Name kommt vom Haruspex, dem antiken Deuter, der aus den Innereien las. Hier
 
 **Das Auto erkennen**
 - Nach dem Verbinden liest Caruspex die Fahrgestellnummer und sagt, welches Auto da hängt: Marke, Modell, Generation, Baujahr
-- Katalog mit über 8.800 Modellgenerationen von 573 Marken, von 1980 bis heute, auch die, die es nicht mehr gibt
+- Katalog mit über 8.800 Modellgenerationen von 583 Marken, von 1980 bis heute, auch die, die es nicht mehr gibt
 - Zu jeder Generation: welcher Diagnosestecker, wo er sitzt, welches Protokoll, und ob OBD-II, KKL oder nur die Herstellerdiagnose geht
 - VIN-Prüfer für jede Fahrgestellnummer: Hersteller, Land, Modelljahr, Prüfziffer, Modellcode
 - Garage: jedes Auto wird an seiner VIN wiedererkannt, mit Verlauf aller Prüfungen und Kilometerstände

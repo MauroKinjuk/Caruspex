@@ -613,6 +613,19 @@ fn common_cars_are_found_under_their_usual_names() {
         ),
         ("hyundai ioniq 2019", "Hyundai Ioniq AE (2016 to 2022)"),
         ("opel zafira 2010", "Opel Zafira B (2005 to 2014)"),
+        ("uaz patriot", "UAZ Patriot I (since 2005)"),
+        ("gazelle next", "GAZ Gazelle Next I (since 2013)"),
+        ("wolga 31105", "Volga GAZ-3110 I (1997 to 2009)"),
+        ("moskvich 412", "Moskvich 412 I (1967 to 1976)"),
+        ("zaz tavria", "ZAZ 1102 Tavria I (1987 to 2007)"),
+        ("iran khodro samand", "Iran Khodro Samand I (2001 to 2022)"),
+        ("ikco dena", "Iran Khodro Dena I (since 2015)"),
+        ("samsung sm5 2003", "Renault Samsung SM5 I (1998 to 2005)"),
+        (
+            "volkswagen constellation",
+            "Volkswagen Constellation I (since 2005)",
+        ),
+        ("vw delivery 2020", "Volkswagen Delivery II (since 2018)"),
     ] {
         let found = search_catalog(query, 5);
         let first = found.first().map(|g| catalog::display_name(g));
@@ -1976,6 +1989,100 @@ fn gm_trucks_take_the_generation_of_their_year() {
             (want.to_string(), false),
             "{vin}"
         );
+    }
+}
+
+/// Renaults from Colombia, Brazil, Argentina and Russia (issue 485), and the
+/// first Mégane, Scénic and Logan from Europe.
+#[test]
+fn renaults_of_all_plants_are_named() {
+    let _g = lock();
+    for vin in [
+        "9FBZZZZZ0AM000001",
+        "8A1ZZZZZ08L000001",
+        "93YZZZZZ0KJ000001",
+    ] {
+        let m = catalog::match_vin(&decode_vin(vin, 2026));
+        assert_eq!(m.brand, "Renault", "{vin}");
+        assert!(m.generation.is_none(), "{vin}");
+    }
+    for (vin, want) in [
+        // The first nine characters and the year of the car in issue 485.
+        ("9FBBSRALSAM000001", "Renault Sandero I"),
+        ("9FBHSRA90KM000001", "Renault Duster I"),
+        ("9FBLSRAH09M000001", "Renault Logan I"),
+        ("93YRBB000NJ000001", "Renault Kwid I"),
+        ("93Y9SR5A0KJ000001", "Renault Oroch I"),
+        ("93YBB01106J000001", "Renault Clio II"),
+        ("8A1BB8H107L000001", "Renault Clio II"),
+        ("X7LLSRB1000000001", "Renault Logan I"),
+        ("X7LBSRB1000000001", "Renault Sandero I"),
+        ("X7LHSRH8000000001", "Renault Duster I"),
+        ("X7L4SRAV000000001", "Renault Logan II"),
+        ("UU1LSDAH000000001", "Dacia Logan I"),
+        ("UU14SDA4000000001", "Dacia Logan II"),
+        ("VF1LA0B0000000001", "Renault Mégane I"),
+        ("VF1JA0B0000000001", "Renault Scénic I"),
+        ("VF1B5610000000001", "Renault Laguna I"),
+        ("VF1L5310000000001", "Renault 19 I"),
+        ("1GT401EL0RU000001", "GMC Sierra EV I"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // Sold as Logan in Europe and as Symbol in South America.
+    assert_eq!(
+        models_of("9FB4SR9V0NM000001"),
+        ("Logan|Symbol".to_string(), true)
+    );
+    // The register calls the saloon from Brazil Clio, others call it Symbol.
+    assert_eq!(
+        models_of("93YLB01106J000001"),
+        ("Clio|Symbol".to_string(), true)
+    );
+}
+
+/// Cars from Brazil, Argentina and Chile, and Chevrolets from Korea with the
+/// letters of the export markets (none of them is a Cruze).
+#[test]
+fn cars_of_south_america_are_named() {
+    let _g = lock();
+    for (vin, want) in [
+        ("9BWAB45U0GT000001", "Volkswagen Gol G5 to G8"),
+        ("9BWDB45U0GT000001", "Volkswagen Voyage II"),
+        ("9BWKB45U0GP000001", "Volkswagen Saveiro G5 and later"),
+        ("9BWCH6CH0NP000001", "Volkswagen Taigo I"),
+        ("9BGKS48U0JG000001", "Chevrolet Onix I"),
+        ("9BGKT69V0JG000001", "Chevrolet Prisma II"),
+        ("9BGSE19N0YC000001", "Chevrolet Corsa B"),
+        ("8AGSE19N05R000001", "Chevrolet Classic (South America) I"),
+        ("8AGSB08N05R000001", "Chevrolet Corsa B"),
+        ("8GGTFRC10YA000001", "Chevrolet LUV TF"),
+        ("9BD195A40H0000001", "Fiat Uno 327"),
+        ("9BFZB55N0H8000001", "Ford EcoSport B515"),
+        ("8AFAR23L0HJ000001", "Ford Ranger T6"),
+        ("94DBCAN10KB000001", "Nissan Versa N17"),
+        ("988611450HK000001", "Jeep Renegade BU"),
+        ("9BR53ZEC058000001", "Toyota Corolla E120"),
+        ("8AJFB8CD0K1000001", "Toyota Hilux AN120"),
+        ("93HGH8870KZ000001", "Honda WR-V I"),
+        ("8AD2AN6A06G000001", "Peugeot 206 (South America) I"),
+        ("KL1JM5CE0EB000001", "Chevrolet Sonic T300"),
+        ("KL1JJ5260AK000001", "Chevrolet Optra J200"),
+        ("KL1JJ7C50JB000001", "Chevrolet Tracker (South America) II"),
+        ("KL1CM6CD0CC000001", "Chevrolet Spark M300"),
+        ("KL1MM6A00EC000001", "Chevrolet Spark M200 Export"),
+        ("KL1PJ9DY0EK000001", "Chevrolet Orlando J309"),
+        ("KL1PJ5C50CK000001", "Chevrolet Cruze J300"),
+        ("KL1JF69E0AK000001", "Chevrolet Cruze J300"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+    // One code, sold by Fiat and by Ram.
+    for (vin, want) in [
+        ("9BD578950G0000001", "Strada|700"),
+        ("988226400NK000001", "1000|Toro"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), true), "{vin}");
     }
 }
 

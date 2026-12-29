@@ -6,4 +6,5 @@ pub(crate) mod dtc_details;
 pub(crate) mod dtc_generic_cbu;
 pub(crate) mod dtc_generic_p;
 pub(crate) mod dtc_phrases;
+pub(crate) mod ecu_one_model;
 pub(crate) mod ecu_rows;

@@ -64,6 +64,22 @@ describe("reading everything", () => {
     expect(session.get().udsEcus).toHaveLength(1);
   });
 
+  it("says how many units could not be asked", async () => {
+    // The demo car answers for all of them; the end of the scan says otherwise.
+    let told = false;
+    const off = on("uds_scan_finished", (end) => {
+      if (told) return;
+      told = true;
+      emit("uds_scan_finished", { ...end, notAsked: 3, reason: "ATSH" });
+    });
+    const reading = readEverything();
+    await vi.advanceTimersByTimeAsync(120_000);
+    await reading;
+    off();
+    expect(told).toBe(true);
+    expect(readAllStore.get().unitsNote).toBe("Nicht gefragte Steuergeräte: 3. ATSH");
+  });
+
   it("asks nothing more when cancel comes before the units", async () => {
     let scans = 0;
     const off = [on("uds_scan_started", () => scans++), on("faults", () => stopReading())];
@@ -92,15 +108,15 @@ describe("reading everything", () => {
   });
 
   it("says why the units of a car without CAN cannot be asked", async () => {
-    const note = "This car does not speak CAN.";
+    const note = "This is not a fault: this car uses the older line.";
     const off = on("uds_scan_started", () => {
-      emit("uds_scan_finished", { present: 0, withFaults: 0, cancelled: false, note });
+      emit("uds_scan_finished", { present: 0, withFaults: 0, cancelled: false, note, impossible: true });
     });
     const reading = readEverything();
     await vi.advanceTimersByTimeAsync(120_000);
     await reading;
     off();
-    expect(steps()).toEqual({ car: "done", faults: "done", units: "failed" });
+    expect(steps()).toEqual({ car: "done", faults: "done", units: "impossible" });
     expect(readAllStore.get().unitsNote).toBe(note);
   });
 });

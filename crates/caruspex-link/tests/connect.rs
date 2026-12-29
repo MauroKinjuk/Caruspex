@@ -690,3 +690,73 @@ fn a_good_connect_is_not_noted_as_the_car_not_answering() {
     let elm = connect(FakeAdapter::new(DemoAdapter::GenuineV14b, true, 0.0), "6");
     assert!(!elm.connect_trace().car_did_not_answer);
 }
+
+// --- an adapter that says nothing -------------------------------------------
+
+/// Answers the reset, leaves the next `missed` commands without a byte and
+/// answers the rest. Notes what it was sent.
+struct FallsSilent {
+    sent: Log,
+    missed: usize,
+    pending: Vec<u8>,
+}
+
+impl FallsSilent {
+    fn new(missed: usize) -> (Self, Log) {
+        let sent = Log::default();
+        let adapter = Self {
+            sent: sent.clone(),
+            missed,
+            pending: Vec::new(),
+        };
+        (adapter, sent)
+    }
+}
+
+impl Transport for FallsSilent {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let cmd = normalize(data);
+        if cmd.is_empty() {
+            return true;
+        }
+        self.sent.lock().unwrap().push(cmd.clone());
+        self.pending = match cmd.as_str() {
+            "ATZ" => answer(&["ELM327 v1.5"]),
+            _ if self.missed > 0 => {
+                self.missed -= 1;
+                Vec::new()
+            }
+            c if c.starts_with("AT") => answer(&["OK"]),
+            "0100" => answer(&["41 00 BE 1F A8 13"]),
+            _ => answer(&["?"]),
+        };
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.pending)
+    }
+    fn flush_input(&mut self) {
+        self.pending.clear();
+    }
+    fn name(&self) -> String {
+        "falls silent".into()
+    }
+}
+
+#[test]
+fn an_adapter_that_falls_silent_after_the_reset_is_given_up_soon() {
+    let (adapter, sent) = FallsSilent::new(usize::MAX);
+    let mut elm = Elm327::new();
+    elm.set_timeout_scale(0.01);
+    assert!(elm.connect(Box::new(adapter), "54312678").is_err());
+    assert_eq!(*sent.lock().unwrap(), ["ATZ", "ATE0", "ATI", "ATI"]);
+    assert!(!elm.connect_trace().car_did_not_answer);
+}
+
+#[test]
+fn an_adapter_that_misses_one_setting_still_connects() {
+    let (adapter, _) = FallsSilent::new(1);
+    let mut elm = Elm327::new();
+    elm.set_timeout_scale(0.01);
+    assert!(elm.connect(Box::new(adapter), "6").is_ok());
+}

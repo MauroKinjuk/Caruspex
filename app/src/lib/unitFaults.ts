@@ -13,6 +13,14 @@ export const isActive = (d: UdsDtcRow): boolean => d.testFailed || d.confirmed |
 
 export const hasFaults = (unit: UdsEcuRow): boolean => unit.dtcs.some(isActive);
 
+// The units that answered but did not hand out their fault memory, as one
+// sentence: "no fault stored" must not speak for them. "" when there is none.
+export function unreadText(names: string[]): string {
+  return names.length === 0 ? "" : `${t("caruspex::EcuPage", "Fehlerspeicher nicht lesbar")}: ${names.join(", ")}.`;
+}
+
+export const unreadUnits = (units: UdsEcuRow[]): string[] => units.filter((u) => u.present && !u.dtcsRead).map(unitName);
+
 // A unit found by its address alone has no name in the lists; what it calls
 // itself says more than "Steuergerät 0x737".
 export function unitName(unit: UdsEcuRow): string {

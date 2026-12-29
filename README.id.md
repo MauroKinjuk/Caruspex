@@ -68,7 +68,7 @@ dipaksa untuk satu kali jalan dengan `--language fr` dan seterusnya. Cara terjem
 
 ### Mengenal mobilnya
 - Setelah terhubung, Caruspex membaca VIN dan memberi tahu mobil apa itu: merek, model, generasi, tahun model.
-- Katalog lebih dari 8.800 generasi model dari 573 merek, 1980 sampai sekarang, termasuk merek yang sudah tidak ada.
+- Katalog lebih dari 8.800 generasi model dari 583 merek, 1980 sampai sekarang, termasuk merek yang sudah tidak ada.
 - Untuk setiap generasi: konektor diagnostik yang mana, di mana letaknya, protokol apa, dan apakah OBD-II, kabel KKL, atau hanya alat milik pabrikan yang bisa dipakai.
 - Pemeriksa VIN untuk VIN apa pun: pabrikan, negara, tahun model, digit pemeriksa, kode model.
 - Garasi yang mengenali setiap mobil dari VIN-nya dan menyimpan riwayat pemeriksaan serta pembacaan odometernya.

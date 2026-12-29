@@ -25,6 +25,9 @@ pub(crate) struct Scan {
     units: Vec<UdsEcu>,
     asked: usize,
     not_asked: Vec<String>,
+    /// The units the question did not get to, and why.
+    refused: Vec<String>,
+    refusal: String,
     vin: String,
     full_ids: bool,
 }
@@ -92,6 +95,8 @@ impl Scan {
             "units": rows,
             "next_offset": (offset + UNITS < self.units.len()).then_some(offset + UNITS),
             "not_asked_because_of_the_alarm": (!self.not_asked.is_empty()).then_some(&self.not_asked),
+            "could_not_be_asked": (!self.refused.is_empty())
+                .then(|| json!({"units": self.refused, "why": self.refusal})),
         })
     }
 
@@ -308,8 +313,13 @@ pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
         return Ok(scan.page(offset));
     }
     if !on.elm.is_can() {
+        let cable = match plan(on.car).family.as_str() {
+            "VAG" => " On VW, Audi, Seat and Skoda the Caruspex app reads them over a KKL cable.",
+            "BMW" => " On BMW the Caruspex app reads them over a K+DCAN cable.",
+            _ => "",
+        };
         return Err(format!(
-            "This scan needs CAN, and this car speaks {}. read_fault_codes works.",
+            "This is not a fault: the scan needs CAN, and this car uses an older line ({}). Engine fault codes, live values and readiness work, the other control units such as airbag and ABS cannot be read here.{cable}",
             on.elm.protocol_text()
         ));
     }
@@ -360,6 +370,12 @@ pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
         // The scan before is still a whole one.
         return Err("Stopped.".into());
     }
+    if on.elm.link_lost() {
+        return Err("The scan broke off in the middle, so its result is not used.".into());
+    }
+    let refused: Vec<&UdsEcu> = units.iter().filter(|e| e.refused_by_adapter).collect();
+    let refusal = refused.last().map_or(String::new(), |e| e.note.clone());
+    let refused: Vec<String> = refused.iter().map(|e| e.definition.name.clone()).collect();
     units.retain(|e| e.present);
     // The scan names codes by their general meaning; the maker's own
     // codes get the one of the brand. The six digit numbers of BMW
@@ -373,7 +389,9 @@ pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
     }
     let scan = Scan {
         units,
-        asked: plan.list.len(),
+        asked: plan.list.len() - refused.len(),
+        refused,
+        refusal,
         not_asked: plan.left_out.iter().map(|d| d.name.clone()).collect(),
         vin: on.car.vin.clone(),
         full_ids: on.full_ids,

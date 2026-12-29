@@ -1,4 +1,4 @@
-<!-- en: 16e719f9 -->
+<!-- en: 961726f1 -->
 # Zprávy a záznamy
 
 ## Diagnostická zpráva
@@ -8,7 +8,7 @@ Zpráva dá na papír vozidlo, kontrolu zdraví, závady, připravenost, freeze 
 - V aplikaci: z garáže, když je auto připojené, nebo na konci kontroly. Na počítači je to PDF, na telefonu stránka
   HTML, kterou umí zobrazit a vytisknout každý prohlížeč.
 - Z terminálu: `caruspex_cli report --port COM5 report.pdf`
-- QR kódem lze předat zkrácenou verzi do jiného telefonu.
+- QR kódem lze předat zkrácenou verzi do jiného telefonu. Z VIN ukazuje jen výrobce, model a rok.
 
 Zpráva obsahuje VIN, protože ho servis potřebuje. Než ji pošlete dál, projděte si ji.
 
@@ -28,7 +28,7 @@ Záznam obsahuje každý příkaz a každou odpověď jedné relace. Pomáhá na
 
 | Z kopie odstraněno | V kopii zůstává |
 |---|---|
-| poslední číslice VIN, port a adresa adaptéru, denní čas | dotazy a odpovědi, typ adaptéru, protokol, datum |
+| poslední číslice VIN, port a adresa adaptéru, denní čas, sériová čísla a kódy servisů | dotazy a odpovědi, typ adaptéru, protokol, datum |
 
 Záznam lze přehrát na stránce **Připojit** nebo pomocí `--replay <file>`, v aplikaci i na příkazovém řádku.
 

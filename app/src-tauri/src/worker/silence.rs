@@ -45,6 +45,9 @@ struct Unit {
 #[derive(Default)]
 pub(super) struct Silence {
     units: Vec<Unit>,
+    /// Units that gave no answer in the last round, which says nothing yet:
+    /// they may only be silent after a request to all.
+    unheard: Vec<u32>,
     /// The next tick of the live loop has nothing to ask before this.
     pub(super) pause: Option<Instant>,
 }
@@ -53,6 +56,7 @@ impl Silence {
     /// Another connection, perhaps another car.
     pub(super) fn forget(&mut self) {
         self.units.clear();
+        self.unheard.clear();
         self.pause = None;
     }
 
@@ -76,7 +80,18 @@ impl Silence {
 
     /// The questions of one round, `alone` without standard values beside it.
     fn note(&mut self, asks: &[DirectAsk], alone: bool) {
+        let at_once = |a: &DirectAsk| a.over.is_some_and(|t| t < NOT_SILENT);
         for ask in asks {
+            let later = ask.sent.is_none_or(|t| t >= WINDOW);
+            let heard = |a: &DirectAsk| a.answered && a.unit == ask.unit && at_once(a);
+            let ordinary = |u: &Unit| u.id == ask.unit && u.kind == Kind::Ordinary;
+            if !ask.answered
+                && !later
+                && !asks.iter().any(heard)
+                && !self.units.iter().any(ordinary)
+            {
+                self.unheard.push(ask.unit);
+            }
             // A unit that answers another question of the round is not
             // silent, it only has nothing to say to this one.
             let spoke = |a: &DirectAsk| a.answered && a.unit == ask.unit;
@@ -97,17 +112,16 @@ impl Silence {
             let unit = &mut self.units[at];
             unit.asked = Some(clock::now());
             let soon = ask.over.is_some_and(|t| t < WINDOW);
-            // Beside standard values any answer shows it: whatever the unit
-            // does, it can be asked there. Alone the silence ends a little
-            // before the window does, so a late one can come from a silent
-            // unit.
-            let not_silent = !alone || ask.over.is_some_and(|t| t < NOT_SILENT);
-            let later = ask.sent.is_none_or(|t| t >= WINDOW);
             match (ask.answered, unit.kind) {
                 (_, Kind::Ordinary) => {}
-                (true, _) if not_silent => unit.kind = Kind::Ordinary,
-                (true, Kind::Suspected) => unit.kind = Kind::Silent,
+                (true, _) if at_once(ask) => unit.kind = Kind::Ordinary,
+                // A later answer can come from a silent unit as well, also
+                // beside standard values: when they have only just been
+                // chosen, or when a round takes that long.
+                (true, Kind::Silent) => {}
+                (true, Kind::Suspected) if alone => unit.kind = Kind::Silent,
                 (true, _) => {
+                    unit.kind = Kind::Unknown;
                     unit.soon = 0;
                     unit.later = 0;
                 }
@@ -127,6 +141,12 @@ impl Silence {
                 (false, _) => {}
             }
         }
+    }
+
+    /// That this value did not come in the last round is no sign that the car
+    /// does not have it.
+    pub(super) fn unheard(&self, pid: &CustomPid) -> bool {
+        single_unit(pid).is_some_and(|id| self.unheard.contains(&id))
     }
 
     fn unit(&self, pid: &CustomPid) -> Option<&Unit> {
@@ -194,6 +214,7 @@ impl Worker {
         list: &[CustomPid],
         readings: &mut [CustomReading],
     ) {
+        self.silence.unheard.clear();
         if self.interrupted() || self.elm.known_lost() || self.elm.silent() {
             return;
         }

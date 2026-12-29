@@ -113,6 +113,10 @@ export interface Commands {
   // The problem report as it would be sent, cleaned. Sending takes only the
   // text of the last draft. waiting: no internet, it is sent later.
   problem_draft: Cmd<{ input: ProblemInput }, string>;
+  // A page, a button or a step of the interface, for the history in the report.
+  note_step: Cmd<{ text: string }, void>;
+  // Lines of the log window as they may go to the clipboard.
+  log_to_copy: Cmd<{ text: string; vin: string }, string>;
   problem_send: Cmd<{ text: string; automatic: boolean }, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
   problem_retry: Cmd<None, void>;
   problem_reports: Cmd<None, ProblemReports>;
@@ -460,10 +464,15 @@ export interface Events {
   // disconnect (state/liveRun.ts).
   // run: the number of the start or stop this is about, 0 without one.
   live_state: { running: boolean; run: number };
+  // Values of the live loop the car does not deliver although it answers:
+  // PIDs, and keys of manufacturer and own values. Said once per start.
+  live_missing: { keys: number[] };
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   vehicle_identified: VehicleIdentifiedEvent;
   fuel_source_detected: FuelSourceDetectedEvent;
   supported_pids: { pids: number[] };
+  // The same list as soon as it is known, also right after connecting.
+  car_pids: { pids: number[] };
   // Standard PIDs the car lacks and an own value stands in for.
   stand_ins: { pids: number[] };
   // After supported_pids when the status was valid: PID 41 and the drive
@@ -522,7 +531,8 @@ export interface Events {
   uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string };
+  // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean };
   // Before uds_scan_finished, when the car itself told no VIN: the one its
   // control units tell and the unit it comes from. Two different ones are a
   // conflict, then vin is empty.

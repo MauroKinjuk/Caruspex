@@ -308,7 +308,7 @@ fn read_everything(p: &mut Program, adapter: &str, vin: &str) {
     let mut answers = Vec::new();
     let car = p.good("identify_car", json!({"connection": c}));
     assert_eq!(car["known"], true);
-    assert_eq!(car["vin"], format!("{}******", &vin[..11]));
+    assert_eq!(car["vin"], format!("{}*******", &vin[..10]));
     answers.push(car);
 
     let faults = p.good(
@@ -396,7 +396,7 @@ fn a_recording_is_read_like_a_car() {
     let faults = p.good("read_fault_codes", json!({"connection": c}));
     assert!(!faults["codes"].as_array().unwrap().is_empty());
     let car = p.good("identify_car", json!({"connection": c}));
-    assert!(car["vin"].as_str().unwrap().ends_with("******"));
+    assert!(car["vin"].as_str().unwrap().ends_with("*******"));
     let c = p.connect("recording:demo-uds.jsonl");
     let scan = p.good("scan_control_units", json!({"connection": c}));
     assert!(scan["answered"].as_u64().unwrap() > 0, "{scan}");
@@ -417,8 +417,8 @@ fn a_vin_in_the_name_of_a_recording_is_shortened_and_still_opens() {
     let mut p = Program::legacy(config, json!({}));
     let list = p.good("list_adapters", json!({})).to_string();
     assert!(!list.contains("000001"), "{list}");
-    assert!(list.contains("recording:wvwzzz1kz6w******.jsonl"), "{list}");
-    p.connect("recording:wvwzzz1kz6w******.jsonl");
+    assert!(list.contains("recording:wvwzzz1kz6*******.jsonl"), "{list}");
+    p.connect("recording:wvwzzz1kz6*******.jsonl");
     p.end();
 }
 
@@ -815,7 +815,7 @@ impl Hardware for Cars {
         Vec::new()
     }
     fn open(&mut self, id: &str, _no_can: bool) -> Result<Opened, String> {
-        let seconds = if id == "moving" { 60.0 } else { 1.0 };
+        let seconds = if id.starts_with("moving") { 60.0 } else { 1.0 };
         let rule: Rule = match id {
             "no speed answer" => {
                 |line, _| line.starts_with("010D").then_some(Says::Text("NO DATA"))
@@ -824,6 +824,20 @@ impl Hardware for Cars {
             "no speed at all" => |line, connected| {
                 *connected |= line.starts_with("0902");
                 (*connected && line.starts_with("0100")).then_some(Says::Text("NO DATA"))
+            },
+            // It lists no values and no readiness test, but it has a speed.
+            "moving, lists nothing" => |line, headers| {
+                if line.starts_with("ATH") {
+                    *headers = line.starts_with("ATH1");
+                }
+                let answer = match (line.get(..4)?, *headers) {
+                    ("0100", false) => "410000000000",
+                    ("0100", true) => "7E806410000000000",
+                    ("0101", false) => "410100000000",
+                    ("0101", true) => "7E806410100000000",
+                    _ => return None,
+                };
+                Some(Says::Text(answer))
             },
             "no frames" => |line, _| line.starts_with("0202").then_some(Says::Text("BUS ERROR")),
             // The bus is gone from the moment the command went out.
@@ -889,6 +903,12 @@ fn a_car_that_moves_or_hides_its_speed_is_not_cleared() {
     let c = p.connect("moving");
     let text = p.bad("clear_fault_codes", json!({"connection": c}));
     assert!(text.contains("is moving"), "{text}");
+    let c = p.connect("moving, lists nothing");
+    let text = p.bad("clear_fault_codes", json!({"connection": c}));
+    assert!(text.contains("is moving"), "{text}");
+    let ready = p.good("check_readiness", json!({"connection": c}));
+    let note = ready["note"].as_str().unwrap();
+    assert!(note.contains("no readiness tests"), "{ready}");
     let c = p.connect("no speed answer");
     let text = p.bad("clear_fault_codes", json!({"connection": c}));
     assert!(text.contains("could not be read"), "{text}");

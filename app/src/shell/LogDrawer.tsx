@@ -73,10 +73,12 @@ function syncLog(pre: HTMLElement, view: LogView, state: LogState): void {
 }
 
 // The lines come without VIN, serial numbers and folders (LogView in
-// caruspex-record), so what is copied can be posted.
-export async function copyLog(): Promise<void> {
+// caruspex-record). The names of adapters, which the window has to show, go
+// here, so what is copied can be posted.
+export async function copyLog(text = logStore.get().lines.join("\n")): Promise<void> {
   try {
-    await navigator.clipboard.writeText(logStore.get().lines.join("\n"));
+    const { vin, unitVin } = session.get();
+    await navigator.clipboard.writeText(await call("log_to_copy", { text, vin: vin || (unitVin?.vin ?? "") }));
     toast(t("caruspex::Problem", "Kopiert."), "success");
   } catch (e) {
     toast(String(e), "warning");
@@ -168,7 +170,14 @@ export function LogDrawer({ open, onClose }: { open: boolean; onClose: () => voi
           <Button variant="ghost" small icon="chevron-down" title={t("caruspex::TitleBar", "Protokoll ein- oder ausblenden")} onClick={onClose} />
         </div>
         {/* Filled by syncLog, not by React. */}
-        <pre ref={box} className="log-text mono selectable" />
+        <pre
+          ref={box}
+          className="log-text mono selectable"
+          onCopy={(e) => {
+            e.preventDefault();
+            void copyLog(String(window.getSelection() ?? ""));
+          }}
+        />
       </div>
       {share ? <ShareDialog path={share.path} shared={share.shared} version={share.version} onClose={() => setShare(null)} /> : null}
     </section>

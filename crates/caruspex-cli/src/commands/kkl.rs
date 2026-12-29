@@ -264,11 +264,14 @@ fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
         } else if let Some(baud) = second_round_baud(ecu) {
             silent.push((ecu, baud));
         }
+        if link.lost() {
+            break;
+        }
     }
     // Only when the car answered at all: with the ignition off or a wrong
     // cable a second round would only cost time. By now the unit has
     // rested while the others were asked.
-    if answered > 0 {
+    if answered > 0 && !link.lost() {
         for (ecu, baud) in silent {
             if !link.try_first_at(ecu, baud) {
                 continue;
@@ -283,6 +286,9 @@ fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
         "Found {answered} of {} control units\n",
         list.len()
     ));
+    if link.lost() {
+        say("The connection to the adapter is gone, so not every unit was asked.\n");
+    }
     answered
 }
 
@@ -309,7 +315,7 @@ fn read_unit(link: &mut dyn KklLink, ecu: Ecu, groups: &[u8]) -> bool {
 fn run_units(link: &mut dyn KklLink, opt: &Options, list: &[Ecu]) -> i32 {
     let mut answered = true;
     if opt.scan || opt.address < 0 {
-        answered = scan_units(link, list) > 0;
+        answered = scan_units(link, list) > 0 && !link.lost();
     }
     if opt.address >= 0 {
         answered = read_unit(link, Ecu::from_address(opt.address as u8), &opt.groups);
@@ -327,7 +333,7 @@ fn groups_without_address(opt: &Options) -> bool {
 
 fn verbose_log(opt: &Options) -> Option<KLineLog> {
     opt.verbose
-        .then(|| Arc::new(|line: &str| say(&format!("  {}\n", mask_private(line)))) as KLineLog)
+        .then(|| Arc::new(crate::out::verbose_log(opt.include_vin, false)) as KLineLog)
 }
 
 /// `caruspex_cli kkl --port /dev/ttyUSB0 [--scan] [--address 01 [--groups 1,5,115]]`
@@ -419,6 +425,8 @@ mod tests {
         tries: Vec<u8>,
         /// The units asked for a second try, with the baud rate.
         retried: Vec<(u8, u32)>,
+        /// The cable comes off after so many wake-ups.
+        cable_off: Option<usize>,
     }
 
     impl MockLink {
@@ -430,11 +438,15 @@ mod tests {
                 deaf_once: Vec::new(),
                 tries: Vec::new(),
                 retried: Vec::new(),
+                cable_off: None,
             }
         }
     }
 
     impl VagDiagnosis for MockLink {
+        fn lost(&mut self) -> bool {
+            self.cable_off.is_some_and(|n| self.tries.len() >= n)
+        }
         fn connect(&mut self, ecu: Ecu) -> Result<(), String> {
             let address = ecu.address();
             self.tries.push(address);
@@ -515,6 +527,16 @@ mod tests {
         assert!(link.retried.is_empty());
     }
 
+    #[test]
+    fn a_scan_ends_when_the_cable_comes_off() {
+        let mut link = MockLink::new(Vec::new());
+        link.deaf_once = vec![0x03];
+        link.cable_off = Some(5);
+        scan_units(&mut link, known_ecus());
+        assert_eq!(link.tries.len(), 5);
+        assert!(link.retried.is_empty());
+    }
+
     /// Issues 133 and 69: engine, ABS and Climatronic silent at the first
     /// wake-up, found in the second round after the others, each at the baud
     /// rate it is known to talk at.
@@ -571,7 +593,7 @@ mod tests {
         ];
         assert_eq!(
             join_identification(&lines),
-            "8Z0920900F  KOMBI | WAUZZZ8Z01N******"
+            "8Z0920900F  KOMBI | WAUZZZ8Z01*******"
         );
     }
 

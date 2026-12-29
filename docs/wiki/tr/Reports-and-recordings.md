@@ -1,4 +1,4 @@
-<!-- en: 16e719f9 -->
+<!-- en: 961726f1 -->
 # Raporlar ve kayıtlar
 
 ## Teşhis raporu
@@ -9,7 +9,7 @@ kâğıda döker.
 - Uygulamada: araç bağlıyken garajdan veya bir kontrolün sonunda. Bilgisayarda PDF, telefonda her tarayıcının
   gösterip yazdırabileceği bir HTML sayfasıdır.
 - Terminalden: `caruspex_cli report --port COM5 report.pdf`
-- Bir QR kodu, kısa bir sürümünü başka bir telefona aktarabilir.
+- Bir QR kodu, kısa bir sürümünü başka bir telefona aktarabilir. VIN'den yalnızca marka, model ve yıl görünür.
 
 Servisin ihtiyacı olduğu için raporda VIN bulunur. Başkasına vermeden önce gözden geçirin.
 
@@ -28,7 +28,7 @@ Bir kayıt, oturumdaki her komutu ve her yanıtı içerir. Caruspex'teki bir hat
 
 | Kopyadan çıkarılan | Kopyada kalan |
 |---|---|
-| VIN'in son haneleri, adaptörün portu ve adresi, günün saati | istekler ve yanıtlar, adaptör türü, protokol, tarih |
+| VIN'in son haneleri, adaptörün portu ve adresi, günün saati, seri numaraları ve servis kodları | istekler ve yanıtlar, adaptör türü, protokol, tarih |
 
 Bir kayıt, uygulamada ve komut satırında **Bağlan** sayfasından veya `--replay <file>` ile oynatılabilir.
 

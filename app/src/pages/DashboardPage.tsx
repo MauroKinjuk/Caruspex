@@ -15,9 +15,10 @@ import { emitApp } from "../lib/store";
 import { navigate, openReport } from "../shell/nav";
 import { readEverything, useReadAll } from "../state/readAll";
 import { useAllFaults } from "../state/allFaults";
+import { allValues } from "../state/allValues";
 import { useProMode, useSession } from "../state/session";
 import { ShareDialog } from "../report/ShareDialog";
-import { sessionFacts, shareText } from "../report/share";
+import { sessionFacts } from "../report/share";
 import { useHealthRating } from "./dashboard/useHealthRating";
 import { ReadAllCard } from "./dashboard/ReadAllCard";
 import { WhatToDoCard } from "./dashboard/WhatToDoCard";
@@ -128,6 +129,18 @@ export default function DashboardPage() {
                   {tr("Live-Werte")}
                 </Button>
               ) : null}
+              {connected && !truck ? (
+                <Button
+                  icon="list"
+                  title={t("caruspex::ValuesPage", "Jeder Wert deines Autos mit Name, Zahl und Einheit, im Vollbild")}
+                  onClick={() => {
+                    allValues.set({ full: true });
+                    navigate("values");
+                  }}
+                >
+                  {t("caruspex::ValuesPage", "Alle Werte")}
+                </Button>
+              ) : null}
               {connected ? (
                 <>
                   <Button icon="file" title={tr("Alles Gelesene als PDF speichern oder drucken")} onClick={openReport}>
@@ -192,7 +205,7 @@ export default function DashboardPage() {
           <GaugeCard connected={connected} />
         </>
       )}
-      {sharing ? <ShareDialog text={shareText(sessionFacts())} onClose={() => setSharing(false)} /> : null}
+      {sharing ? <ShareDialog facts={sessionFacts()} onClose={() => setSharing(false)} /> : null}
     </Page>
   );
 }

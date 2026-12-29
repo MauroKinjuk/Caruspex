@@ -38,7 +38,7 @@ Android 11'e kadar sistem, bir uygulamanın Bluetooth LE adaptörlerini yalnızc
 
 ## Sorun raporları yalnızca istek üzerine
 
-Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınızda bir rapor hazırlar: sürüm, sistem, dil, açık sayfa, hata, adaptörün türü ve bağlı olup olmadığı, kaç kontrol ünitesi ve kod bulunduğu, protokol, aracın markası, modeli ve yılı ile araca gönderilen son istekler ve yanıtları. VIN'in son altı hanesi, seri numaraları, immobilizer numarası, adresler, adaptörün adı, garaj notlarınız ve ana klasörünüz çıkarılır. **Ne gönderiliyor?** tam olarak bu metni gösterir. Metni kopyalayabilir, kaydedebilir veya herkese açık olan GitHub'da bildirebilirsiniz. Android, iPhone ve Mac'te Caruspex'in Bluetooth kullanma izninin olup olmadığı da yazar. Raporu e-postayla da gönderebilirsiniz; o zaman proje e-posta adresinizi görür.
+Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınızda bir rapor hazırlar: sürüm, sistem, dil, açık sayfa, hata, adaptörün türü ve bağlı olup olmadığı, kaç kontrol ünitesi ve kod bulunduğu, protokol, aracın markası, modeli ve yılı ile araca gönderilen son istekler ve yanıtları. Hangi sayfaları açtığınız, hangi düğmelere bastığınız ve programın o sırada ne yaptığı da zamanıyla yazar, ama yazdıklarınız asla yer almaz. VIN'in son yedi karakteri, seri numaraları, immobilizer numarası, adresler, adaptörün adı, garaj notlarınız ve ana klasörünüz çıkarılır. **Ne gönderiliyor?** tam olarak bu metni gösterir. Metni kopyalayabilir, kaydedebilir veya herkese açık olan GitHub'da bildirebilirsiniz. Android, iPhone ve Mac'te Caruspex'in Bluetooth kullanma izninin olup olmadığı da yazar. Raporu e-postayla da gönderebilirsiniz; o zaman proje e-posta adresinizi görür.
 
 Caruspex raporları henüz kendisi gönderemez, çünkü bunun için henüz bir sunucu yok. Sunucu olduğunda pencerede **Anonim gönder** de görünür. Bundan önce bu sayfa sunucuyu kimin işlettiğini, nerede olduğunu ve raporların ne kadar saklandığını belirtir.
 
@@ -56,9 +56,9 @@ Uygulama bağlantısını bu sunucuya ödünç verebilir, ancak yalnızca ayarla
 
 Gerçek araçlardan alınan kayıtlar Caruspex'i daha fazla araç için daha iyi yapmaya yardımcı olur. **Kaydı paylaş** bir kopya hazırlar ve neyin kalıp neyin gittiğini size tam olarak gösterir:
 
-- **Kaldırılanlar**: VIN'in son haneleri (dosyanın her yerinde), port adı ve adaptörün Bluetooth veya ağ adresi, günün saati.
+- **Kaldırılanlar**: VIN'in son haneleri (dosyanın her yerinde), port adı ve adaptörün Bluetooth veya ağ adresi, günün saati, seri numaraları ve servis kodları, immobilizer ve adaptör numaraları.
 - **Bir kayıtta asla bulunmayanlar**: konumunuz ve kullanıcı verileriniz.
-- **Kalanlar**: istekler ve yanıtlar, adaptör türü, protokol ve tarih. Yanıtlar kontrol ünitelerinin seri numaralarını içerebilir.
+- **Kalanlar**: istekler ve yanıtlar, adaptör türü, protokol ve tarih. Bir üretici seri numarasını kendine özgü bir yerde tutuyorsa, bu numara bir yanıtta yine de bulunabilir.
 
 Dosya, siz kaydedip kendiniz bir GitHub kaydına (issue) ekleyene kadar bilgisayarınızda kalır. Hiçbir şey otomatik olarak yüklenmez.
 

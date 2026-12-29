@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const { call } = vi.hoisted(() => ({ call: vi.fn() }));
 vi.mock("../api", async (original) => ({ ...(await original<typeof import("../api")>()), call }));
 
-import { appendLog, clearLog, logStore } from "../state/session";
+import { appendLog, clearLog, logStore, session } from "../state/session";
 import { copyLog } from "./LogDrawer";
 
 afterEach(() => {
@@ -15,7 +15,9 @@ afterEach(() => {
 
 describe("the log window", () => {
   it("shows its own lines as the backend gives them back, and copies them", async () => {
-    call.mockImplementation((_name: string, { line }: { line: string }) => Promise.resolve(line.replace("Jakob", "~")));
+    call.mockImplementation((name: string, { line, text }: { line: string; text: string }) =>
+      Promise.resolve(name === "log_to_copy" ? text.replace("Ready", "clean") : line.replace("Jakob", "~")),
+    );
     appendLog("Log goes to /home/Jakob/car.log");
     appendLog("Ready");
     await vi.waitFor(() => expect(logStore.get().lines).toHaveLength(2));
@@ -25,6 +27,12 @@ describe("the log window", () => {
     const writeText = vi.fn(() => Promise.resolve());
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     await copyLog();
-    expect(writeText).toHaveBeenCalledWith(lines.join("\n"));
+    expect(writeText).toHaveBeenCalledWith(lines.join("\n").replace("Ready", "clean"));
+
+    // The VIN to take out can come from another control unit than the engine.
+    session.set({ unitVin: { vin: "ZFA26300009123456", unit: "Body computer", conflict: false, text: "" } });
+    await copyLog();
+    session.set({ unitVin: null });
+    expect(call).toHaveBeenLastCalledWith("log_to_copy", { text: lines.join("\n"), vin: "ZFA26300009123456" });
   });
 });

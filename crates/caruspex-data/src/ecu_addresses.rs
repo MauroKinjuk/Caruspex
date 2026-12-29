@@ -8,6 +8,7 @@
 
 use caruspex_i18n::{Text, l};
 
+use crate::generated::ecu_one_model::ONE_MODEL;
 use crate::generated::ecu_rows::{ALARM_UNITS, ECU_ROWS, NAMED_ONLY};
 
 /// The order of the variants is the scan order: engine, gearbox, brakes,
@@ -93,6 +94,21 @@ pub struct EcuRow {
     pub name: Text,
 }
 
+/// The name of a unit, with the model behind it when only one is known to have
+/// the unit there: "Airbag (I-Pace)". Every car of the family gets the address,
+/// so the name says why it may not fit this one.
+fn name_with_model(row: &EcuRow) -> String {
+    let name = row.name.get();
+    let model = ONE_MODEL
+        .iter()
+        .find(|(family, response, _)| (*family, *response) == (row.family, row.response));
+    match (model, name.strip_suffix(')')) {
+        (None, _) => name.to_string(),
+        (Some((.., model)), Some(open)) => format!("{open}, {model})"),
+        (Some((.., model)), None) => format!("{name} ({model})"),
+    }
+}
+
 fn from_row(row: &EcuRow) -> EcuDefinition {
     EcuDefinition {
         request: row.request,
@@ -101,7 +117,7 @@ fn from_row(row: &EcuRow) -> EcuDefinition {
         extended_address: row.extended_address,
         extended_tester: BMW_TESTER,
         kind: row.kind,
-        name: row.name.get().to_string(),
+        name: name_with_model(row),
         family: row.family.to_string(),
         gm_fault_list: false,
     }
@@ -550,6 +566,8 @@ mod tests {
                     | "MERCEDES"
                     | "MG"
                     | "PORSCHE"
+                    | "RENAULT"
+                    | "FIAT"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -576,8 +594,9 @@ mod tests {
             let unit = list.iter().find(|d| d.request == request).unwrap();
             (unit.kind, unit.name.as_str())
         };
-        assert_eq!(name(0x716), (EcuKind::Gateway, "Gateway"));
-        assert_eq!(name(0x7C4), (EcuKind::Other, "SODL"));
+        // Known from one model only, so the name says which.
+        assert_eq!(name(0x716), (EcuKind::Gateway, "Gateway (Mustang Mach-E)"));
+        assert_eq!(name(0x7C4), (EcuKind::Other, "SODL (Mustang Mach-E)"));
         assert_eq!(name(0x701), (EcuKind::Other, "Control unit 0x701"));
         // At VAG the answer comes on another id than the sweep listens to:
         // the unit there is not the one the list means.
@@ -1038,9 +1057,30 @@ mod tests {
         );
         assert_eq!(scanned("HYUNDAI", 0x7D0).1, "Front radar");
         assert!(scanned("FIAT", 0x18DA_60F1).1.starts_with("Instrument"));
-        assert_eq!(scanned("MERCEDES", 0x18DA_5DF1).1, "AdBlue control (SCR)");
+        assert_eq!(
+            scanned("MERCEDES", 0x18DA_5DF1).1,
+            "AdBlue control (SCR, Sprinter W907)"
+        );
         assert_eq!(scanned("MAZDA", 0x733).1, "Climate control");
         assert_eq!(scanned("FORD", 0x716), (0, String::new()));
+        // Read on one car only: named, but the scan of the brand does not ask them.
+        for (family, request, response, name) in [
+            ("RENAULT", 0x73F, 0x761, "Pedestrian warning sounder"),
+            (
+                "FIAT",
+                0x18DA_17F1,
+                0x18DA_F117,
+                "Engine control 2 (cylinder bank 2)",
+            ),
+        ] {
+            assert_eq!(scanned(family, request), (0, String::new()), "{family}");
+            assert!(
+                ecu_names(family)
+                    .iter()
+                    .any(|d| d.request == request && d.response == response && d.name == name),
+                "{family}"
+            );
+        }
     }
 
     /// Four ids of the 9-3 that control units send on themselves: nothing
@@ -1054,6 +1094,21 @@ mod tests {
             name_swept_units(&mut sweep, "SAAB");
             assert!(!sweep.iter().any(|d| d.request == request));
         }
+    }
+
+    #[test]
+    fn a_unit_known_from_one_model_says_so() {
+        let _lang = german();
+        let name = |family: &str, request: u32| {
+            let list = ecu_names(family);
+            let unit = list.iter().find(|d| d.request == request).expect(family);
+            unit.name.clone()
+        };
+        assert_eq!(name("JLR", 0x737), "Airbag (I-Pace)");
+        // One pair of brackets, not two.
+        assert_eq!(name("JLR", 0x730), "Lenkhilfe (EPS, I-Pace)");
+        assert_eq!(name("JLR", 0x7E0), "Motorsteuerung");
+        assert_eq!(name("NISSAN", 0x748), "Allradkupplung (Rogue 2026)");
     }
 
     #[test]

@@ -10,22 +10,68 @@
 //! is spread over frames, and neither does a serial number.
 
 use std::collections::VecDeque;
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 use super::text::{Known, clean_text, holds_known};
 
 /// The lines kept, and their bytes in all.
 const KEPT_LINES: usize = 300;
 const KEPT_BYTES: usize = 32 * 1024;
+/// How a connection began explains most of what goes wrong later, so its
+/// first lines stay when the newer ones push the rest out.
+const HEAD_LINES: usize = 60;
+const HEAD_BYTES: usize = 6 * 1024;
 /// One exchange; a longer one is cut, and what is cut cannot be judged, so
 /// its answer is hidden.
 const LINE_BYTES: usize = 2 * 1024;
+/// Live values ask the same again and again: up to so many lines in a row
+/// are recognised as a round.
+const LONGEST_ROUND: usize = 16;
 
-/// The newest exchanges with the car and the adapter, as the raw log has
-/// them. Bounded; a line that is no exchange costs a look at its start.
+/// What a line of the history is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Kind {
+    /// A question to the car or the adapter, with the answer.
+    Exchange,
+    /// What the program wrote into the log.
+    Message,
+    /// What the program or the user began to do.
+    Step,
+    /// So many lines before this one came again, so many times.
+    Again(u16, u32),
+}
+
+#[derive(Clone, Debug)]
+struct Entry {
+    /// Since the start of the program; of `Again` when it was last seen.
+    ms: u32,
+    kind: Kind,
+    /// The same for lines that differ in their values only.
+    key: u64,
+    text: Box<str>,
+}
+
+/// A round that is being repeated, and how far it has come this time.
+#[derive(Debug, Default)]
+struct Round {
+    keys: Vec<u64>,
+    waiting: Vec<Entry>,
+}
+
+/// The newest exchanges with the car and the adapter as the raw log has them,
+/// between them what the program said and did. Bounded, and a round that
+/// comes again and again takes the room of one.
 #[derive(Debug, Default)]
 pub struct Trace {
-    lines: VecDeque<String>,
+    lines: VecDeque<Entry>,
     bytes: usize,
+    /// Lines from before the connection, which do not go into `head`.
+    earlier: usize,
+    head: Vec<Entry>,
+    head_bytes: usize,
+    /// Lines missing between `head` and `lines`.
+    left_out: usize,
+    round: Option<Round>,
 }
 
 impl Trace {
@@ -35,46 +81,241 @@ impl Trace {
 
     /// Takes a line of the log; anything but an exchange is left out.
     pub fn push(&mut self, line: &str) {
-        if Line::of(line).is_none() {
-            return;
+        if Line::of(line).is_some() {
+            self.log(0, line);
         }
+    }
+
+    /// Takes any line of the log. `ms` since the start of the program.
+    pub fn log(&mut self, ms: u32, line: &str) {
+        let kind = match Line::of(line) {
+            Some(_) => Kind::Exchange,
+            None => Kind::Message,
+        };
+        self.add(ms, kind, line);
+    }
+
+    /// Something began: a job, a page, a button.
+    pub fn step(&mut self, ms: u32, text: &str) {
+        self.add(ms, Kind::Step, text);
+    }
+
+    /// A connection is being made: its first lines stay from now on.
+    pub fn begin(&mut self) {
+        self.end_round();
+        self.earlier = self.lines.len();
+        self.head.clear();
+        self.head_bytes = 0;
+        self.left_out = 0;
+    }
+
+    fn add(&mut self, ms: u32, kind: Kind, line: &str) {
         let mut end = line.len().min(LINE_BYTES);
         while !line.is_char_boundary(end) {
             end -= 1;
         }
-        self.bytes += end;
-        self.lines.push_back(line[..end].to_string());
+        let entry = Entry {
+            ms,
+            kind,
+            key: key(kind, &line[..end]),
+            text: line[..end].into(),
+        };
+        if let Some(round) = &mut self.round {
+            if round.keys[round.waiting.len()] == entry.key {
+                round.waiting.push(entry);
+                if round.waiting.len() == round.keys.len() {
+                    round.waiting.clear();
+                    if let Some(Entry {
+                        ms: at,
+                        kind: Kind::Again(_, times),
+                        ..
+                    }) = self.lines.back_mut()
+                    {
+                        *at = ms;
+                        *times = times.saturating_add(1);
+                    }
+                }
+                return;
+            }
+            self.end_round();
+        }
+        self.keep(entry);
+        self.look_for_round();
+    }
+
+    /// Something else came: what was half a round are lines like any other.
+    fn end_round(&mut self) {
+        for entry in self.round.take().into_iter().flat_map(|r| r.waiting) {
+            self.keep(entry);
+        }
+    }
+
+    /// The same lines three times in a row: one stays, and how often.
+    fn look_for_round(&mut self) {
+        let n = self.lines.len();
+        let same = |a: usize, b: usize| {
+            let (a, b) = (&self.lines[a], &self.lines[b]);
+            a.key == b.key && !matches!(a.kind, Kind::Again(..) | Kind::Step)
+        };
+        let Some(length) = (1..=LONGEST_ROUND.min(n / 3))
+            .find(|&length| (n - 2 * length..n).all(|i| same(i, i - length)))
+        else {
+            return;
+        };
+        let last = self.lines[n - 1].ms;
+        for entry in self.lines.drain(n - 2 * length..) {
+            self.bytes -= entry.text.len();
+        }
+        self.earlier = self.earlier.min(self.lines.len());
+        let keys = self.lines.iter().rev().take(length).rev();
+        self.round = Some(Round {
+            keys: keys.map(|e| e.key).collect(),
+            waiting: Vec::new(),
+        });
+        self.lines.push_back(Entry {
+            ms: last,
+            kind: Kind::Again(length as u16, 2),
+            key: 0,
+            text: "".into(),
+        });
+    }
+
+    fn keep(&mut self, entry: Entry) {
+        self.bytes += entry.text.len();
+        self.lines.push_back(entry);
         while self.lines.len() > KEPT_LINES || self.bytes > KEPT_BYTES {
             let Some(old) = self.lines.pop_front() else {
                 break;
             };
-            self.bytes -= old.len();
+            self.bytes -= old.text.len();
+            let size = old.text.len();
+            if self.earlier > 0 {
+                self.earlier -= 1;
+            } else if self.left_out == 0
+                && self.head.len() < HEAD_LINES
+                && self.head_bytes + size <= HEAD_BYTES
+            {
+                self.head_bytes += size;
+                self.head.push(old);
+            } else {
+                self.left_out += 1;
+            }
         }
     }
 
     pub fn clear(&mut self) {
-        self.lines.clear();
-        self.bytes = 0;
+        *self = Self::default();
     }
 
+    /// Whether nothing was said to the car or the adapter.
     pub fn is_empty(&self) -> bool {
-        self.lines.is_empty()
+        let waiting = self.round.iter().flat_map(|r| &r.waiting);
+        let mut all = self.head.iter().chain(&self.lines).chain(waiting);
+        !all.any(|e| e.kind == Kind::Exchange)
     }
 
-    /// The lines as they may be sent, oldest first.
+    /// The exchanges as they may be sent, oldest first.
     pub fn clean(&self, known: &Known<'_>) -> Vec<String> {
-        let mut asked: Option<Request> = None;
-        self.lines
-            .iter()
-            .filter_map(|line| clean_line(line, &mut asked))
-            // Nothing the rules above let through should still be known.
-            // If something is, the whole line goes.
-            .map(|line| match holds_known(&line, known) {
-                true => HIDDEN_LINE.to_string(),
-                false => line,
-            })
-            .collect()
+        let lines = self.cleaned(known);
+        let exchanges = lines.into_iter().filter(|(e, _)| e.kind == Kind::Exchange);
+        exchanges.map(|(_, line)| line).collect()
     }
+
+    /// Everything as it may be sent, oldest first, every line with the
+    /// seconds since the start of the program. `#` is a message of the
+    /// program, `=` what began, `~` lines that came again or are left out;
+    /// the rest are exchanges.
+    pub fn history(&self, known: &Known<'_>) -> Vec<String> {
+        let mut out = Vec::with_capacity(self.head.len() + self.lines.len() + 1);
+        for (n, (entry, line)) in self.cleaned(known).into_iter().enumerate() {
+            if n == self.head.len() && self.left_out > 0 {
+                out.push(format!("~ {} lines left out", self.left_out));
+            }
+            let seconds = f64::from(entry.ms) / 1000.0;
+            out.push(match entry.kind {
+                Kind::Exchange => format!("{seconds:.2} {line}"),
+                Kind::Message => format!("{seconds:.2} # {line}"),
+                Kind::Step => format!("{seconds:.2} = {line}"),
+                Kind::Again(lines, times) => {
+                    format!("{seconds:.2} ~ previous {lines} lines repeated {times} times")
+                }
+            });
+        }
+        out
+    }
+
+    /// Every entry with its cleaned text, in order. One that cannot be read
+    /// as what it looked like says so, so none is missing without a word.
+    fn cleaned(&self, known: &Known<'_>) -> Vec<(&Entry, String)> {
+        let mut asked: Option<Request> = None;
+        let waiting = self.round.iter().flat_map(|r| &r.waiting);
+        let mut out = Vec::with_capacity(self.head.len() + self.lines.len());
+        for (n, entry) in self
+            .head
+            .iter()
+            .chain(&self.lines)
+            .chain(waiting)
+            .enumerate()
+        {
+            if n == self.head.len() && self.left_out > 0 {
+                // An answer behind the gap belongs to no question before it.
+                asked = None;
+            }
+            let line = match entry.kind {
+                Kind::Exchange => match clean_line(&entry.text, &mut asked) {
+                    // Nothing the rules above let through should still be
+                    // known. If something is, the whole line goes.
+                    Some(line) if holds_known(&line, known) => HIDDEN_LINE.to_string(),
+                    Some(line) => line,
+                    None => HIDDEN_LINE.to_string(),
+                },
+                Kind::Message | Kind::Step => {
+                    let lines = clean_text(&entry.text, known);
+                    let lines: Vec<&str> = lines.lines().map(str::trim).collect();
+                    lines.join(" / ")
+                }
+                Kind::Again(..) => String::new(),
+            };
+            out.push((entry, line));
+        }
+        out
+    }
+}
+
+/// Lines with the same key say the same but for their values: the question,
+/// and of the answer how long it is and how it begins.
+fn key(kind: Kind, line: &str) -> u64 {
+    let mut hash = DefaultHasher::new();
+    match (kind, line.split_once("   ->   ")) {
+        (Kind::Exchange, Some((command, answer))) => {
+            command.hash(&mut hash);
+            for part in answer.split('|') {
+                part.trim().len().hash(&mut hash);
+                // The service and what it repeats of the question; before
+                // it on CAN the sender and the length.
+                let mut digits = part.bytes().filter(|b| !b.is_ascii_whitespace());
+                let start = match digits.clone().next() {
+                    Some(b'7') => 7,
+                    Some(b'1') => 12,
+                    _ => 4,
+                };
+                digits.by_ref().take(start).for_each(|b| b.hash(&mut hash));
+            }
+        }
+        (Kind::Message, _) => {
+            for c in line.bytes().filter(|b| !b.is_ascii_digit()) {
+                c.hash(&mut hash);
+            }
+        }
+        // Answers and blocks of a K-line: kind and length. The rest are
+        // values, and the counter of a block goes up every time.
+        (Kind::Exchange, None) if line.contains("Block") => line.get(..14).hash(&mut hash),
+        (Kind::Exchange, None) if line.contains("<- ") => {
+            (line.len(), line.get(..12)).hash(&mut hash);
+        }
+        _ => line.hash(&mut hash),
+    }
+    hash.finish()
 }
 
 const HIDDEN_LINE: &str = "[line hidden]";
@@ -107,6 +348,34 @@ impl LogView {
             ),
         }
     }
+}
+
+/// A line of the window ([`LogView`], with the time in front) on its way out
+/// of the program. Only here everything in `known` is taken out as well: on
+/// the screen the user has to read which adapter is meant.
+pub fn clean_shown(line: &str, known: &Known<'_>) -> String {
+    let time = |b: &[u8]| {
+        b.iter().enumerate().all(|(i, c)| match i {
+            2 | 5 => *c == b':',
+            8 | 9 => *c == b' ',
+            _ => c.is_ascii_digit(),
+        })
+    };
+    let (stamp, rest) = match line.as_bytes().first_chunk::<10>() {
+        Some(start) if time(start) => line.split_at(10),
+        _ => ("", line),
+    };
+    let exchange = rest.strip_prefix("  ").is_some_and(|rest| {
+        ["> ", "-> ", "<- ", "ELM -> ", "ELM <- ", "TP2 "]
+            .iter()
+            .any(|start| rest.starts_with(start))
+    });
+    let clean = match exchange {
+        true if holds_known(rest, known) => format!("  {HIDDEN_LINE}"),
+        true => rest.to_string(),
+        false => clean_text(rest, known),
+    };
+    format!("{stamp}{clean}")
 }
 
 /// The kinds of lines the drivers write (elm327.rs, elm_can.rs, kwp1281.rs,

@@ -31,7 +31,7 @@ Caruspex works on your device. There is no account, no cloud and no tracking.
 | File | Contains |
 |---|---|
 | Test report | no VIN and no number plate |
-| Problem report | the VIN without its last six digits, no serial numbers, no addresses |
+| Problem report | the first ten characters of the VIN (maker, model, year), the pages and buttons you used, no serial numbers, no addresses |
 | Shared recording | the VIN without its last digits, no time of day |
 | Diagnostic report, garage backup, log file | **the full VIN** |
 

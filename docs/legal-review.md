@@ -121,6 +121,12 @@ macOS, Android). This is a technical review against the licence texts and source
    **Sixth round (2026-12-24).** 765 more rows from the same registers and the NHTSA complaints, no new source.
    Patterns of Brazilian Fiats that were only seen in auction lists of two state traffic offices were left out, because
    no free licence was found for those lists.
+   **Seventh round (2026-12-28).** One new source, for Renaults built in Colombia, Brazil and Argentina: the "permisos
+   de circulación" of the Municipalidad de Pudahuel, Chile (datos.gob.cl, Creative Commons Attribution). Asked only
+   through the public interface of the portal, only make, model, year and VIN of Renaults. Kept were the first eight
+   characters with position 10 and the counts, no VIN, no plate and no row of a single car.
+   **Eighth round (2026-12-29).** The same register for all other makers with plants in South America, and for
+   Chevrolets from Korea and Nissans from Mexico sold there. Same interface, same way: only patterns and counts.
 4. **Manufacturer fault code texts: resolved as own compilation (2026-11-20).** No freely licensed data set of
    manufacturer codes exists (OBDb and Wikidata hold none; the open source scan tools with code lists are GPL).
    All 298 codes are kept as Caruspex's own compilation of facts (code number and meaning) in its own words;

@@ -4,7 +4,7 @@
 // that what helps to find the problem is still there.
 
 use caruspex_record::{
-    Known, LogView, ProblemReport, REPORT_BYTES, Trace, clean_text, holds_known,
+    Known, LogView, ProblemReport, REPORT_BYTES, Trace, clean_shown, clean_text, holds_known,
 };
 use proptest::prelude::*;
 
@@ -439,6 +439,31 @@ fn the_log_window_stays_readable() {
     }
 }
 
+#[test]
+fn a_copy_of_the_window_names_no_adapter() {
+    let known = Known {
+        names: &["OBDII von Jakob"],
+        ..Known::default()
+    };
+    for (line, copied) in [
+        (
+            "09:14:05    > 01 0C -> 410C1AF8",
+            "09:14:05    > 01 0C -> 410C1AF8",
+        ),
+        (
+            "09:14:05  Verbinde mit OBDII von Jakob ...",
+            "09:14:05  Verbinde mit <removed> ...",
+        ),
+        (
+            "09:14:05    > ATI -> OBDII von Jakob",
+            "09:14:05    [line hidden]",
+        ),
+        ("Verbunden", "Verbunden"),
+    ] {
+        assert_eq!(clean_shown(line, &known), copied);
+    }
+}
+
 // --- Text -------------------------------------------------------------------
 
 #[test]
@@ -625,6 +650,13 @@ fn full_report() -> ProblemReport {
         brand: "Volkswagen".into(),
         model: "Golf V".into(),
         year: 2006,
+        vin: VIN.into(),
+        recognised: "yes, confidence 90".into(),
+        running: "read vehicle data, 43.1 s".into(),
+        waits: "read all: car for 43 s".into(),
+        values: 41,
+        units: 3,
+        no_raw_log: true,
         details: String::new(),
         trace: lines.clean(&Known::default()),
         contact: String::new(),
@@ -641,7 +673,16 @@ fn the_report_is_json_and_names_the_problem() {
         json["found"],
         "3 of 17 control units, 2 with codes; 12 codes"
     );
-    assert_eq!(json["version"], 1);
+    assert_eq!(json["version"], 2);
+    // Maker, model and year, nothing behind.
+    assert_eq!(json["vin"], format!("{}*******", &VIN[..10]));
+    assert_eq!(json["running"], "read vehicle data, 43.1 s");
+    assert_eq!(json["waits"], "read all: car for 43 s");
+    assert_eq!(
+        (json["values"].as_i64(), json["units"].as_i64()),
+        (Some(41), Some(3))
+    );
+    assert_eq!(json["rawLog"], "off");
     assert_eq!(json["app"], "0.31.0");
     assert_eq!(json["system"], "android 14 (API 34) aarch64");
     assert_eq!(json["bluetooth"], "not allowed, on");
@@ -751,7 +792,9 @@ fn the_report_keeps_its_size_and_the_newest_exchanges() {
     let mut report = full_report();
     report.trace = (0..20_000).map(|i| format!("line {i}")).collect();
     let body = report.body(&Known::default());
-    assert!(body.contains("line 19999\"") && !body.contains("\"line 1\""));
+    // The start of the connection stays as well, the middle goes.
+    assert!(body.contains("line 19999\"") && body.contains("\"line 1\""));
+    assert!(body.contains(" lines left out") && !body.contains("\"line 9999\""));
 }
 
 #[test]
@@ -821,4 +864,128 @@ proptest! {
         let once = plain(&text);
         prop_assert_eq!(plain(&once), once);
     }
+}
+
+// --- The history ------------------------------------------------------------
+
+#[test]
+fn the_history_has_times_messages_and_steps() {
+    let mut trace = Trace::new();
+    trace.step(1_000, "page: connect");
+    trace.log(1_200, "Trying COM5 ...");
+    trace.log(1_250, "  > ATZ   ->   ELM327 v1.5 | ");
+    trace.log(2_000, &format!("The car {VIN} answers\nin two lines"));
+    trace.log(2_340, "   -> 1A 86 ");
+    let known = Known {
+        vins: &[VIN],
+        ..Known::default()
+    };
+    assert_eq!(
+        trace.history(&known),
+        [
+            "1.00 = page: connect",
+            "1.20 # Trying COM5 ...",
+            "1.25 > ATZ -> ELM327 v1.5",
+            "2.00 # The car <VIN> answers / in two lines",
+            "2.34 -> 1A 86",
+        ]
+    );
+    // The exchanges alone, as before.
+    assert_eq!(trace.clean(&known), ["> ATZ -> ELM327 v1.5", "-> 1A 86"]);
+}
+
+#[test]
+fn rounds_that_come_again_take_the_room_of_one() {
+    let mut trace = Trace::new();
+    trace.log(0, "  > 0100   ->   4100BE3FA813 | ");
+    for n in 0..500u32 {
+        trace.log(1_000 + n * 100, &format!("  > 010C   ->   410C{n:04X} | "));
+        trace.log(
+            1_050 + n * 100,
+            &format!("  > 010D   ->   410D{:02X} | ", n % 90),
+        );
+    }
+    // Half a round, then something else.
+    trace.log(60_000, "  > 010C   ->   410C0000 | ");
+    trace.log(60_100, "  > 03   ->   NO DATA | ");
+    assert_eq!(
+        trace.history(&Known::default()),
+        [
+            "0.00 > 01 00 -> 4100BE3FA813",
+            "1.00 > 01 0C -> 410C0000",
+            "1.05 > 01 0D -> 410D00",
+            "50.95 ~ previous 2 lines repeated 499 times",
+            "60.00 > 01 0C -> 410C0000",
+            "60.10 > 03 -> NO DATA",
+        ]
+    );
+}
+
+#[test]
+fn another_answer_ends_a_round() {
+    let mut trace = Trace::new();
+    for n in 0..9 {
+        let answer = if n == 6 { "NO DATA" } else { "410C0FA0" };
+        trace.log(n * 1_000, &format!("  > 010C   ->   {answer} | "));
+    }
+    let lines = trace.history(&Known::default());
+    assert_eq!(lines[1], "5.00 ~ previous 1 lines repeated 5 times");
+    assert_eq!(lines[2], "6.00 > 01 0C -> NO DATA");
+    assert_eq!(lines.len(), 5, "{lines:?}");
+}
+
+#[test]
+fn the_start_of_a_connection_stays_and_the_memory_is_bounded() {
+    let mut trace = Trace::new();
+    for n in 0..50 {
+        trace.log(n, &format!("  > 22{n:04X}   ->   NO DATA | "));
+    }
+    trace.begin();
+    trace.step(1_000, "connect (serial)");
+    trace.log(1_001, "  > ATZ   ->   ELM327 v1.5 | ");
+    for n in 0..5_000u32 {
+        trace.log(2_000 + n, &format!("  > 22{n:04X}   ->   NO DATA | "));
+    }
+    let lines = trace.history(&Known::default());
+    assert_eq!(lines[0], "1.00 = connect (serial)");
+    assert_eq!(lines[1], "1.00 > ATZ -> ELM327 v1.5");
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.starts_with("~ ") && l.ends_with(" lines left out"))
+    );
+    assert!(lines.len() <= 361, "{}", lines.len());
+    assert!(lines.last().unwrap().contains("> 22 13 87"), "{lines:?}");
+}
+
+#[test]
+fn a_report_that_is_too_long_keeps_how_it_began() {
+    let mut report = full_report();
+    report.trace = (0..2_000)
+        .map(|n| format!("{n}.00 > 22 F1 90 -> {}", "0".repeat(60)))
+        .collect();
+    let body = report.body(&Known::default());
+    assert!(body.len() <= 64 * 1024, "{}", body.len());
+    let json: serde_json::Value = serde_json::from_str(&body).unwrap();
+    let trace = json["trace"].as_array().unwrap();
+    assert!(trace[0].as_str().unwrap().starts_with("0.00 "));
+    assert!(
+        trace
+            .last()
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .starts_with("1999.00 ")
+    );
+    let gaps: Vec<&str> = trace
+        .iter()
+        .filter_map(|l| l.as_str()?.strip_prefix("~ "))
+        .collect();
+    let [gap] = gaps[..] else { panic!("{gaps:?}") };
+    let left_out: usize = gap
+        .strip_suffix(" lines left out")
+        .unwrap()
+        .parse()
+        .unwrap();
+    assert_eq!(left_out + trace.len() - 1, 2_000);
 }

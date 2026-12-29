@@ -1,12 +1,16 @@
 //! "Mitschnitt teilen": a recording made fit to attach to a GitHub issue.
 //!
-//! What goes: the last digits of every VIN (the serial number, wherever it
-//! appears: as hex in the answers to 09 02, 22 F1 90 or 1A 90, split over
-//! several frames or not, and as plain text), the name of the port or the
-//! Bluetooth or network address the recording was made on, and the time of
-//! day it was made. Recordings hold no location; nothing else about the
-//! user is in them. What stays is the traffic itself, which is the point:
-//! the control units, their addresses and answers, proven on a real car.
+//! What goes: the last characters of every VIN (plant and serial number,
+//! wherever it appears: as hex in the answers to 09 02, 22 F1 90 or 1A 90 or
+//! in the message of a truck, split over several frames or not, and as plain
+//! text), the answers that identify one part or one workshop (serial numbers,
+//! fingerprints, workshop codes, see [`identifies`]), immobiliser ids, the
+//! numbers and names of the adapter, the name of the port or the Bluetooth or
+//! network address the recording was made on, and the time of day it was
+//! made. Recordings hold no location. What stays is the traffic itself,
+//! which is the point: the control units, their addresses and answers, proven
+//! on a real car. Every hidden character becomes a '0' in its place, so the
+//! file still replays.
 //!
 //! [`share_recording`] returns the new file and a preview of what is in it,
 //! so the user sees it before the file is saved or attached anywhere.
@@ -16,14 +20,16 @@ use std::collections::{BTreeMap, HashSet};
 use caruspex_i18n::l;
 use caruspex_link::{HeaderFormat, split_messages};
 
+use crate::mask::{VIN_KEEP, VIN_LENGTH};
 use crate::recording::{
     RecordedDirection, Recording, describe_recording, normalize_command, write_recording,
 };
+use crate::report::{Known, clean_text, private_places};
 
-/// How many characters at the end of a VIN are hidden: the serial number
-/// (positions 12 to 17). Maker, model, year and plant stay readable, which
-/// is what an issue about a car needs.
-pub const VIN_HIDDEN: usize = 6;
+/// How many characters at the end of a VIN are hidden: the plant and the
+/// serial number (positions 11 to 17). Maker, model and year stay readable,
+/// which is what an issue about a car needs.
+pub const VIN_HIDDEN: usize = VIN_LENGTH - VIN_KEEP;
 
 /// What replaces each hidden character: '0' is a valid VIN character, so
 /// the file still replays and decodes like the original.
@@ -42,6 +48,9 @@ pub struct SharePreview {
     pub vins: Vec<String>,
     /// How many places in the traffic had a VIN.
     pub vin_places: usize,
+    /// How many answers with a serial number, a fingerprint, a workshop code
+    /// or an id of the immobiliser or the adapter were blanked.
+    pub ids_hidden: usize,
     /// The port, Bluetooth or network name that was removed, if any.
     pub transport_removed: bool,
     /// Requests by kind, in the active language: ("Live-Werte (01)", 120).
@@ -100,9 +109,13 @@ fn answers(recording: &Recording) -> Vec<Vec<String>> {
 }
 
 /// The VINs in the traffic: in the answers to 09 02 (also the old
-/// line-by-line form of K-line and J1850), 22 F1 90 and 1A 90, with and
-/// without headers.
+/// line-by-line form of K-line and J1850), 22 F1 90 and 1A 90 and wherever a
+/// text of an answer is nothing but one, with and without headers.
 pub fn find_vins(recording: &Recording) -> Vec<String> {
+    vins_in(&answers(recording))
+}
+
+fn vins_in(answers: &[Vec<String>]) -> Vec<String> {
     let mut found: Vec<String> = Vec::new();
     let add = |bytes: &[u8], found: &mut Vec<String>| {
         for window in bytes.windows(17) {
@@ -114,7 +127,7 @@ pub fn find_vins(recording: &Recording) -> Vec<String> {
             }
         }
     };
-    for lines in answers(recording) {
+    for lines in answers {
         for format in [
             HeaderFormat::None,
             HeaderFormat::Can11,
@@ -122,7 +135,7 @@ pub fn find_vins(recording: &Recording) -> Vec<String> {
             HeaderFormat::KLine,
             HeaderFormat::J1850,
         ] {
-            let messages = split_messages(&lines, format);
+            let messages = split_messages(lines, format);
             // The old form: one "49 02 0N a b c d" per line, four bytes each.
             let mut legacy = Vec::new();
             for m in &messages {
@@ -137,12 +150,47 @@ pub fn find_vins(recording: &Recording) -> Vec<String> {
                     || b.starts_with(&[0x5A, 0x90])
                 {
                     add(b, &mut found);
+                } else {
+                    // Anywhere else only a text of just that length which ends
+                    // in a number, so no calibration id is taken for one.
+                    for text in b.split(|&b| !vin_char(b)) {
+                        if text.len() == VIN_LENGTH && text[13..].iter().all(u8::is_ascii_digit) {
+                            add(text, &mut found);
+                        }
+                    }
                 }
             }
             add(&legacy, &mut found);
         }
+        for message in truck_messages(lines) {
+            add(&message, &mut found);
+        }
     }
     found
+}
+
+/// The long messages of a truck (J1939 transport protocol): the data frames
+/// 18EBFF00, each with its number and seven bytes, put together by sender.
+fn truck_messages(lines: &[String]) -> Vec<Vec<u8>> {
+    let mut senders: BTreeMap<String, Vec<u8>> = BTreeMap::new();
+    for line in lines {
+        let digits: String = line.chars().filter(|c| !c.is_whitespace()).collect();
+        let digits = digits.to_ascii_uppercase();
+        if digits.len() != 24 || digits.get(2..4) != Some("EB") {
+            continue;
+        }
+        let bytes: Option<Vec<u8>> = (10..24)
+            .step_by(2)
+            .map(|i| u8::from_str_radix(digits.get(i..i + 2)?, 16).ok())
+            .collect();
+        if let Some(bytes) = bytes {
+            senders
+                .entry(digits[..8].to_string())
+                .or_default()
+                .extend(bytes);
+        }
+    }
+    senders.into_values().collect()
 }
 
 /// Hex digits of one line: (position in the buffer, value).
@@ -224,8 +272,9 @@ fn match_from(
     false
 }
 
-/// Replaces the last [`VIN_HIDDEN`] characters of `vin` wherever its bytes
-/// appear as hex in `buffer`. Returns how many places were found.
+/// Replaces the last [`VIN_HIDDEN`] characters of `vin` (or of an immobiliser
+/// id, which has as many of them) wherever its bytes appear as hex in
+/// `buffer`. Returns how many places were found.
 fn mask_hex(buffer: &mut [u8], vin: &[u8]) -> usize {
     let target: Vec<u8> = vin.iter().flat_map(|&b| [b >> 4, b & 0x0F]).collect();
     let keep = 2 * (vin.len() - VIN_HIDDEN);
@@ -279,40 +328,231 @@ fn mask_text(data: &mut [u8], vin: &[u8]) -> usize {
     places
 }
 
-/// The digits of a VIN that did not come through whole, where no rule above
-/// can find it: a line of the answer is missing, as clones on a K-line do.
-/// Every byte that is an ASCII digit becomes "30".
-fn mask_digits(answer: &mut [u8]) -> bool {
-    let before = answer.to_vec();
+/// How the answer to a request for the VIN begins, if this is one.
+fn asks_for_the_vin(command: &[u8]) -> Option<&'static str> {
+    [("0902", "4902"), ("22F190", "62F190"), ("1A90", "5A90")]
+        .iter()
+        .find(|(request, _)| command.starts_with(request.as_bytes()))
+        .map(|&(_, begins)| begins)
+}
+
+/// Whether the answer to this request identifies one part, one car or one
+/// workshop whatever is in it, and how it begins. The identifiers are those
+/// of ISO 14229 and ISO 14230 and three of the VW group (F15A and F15B
+/// fingerprints, F17C the FAZIT number of the unit).
+fn identifies(command: &[u8]) -> Option<String> {
+    let command = std::str::from_utf8(command).ok()?;
+    let private = |did: &str| {
+        matches!(
+            did,
+            "F183"
+                | "F184"
+                | "F185"
+                | "F18B"
+                | "F18C"
+                | "F198"
+                | "F199"
+                | "F19A"
+                | "F19B"
+                | "F19D"
+                | "F80D"
+                | "F15A"
+                | "F15B"
+                | "F17C"
+        )
+    };
+    let begins = |service: &str, id: &str| Some(format!("{service}{id}"));
+    if let Some(ids) = command.strip_prefix("22") {
+        let mut all = (0..ids.len()).step_by(4).filter_map(|i| ids.get(i..i + 4));
+        return all
+            .any(private)
+            .then(|| begins("62", ids.get(..4)?))
+            .flatten();
+    }
+    let id = command.get(2..4)?;
+    match command.get(..2)? {
+        "1A" if matches!(
+            id,
+            "83" | "84" | "85" | "8B" | "8C" | "98" | "99" | "9A" | "9B" | "9D"
+        ) =>
+        {
+            begins("5A", id)
+        }
+        "09" if id == "0D" => begins("49", id),
+        // Seed and key.
+        "27" => begins("67", id),
+        _ => None,
+    }
+}
+
+/// Blanks what stands behind `begins` in the answer lines: every byte becomes
+/// "30". Headers, lengths and numbers of frames stay, so the file replays.
+/// Refusals stay too.
+fn blank_answer(answer: &mut [u8], begins: &str) -> bool {
+    let mut hidden = false;
+    let hide = |line: &mut [u8], digits: &[usize]| {
+        for pair in digits.chunks(2) {
+            line[pair[0]] = b'3';
+            if let Some(&low) = pair.get(1) {
+                line[low] = b'0';
+            }
+        }
+        !digits.is_empty()
+    };
+    // The part number and the software of a VW group unit stand in front.
+    let keep = if begins == "5A9B" { 2 * 16 } else { 0 };
+    let mut kept = 0;
+    let refusal = format!("7F{}", refused_service(begins));
     for line in answer.split_mut(|b| matches!(b, b'\r' | b'\n' | b'>')) {
-        // "1:5A5A5A" has the number of the frame in front.
-        let from = line.iter().position(|&b| b == b':').map_or(0, |at| at + 1);
-        let digits: Vec<usize> = (from..line.len())
+        let colon = line.iter().position(|&b| b == b':');
+        let digits: Vec<usize> = (colon.map_or(0, |at| at + 1)..line.len())
             .filter(|&i| !line[i].is_ascii_whitespace())
             .collect();
-        if !digits.iter().all(|&i| line[i].is_ascii_hexdigit()) {
+        let text: String = digits
+            .iter()
+            .map(|&i| char::from(line[i].to_ascii_uppercase()))
+            .collect();
+        // "014" is the length, "7F2231" a refusal, "NO DATA" no answer.
+        if text.len() <= 3 || !text.bytes().all(|b| b.is_ascii_hexdigit()) {
             continue;
         }
-        // The CAN identifier: 7E8 or 18DAF110.
-        let long = digits.len() > 8 && digits[..4].iter().map(|&i| line[i]).eq(*b"18DA");
-        let header = match digits.len() % 2 {
+        let header = match text.len() % 2 {
+            _ if colon.is_some() => 0,
             1 => 3,
-            _ if long => 8,
+            _ if text.len() > 8 && text.starts_with("18DA") => 8,
             _ => 0,
         };
-        for pair in digits.get(header..).unwrap_or_default().as_chunks::<2>().0 {
-            if line[pair[0]] == b'3' && line[pair[1]].is_ascii_digit() {
-                line[pair[1]] = b'0';
+        // Behind the length on CAN, at the start or behind the header of a
+        // K-line.
+        let places = if header > 0 {
+            [header + 2; 3]
+        } else {
+            [0, 6, 8]
+        };
+        if places
+            .iter()
+            .any(|&at| text.get(at..).is_some_and(|t| t.starts_with(&refusal)))
+        {
+            continue;
+        }
+        // Behind the first bytes of the answer; else a further frame, behind
+        // its number; else everything but the header.
+        let start = match text.find(begins).filter(|&at| at >= header) {
+            Some(at) => {
+                kept = keep;
+                at + begins.len()
+            }
+            None if header > 0 => header + 2,
+            None => 0,
+        };
+        let start = start.min(digits.len());
+        let first = (start + kept).min(digits.len());
+        kept -= first - start;
+        hidden |= hide(line, &digits[first..]);
+    }
+    hidden
+}
+
+/// "62" answers "22".
+fn refused_service(begins: &str) -> String {
+    let service = begins
+        .get(..2)
+        .and_then(|s| u8::from_str_radix(s, 16).ok())
+        .unwrap_or(0);
+    format!("{:02X}", service.wrapping_sub(0x40))
+}
+
+/// Commands the adapter answers with what it calls itself. Not those that
+/// make it listen (ATMA): what comes then is the traffic of the car.
+fn asks_the_adapter(command: &[u8]) -> bool {
+    [
+        &b"ATZ"[..],
+        b"ATI",
+        b"ATWS",
+        b"AT@",
+        b"STI",
+        b"STDI",
+        b"STSN",
+        b"STMFR",
+        b"STBT",
+    ]
+    .iter()
+    .any(|c| command.starts_with(c))
+}
+
+/// What the adapter says about itself: its serial number and the name the
+/// owner may give it go, an address in its greeting too. "OK" and "?" stay.
+fn blank_adapter_answer(command: &[u8], answer: &mut [u8]) -> bool {
+    let own = [&b"AT@2"[..], b"AT@3", b"STSN", b"STBT"]
+        .iter()
+        .any(|c| command.starts_with(c));
+    let mut hidden = false;
+    for line in answer.split_mut(|b| matches!(b, b'\r' | b'\n' | b'>')) {
+        let text = String::from_utf8_lossy(line).into_owned();
+        let echo = !own && normalize_command(line) == command;
+        if echo || matches!(text.trim(), "" | "OK" | "?") {
+            continue;
+        }
+        let gone = private_places(&text, &Known::default());
+        // Not ASCII: the places do not count bytes.
+        let whole = own || !line.is_ascii();
+        for (i, b) in line.iter_mut().enumerate() {
+            if (whole || gone.get(i) == Some(&true)) && !b.is_ascii_whitespace() && *b != MASK {
+                *b = MASK;
+                hidden = true;
             }
         }
     }
-    *answer != *before
+    hidden
 }
 
-fn asks_for_the_vin(command: &[u8]) -> bool {
-    [&b"0902"[..], b"22F190", b"1A90"]
-        .iter()
-        .any(|request| command.starts_with(request))
+/// Data the user typed by hand into a request that writes, a key, or a name
+/// for the adapter.
+fn blank_command(data: &mut [u8]) -> bool {
+    let command = normalize_command(data);
+    let keep = match command.get(..2) {
+        Some(b"2E") => 6,
+        Some(b"3B" | b"27") => 4,
+        _ if command.starts_with(b"AT@3") => 4,
+        _ => return false,
+    };
+    let mut hidden = false;
+    for b in data
+        .iter_mut()
+        .filter(|b| !b.is_ascii_whitespace())
+        .skip(keep)
+    {
+        hidden |= *b != MASK;
+        *b = MASK;
+    }
+    hidden
+}
+
+/// Immobiliser ids of the VW group in the bytes of the answers: 14
+/// characters, the maker's letters, Z, then mostly digits.
+fn immobiliser_ids_in(answers: &[Vec<String>]) -> Vec<Vec<u8>> {
+    let mut found: Vec<Vec<u8>> = Vec::new();
+    for lines in answers {
+        for format in [
+            HeaderFormat::None,
+            HeaderFormat::Can11,
+            HeaderFormat::Can29,
+            HeaderFormat::KLine,
+        ] {
+            for message in split_messages(lines, format) {
+                for id in message.bytes.windows(14) {
+                    let fits = id[..2].iter().all(u8::is_ascii_uppercase)
+                        && id[2] == b'Z'
+                        && id.iter().all(|&b| vin_char(b))
+                        && id[7..].iter().all(u8::is_ascii_digit);
+                    if fits && !found.iter().any(|f| f == id) {
+                        found.push(id.to_vec());
+                    }
+                }
+            }
+        }
+    }
+    found
 }
 
 fn masked(vin: &str) -> String {
@@ -369,7 +609,8 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
         .map(|v| v.trim().to_ascii_uppercase())
         .filter(|v| plausible_vin(v.as_bytes()))
         .collect();
-    for vin in find_vins(recording) {
+    let said = answers(recording);
+    for vin in vins_in(&said) {
         if !vins.contains(&vin) {
             vins.push(vin);
         }
@@ -386,47 +627,93 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
     // All rx bytes in one buffer, so a VIN split over two reads is found;
     // masking keeps every length, so the pieces go back where they were.
     let mut rx: Vec<u8> = Vec::new();
-    // Where in it the answers with a VIN are.
-    let mut answers: Vec<std::ops::Range<usize>> = Vec::new();
-    let mut asked = false;
+    // Where in it the answers with a VIN are, and those that have to go.
+    let mut answers: Vec<(&str, std::ops::Range<usize>)> = Vec::new();
+    // Before the first command stands at most a greeting of the adapter.
+    let mut blank: Vec<(Vec<u8>, std::ops::Range<usize>)> = vec![(b"ATI".to_vec(), 0..0)];
+    let mut asked = None;
+    let mut goes = true;
     for e in &out.events {
         match e.direction {
             RecordedDirection::Tx => {
-                asked = asks_for_the_vin(&normalize_command(&e.data));
-                if asked {
-                    answers.push(rx.len()..rx.len());
+                let command = normalize_command(&e.data);
+                asked = asks_for_the_vin(&command);
+                if let Some(begins) = asked {
+                    answers.push((begins, rx.len()..rx.len()));
+                }
+                goes = asks_the_adapter(&command) || identifies(&command).is_some();
+                if goes {
+                    blank.push((command, rx.len()..rx.len()));
                 }
             }
             RecordedDirection::Rx => {
                 rx.extend_from_slice(&e.data);
-                if asked && let Some(answer) = answers.last_mut() {
+                if asked.is_some()
+                    && let Some((_, answer)) = answers.last_mut()
+                {
+                    answer.end = rx.len();
+                }
+                if goes && let Some((_, answer)) = blank.last_mut() {
                     answer.end = rx.len();
                 }
             }
             RecordedDirection::Note => {}
         }
     }
-    let original: Vec<Vec<u8>> = answers.iter().map(|a| rx[a.clone()].to_vec()).collect();
+    let original: Vec<Vec<u8>> = answers
+        .iter()
+        .map(|(_, a)| rx[a.clone()].to_vec())
+        .collect();
     let mut places = 0;
     for vin in &vins {
         places += mask_hex(&mut rx, vin.as_bytes());
         places += mask_text(&mut rx, vin.as_bytes());
     }
-    for (answer, original) in answers.into_iter().zip(original) {
+    // No whole VIN in it, where no rule above can find anything: a line is
+    // missing, as clones on a K-line do. So all of it goes.
+    for ((begins, answer), original) in answers.into_iter().zip(original) {
         let answer = &mut rx[answer];
         if *answer == *original {
-            places += usize::from(mask_digits(answer));
+            places += usize::from(blank_answer(answer, begins));
         }
+    }
+    let mut ids = 0;
+    for id in immobiliser_ids_in(&said) {
+        ids += mask_hex(&mut rx, &id) + mask_text(&mut rx, &id);
+    }
+    for (command, answer) in blank {
+        let answer = &mut rx[answer];
+        ids += usize::from(match identifies(&command) {
+            Some(begins) => blank_answer(answer, &begins),
+            None => blank_adapter_answer(&command, answer),
+        });
     }
     let mut from = 0;
     for e in out.events.iter_mut() {
-        if e.direction == RecordedDirection::Rx {
-            let n = e.data.len();
-            e.data.copy_from_slice(&rx[from..from + n]);
-            from += n;
-        } else {
-            for vin in &vins {
-                places += mask_text(&mut e.data, vin.as_bytes());
+        match e.direction {
+            RecordedDirection::Rx => {
+                let n = e.data.len();
+                e.data.copy_from_slice(&rx[from..from + n]);
+                from += n;
+            }
+            RecordedDirection::Tx => {
+                for vin in &vins {
+                    places += mask_hex(&mut e.data, vin.as_bytes());
+                    places += mask_text(&mut e.data, vin.as_bytes());
+                }
+                ids += usize::from(blank_command(&mut e.data));
+            }
+            RecordedDirection::Note => {
+                for vin in &vins {
+                    places += mask_text(&mut e.data, vin.as_bytes());
+                }
+                // The replay skips notes, so their length does not matter.
+                let known = Known {
+                    vins: known_vins,
+                    ..Known::default()
+                };
+                let note = String::from_utf8_lossy(&e.data);
+                e.data = clean_text(&note, &known).into_bytes();
             }
         }
     }
@@ -435,7 +722,7 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
         for vin in &vins {
             places += mask_text(&mut bytes, vin.as_bytes());
         }
-        *field = String::from_utf8_lossy(&bytes).into_owned();
+        *field = clean_text(&String::from_utf8_lossy(&bytes), &Known::default());
     }
 
     let file = write_recording(&out);
@@ -467,6 +754,7 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
             created: out.created.clone(),
             vins: vins.iter().map(|v| masked(v)).collect(),
             vin_places: places,
+            ids_hidden: ids,
             transport_removed,
             requests,
             sample,

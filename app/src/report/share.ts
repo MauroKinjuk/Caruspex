@@ -3,6 +3,7 @@
 // account, no server: everything is in the code itself.
 import type { GarageCar } from "../api";
 import { localeDate, t } from "../i18n";
+import { maskPrivate, shortVin } from "../lib/vin";
 import { allFaults } from "../state/allFaults";
 import { session } from "../state/session";
 
@@ -22,10 +23,14 @@ export interface ShareFacts {
 // small enough for an old phone camera.
 const MAX_CODES = 12;
 
+// Whoever gets this text can pass it on, so it never has the whole VIN, not
+// even in the name somebody gave the car. The report on paper has it.
 export function shareText(f: ShareFacts): string {
   const lines = ["Caruspex"];
-  if (f.car) lines.push(t(US, "Fahrzeug: %1", f.car));
-  if (f.vin) lines.push(`VIN: ${f.vin}`);
+  const vin = shortVin(f.vin);
+  const car = maskPrivate(f.vin ? f.car.replaceAll(f.vin, vin) : f.car);
+  if (car) lines.push(t(US, "Fahrzeug: %1", car));
+  if (vin) lines.push(`VIN: ${vin}`);
   if (f.codes === null) lines.push(t(US, "Fehler: nicht gelesen"));
   else if (f.codes.length === 0) lines.push(t(US, "Fehler: keine"));
   else {

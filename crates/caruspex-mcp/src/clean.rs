@@ -6,7 +6,7 @@
 //! write anything into those. They are data. What they cannot do here is
 //! hide text (control and direction characters) or bring a long one along.
 
-use caruspex_record::mask_private;
+use caruspex_record::{VIN_KEEP, mask_private};
 use caruspex_vehicles::vin::VinInfo;
 use serde_json::{Map, Value};
 
@@ -14,8 +14,6 @@ use serde_json::{Map, Value};
 const TEXT_LIMIT: usize = 1500;
 /// The longest text that comes out of a car: a part number, a system name.
 const CAR_TEXT_LIMIT: usize = 80;
-/// Characters kept of a VIN: maker, model and model year.
-const VIN_KEEP: usize = 11;
 const VIN_LENGTH: usize = 17;
 
 /// What must not leave in full.
@@ -194,13 +192,13 @@ mod tests {
         }));
         assert_eq!(
             out,
-            json!({"a": ["car WAUZZZ8Z01N******!"], "glued": "XWAUZZZ8Z01N******9"})
+            json!({"a": ["car WAUZZZ8Z01*******!"], "glued": "XWAUZZZ8Z01*******9"})
         );
         assert_eq!(private(true, VIN).text(VIN), VIN);
         // The VIN of another car, in a unit out of a breaker's yard.
         assert_eq!(
             private(false, "").text("WVWZZZ1KZ6W000001"),
-            "WVWZZZ1KZ6W******"
+            "WVWZZZ1KZ6*******"
         );
     }
 
@@ -209,9 +207,9 @@ mod tests {
         for (name, shown) in [
             ("demo-uds.jsonl", "demo-uds.jsonl"),
             ("20261224-101500 golf.jsonl", "20261224-101500 golf.jsonl"),
-            ("wvwzzz1kz6w000001.jsonl", "wvwzzz1kz6w******.jsonl"),
-            ("a_WVWZZZ1KZ6W000001_b", "a_WVWZZZ1KZ6W******_b"),
-            ("vinWVWZZZ1KZ6W000001", "vinWVWZZZ1K*********"),
+            ("wvwzzz1kz6w000001.jsonl", "wvwzzz1kz6*******.jsonl"),
+            ("a_WVWZZZ1KZ6W000001_b", "a_WVWZZZ1KZ6*******_b"),
+            ("vinWVWZZZ1KZ6W000001", "vinWVWZZZ1**********"),
             ("Käfer", "Käfer"),
         ] {
             assert_eq!(file_name(name), shown);

@@ -43,7 +43,7 @@ use caruspex_record::{
 };
 
 use args::{Options, USAGE, stoi};
-use out::{ljust, say, say_err};
+use out::{ljust, say, say_err, verbose_log};
 
 fn print_ports() {
     let ports = caruspex_link::enumerate_ports();
@@ -486,13 +486,7 @@ fn run(argv: &[String]) -> i32 {
     }
     if opt.verbose {
         // With --json or CSV the log goes to stderr so stdout stays parseable.
-        elm.set_log(Box::new(move |m: &str| {
-            if quiet {
-                say_err(&format!("{m}\n"));
-            } else {
-                say(&format!("{m}\n"));
-            }
-        }));
+        elm.set_log(Box::new(verbose_log(opt.include_vin, quiet)));
     }
     if let Err(error) = elm.connect(transport, &protocol_order) {
         let error = match elm.lost_reason() {

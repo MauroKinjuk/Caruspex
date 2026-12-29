@@ -543,6 +543,53 @@ fn a_car_that_answers_nothing_gets_no_points_and_no_colour() {
     assert_eq!(row["light"], -1, "{row}");
 }
 
+/// Its list of values is empty, some answer all the same (#485).
+struct ListsNothing(Vec<u8>);
+
+impl Transport for ListsNothing {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let answer = match String::from_utf8_lossy(data).trim() {
+            "ATZ" | "ATI" => "ELM327 v1.5",
+            "ATDPN" => "4",
+            "ATDP" => "ISO 14230-4 (KWP 5BAUD)",
+            "0100" => "410000000000",
+            "0101" => "410100000000",
+            "03" => "43000000000000",
+            "07" => "47000000000000",
+            "0105" => "410548",
+            "010C" => "410C0C80",
+            line if line.starts_with("AT") => "OK",
+            _ => "7F0112",
+        };
+        self.0 = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.0)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "lists nothing".into()
+    }
+}
+
+#[test]
+fn a_car_that_lists_nothing_offers_the_values_that_answer() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(ListsNothing(Vec::new())),
+        protocol_order: "4".into(),
+    });
+    let events = sink.take();
+    let said = Collect::named(&events, "supported_pids");
+    assert_eq!(said.last().unwrap()["pids"], json!([5, 12]), "{said:?}");
+    worker.handle(Job::ReadDetails);
+    let rows = Collect::live_rows(&sink.take());
+    assert!(rows.iter().any(|r| r["pid"] == 5), "{rows:?}");
+}
+
 fn items(row: &Value) -> Vec<String> {
     row["items"]
         .as_array()
@@ -2417,6 +2464,8 @@ struct ScanCar {
     broken: Option<u8>,
     /// Hands out no fault memory.
     locked: Option<u8>,
+    /// The cable comes off after so many wake-ups.
+    cable_off: Option<usize>,
 }
 
 impl ScanCar {
@@ -2429,11 +2478,15 @@ impl ScanCar {
             retried: Vec::new(),
             broken: None,
             locked: None,
+            cable_off: None,
         }
     }
 }
 
 impl caruspex_protocols::VagDiagnosis for ScanCar {
+    fn lost(&mut self) -> bool {
+        self.cable_off.is_some_and(|n| self.tries.len() >= n)
+    }
     fn connect(&mut self, ecu: caruspex_protocols::Ecu) -> Result<(), String> {
         let address = ecu.address();
         self.tries.push(address);
@@ -2608,6 +2661,25 @@ fn the_kkl_scan_does_not_call_a_unit_fine_or_missing_without_knowing() {
         assert_eq!(row(there)["note"], "does not answer");
     }
     assert_ne!(row(0x56)["note"], "does not answer");
+}
+
+/// The rest of the car was not asked then: the scan ends with the reason, and
+/// the unit it was at is not called missing.
+#[test]
+fn a_kkl_scan_ends_when_the_cable_comes_off() {
+    let (mut worker, sink) = bare_worker();
+    let mut car = ScanCar::new(&[0x01], &[], true);
+    car.cable_off = Some(4);
+    let (present, with_faults, reason) =
+        caruspex_i18n::with_language(caruspex_i18n::Language::German, || {
+            worker.scan_vag_units(&mut car, 0)
+        });
+    assert_eq!((present, with_faults), (1, 0));
+    assert_eq!(reason, "Die Verbindung zum Adapter ist weg.");
+    assert_eq!(car.tries.len(), 4);
+    let events = sink.take();
+    let rows = Collect::named(&events, "scan_ecu_result");
+    assert_eq!(rows.last().unwrap()["row"]["note"], reason);
 }
 
 /// Over TP 2.0 there is no baud rate to change, so a silent engine is not
@@ -3221,6 +3293,26 @@ fn a_silent_k_line_unit_has_no_codes_as_long_as_the_car_answers() {
         protocol_order: "3".into(),
     });
     assert!(worker.obd_ready && !worker.elm.is_can());
+    // A scan of the units is not possible here, and that is no failure. The
+    // cable is only named where it helps (issue 485).
+    let mut scan = |family: Option<&str>, picked: &str| {
+        worker.car_family = family.map(String::from);
+        sink.take();
+        worker.handle(Job::ScanUds(picked.into()));
+        let end = Collect::named(&sink.take(), "uds_scan_finished")[0].clone();
+        assert_eq!(
+            (&end["impossible"], &end["present"]),
+            (&json!(true), &json!(0))
+        );
+        end["note"].as_str().unwrap().to_string()
+    };
+    let renault = scan(Some("RENAULT"), "VAG");
+    assert!(renault.contains("ABS"), "{renault}");
+    assert!(!renault.contains("KKL") && !renault.contains("DCAN") && !renault.contains("VW"));
+    assert_eq!(scan(None, ""), renault);
+    assert!(scan(Some("VAG"), "").contains("KKL"));
+    assert!(scan(Some("BMW"), "BMW*").contains("K+DCAN"));
+    worker.car_family = None;
     worker.watch.every = Duration::ZERO;
     worker.handle(Job::StartLive(vec![0x0C]));
     sink.take();
@@ -3292,8 +3384,12 @@ fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<OpenedAt>>) {
                 match socket.read(&mut chunk) {
                     Ok(0) => break,
                     Ok(n) => input.extend_from_slice(&chunk[..n]),
-                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => break,
-                    Err(_) => {}
+                    // Nothing there yet. Any other error ends this
+                    // connection, or the next one would wait for ever.
+                    Err(e) => match e.kind() {
+                        std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut => {}
+                        _ => break,
+                    },
                 }
                 let mut out = Vec::new();
                 while let Some(at) = input.iter().position(|&b| b == 0xF1) {
@@ -3349,7 +3445,24 @@ fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<OpenedAt>>) {
 }
 
 /// Connects to that truck with the bit rate of the option, 0 for automatic.
+/// On a busy machine the board may miss the short time it has for an answer.
+/// Such an attempt says nothing about the truck and is made again.
 fn connect_truck_stick(kbit: u32, bus: u32) -> (Worker, Vec<(String, Value)>, OpenedAt) {
+    for _ in 0..9 {
+        let attempt = try_truck_stick(kbit, bus);
+        let too_slow = Collect::named(&attempt.1, "failed").iter().any(|failed| {
+            let error = failed["error"].as_str().unwrap_or_default();
+            error.contains("antwortet kein CAN-Interface")
+                || error.contains("GVRET-Interface antwortet nicht mehr")
+        });
+        if !too_slow {
+            return attempt;
+        }
+    }
+    try_truck_stick(kbit, bus)
+}
+
+fn try_truck_stick(kbit: u32, bus: u32) -> (Worker, Vec<(String, Value)>, OpenedAt) {
     let (spec, opened) = board_on_a_truck(bus);
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));

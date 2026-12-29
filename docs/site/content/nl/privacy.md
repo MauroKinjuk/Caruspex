@@ -38,7 +38,7 @@ Tot en met Android 11 laat het systeem een app Bluetooth LE-adapters alleen vind
 
 ## Probleemrapporten alleen op verzoek
 
-Als iets niet lukt of Caruspex crasht, maakt **Probleem melden** een rapport op je computer: versie, systeem, taal, de open pagina, de fout, het soort adapter en of die verbonden is, hoeveel regeleenheden en codes er zijn gevonden, het protocol, merk, model en bouwjaar van de auto en de laatste vragen aan de auto met de antwoorden. Eruit geknipt worden de laatste zes tekens van het VIN, serienummers, het nummer van de startonderbreker, adressen, de naam van de adapter, je notities uit de garage en je thuismap. **Wat wordt er verstuurd?** toont precies die tekst. Je kunt hem kopiëren, opslaan of op GitHub melden, waar hij openbaar is. Op Android, de iPhone en de Mac staat er ook in of Caruspex Bluetooth mag gebruiken. Je kunt het ook per e-mail sturen; het project ziet dan je mailadres.
+Als iets niet lukt of Caruspex crasht, maakt **Probleem melden** een rapport op je computer: versie, systeem, taal, de open pagina, de fout, het soort adapter en of die verbonden is, hoeveel regeleenheden en codes er zijn gevonden, het protocol, merk, model en bouwjaar van de auto en de laatste vragen aan de auto met de antwoorden. Er staat ook in welke pagina's je hebt geopend, op welke knoppen je hebt gedrukt en wat het programma aan het doen was, met tijden, maar nooit wat je hebt getypt. Eruit geknipt worden de laatste zeven tekens van het VIN, serienummers, het nummer van de startonderbreker, adressen, de naam van de adapter, je notities uit de garage en je thuismap. **Wat wordt er verstuurd?** toont precies die tekst. Je kunt hem kopiëren, opslaan of op GitHub melden, waar hij openbaar is. Op Android, de iPhone en de Mac staat er ook in of Caruspex Bluetooth mag gebruiken. Je kunt het ook per e-mail sturen; het project ziet dan je mailadres.
 
 Zelf versturen kan Caruspex rapporten nog niet, want er is nog geen server voor. Zodra die er is, staat in het venster ook **Anoniem versturen**. Daarvoor noemt deze pagina wie de server beheert, waar hij staat en hoelang rapporten worden bewaard.
 
@@ -56,9 +56,9 @@ De app kan haar verbinding aan deze server uitlenen, maar alleen als je in de in
 
 Opnames van echte auto's helpen om Caruspex beter te maken voor meer auto's. **Opname delen** maakt een kopie en laat je precies zien wat blijft en wat verdwijnt:
 
-- **Verwijderd**: de laatste cijfers van het VIN (overal in het bestand), de poortnaam en het Bluetooth- of netwerkadres van de adapter, het tijdstip.
+- **Verwijderd**: de laatste cijfers van het VIN (overal in het bestand), de poortnaam en het Bluetooth- of netwerkadres van de adapter, het tijdstip, serienummers en werkplaatscodes, de nummers van de startonderbreker en de adapter.
 - **Nooit in een opname**: je locatie en gebruikersgegevens.
-- **Blijft**: de aanvragen en antwoorden, het adaptertype, het protocol en de datum. De antwoorden kunnen serienummers van regeleenheden bevatten.
+- **Blijft**: de aanvragen en antwoorden, het adaptertype, het protocol en de datum. Bewaart een fabrikant een serienummer op een eigen plek, dan kan het nog in een antwoord staan.
 
 Het bestand blijft op je computer tot je het opslaat en zelf aan een GitHub-issue toevoegt. Er wordt niets automatisch geüpload.
 

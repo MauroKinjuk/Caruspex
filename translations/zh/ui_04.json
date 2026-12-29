@@ -18,5 +18,17 @@
 "u1016": "连接后，生成诊断报告 (PDF，.html 则生成 HTML) 并退出",
 "u1017": "通过 ENET 线连接宝马或 Mini，按地址连接，或用 auto 来搜索",
 "u1018": "--report 需要一个连接：--demo、--port、--tcp、--enet、--bluetooth 或 --replay",
-"u1031": "BMW 控制单元 %1（有应答，名称未知）"
+"u1031": "BMW 控制单元 %1（有应答，名称未知）",
+"u1019": "CAN 接口",
+"u1020": "适用于提供原始 CAN 报文的设备:J2534 PassThru(Tactrix OpenPort、Mongoose、VCX Nano、Scanmatik 等等,需配合厂商的 64 位驱动程序)、SLCAN 适配器(CANable、USBtin、CANUSB),以及 Linux 下的 SocketCAN。采用 CAN 上 OBD 的汽车以 500 kbit/s 运行。",
+"u1021": "仅有 32 位驱动程序",
+"u1022": "未找到 CAN 接口。驱动程序已安装、设备已插好吗?",
+"u1023": "正在通过 CAN 接口 %1 连接 ...",
+"u1024": "在 %1 上找到 SLCAN 适配器",
+"u1025": "CAN 接口已打开:%1",
+"u1026": "连接 CAN 接口:j2534:<驱动.dll>、slcan:COM5 或 socketcan:can0,用 @250000 指定波特率",
+"u1027": "有新版本可用：%1",
+"u1028": "启动时检查新版本（只访问 GitHub，不访问其他任何地方）",
+"u1029": "版本 %1 已发布",
+"u1030": "打开下载和更新内容页面"
 }

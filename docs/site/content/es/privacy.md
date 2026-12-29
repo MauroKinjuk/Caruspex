@@ -38,7 +38,7 @@ Hasta Android 11 el sistema solo deja que una aplicación encuentre adaptadores 
 
 ## Informes de problemas solo si tú quieres
 
-Si algo no funciona o Caruspex se cuelga, **Informar de un problema** crea un informe en tu ordenador: versión, sistema, idioma, la página abierta, el error, el tipo de adaptador y si está conectado, cuántas centralitas y códigos se encontraron, el protocolo, la marca, el modelo y el año del coche, y las últimas consultas al coche con sus respuestas. Se recortan las seis últimas cifras del VIN, los números de serie, el número del inmovilizador, las direcciones, el nombre del adaptador, tus notas del garaje y tu carpeta personal. **¿Qué se envía?** muestra el texto exacto. Puedes copiarlo, guardarlo o informar en GitHub, donde es público. En Android, el iPhone y el Mac también indica si Caruspex puede usar Bluetooth. También puedes enviarlo por correo; entonces el proyecto ve tu dirección de correo.
+Si algo no funciona o Caruspex se cuelga, **Informar de un problema** crea un informe en tu ordenador: versión, sistema, idioma, la página abierta, el error, el tipo de adaptador y si está conectado, cuántas centralitas y códigos se encontraron, el protocolo, la marca, el modelo y el año del coche, y las últimas consultas al coche con sus respuestas. También dice qué páginas abriste, qué botones pulsaste y qué estaba haciendo el programa, con tiempos, pero nunca lo que escribiste. Se recortan los siete últimos caracteres del VIN, los números de serie, el número del inmovilizador, las direcciones, el nombre del adaptador, tus notas del garaje y tu carpeta personal. **¿Qué se envía?** muestra el texto exacto. Puedes copiarlo, guardarlo o informar en GitHub, donde es público. En Android, el iPhone y el Mac también indica si Caruspex puede usar Bluetooth. También puedes enviarlo por correo; entonces el proyecto ve tu dirección de correo.
 
 Caruspex todavía no puede enviar informes por sí mismo, porque aún no hay un servidor para ellos. Cuando lo haya, la ventana mostrará también **Enviar de forma anónima**. Antes, esta página dirá quién gestiona el servidor, dónde está y cuánto tiempo se guardan los informes.
 
@@ -56,9 +56,9 @@ La aplicación puede prestar su conexión a este servidor, pero solo si activas 
 
 Las grabaciones de coches reales ayudan a que Caruspex funcione mejor en más coches. **Compartir grabación** prepara una copia y te muestra exactamente qué se queda y qué se va:
 
-- **Se quita**: los últimos dígitos del VIN (en todo el archivo), el nombre del puerto y la dirección Bluetooth o de red del adaptador, la hora del día.
+- **Se quita**: los últimos dígitos del VIN (en todo el archivo), el nombre del puerto y la dirección Bluetooth o de red del adaptador, la hora del día, los números de serie y códigos de taller, y los números del inmovilizador y del adaptador.
 - **Nunca en una grabación**: tu ubicación y tus datos de usuario.
-- **Se queda**: las peticiones y respuestas, el tipo de adaptador, el protocolo y la fecha. Las respuestas pueden contener números de serie de unidades de control.
+- **Se queda**: las peticiones y respuestas, el tipo de adaptador, el protocolo y la fecha. Si un fabricante guarda un número de serie en un lugar propio, puede seguir apareciendo en una respuesta.
 
 El archivo se queda en tu ordenador hasta que lo guardes y lo adjuntes tú mismo a una incidencia de GitHub. No se sube nada automáticamente.
 

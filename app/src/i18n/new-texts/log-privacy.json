@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::Share",
+  "de": "Seriennummern, Werkstattcodes und Nummern von Wegfahrsperre und Adapter: %1 Stellen",
+  "en": "Serial numbers, workshop codes and the numbers of immobiliser and adapter: %1 places",
+  "tr": {
+   "es": "Números de serie, códigos de taller y números del inmovilizador y del adaptador: %1 lugares",
+   "fr": "Numéros de série, codes d'atelier et numéros de l'antidémarrage et de l'adaptateur : %1 endroits",
+   "pt": "Números de série, códigos de oficina e números do imobilizador e do adaptador: %1 lugares",
+   "it": "Numeri di serie, codici officina e numeri dell'immobilizzatore e dell'adattatore: %1 punti",
+   "nl": "Serienummers, werkplaatscodes en nummers van wegrijbeveiliging en adapter: %1 plaatsen",
+   "pl": "Numery seryjne, kody warsztatów oraz numery immobilizera i adaptera: %1 miejsc",
+   "cs": "Sériová čísla, kódy servisů a čísla imobilizéru a adaptéru: %1 míst",
+   "ru": "Серийные номера, коды мастерских, номера иммобилайзера и адаптера: %1 мест",
+   "uk": "Серійні номери, коди майстерень, номери іммобілайзера й адаптера: %1 місць",
+   "tr": "Seri numaraları, servis kodları, immobilizer ve adaptör numaraları: %1 yer",
+   "ar": "الأرقام التسلسلية ورموز الورش وأرقام مانع التشغيل والمحول: %1 مواضع",
+   "zh": "序列号、维修厂代码以及防盗系统和适配器的编号：%1 处",
+   "ja": "シリアル番号、整備工場コード、イモビライザーとアダプターの番号: %1 か所",
+   "ko": "일련번호, 정비소 코드, 이모빌라이저와 어댑터 번호: %1곳",
+   "hi": "सीरियल नंबर, वर्कशॉप कोड और इमोबिलाइज़र व एडाप्टर के नंबर: %1 जगह",
+   "id": "Nomor seri, kode bengkel, serta nomor immobilizer dan adaptor: %1 tempat",
+   "he": "מספרים סידוריים, קודי מוסך ומספרי האימובילייזר והמתאם: %1 מקומות"
+  }
+ }
+]

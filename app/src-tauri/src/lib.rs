@@ -141,8 +141,15 @@ impl Sink for TauriSink {
             return;
         }
         self.problems.on_event(event, &payload);
+        if event == "names_met" {
+            return;
+        }
         commands::on_worker_event(&self.app, event, &payload);
         let _ = self.app.emit(event, payload);
+    }
+
+    fn work(&self, name: &'static str, begins: bool) {
+        self.problems.on_work(name, begins);
     }
 
     fn live(&self, row: &LiveRow) {
@@ -534,6 +541,8 @@ pub fn run() {
             commands::crash_report_pending,
             commands::crash_report_done,
             problem::problem_draft,
+            problem::log_to_copy,
+            problem::note_step,
             problem::problem_send,
             problem::problem_retry,
             problem::problem_reports,
